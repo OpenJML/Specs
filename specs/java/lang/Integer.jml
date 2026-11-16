@@ -466,36 +466,122 @@ public  /*@ pure @*/ final
     //@ pure code_java_math
     public static int remainderUnsigned(int dividend, int divisor);
 
-    // The bit-level methods below are specified with bit operations; a caller's proof then uses bit-vector arithmetic.
+    // lowestOneBit, numberOfLeadingZeros, numberOfTrailingZeros are stated arithmetically so callers need no bit-vector
+    // reasoning; the rotate and reverse methods are inherently bit-level.
 
     /*@ public normal_behavior
-      @   ensures \result == (i & -i);
-      @   ensures i == 0 <==> \result == 0;
+      @   ensures \result == (
+      @         i == 0 ? 0 :
+      @         i % 2 != 0 ? 1 :
+      @         i % 4 != 0 ? 2 :
+      @         i % 8 != 0 ? 4 :
+      @         i % 0x10 != 0 ? 8 :
+      @         i % 0x20 != 0 ? 0x10 :
+      @         i % 0x40 != 0 ? 0x20 :
+      @         i % 0x80 != 0 ? 0x40 :
+      @         i % 0x100 != 0 ? 0x80 :
+      @         i % 0x200 != 0 ? 0x100 :
+      @         i % 0x400 != 0 ? 0x200 :
+      @         i % 0x800 != 0 ? 0x400 :
+      @         i % 0x1000 != 0 ? 0x800 :
+      @         i % 0x2000 != 0 ? 0x1000 :
+      @         i % 0x4000 != 0 ? 0x2000 :
+      @         i % 0x8000 != 0 ? 0x4000 :
+      @         i % 0x10000 != 0 ? 0x8000 :
+      @         i % 0x20000 != 0 ? 0x10000 :
+      @         i % 0x40000 != 0 ? 0x20000 :
+      @         i % 0x80000 != 0 ? 0x40000 :
+      @         i % 0x100000 != 0 ? 0x80000 :
+      @         i % 0x200000 != 0 ? 0x100000 :
+      @         i % 0x400000 != 0 ? 0x200000 :
+      @         i % 0x800000 != 0 ? 0x400000 :
+      @         i % 0x1000000 != 0 ? 0x800000 :
+      @         i % 0x2000000 != 0 ? 0x1000000 :
+      @         i % 0x4000000 != 0 ? 0x2000000 :
+      @         i % 0x8000000 != 0 ? 0x4000000 :
+      @         i % 0x10000000 != 0 ? 0x8000000 :
+      @         i % 0x20000000 != 0 ? 0x10000000 :
+      @         i % 0x40000000 != 0 ? 0x20000000 :
+      @         i != Integer.MIN_VALUE ? 0x40000000 :
+      @         Integer.MIN_VALUE);
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ int lowestOneBit(int i);
+    public static /*@ pure code_java_math @*/ int lowestOneBit(int i);
 
     /*@ public normal_behavior
-      @   requires i == 0;
-      @   ensures \result == 32;
-      @ also public normal_behavior
-      @   requires i < 0;
-      @   ensures \result == 0;
-      @ also public normal_behavior
-      @   requires i > 0;
-      @   ensures 1 <= \result <= 31;
-      @   ensures (i >>> (31 - \result)) == 1;
+      @   ensures \result == (
+      @         i < 0 ? 0 :
+      @         i == 0 ? 32 :
+      @         i >= 0x40000000 ? 1 :
+      @         i >= 0x20000000 ? 2 :
+      @         i >= 0x10000000 ? 3 :
+      @         i >= 0x8000000 ? 4 :
+      @         i >= 0x4000000 ? 5 :
+      @         i >= 0x2000000 ? 6 :
+      @         i >= 0x1000000 ? 7 :
+      @         i >= 0x800000 ? 8 :
+      @         i >= 0x400000 ? 9 :
+      @         i >= 0x200000 ? 10 :
+      @         i >= 0x100000 ? 11 :
+      @         i >= 0x80000 ? 12 :
+      @         i >= 0x40000 ? 13 :
+      @         i >= 0x20000 ? 14 :
+      @         i >= 0x10000 ? 15 :
+      @         i >= 0x8000 ? 16 :
+      @         i >= 0x4000 ? 17 :
+      @         i >= 0x2000 ? 18 :
+      @         i >= 0x1000 ? 19 :
+      @         i >= 0x800 ? 20 :
+      @         i >= 0x400 ? 21 :
+      @         i >= 0x200 ? 22 :
+      @         i >= 0x100 ? 23 :
+      @         i >= 0x80 ? 24 :
+      @         i >= 0x40 ? 25 :
+      @         i >= 0x20 ? 26 :
+      @         i >= 0x10 ? 27 :
+      @         i >= 8 ? 28 :
+      @         i >= 4 ? 29 :
+      @         i >= 2 ? 30 :
+      @         31);
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ int numberOfLeadingZeros(int i);
+    public static /*@ pure code_java_math @*/ int numberOfLeadingZeros(int i);
 
     /*@ public normal_behavior
-      @   requires i == 0;
-      @   ensures \result == 32;
-      @ also public normal_behavior
-      @   requires i != 0;
-      @   ensures 0 <= \result <= 31;
-      @   ensures lowestOneBit(i) == (1 << \result);
+      @   ensures \result == (
+      @         i == 0 ? 32 :
+      @         i % 2 != 0 ? 0 :
+      @         i % 4 != 0 ? 1 :
+      @         i % 8 != 0 ? 2 :
+      @         i % 0x10 != 0 ? 3 :
+      @         i % 0x20 != 0 ? 4 :
+      @         i % 0x40 != 0 ? 5 :
+      @         i % 0x80 != 0 ? 6 :
+      @         i % 0x100 != 0 ? 7 :
+      @         i % 0x200 != 0 ? 8 :
+      @         i % 0x400 != 0 ? 9 :
+      @         i % 0x800 != 0 ? 10 :
+      @         i % 0x1000 != 0 ? 11 :
+      @         i % 0x2000 != 0 ? 12 :
+      @         i % 0x4000 != 0 ? 13 :
+      @         i % 0x8000 != 0 ? 14 :
+      @         i % 0x10000 != 0 ? 15 :
+      @         i % 0x20000 != 0 ? 16 :
+      @         i % 0x40000 != 0 ? 17 :
+      @         i % 0x80000 != 0 ? 18 :
+      @         i % 0x100000 != 0 ? 19 :
+      @         i % 0x200000 != 0 ? 20 :
+      @         i % 0x400000 != 0 ? 21 :
+      @         i % 0x800000 != 0 ? 22 :
+      @         i % 0x1000000 != 0 ? 23 :
+      @         i % 0x2000000 != 0 ? 24 :
+      @         i % 0x4000000 != 0 ? 25 :
+      @         i % 0x8000000 != 0 ? 26 :
+      @         i % 0x10000000 != 0 ? 27 :
+      @         i % 0x20000000 != 0 ? 28 :
+      @         i % 0x40000000 != 0 ? 29 :
+      @         i != Integer.MIN_VALUE ? 30 :
+      @         31);
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ int numberOfTrailingZeros(int i);
+    public static /*@ pure code_java_math @*/ int numberOfTrailingZeros(int i);
 
     //@ public normal_behavior
     //@   ensures \result == ((i << distance) | (i >>> -distance));

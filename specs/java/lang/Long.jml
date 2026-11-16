@@ -398,7 +398,8 @@ public /*@ pure @*/ final
     //@   ensures \result == (unsignedValue(x) < unsignedValue(y) ? -1 : unsignedValue(x) == unsignedValue(y) ? 0 : 1);
     public static /*@ pure code_java_math spec_java_math @*/ int compareUnsigned(long x, long y);
 
-    // The bit-level methods below are specified with bit operations; a caller's proof then uses bit-vector arithmetic.
+    // lowestOneBit, numberOfLeadingZeros, numberOfTrailingZeros are stated arithmetically so callers need no bit-vector
+    // reasoning; the rotate and reverse methods are inherently bit-level.
 
     /*@ public normal_behavior
       @   ensures 0 <= \result <= 64;
@@ -408,44 +409,219 @@ public /*@ pure @*/ final
     public static /*@ pure code_java_math spec_java_math @*/ int bitCount(long i);
 
     /*@ public normal_behavior
-      @   requires i > 0;
-      @   ensures 0 < \result && \result <= i && i - \result < \result;
-      @   ensures (\result & (\result - 1)) == 0;
-      @ also public normal_behavior
-      @   requires i == 0;
-      @   ensures \result == 0;
-      @ also public normal_behavior
-      @   requires i < 0;
-      @   ensures \result == Long.MIN_VALUE;
+      @   ensures \result == (
+      @         i < 0 ? Long.MIN_VALUE :
+      @         i == 0 ? 0L :
+      @         i >= 0x4000000000000000L ? 0x4000000000000000L :
+      @         i >= 0x2000000000000000L ? 0x2000000000000000L :
+      @         i >= 0x1000000000000000L ? 0x1000000000000000L :
+      @         i >= 0x800000000000000L ? 0x800000000000000L :
+      @         i >= 0x400000000000000L ? 0x400000000000000L :
+      @         i >= 0x200000000000000L ? 0x200000000000000L :
+      @         i >= 0x100000000000000L ? 0x100000000000000L :
+      @         i >= 0x80000000000000L ? 0x80000000000000L :
+      @         i >= 0x40000000000000L ? 0x40000000000000L :
+      @         i >= 0x20000000000000L ? 0x20000000000000L :
+      @         i >= 0x10000000000000L ? 0x10000000000000L :
+      @         i >= 0x8000000000000L ? 0x8000000000000L :
+      @         i >= 0x4000000000000L ? 0x4000000000000L :
+      @         i >= 0x2000000000000L ? 0x2000000000000L :
+      @         i >= 0x1000000000000L ? 0x1000000000000L :
+      @         i >= 0x800000000000L ? 0x800000000000L :
+      @         i >= 0x400000000000L ? 0x400000000000L :
+      @         i >= 0x200000000000L ? 0x200000000000L :
+      @         i >= 0x100000000000L ? 0x100000000000L :
+      @         i >= 0x80000000000L ? 0x80000000000L :
+      @         i >= 0x40000000000L ? 0x40000000000L :
+      @         i >= 0x20000000000L ? 0x20000000000L :
+      @         i >= 0x10000000000L ? 0x10000000000L :
+      @         i >= 0x8000000000L ? 0x8000000000L :
+      @         i >= 0x4000000000L ? 0x4000000000L :
+      @         i >= 0x2000000000L ? 0x2000000000L :
+      @         i >= 0x1000000000L ? 0x1000000000L :
+      @         i >= 0x800000000L ? 0x800000000L :
+      @         i >= 0x400000000L ? 0x400000000L :
+      @         i >= 0x200000000L ? 0x200000000L :
+      @         i >= 0x100000000L ? 0x100000000L :
+      @         i >= 0x80000000L ? 0x80000000L :
+      @         i >= 0x40000000L ? 0x40000000L :
+      @         i >= 0x20000000L ? 0x20000000L :
+      @         i >= 0x10000000L ? 0x10000000L :
+      @         i >= 0x8000000L ? 0x8000000L :
+      @         i >= 0x4000000L ? 0x4000000L :
+      @         i >= 0x2000000L ? 0x2000000L :
+      @         i >= 0x1000000L ? 0x1000000L :
+      @         i >= 0x800000L ? 0x800000L :
+      @         i >= 0x400000L ? 0x400000L :
+      @         i >= 0x200000L ? 0x200000L :
+      @         i >= 0x100000L ? 0x100000L :
+      @         i >= 0x80000L ? 0x80000L :
+      @         i >= 0x40000L ? 0x40000L :
+      @         i >= 0x20000L ? 0x20000L :
+      @         i >= 0x10000L ? 0x10000L :
+      @         i >= 0x8000L ? 0x8000L :
+      @         i >= 0x4000L ? 0x4000L :
+      @         i >= 0x2000L ? 0x2000L :
+      @         i >= 0x1000L ? 0x1000L :
+      @         i >= 0x800L ? 0x800L :
+      @         i >= 0x400L ? 0x400L :
+      @         i >= 0x200L ? 0x200L :
+      @         i >= 0x100L ? 0x100L :
+      @         i >= 0x80L ? 0x80L :
+      @         i >= 0x40L ? 0x40L :
+      @         i >= 0x20L ? 0x20L :
+      @         i >= 0x10L ? 0x10L :
+      @         i >= 8L ? 8L :
+      @         i >= 4L ? 4L :
+      @         i >= 2L ? 2L :
+      @         1L);
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ long highestOneBit(long i);
+    public static /*@ pure code_java_math @*/ long highestOneBit(long i);
 
     /*@ public normal_behavior
-      @   ensures \result == (i & -i);
-      @   ensures i == 0 <==> \result == 0;
+      @   ensures \result == (
+      @         i == 0 ? 0 :
+      @         i % 2L != 0 ? 1L :
+      @         i % 4L != 0 ? 2L :
+      @         i % 8L != 0 ? 4L :
+      @         i % 0x10L != 0 ? 8L :
+      @         i % 0x20L != 0 ? 0x10L :
+      @         i % 0x40L != 0 ? 0x20L :
+      @         i % 0x80L != 0 ? 0x40L :
+      @         i % 0x100L != 0 ? 0x80L :
+      @         i % 0x200L != 0 ? 0x100L :
+      @         i % 0x400L != 0 ? 0x200L :
+      @         i % 0x800L != 0 ? 0x400L :
+      @         i % 0x1000L != 0 ? 0x800L :
+      @         i % 0x2000L != 0 ? 0x1000L :
+      @         i % 0x4000L != 0 ? 0x2000L :
+      @         i % 0x8000L != 0 ? 0x4000L :
+      @         i % 0x10000L != 0 ? 0x8000L :
+      @         i % 0x20000L != 0 ? 0x10000L :
+      @         i % 0x40000L != 0 ? 0x20000L :
+      @         i % 0x80000L != 0 ? 0x40000L :
+      @         i % 0x100000L != 0 ? 0x80000L :
+      @         i % 0x200000L != 0 ? 0x100000L :
+      @         i % 0x400000L != 0 ? 0x200000L :
+      @         i % 0x800000L != 0 ? 0x400000L :
+      @         i % 0x1000000L != 0 ? 0x800000L :
+      @         i % 0x2000000L != 0 ? 0x1000000L :
+      @         i % 0x4000000L != 0 ? 0x2000000L :
+      @         i % 0x8000000L != 0 ? 0x4000000L :
+      @         i % 0x10000000L != 0 ? 0x8000000L :
+      @         i % 0x20000000L != 0 ? 0x10000000L :
+      @         i % 0x40000000L != 0 ? 0x20000000L :
+      @         i % 0x80000000L != 0 ? 0x40000000L :
+      @         i % 0x100000000L != 0 ? 0x80000000L :
+      @         i % 0x200000000L != 0 ? 0x100000000L :
+      @         i % 0x400000000L != 0 ? 0x200000000L :
+      @         i % 0x800000000L != 0 ? 0x400000000L :
+      @         i % 0x1000000000L != 0 ? 0x800000000L :
+      @         i % 0x2000000000L != 0 ? 0x1000000000L :
+      @         i % 0x4000000000L != 0 ? 0x2000000000L :
+      @         i % 0x8000000000L != 0 ? 0x4000000000L :
+      @         i % 0x10000000000L != 0 ? 0x8000000000L :
+      @         i % 0x20000000000L != 0 ? 0x10000000000L :
+      @         i % 0x40000000000L != 0 ? 0x20000000000L :
+      @         i % 0x80000000000L != 0 ? 0x40000000000L :
+      @         i % 0x100000000000L != 0 ? 0x80000000000L :
+      @         i % 0x200000000000L != 0 ? 0x100000000000L :
+      @         i % 0x400000000000L != 0 ? 0x200000000000L :
+      @         i % 0x800000000000L != 0 ? 0x400000000000L :
+      @         i % 0x1000000000000L != 0 ? 0x800000000000L :
+      @         i % 0x2000000000000L != 0 ? 0x1000000000000L :
+      @         i % 0x4000000000000L != 0 ? 0x2000000000000L :
+      @         i % 0x8000000000000L != 0 ? 0x4000000000000L :
+      @         i % 0x10000000000000L != 0 ? 0x8000000000000L :
+      @         i % 0x20000000000000L != 0 ? 0x10000000000000L :
+      @         i % 0x40000000000000L != 0 ? 0x20000000000000L :
+      @         i % 0x80000000000000L != 0 ? 0x40000000000000L :
+      @         i % 0x100000000000000L != 0 ? 0x80000000000000L :
+      @         i % 0x200000000000000L != 0 ? 0x100000000000000L :
+      @         i % 0x400000000000000L != 0 ? 0x200000000000000L :
+      @         i % 0x800000000000000L != 0 ? 0x400000000000000L :
+      @         i % 0x1000000000000000L != 0 ? 0x800000000000000L :
+      @         i % 0x2000000000000000L != 0 ? 0x1000000000000000L :
+      @         i % 0x4000000000000000L != 0 ? 0x2000000000000000L :
+      @         i != Long.MIN_VALUE ? 0x4000000000000000L :
+      @         Long.MIN_VALUE);
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ long lowestOneBit(long i);
+    public static /*@ pure code_java_math @*/ long lowestOneBit(long i);
 
     /*@ public normal_behavior
-      @   requires i == 0;
-      @   ensures \result == 64;
-      @ also public normal_behavior
-      @   requires i < 0;
-      @   ensures \result == 0;
-      @ also public normal_behavior
-      @   requires i > 0;
-      @   ensures 1 <= \result <= 63;
-      @   ensures (i >>> (63 - \result)) == 1;
+      @   ensures \result == (
+      @         i < 0 ? 0 :
+      @         i == 0 ? 64 :
+      @         i >= 0x4000000000000000L ? 1 :
+      @         i >= 0x2000000000000000L ? 2 :
+      @         i >= 0x1000000000000000L ? 3 :
+      @         i >= 0x800000000000000L ? 4 :
+      @         i >= 0x400000000000000L ? 5 :
+      @         i >= 0x200000000000000L ? 6 :
+      @         i >= 0x100000000000000L ? 7 :
+      @         i >= 0x80000000000000L ? 8 :
+      @         i >= 0x40000000000000L ? 9 :
+      @         i >= 0x20000000000000L ? 10 :
+      @         i >= 0x10000000000000L ? 11 :
+      @         i >= 0x8000000000000L ? 12 :
+      @         i >= 0x4000000000000L ? 13 :
+      @         i >= 0x2000000000000L ? 14 :
+      @         i >= 0x1000000000000L ? 15 :
+      @         i >= 0x800000000000L ? 16 :
+      @         i >= 0x400000000000L ? 17 :
+      @         i >= 0x200000000000L ? 18 :
+      @         i >= 0x100000000000L ? 19 :
+      @         i >= 0x80000000000L ? 20 :
+      @         i >= 0x40000000000L ? 21 :
+      @         i >= 0x20000000000L ? 22 :
+      @         i >= 0x10000000000L ? 23 :
+      @         i >= 0x8000000000L ? 24 :
+      @         i >= 0x4000000000L ? 25 :
+      @         i >= 0x2000000000L ? 26 :
+      @         i >= 0x1000000000L ? 27 :
+      @         i >= 0x800000000L ? 28 :
+      @         i >= 0x400000000L ? 29 :
+      @         i >= 0x200000000L ? 30 :
+      @         i >= 0x100000000L ? 31 :
+      @         i >= 0x80000000L ? 32 :
+      @         i >= 0x40000000L ? 33 :
+      @         i >= 0x20000000L ? 34 :
+      @         i >= 0x10000000L ? 35 :
+      @         i >= 0x8000000L ? 36 :
+      @         i >= 0x4000000L ? 37 :
+      @         i >= 0x2000000L ? 38 :
+      @         i >= 0x1000000L ? 39 :
+      @         i >= 0x800000L ? 40 :
+      @         i >= 0x400000L ? 41 :
+      @         i >= 0x200000L ? 42 :
+      @         i >= 0x100000L ? 43 :
+      @         i >= 0x80000L ? 44 :
+      @         i >= 0x40000L ? 45 :
+      @         i >= 0x20000L ? 46 :
+      @         i >= 0x10000L ? 47 :
+      @         i >= 0x8000L ? 48 :
+      @         i >= 0x4000L ? 49 :
+      @         i >= 0x2000L ? 50 :
+      @         i >= 0x1000L ? 51 :
+      @         i >= 0x800L ? 52 :
+      @         i >= 0x400L ? 53 :
+      @         i >= 0x200L ? 54 :
+      @         i >= 0x100L ? 55 :
+      @         i >= 0x80L ? 56 :
+      @         i >= 0x40L ? 57 :
+      @         i >= 0x20L ? 58 :
+      @         i >= 0x10L ? 59 :
+      @         i >= 8L ? 60 :
+      @         i >= 4L ? 61 :
+      @         i >= 2L ? 62 :
+      @         63);
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ int numberOfLeadingZeros(long i);
+    public static /*@ pure code_java_math @*/ int numberOfLeadingZeros(long i);
 
+    // The halves of i, from Integer.numberOfTrailingZeros: when the low half is 0, i / 2^32 is exact
     /*@ public normal_behavior
-      @   requires i == 0;
-      @   ensures \result == 64;
-      @ also public normal_behavior
-      @   requires i != 0;
-      @   ensures 0 <= \result <= 63;
-      @   ensures lowestOneBit(i) == (1L << \result);
+      @   ensures \result == ((int)i != 0 ? Integer.numberOfTrailingZeros((int)i)
+      @                               : 32 + Integer.numberOfTrailingZeros((int)(i / 0x1_0000_0000L)));
       @*/
     public static /*@ pure code_java_math spec_java_math @*/ int numberOfTrailingZeros(long i);
 
