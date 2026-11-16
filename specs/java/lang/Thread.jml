@@ -51,41 +51,69 @@ public class Thread implements Runnable {
   //@ public behavior
   //@   ensures true;
   //@ pure
-  public static void sleep(long t) throws InterruptedException;
+  public static void sleep(long millis) throws InterruptedException;
   //@ public behavior
   //@   ensures true;
   //@ pure
-  public static void sleep(long t, int tt) throws InterruptedException;
+  public static void sleep(long millis, int nanos) throws InterruptedException;
+  //@ public behavior
+  //@   ensures true;
+  //@   signals_only InterruptedException;
+  //@ pure
+  public static void sleep(java.time.Duration duration) throws InterruptedException;
+
+  //@ public normal_behavior
+  //@   assignable \nothing;
+  public static void onSpinWait();
 
   
   //  private void init(ThreadGroup, Runnable, String, long);
 //  private void init(ThreadGroup, Runnable, String, long, java.security.AccessControlContext);
   protected Object clone() throws CloneNotSupportedException;
   public Thread();
-  public Thread(Runnable r);
+  public Thread(Runnable task);
 //  Thread(Runnable, java.security.AccessControlContext);
-  public Thread(ThreadGroup g, Runnable r);
+  public Thread(ThreadGroup group, Runnable task);
   
   //@ public normal_behavior
   //@   requires true;
   //@ pure
-  public Thread(String s);
+  public Thread(String name);
   //@ public normal_behavior
   //@   requires true;
   //@ pure
-  public Thread(ThreadGroup g, String s);
+  public Thread(ThreadGroup group, String name);
   //@ public normal_behavior
   //@   requires true;
   //@ pure
-  public Thread(Runnable r, String s);
+  public Thread(Runnable task, String name);
   //@ public normal_behavior
   //@   requires true;
   //@ pure
-  public Thread(ThreadGroup g, Runnable r, String s);
+  public Thread(ThreadGroup group, Runnable task, String name);
   //@ public normal_behavior
   //@   requires true;
   //@ pure
-  public Thread(ThreadGroup g, Runnable r, String s, long t);
+  public Thread(ThreadGroup group, Runnable task, String name, long stackSize);
+  //@ public normal_behavior
+  //@   requires true;
+  //@ pure
+  public Thread(/*@ nullable @*/ ThreadGroup group, /*@ nullable @*/ Runnable task, String name, long stackSize, boolean inheritInheritableThreadLocals);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  public static Thread.Builder.OfPlatform ofPlatform();
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  public static Thread.Builder.OfVirtual ofVirtual();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result) && \result.isVirtual();
+  public static Thread startVirtualThread(Runnable task);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  public final /*@ pure @*/ boolean isVirtual();
   
   //@ public normal_behavior
   //@   assignable this.*;  // FIXME - be more specific?
@@ -100,6 +128,9 @@ public class Thread implements Runnable {
   public void run();
 //  private void exit();
   
+  //@ public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
   @Deprecated(since="1.2")
   public final void stop();
 
@@ -123,18 +154,27 @@ public class Thread implements Runnable {
   //@   ensures \result == !dead;
   //@ pure
   public final boolean isAlive();
+  //@ public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
   public final void suspend();
+  //@ public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
   public final void resume();
-  public final void setPriority(int p);
+  public final void setPriority(int newPriority);
   public final int getPriority();
   public final synchronized void setName(String name);
   public final String getName();
   public final ThreadGroup getThreadGroup();
   public static int activeCount();
-  public static int enumerate(Thread[] tt);
+  public static int enumerate(Thread[] tarray);
+  //@ public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
   public int countStackFrames();
-  public final synchronized void join(long t) throws InterruptedException;
-  public final synchronized void join(long t, int tt) throws InterruptedException;
+  public final synchronized void join(long millis) throws InterruptedException;
+  public final synchronized void join(long millis, int nanos) throws InterruptedException;
   
   //@ public behavior
   //@   assignable dead;
@@ -142,6 +182,13 @@ public class Thread implements Runnable {
   //@   signals (InterruptedException e) \not_modified(dead);
   //@   signals_only InterruptedException;
   public final void join() throws InterruptedException;
+
+  //@ public behavior
+  //@   assignable dead;
+  //@   ensures \result ==> !isAlive();
+  //@   signals (InterruptedException e) \not_modified(dead);
+  //@   signals_only InterruptedException, IllegalThreadStateException;
+  public final boolean join(java.time.Duration duration) throws InterruptedException;
   
   public static void dumpStack();
   
@@ -163,20 +210,25 @@ public class Thread implements Runnable {
   //@ pure
   public String toString();
   public ClassLoader getContextClassLoader();
-  public void setContextClassLoader(ClassLoader loader);
-  public static native boolean holdsLock(Object lock);
+  public void setContextClassLoader(ClassLoader cl);
+  public static native boolean holdsLock(Object obj);
   public StackTraceElement[] getStackTrace();
   public static java.util.Map<Thread, StackTraceElement[]> getAllStackTraces();
 //  private static boolean isCCLOverridden(Class<?>);
 //  private static boolean auditSubclass(Class<?>);
 //  private static native StackTraceElement[][] dumpThreads(Thread[]);
 //  private static native Thread[] getThreads();
-  public long getId();
+  //@ public normal_behavior
+  //@   ensures \result == threadId();
+  public /*@ pure @*/ long getId();
+  //@ public normal_behavior
+  //@   ensures true;
+  public final /*@ pure @*/ long threadId();
   public Thread.State getState();
-  public static void setDefaultUncaughtExceptionHandler(Thread.UncaughtExceptionHandler handler);
+  public static void setDefaultUncaughtExceptionHandler(Thread.UncaughtExceptionHandler ueh);
   public static Thread.UncaughtExceptionHandler getDefaultUncaughtExceptionHandler();
   public Thread.UncaughtExceptionHandler getUncaughtExceptionHandler();
-  public void setUncaughtExceptionHandler(Thread.UncaughtExceptionHandler handler);
+  public void setUncaughtExceptionHandler(Thread.UncaughtExceptionHandler ueh);
 //  private void dispatchUncaughtException(Throwable);
 //  static void processQueue(ref.ReferenceQueue<Class<?>>, java.util.concurrent.ConcurrentMap<? extends ref.WeakReference<Class<?>>, ?>);
 //  private native void setPriority0(int);
