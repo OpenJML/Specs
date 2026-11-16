@@ -56,15 +56,20 @@ public final class System {
     step further and annotating in, out and err as non_null.  If ever you
     change allowNullStreams to be true, then you will need to change the
     annotations of in, out and err to be nullable.
+
+    OPENJML (2026-11): in, out and err are declared nullable, with the non-null property carried by the static
+    invariants below. They really are null during class initialization (the source initializes them to null and
+    initPhase1 sets them natively), and the invariants are not assumed in helper methods; the helper setters keep
+    them non-null through their allowNullStreams preconditions.
     */
 
-    public final static /*@ non_null*//*see note above*/ InputStream in;
+    public final static /*@ nullable @*//*see note above*/ InputStream in;
     //@ public static invariant !allowNullStreams ==> System.in != null;
     //@ public static invariant System.in == null || \invariant_for(System.in);
-    public final static /*@ non_null*//*see note above*/ PrintStream out;
+    public final static /*@ nullable @*//*see note above*/ PrintStream out;
     //@ public static invariant !allowNullStreams ==> System.out != null;
     //@ public static invariant System.out == null || \invariant_for(System.out);
-    public final static /*@ non_null*//*see note above*/ PrintStream err;
+    public final static /*@ nullable @*//*see note above*/ PrintStream err;
     //@ public static invariant !allowNullStreams ==> System.err != null;
     //@ public static invariant System.err == null || \invariant_for(System.err);
 
@@ -103,7 +108,7 @@ public final class System {
     
     //@ public normal_behavior
     //@   ensures true;
-    public static /*@ pure @*/ String lineSeparator();
+    public static /*@ spec_pure non_null @*/ String lineSeparator();
 
     
 
@@ -311,6 +316,11 @@ t *);
     //@  requires \invariant_for(x); // FIXME - should not be needed?
     //@ spec_pure helper
     public static native int identityHashCode(/*@nullable*/ Object x);
+
+    private static java.util.Properties props;
+    private static String lineSeparator;
+    // Set by initPhase1 before any user code runs (also works around #1147)
+    //@ private static invariant props != null && lineSeparator != null;
 
     //-RAC@ public model static non_null Properties systemProperties;
     //-RAC@    initially systemProperties.containsKey("java.home");
