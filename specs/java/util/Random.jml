@@ -25,8 +25,9 @@ public class Random implements java.io.Serializable, java.util.random.RandomGene
   //@ pure
   public Random();
 
+  // The state (content) is the 48-bit linear congruential seed; Random's documentation specifies the algorithm
   //@ public normal_behavior
-  //@   ensures true;
+  //-RAC@   ensures content == ((seed ^ 0x5DEECE66DL) & ((1L << 48) - 1));
   //@ pure
   public Random(long seed);
 
@@ -34,18 +35,26 @@ public class Random implements java.io.Serializable, java.util.random.RandomGene
 
   //@ public normal_behavior
   //@   assignable this.content;
+  //-RAC@   ensures content == ((seed ^ 0x5DEECE66DL) & ((1L << 48) - 1));
   public synchronized void setSeed(long seed);
 
   //@ protected normal_behavior
-  //@   requires bits > 0;
+  //@   requires 0 < bits <= 32;
   //@   assignable this.content;
+  //-RAC@   ensures content == ((\old(content) * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1));
+  //-RAC@   ensures \result == (int)(content >>> (48 - bits));
+  //@ code_java_math spec_java_math
   protected int next(int bits);
 
   // inherited specs
   @Override
   public void nextBytes(byte[] bytes);
   
-  // inherited specs
+  //@ also public normal_behavior
+  //@   assignable this.content;
+  //-RAC@   ensures content == ((\old(content) * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1));
+  //-RAC@   ensures \result == (int)(content >>> 16);
+  //@ spec_java_math
   @Override
   public int nextInt();
   
@@ -57,7 +66,11 @@ public class Random implements java.io.Serializable, java.util.random.RandomGene
   @Override
   public long nextLong();
   
-  // inherited specs
+  //@ also public normal_behavior
+  //@   assignable this.content;
+  //-RAC@   ensures content == ((\old(content) * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1));
+  //-RAC@   ensures \result == ((content >>> 47) != 0);
+  //@ spec_java_math
   @Override
   public boolean nextBoolean();
 

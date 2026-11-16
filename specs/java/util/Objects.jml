@@ -1,75 +1,187 @@
 package java.util;
 
+import java.util.function.Supplier;
+
 //@ non_null_by_default
 public final class Objects {
-  //@ pure
-  private Objects();
-  
-  //@ public normal_behavior
-  //@   ensures (a == null && b == null) ==> \result;
-  //@   ensures (a == null && b != null || a != null && b == null) ==> !\result;
-  //@   ensures (a != null && b != null) ==> \result == a.equals(b);
-  //@ pure
-  public static boolean equals(/*@ nullable */Object a, /*@ nullable */Object b);
-  // FIXME - more to specify
-  public static boolean deepEquals(/*@ nullable */Object obj1, /*@ nullable */Object obj2);
-  
-  //@ public normal_behavior
-  //@   //-RAC@ ensures \result == (o == null ? 0 : o.theHashCode);
-  //@ pure
-  public static int hashCode(/*@ nullable */Object o);
-  
-  //@ public normal_behavior
-  //@   ensures \result == Arrays.hashCode(values);
-  //@ pure
-  public static int hash(Object... values);
-  
-  //@ public normal_behavior
-  //@   //-RAC@ ensures \result.chars == (o == null ? "null".chars : o.modelString);
-  //@ pure
-  public static String toString(/*@ nullable */Object o);
-  
-  //@ public normal_behavior
-  //@   //-RAC@ ensures \result.chars == (o == null ? nullDefault.chars : o.modelString);
-  //@ pure
-  public static /*@ nullable */ String toString(/*@ nullable */Object o, /*@ nullable */String nullDefault);
+    //@ private exceptional_behavior
+    //@   signals_only AssertionError;
+    //@ pure
+    private Objects();
 
-  //@ public normal_behavior
-  //@   ensures (* FIXME - what result; check nullity *);
-  //@ pure
-  public static <T> int compare(T lhs, T rhs, Comparator<? super T> cmp);
+    //@ public normal_behavior
+    //@   ensures (a == null && b == null) ==> \result;
+    //@   ensures (a == null && b != null || a != null && b == null) ==> !\result;
+    //@   ensures (a != null && b != null) ==> \result == (a == b || a.equals(b));
+    //@ pure
+    public static boolean equals(/*@ nullable */Object a, /*@ nullable */Object b);
 
-  //@ public normal_behavior
-  //@   requires obj != null;
-  //@   ensures \result == obj;
-  //@ also public exceptional_behavior
-  //@   requires obj == null;
-  //@ spec_pure
-  public static <T> T requireNonNull(/*@ nullable */ T obj);
-  
-  //@ public normal_behavior
-  //@   requires obj != null;
-  //@   ensures \result == obj;
-  //@ also public exceptional_behavior
-  //@   requires obj == null;  // TODO - specify the use of msg
-  //@ spec_pure
-  public static <T> T requireNonNull(/*@ nullable */ T obj, String msg);
-  
-  //@ public normal_behavior
-  //@   ensures \result == (obj == null);
-  //@ spec_pure
-  public static boolean isNull(/*@ nullable */ Object obj);
+    //@ public normal_behavior
+    //@   ensures a == b ==> \result;
+    //@   ensures (a == null) != (b == null) ==> !\result;
+    //@ pure
+    public static boolean deepEquals(/*@ nullable */Object a, /*@ nullable */Object b);
 
-  //@ public normal_behavior
-  //@   ensures \result == (obj != null);
-  //@ spec_pure
-  public static boolean nonNull(/*@ nullable */ Object obj);
+    //@ public normal_behavior
+    //@   requires o == null;
+    //@   ensures \result == 0;
+    //@ also public normal_behavior
+    //@   requires o != null;
+    //-RAC@   ensures \result == o.theHashCode;
+    //@ pure
+    public static int hashCode(/*@ nullable */Object o);
 
-  //@ public normal_behavior
-  //@   requires obj != null;
-  //@   ensures \result == obj;
-  //@ also public exceptional_behavior
-  //@   requires obj == null;  // TODO: specify the use of msg
-  //@ spec_pure 
-public static <T> T requireNonNull(T obj, java.util.function.Supplier<String> messageSupplier);
+    //@ public normal_behavior
+    //@   ensures \result == Arrays.hashCode(values);
+    //@ pure
+    public static int hash(/*@ nullable */ Object /*@ nullable */ ... values);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result.chars == (o == null ? "null".chars : o.modelString);
+    //+RAC@   ensures o == null ==> \result.equals("null");
+    //@ pure
+    public static String toString(/*@ nullable */Object o);
+
+    //@ public normal_behavior
+    //@   requires o == null;
+    //@   ensures \result == nullDefault;
+    //@ also public normal_behavior
+    //@   requires o != null;
+    //-RAC@   ensures \result.chars == o.modelString;
+    //@ pure
+    public static /*@ nullable */ String toString(/*@ nullable */Object o, /*@ nullable */String nullDefault);
+
+    //@ public normal_behavior
+    //@   requires o != null;
+    //@   ensures \result.startsWith(o.getClass().getName() + "@");
+    //@ also public exceptional_behavior
+    //@   requires o == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public static String toIdentityString(/*@ nullable */ Object o);
+
+    //@ public normal_behavior
+    //@   requires a == b;
+    //@   ensures \result == 0;
+    //@ also public behavior
+    //@   requires a != b;
+    //@   requires c != null;
+    //@   assignable \everything;
+    //@ also public exceptional_behavior
+    //@   requires a != b && c == null;
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException;
+    public static <T> int compare(/*@ nullable */ T a, /*@ nullable */ T b, /*@ nullable */ Comparator<? super T> c);
+
+    //@ public normal_behavior
+    //@   requires obj != null;
+    //@   ensures \result == obj;
+    //@ also public exceptional_behavior
+    //@   requires obj == null;
+    //@   signals_only NullPointerException;
+    //@ spec_pure
+    public static <T> T requireNonNull(/*@ nullable */ T obj);
+
+    //@ public normal_behavior
+    //@   requires obj != null;
+    //@   ensures \result == obj;
+    //@ also public exceptional_behavior
+    //@   requires obj == null;
+    //@   signals_only NullPointerException;
+    //@ spec_pure
+    public static <T> T requireNonNull(/*@ nullable */ T obj, /*@ nullable */ String message);
+
+    //@ public normal_behavior
+    //@   ensures \result == (obj == null);
+    //@ spec_pure
+    public static boolean isNull(/*@ nullable */ Object obj);
+
+    //@ public normal_behavior
+    //@   ensures \result == (obj != null);
+    //@ spec_pure
+    public static boolean nonNull(/*@ nullable */ Object obj);
+
+    //@ public normal_behavior
+    //@   requires obj != null || defaultObj != null;
+    //@   ensures \result == (obj != null ? obj : defaultObj);
+    //@ also public exceptional_behavior
+    //@   requires obj == null && defaultObj == null;
+    //@   signals_only NullPointerException;
+    //@ spec_pure
+    public static <T> T requireNonNullElse(/*@ nullable */ T obj, /*@ nullable */ T defaultObj);
+
+    //@ public normal_behavior
+    //@   requires obj != null;
+    //@   ensures \result == obj;
+    //@ also public behavior
+    //@   requires obj == null && supplier != null;
+    //@   assignable \everything;
+    //@   ensures \result != null;
+    //@ also public exceptional_behavior
+    //@   requires obj == null && supplier == null;
+    //@   signals_only NullPointerException;
+    public static <T> T requireNonNullElseGet(/*@ nullable */ T obj, /*@ nullable */ Supplier<? extends T> supplier);
+
+    //@ public normal_behavior
+    //@   requires obj != null;
+    //@   ensures \result == obj;
+    //@ also public behavior
+    //@   requires obj == null;
+    //@   assignable \everything;
+    //@   ensures false;
+    public static <T> T requireNonNull(/*@ nullable */ T obj, /*@ nullable */ Supplier<String> messageSupplier);
+
+    //@ public normal_behavior
+    //@   requires 0 <= index < length;
+    //@   ensures \result == index;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= index < length);
+    //@   signals_only IndexOutOfBoundsException;
+    //@ pure
+    public static int checkIndex(int index, int length);
+
+    //@ public normal_behavior
+    //@   requires 0 <= fromIndex <= toIndex <= length;
+    //@   ensures \result == fromIndex;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= fromIndex <= toIndex <= length);
+    //@   signals_only IndexOutOfBoundsException;
+    //@ pure
+    public static int checkFromToIndex(int fromIndex, int toIndex, int length);
+
+    //@ public normal_behavior
+    //@   requires 0 <= fromIndex && 0 <= size && 0 <= length && fromIndex <= length - size;
+    //@   ensures \result == fromIndex;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= fromIndex && 0 <= size && 0 <= length && fromIndex <= length - size);
+    //@   signals_only IndexOutOfBoundsException;
+    //@ pure
+    public static int checkFromIndexSize(int fromIndex, int size, int length);
+
+    //@ public normal_behavior
+    //@   requires 0 <= index < length;
+    //@   ensures \result == index;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= index < length);
+    //@   signals_only IndexOutOfBoundsException;
+    //@ pure
+    public static long checkIndex(long index, long length);
+
+    //@ public normal_behavior
+    //@   requires 0 <= fromIndex <= toIndex <= length;
+    //@   ensures \result == fromIndex;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= fromIndex <= toIndex <= length);
+    //@   signals_only IndexOutOfBoundsException;
+    //@ pure
+    public static long checkFromToIndex(long fromIndex, long toIndex, long length);
+
+    //@ public normal_behavior
+    //@   requires 0 <= fromIndex && 0 <= size && 0 <= length && fromIndex <= length - size;
+    //@   ensures \result == fromIndex;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= fromIndex && 0 <= size && 0 <= length && fromIndex <= length - size);
+    //@   signals_only IndexOutOfBoundsException;
+    //@ pure
+    public static long checkFromIndexSize(long fromIndex, long size, long length);
 }

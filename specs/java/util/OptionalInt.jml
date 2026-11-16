@@ -1,0 +1,126 @@
+package java.util;
+
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
+
+//@ nullable_by_default
+public final /*@ immutable */ class OptionalInt {
+
+    //-RAC@ public model boolean _present;
+    //-RAC@ public model int _value;
+    //-RAC@ public invariant !_present ==> _value == 0;
+
+    private final boolean isPresent; //-RAC@ in _present;
+    private final int value; //-RAC@ in _value;
+    //-RAC@ private represents _present = isPresent;
+    //-RAC@ private represents _value = value;
+
+    //@ private normal_behavior
+    //@   ensures !isPresent && value == 0;
+    //@ pure
+    private OptionalInt();
+
+    //@ private normal_behavior
+    //@   ensures isPresent && this.value == value;
+    //@ pure
+    private OptionalInt(int value);
+
+    //@ public normal_behavior
+    //-RAC@   ensures !\result._present;
+    //+RAC@   ensures !\result.isPresent();
+    //@ pure
+    public static /*@ non_null */ OptionalInt empty();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result._present && \result._value == value;
+    //+RAC@   ensures \result.isPresent() && \result.getAsInt() == value;
+    //@ pure
+    public static /*@ non_null */ OptionalInt of(int value);
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //-RAC@   ensures \result == _value;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !_present;
+    //+RAC@   requires !isPresent();
+    //@   signals_only NoSuchElementException;
+    //@ pure
+    public int getAsInt();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _present;
+    public /*@ pure helper */ boolean isPresent();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == !_present;
+    //+RAC@   ensures \result == !isPresent();
+    public /*@ pure helper */ boolean isEmpty();
+
+    //@ public behavior
+    //-RAC@   requires _present ==> action != null;
+    //@   assignable \everything;
+    public void ifPresent(IntConsumer action);
+
+    //@ public behavior
+    //-RAC@   requires _present ==> action != null;
+    //-RAC@   requires !_present ==> emptyAction != null;
+    //@   assignable \everything;
+    public void ifPresentOrElse(IntConsumer action, Runnable emptyAction);
+
+    //@ public normal_behavior
+    //@   ensures \result != null;
+    //@ pure
+    public IntStream stream();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (_present ? _value : other);
+    //@ pure
+    public int orElse(int other);
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //-RAC@   ensures \result == _value;
+    //@ also public behavior
+    //-RAC@   requires !_present;
+    //@   requires supplier != null;
+    //@   assignable \everything;
+    public int orElseGet(IntSupplier supplier);
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //-RAC@   ensures \result == _value;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !_present;
+    //+RAC@   requires !isPresent();
+    //@   signals_only NoSuchElementException;
+    //@ pure
+    public int orElseThrow();
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //-RAC@   ensures \result == _value;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !_present;
+    //@   requires exceptionSupplier != null;
+    //@   assignable \everything;
+    public <X extends Throwable> int orElseThrow(Supplier<? extends X> exceptionSupplier) throws X;
+
+    //@ also public normal_behavior
+    //@   requires obj instanceof OptionalInt;
+    //-RAC@   ensures \result == (\let OptionalInt o = (OptionalInt)obj; _present == o._present && (_present ==> _value == o._value));
+    //@ also public normal_behavior
+    //@   requires !(obj instanceof OptionalInt);
+    //@   ensures !\result;
+    public /*@ pure */ boolean equals(Object obj);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == (_present ? _value : 0);
+    public /*@ pure */ int hashCode();
+
+    //@ also public normal_behavior
+    //@   ensures \result != null;
+    public /*@ pure non_null */ String toString();
+}

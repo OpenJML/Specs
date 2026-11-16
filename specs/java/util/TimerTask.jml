@@ -1,0 +1,37 @@
+package java.util;
+
+//@ nullable_by_default
+public abstract class TimerTask implements Runnable {
+
+    //-RAC@ public model int _state;
+    //-RAC@ public invariant VIRGIN <= _state <= CANCELLED;
+
+    /*@ non_null */ final Object lock;
+    int state; //-RAC@ in _state;
+    //-RAC@ represents _state = state;
+    long nextExecutionTime;
+    long period;
+
+    static final /*@ spec_public */ int VIRGIN;      // 0
+    static final /*@ spec_public */ int SCHEDULED;   // 1
+    static final /*@ spec_public */ int EXECUTED;    // 2
+    static final /*@ spec_public */ int CANCELLED;   // 3
+
+    //@ protected normal_behavior
+    //-RAC@   ensures _state == VIRGIN;
+    //@ pure
+    protected TimerTask();
+
+    public abstract void run();
+
+    //@ public normal_behavior
+    //-RAC@   assignable _state;
+    //-RAC@   ensures _state == CANCELLED;
+    //-RAC@   ensures \result == (\old(_state) == SCHEDULED);
+    public boolean cancel();
+
+    //@ public normal_behavior
+    //@   assignable \nothing;
+    //@ code_java_math
+    public long scheduledExecutionTime();
+}
