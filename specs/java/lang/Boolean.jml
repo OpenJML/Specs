@@ -29,14 +29,14 @@ package java.lang;
  */
 //+OPENJML@ immutable
 //@ non_null_by_default
-public final /*@ pure @*/ class Boolean implements java.io.Serializable, Comparable<Boolean> {
+public final /*@ pure @*/ class Boolean implements java.io.Serializable, Comparable<Boolean>, java.lang.constant.Constable {
 
 
     public static final Boolean TRUE;
 
     public static final Boolean FALSE;
 
-    public static final Class<Boolean>    TYPE = boolean.class;       // 1.5 DIFFERENCE
+    public static final Class<Boolean>    TYPE;
 
     //@ model public static final String TRUE_S = "true";
     //@ model public static final String FALSE_S = "false";
@@ -149,15 +149,31 @@ public final /*@ pure @*/ class Boolean implements java.io.Serializable, Compara
     public int compareTo(Boolean b); // null argument produces exception
     
     //@ public normal_behavior
-    //@   ensures (b == bb) ==> \result == 0;
-    //@   ensures (b && !bb) ==> \result > 0;
-    //@   ensures (!b && bb) ==> \result < 0;
+    //@   ensures (x == y) ==> \result == 0;
+    //@   ensures (x && !y) ==> \result > 0;
+    //@   ensures (!x && y) ==> \result < 0;
     //@ no_state
-    public static int compare(boolean b, boolean bb);
+    public static int compare(boolean x, boolean y);
     
     /*@ public normal_behavior
       @   ensures \result <==> (name != null && 
                                 decode(System.getProperty(name)));
       @*/
     public static /*@ spec_pure helper @*/ boolean getBoolean(/*@ nullable */ String name); 
+
+    //@ public normal_behavior
+    //@   ensures \result == (value ? 1231 : 1237);
+    public static /*@ pure @*/ int hashCode(boolean value);
+
+    //@ public normal_behavior
+    //@   ensures \result == (a && b);
+    public static /*@ pure @*/ boolean logicalAnd(boolean a, boolean b);
+
+    //@ public normal_behavior
+    //@   ensures \result == (a || b);
+    public static /*@ pure @*/ boolean logicalOr(boolean a, boolean b);
+
+    //@ public normal_behavior
+    //@   ensures \result == (a ^ b);
+    public static /*@ pure @*/ boolean logicalXor(boolean a, boolean b);
 }

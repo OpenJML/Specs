@@ -54,7 +54,7 @@ public  /*@ pure @*/ final
 
     public static final int   MAX_VALUE;// = 0x7FFFFFFF;
 
-    public static final Class<Integer> TYPE = int.class;  // 1.5 DIFFERENCE
+    public static final Class<Integer> TYPE;
     
     //@ model public static final long MAX_UNSIGNED_INT;
     //@ static represents MAX_UNSIGNED_INT = 0xffff_ffffL;
@@ -367,20 +367,12 @@ public  /*@ pure @*/ final
       @   signals_only NullPointerException;
       @*/
     public int compareTo(Integer anotherInteger);
+
+    //@ public normal_behavior
+    //@   ensures \result == (x < y ? -1 : x == y ? 0 : 1);
+    //@ pure
+    public static int compare(int x, int y);
             
-    /*@ 
-      @   public normal_behavior
-      @     requires o != null && (o instanceof Integer);
-      @     ensures \result == compareTo((Integer) o);
-      @ also
-      @   public exceptional_behavior
-      @     requires o != null && !(o instanceof Integer);
-      @     signals_only ClassCastException;
-      @ also public exceptional_behavior
-      @   requires o == null;
-      @   signals_only NullPointerException;
-      @*/
-    public int compareTo(Object o);
     
     /*@ public normal_behavior
       @     // We enumerate some cases that we need to avoid using bit arithmetic
@@ -450,4 +442,94 @@ public  /*@ pure @*/ final
       @   ensures \result == Integer.MIN_VALUE;
       @*/
     public static /*@ pure @*/ int highestOneBit(int i);
+
+    //@ public normal_behavior
+    //@   ensures \result == (toUnsignedLong(x) < toUnsignedLong(y) ? -1 : toUnsignedLong(x) == toUnsignedLong(y) ? 0 : 1);
+    //@ pure code_java_math
+    public static int compareUnsigned(int x, int y);
+
+    //@ public normal_behavior
+    //@   requires divisor != 0;
+    //@   ensures toUnsignedLong(\result) == toUnsignedLong(dividend) / toUnsignedLong(divisor);
+    //@ also public exceptional_behavior
+    //@   requires divisor == 0;
+    //@   signals_only ArithmeticException;
+    //@ pure code_java_math
+    public static int divideUnsigned(int dividend, int divisor);
+
+    //@ public normal_behavior
+    //@   requires divisor != 0;
+    //@   ensures toUnsignedLong(\result) == toUnsignedLong(dividend) % toUnsignedLong(divisor);
+    //@ also public exceptional_behavior
+    //@   requires divisor == 0;
+    //@   signals_only ArithmeticException;
+    //@ pure code_java_math
+    public static int remainderUnsigned(int dividend, int divisor);
+
+    // The bit-level methods below are specified with bit operations; a caller's proof then uses bit-vector arithmetic.
+
+    /*@ public normal_behavior
+      @   ensures \result == (i & -i);
+      @   ensures i == 0 <==> \result == 0;
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int lowestOneBit(int i);
+
+    /*@ public normal_behavior
+      @   requires i == 0;
+      @   ensures \result == 32;
+      @ also public normal_behavior
+      @   requires i < 0;
+      @   ensures \result == 0;
+      @ also public normal_behavior
+      @   requires i > 0;
+      @   ensures 1 <= \result <= 31;
+      @   ensures (i >>> (31 - \result)) == 1;
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int numberOfLeadingZeros(int i);
+
+    /*@ public normal_behavior
+      @   requires i == 0;
+      @   ensures \result == 32;
+      @ also public normal_behavior
+      @   requires i != 0;
+      @   ensures 0 <= \result <= 31;
+      @   ensures lowestOneBit(i) == (1 << \result);
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int numberOfTrailingZeros(int i);
+
+    //@ public normal_behavior
+    //@   ensures \result == ((i << distance) | (i >>> -distance));
+    public static /*@ pure code_java_math spec_java_math @*/ int rotateLeft(int i, int distance);
+
+    //@ public normal_behavior
+    //@   ensures \result == ((i >>> distance) | (i << -distance));
+    public static /*@ pure code_java_math spec_java_math @*/ int rotateRight(int i, int distance);
+
+    /*@ public normal_behavior
+      @   ensures ((\result >>> 0) & 1) == ((i >>> 31) & 1) && ((\result >>> 1) & 1) == ((i >>> 30) & 1);
+      @   ensures ((\result >>> 2) & 1) == ((i >>> 29) & 1) && ((\result >>> 3) & 1) == ((i >>> 28) & 1);
+      @   ensures ((\result >>> 4) & 1) == ((i >>> 27) & 1) && ((\result >>> 5) & 1) == ((i >>> 26) & 1);
+      @   ensures ((\result >>> 6) & 1) == ((i >>> 25) & 1) && ((\result >>> 7) & 1) == ((i >>> 24) & 1);
+      @   ensures ((\result >>> 8) & 1) == ((i >>> 23) & 1) && ((\result >>> 9) & 1) == ((i >>> 22) & 1);
+      @   ensures ((\result >>> 10) & 1) == ((i >>> 21) & 1) && ((\result >>> 11) & 1) == ((i >>> 20) & 1);
+      @   ensures ((\result >>> 12) & 1) == ((i >>> 19) & 1) && ((\result >>> 13) & 1) == ((i >>> 18) & 1);
+      @   ensures ((\result >>> 14) & 1) == ((i >>> 17) & 1) && ((\result >>> 15) & 1) == ((i >>> 16) & 1);
+      @   ensures ((\result >>> 16) & 1) == ((i >>> 15) & 1) && ((\result >>> 17) & 1) == ((i >>> 14) & 1);
+      @   ensures ((\result >>> 18) & 1) == ((i >>> 13) & 1) && ((\result >>> 19) & 1) == ((i >>> 12) & 1);
+      @   ensures ((\result >>> 20) & 1) == ((i >>> 11) & 1) && ((\result >>> 21) & 1) == ((i >>> 10) & 1);
+      @   ensures ((\result >>> 22) & 1) == ((i >>> 9) & 1) && ((\result >>> 23) & 1) == ((i >>> 8) & 1);
+      @   ensures ((\result >>> 24) & 1) == ((i >>> 7) & 1) && ((\result >>> 25) & 1) == ((i >>> 6) & 1);
+      @   ensures ((\result >>> 26) & 1) == ((i >>> 5) & 1) && ((\result >>> 27) & 1) == ((i >>> 4) & 1);
+      @   ensures ((\result >>> 28) & 1) == ((i >>> 3) & 1) && ((\result >>> 29) & 1) == ((i >>> 2) & 1);
+      @   ensures ((\result >>> 30) & 1) == ((i >>> 1) & 1) && ((\result >>> 31) & 1) == ((i >>> 0) & 1);
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int reverse(int i);
+
+    /*@ public normal_behavior
+      @   ensures (\result & 0xff) == (i >>> 24);
+      @   ensures ((\result >>> 8) & 0xff) == ((i >>> 16) & 0xff);
+      @   ensures ((\result >>> 16) & 0xff) == ((i >>> 8) & 0xff);
+      @   ensures (\result >>> 24) == (i & 0xff);
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int reverseBytes(int i);
 }

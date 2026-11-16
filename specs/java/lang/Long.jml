@@ -29,7 +29,7 @@ package java.lang;
 //+OPENJML@ immutable
 //@ non_null_by_default
 public /*@ pure @*/ final
-    class Long extends Number implements Comparable<Long> {
+    class Long extends Number implements Comparable<Long>, java.lang.constant.Constable, java.lang.constant.ConstantDesc {
 
     //@ public model final long theLong;
     //+RAC@ represents theLong = longValue();
@@ -351,20 +351,11 @@ public /*@ pure @*/ final
       @*/
     public int compareTo(Long anotherLong);
 
-    /*@ 
-      @   public normal_behavior
-      @     requires o != null && (o instanceof Long);
-      @     ensures \result == compareTo((Long) o);
-      @ also
-      @   public exceptional_behavior
-      @     requires o != null && !(o instanceof Long);
-      @     signals_only ClassCastException;
-      @ also
-      @   public exceptional_behavior
-      @     requires o == null;
-      @     signals_only NullPointerException;
-      @*/
-    public int compareTo(Object o);
+    //@ public normal_behavior
+    //@   ensures \result == (x < y ? -1 : x == y ? 0 : 1);
+    //@ pure
+    public static int compare(long x, long y);
+
 
     //@ public normal_behavior
     //@   ensures \result == (b0*(0x100_0000_0000_0000L) + Byte.toUnsignedLong(b1)*(0x1_0000_0000_0000L) + Byte.toUnsignedLong(b2)*(0x100_0000_0000L) + Byte.toUnsignedLong(b3)*(0x1_0000_0000L) + Byte.toUnsignedLong(b4)*(0x100_0000L) + Byte.toUnsignedLong(b5)*(0x1_0000L) + Byte.toUnsignedLong(b6)*(0x100L) + Byte.toUnsignedLong(b7));
@@ -377,4 +368,140 @@ public /*@ pure @*/ final
     //@ no_state helper
     //@ model public static int asSignedInt(long i);
     
+
+    //@ // The value of x read as an unsigned 64-bit number
+    //@ public normal_behavior
+    //@   ensures \result == (x < 0 ? (\bigint)x + 2 * ((\bigint)Long.MAX_VALUE + 1) : (\bigint)x);
+    //@ model public static helper no_state \bigint unsignedValue(long x);
+
+    //@ public normal_behavior
+    //@   ensures \result == (int)(value ^ (value >>> 32));
+    public static /*@ pure code_java_math spec_java_math @*/ int hashCode(long value);
+
+    //@ public normal_behavior
+    //@   ensures \result == \java_math(a+b);
+    public static /*@ pure code_java_math @*/ long sum(long a, long b);
+
+    //@ public normal_behavior
+    //@   ensures \result == (a>b?a:b);
+    public static /*@ pure @*/ long max(long a, long b);
+
+    //@ public normal_behavior
+    //@   ensures \result == (a<b?a:b);
+    public static /*@ pure @*/ long min(long a, long b);
+
+    //@ public normal_behavior
+    //@   ensures \result == (i>0? 1: i == 0? 0: -1);
+    public static /*@ pure code_java_math spec_java_math @*/ int signum(long i);
+
+    //@ public normal_behavior
+    //@   ensures \result == (unsignedValue(x) < unsignedValue(y) ? -1 : unsignedValue(x) == unsignedValue(y) ? 0 : 1);
+    public static /*@ pure code_java_math spec_java_math @*/ int compareUnsigned(long x, long y);
+
+    // The bit-level methods below are specified with bit operations; a caller's proof then uses bit-vector arithmetic.
+
+    /*@ public normal_behavior
+      @   ensures 0 <= \result <= 64;
+      @   ensures i == 0 <==> \result == 0;
+      @   ensures i == -1 <==> \result == 64;
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int bitCount(long i);
+
+    /*@ public normal_behavior
+      @   requires i > 0;
+      @   ensures 0 < \result && \result <= i && i - \result < \result;
+      @   ensures (\result & (\result - 1)) == 0;
+      @ also public normal_behavior
+      @   requires i == 0;
+      @   ensures \result == 0;
+      @ also public normal_behavior
+      @   requires i < 0;
+      @   ensures \result == Long.MIN_VALUE;
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ long highestOneBit(long i);
+
+    /*@ public normal_behavior
+      @   ensures \result == (i & -i);
+      @   ensures i == 0 <==> \result == 0;
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ long lowestOneBit(long i);
+
+    /*@ public normal_behavior
+      @   requires i == 0;
+      @   ensures \result == 64;
+      @ also public normal_behavior
+      @   requires i < 0;
+      @   ensures \result == 0;
+      @ also public normal_behavior
+      @   requires i > 0;
+      @   ensures 1 <= \result <= 63;
+      @   ensures (i >>> (63 - \result)) == 1;
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int numberOfLeadingZeros(long i);
+
+    /*@ public normal_behavior
+      @   requires i == 0;
+      @   ensures \result == 64;
+      @ also public normal_behavior
+      @   requires i != 0;
+      @   ensures 0 <= \result <= 63;
+      @   ensures lowestOneBit(i) == (1L << \result);
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int numberOfTrailingZeros(long i);
+
+    //@ public normal_behavior
+    //@   ensures \result == ((i << distance) | (i >>> -distance));
+    public static /*@ pure code_java_math spec_java_math @*/ long rotateLeft(long i, int distance);
+
+    //@ public normal_behavior
+    //@   ensures \result == ((i >>> distance) | (i << -distance));
+    public static /*@ pure code_java_math spec_java_math @*/ long rotateRight(long i, int distance);
+
+    /*@ public normal_behavior
+      @   ensures ((\result >>> 0) & 1) == ((i >>> 63) & 1) && ((\result >>> 1) & 1) == ((i >>> 62) & 1);
+      @   ensures ((\result >>> 2) & 1) == ((i >>> 61) & 1) && ((\result >>> 3) & 1) == ((i >>> 60) & 1);
+      @   ensures ((\result >>> 4) & 1) == ((i >>> 59) & 1) && ((\result >>> 5) & 1) == ((i >>> 58) & 1);
+      @   ensures ((\result >>> 6) & 1) == ((i >>> 57) & 1) && ((\result >>> 7) & 1) == ((i >>> 56) & 1);
+      @   ensures ((\result >>> 8) & 1) == ((i >>> 55) & 1) && ((\result >>> 9) & 1) == ((i >>> 54) & 1);
+      @   ensures ((\result >>> 10) & 1) == ((i >>> 53) & 1) && ((\result >>> 11) & 1) == ((i >>> 52) & 1);
+      @   ensures ((\result >>> 12) & 1) == ((i >>> 51) & 1) && ((\result >>> 13) & 1) == ((i >>> 50) & 1);
+      @   ensures ((\result >>> 14) & 1) == ((i >>> 49) & 1) && ((\result >>> 15) & 1) == ((i >>> 48) & 1);
+      @   ensures ((\result >>> 16) & 1) == ((i >>> 47) & 1) && ((\result >>> 17) & 1) == ((i >>> 46) & 1);
+      @   ensures ((\result >>> 18) & 1) == ((i >>> 45) & 1) && ((\result >>> 19) & 1) == ((i >>> 44) & 1);
+      @   ensures ((\result >>> 20) & 1) == ((i >>> 43) & 1) && ((\result >>> 21) & 1) == ((i >>> 42) & 1);
+      @   ensures ((\result >>> 22) & 1) == ((i >>> 41) & 1) && ((\result >>> 23) & 1) == ((i >>> 40) & 1);
+      @   ensures ((\result >>> 24) & 1) == ((i >>> 39) & 1) && ((\result >>> 25) & 1) == ((i >>> 38) & 1);
+      @   ensures ((\result >>> 26) & 1) == ((i >>> 37) & 1) && ((\result >>> 27) & 1) == ((i >>> 36) & 1);
+      @   ensures ((\result >>> 28) & 1) == ((i >>> 35) & 1) && ((\result >>> 29) & 1) == ((i >>> 34) & 1);
+      @   ensures ((\result >>> 30) & 1) == ((i >>> 33) & 1) && ((\result >>> 31) & 1) == ((i >>> 32) & 1);
+      @   ensures ((\result >>> 32) & 1) == ((i >>> 31) & 1) && ((\result >>> 33) & 1) == ((i >>> 30) & 1);
+      @   ensures ((\result >>> 34) & 1) == ((i >>> 29) & 1) && ((\result >>> 35) & 1) == ((i >>> 28) & 1);
+      @   ensures ((\result >>> 36) & 1) == ((i >>> 27) & 1) && ((\result >>> 37) & 1) == ((i >>> 26) & 1);
+      @   ensures ((\result >>> 38) & 1) == ((i >>> 25) & 1) && ((\result >>> 39) & 1) == ((i >>> 24) & 1);
+      @   ensures ((\result >>> 40) & 1) == ((i >>> 23) & 1) && ((\result >>> 41) & 1) == ((i >>> 22) & 1);
+      @   ensures ((\result >>> 42) & 1) == ((i >>> 21) & 1) && ((\result >>> 43) & 1) == ((i >>> 20) & 1);
+      @   ensures ((\result >>> 44) & 1) == ((i >>> 19) & 1) && ((\result >>> 45) & 1) == ((i >>> 18) & 1);
+      @   ensures ((\result >>> 46) & 1) == ((i >>> 17) & 1) && ((\result >>> 47) & 1) == ((i >>> 16) & 1);
+      @   ensures ((\result >>> 48) & 1) == ((i >>> 15) & 1) && ((\result >>> 49) & 1) == ((i >>> 14) & 1);
+      @   ensures ((\result >>> 50) & 1) == ((i >>> 13) & 1) && ((\result >>> 51) & 1) == ((i >>> 12) & 1);
+      @   ensures ((\result >>> 52) & 1) == ((i >>> 11) & 1) && ((\result >>> 53) & 1) == ((i >>> 10) & 1);
+      @   ensures ((\result >>> 54) & 1) == ((i >>> 9) & 1) && ((\result >>> 55) & 1) == ((i >>> 8) & 1);
+      @   ensures ((\result >>> 56) & 1) == ((i >>> 7) & 1) && ((\result >>> 57) & 1) == ((i >>> 6) & 1);
+      @   ensures ((\result >>> 58) & 1) == ((i >>> 5) & 1) && ((\result >>> 59) & 1) == ((i >>> 4) & 1);
+      @   ensures ((\result >>> 60) & 1) == ((i >>> 3) & 1) && ((\result >>> 61) & 1) == ((i >>> 2) & 1);
+      @   ensures ((\result >>> 62) & 1) == ((i >>> 1) & 1) && ((\result >>> 63) & 1) == ((i >>> 0) & 1);
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ long reverse(long i);
+
+    /*@ public normal_behavior
+      @   ensures ((\result >>> 0) & 0xff) == ((i >>> 56) & 0xff);
+      @   ensures ((\result >>> 8) & 0xff) == ((i >>> 48) & 0xff);
+      @   ensures ((\result >>> 16) & 0xff) == ((i >>> 40) & 0xff);
+      @   ensures ((\result >>> 24) & 0xff) == ((i >>> 32) & 0xff);
+      @   ensures ((\result >>> 32) & 0xff) == ((i >>> 24) & 0xff);
+      @   ensures ((\result >>> 40) & 0xff) == ((i >>> 16) & 0xff);
+      @   ensures ((\result >>> 48) & 0xff) == ((i >>> 8) & 0xff);
+      @   ensures ((\result >>> 56) & 0xff) == ((i >>> 0) & 0xff);
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ long reverseBytes(long i);
 }
