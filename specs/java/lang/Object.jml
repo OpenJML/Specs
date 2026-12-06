@@ -78,7 +78,7 @@ public class Object {
 
     //@ public normal_behavior
     //@     assignable privateState;
-    //-RAC@ ensures \result == theHashCode;  
+    //-RAC@ ensures \result == theHashCode; // An override needs: represents theHashCode = ...;
     //@ also public code normal_behavior
     //@     assignable privateState;
     //@     ensures \result == System.identityHashCode(this);
@@ -202,7 +202,7 @@ public class Object {
     protected /*@ non_null */ Object clone() throws CloneNotSupportedException;
 
     /*-RAC@   public normal_behavior
-    @     ensures \result.chars == modelString;
+    @     ensures toStringModeled ==> \result.chars == modelString; // Overrides: represent modelString, or toStringModeled = false
     @     ensures (* \result is a string representation of this object *);
     @ also public code normal_behavior
     @     assignable \nothing;
@@ -210,6 +210,11 @@ public class Object {
     @*/
     /*+RAC@ public code normal_behavior requires true; */
     public /*@ non_null @*/ String toString();
+
+    // Whether toString's result is modelString. A class whose toString output is too complex to model
+    // declares 'represents toStringModeled = false;' and may give toString a weaker specification of its own.
+    //-RAC@ model public instance boolean toStringModeled;
+    //-RAC@ public represents toStringModeled = true;
 
     //@ public normal_behavior
     //@   ensures true;
