@@ -83,36 +83,36 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
 
     //@ public normal_behavior
     //@   requires val != null && val.length != 0;
-    //@   requires 0 <= off && 0 <= len && off + len <= val.length;
+    //@   requires 0 <= off & 0 <= len & off + len <= val.length;
     //@ also public exceptional_behavior
     //@   requires val != null && val.length == 0;
     //@   signals_only NumberFormatException;
     //@ also public exceptional_behavior
     //@   requires val != null && val.length != 0;
-    //@   requires !(0 <= off && 0 <= len && off + len <= val.length);
+    //@   requires !(0 <= off & 0 <= len & off + len <= val.length);
     //@   signals_only IndexOutOfBoundsException;
     //@ pure
     public BigInteger(byte[] val, int off, int len);
 
     //@ public normal_behavior
     //@    requires magnitude != null;
-    //@    requires signum == 1 || signum == -1;
-    //@    requires !(\forall int i; 0 <= i && i < magnitude.length; magnitude[i] == 0);
+    //@    requires signum == 1 | signum == -1;
+    //@    requires !(\forall int i; 0 <= i < magnitude.length; magnitude[i] == 0);
     //-RAC@    ensures signum > 0 <==> value > 0;
     //-RAC@    ensures signum < 0 <==> value < 0;
     //-RAC@    ensures value == signum * convert(magnitude);
     //@ also public normal_behavior
     //@    requires magnitude != null;
-    //@    requires signum == 0 || signum == 1 || signum == -1;
-    //@    requires (\forall int i; 0 <= i && i < magnitude.length; magnitude[i] == 0);
+    //@    requires signum == 0 | signum == 1 | signum == -1;
+    //@    requires (\forall int i; 0 <= i < magnitude.length; magnitude[i] == 0);
     //-RAC@    ensures value == 0;
     //@ also public exceptional_behavior
     //@    requires magnitude != null;
-    //@    requires signum == 0 && !(\forall int i; 0 <= i && i < magnitude.length; magnitude[i] == 0);
+    //@    requires signum == 0 & !(\forall int i; 0 <= i < magnitude.length; magnitude[i] == 0);
     //@    signals_only NumberFormatException;
     //@ also public exceptional_behavior
-    //@    requires !(signum == 0 || signum == 1 || signum == -1) || magnitude == null;
-    //@    signals (NumberFormatException) !(signum == 0 || signum == 1 || signum == -1);
+    //@    requires !(signum == 0 | signum == 1 | signum == -1) | magnitude == null;
+    //@    signals (NumberFormatException) !(signum == 0 | signum == 1 | signum == -1);
     //@    signals (NullPointerException) magnitude == null;
     //@    signals_only NullPointerException, NumberFormatException;
     //@ pure
@@ -120,14 +120,14 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
 
     //@ public normal_behavior
     //@    requires magnitude != null;
-    //@    requires signum == 0 || signum == 1 || signum == -1;
-    //@    requires 0 <= off && 0 <= len && off + len <= magnitude.length;
-    //@    requires signum == 0 ==> (\forall int i; off <= i && i < off + len; magnitude[i] == 0);
-    //-RAC@    ensures (\forall int i; off <= i && i < off + len; magnitude[i] == 0) <==> value == 0;
+    //@    requires signum == 0 | signum == 1 | signum == -1;
+    //@    requires 0 <= off & 0 <= len & off + len <= magnitude.length;
+    //@    requires signum == 0 ==> (\forall int i; off <= i < off + len; magnitude[i] == 0);
+    //-RAC@    ensures (\forall int i; off <= i < off + len; magnitude[i] == 0) <==> value == 0;
     //-RAC@    ensures value > 0 ==> signum > 0;
     //-RAC@    ensures value < 0 ==> signum < 0;
     //@ also public exceptional_behavior
-    //@    requires !(signum == 0 || signum == 1 || signum == -1);
+    //@    requires !(signum == 0 | signum == 1 | signum == -1);
     //@    signals_only NumberFormatException;
     //@ pure
     public BigInteger(int signum, byte[] magnitude, int off, int len);
@@ -167,8 +167,8 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     public BigInteger(/*@ nullable */ String val);
 
     //@ public normal_behavior
-    //@   requires numBits >= 0 && rnd != null;
-    //-RAC@   ensures 0 <= value && value < pow2(numBits);
+    //@   requires numBits >= 0 & rnd != null;
+    //-RAC@   ensures 0 <= value < pow2(numBits);
     //@ also public exceptional_behavior
     //@   requires numBits < 0;
     //@   signals_only IllegalArgumentException;
@@ -176,7 +176,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     public BigInteger(int numBits, Random rnd);
 
     //@ public normal_behavior
-    //@   requires bitLength >= 2 && rnd != null;
+    //@   requires bitLength >= 2 & rnd != null;
     //-RAC@   ensures value > 0;
     //@   ensures this.bitLength() == bitLength;
     //@ also public exceptional_behavior
@@ -186,7 +186,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     public BigInteger(int bitLength, int certainty, Random rnd);
 
     //@ public normal_behavior
-    //@   requires bitLength >= 2 && rnd != null;
+    //@   requires bitLength >= 2 & rnd != null;
     //@   ensures \result != null;
     //-RAC@   ensures \result.value > 0;
     //@   ensures \result.bitLength() == bitLength;
@@ -221,7 +221,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     public static final BigInteger TEN;
 
     //@ public normal_behavior
-    //@   ensures ZERO != null && ONE != null && TWO != null && TEN != null;
+    //@   ensures ZERO != null & ONE != null & TWO != null & TEN != null;
     //-RAC@   ensures ZERO != null && ZERO.value == 0;
     //-RAC@   ensures ONE != null && ONE.value == 1;
     //-RAC@   ensures TWO != null && TWO.value == 2;
@@ -328,7 +328,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@   requires val != null;
     //@   ensures \result != null;
     //-RAC@   ensures \result.value >= 0;
-    //-RAC@   ensures \result.value == 0 <==> (this.value == 0 && val.value == 0);
+    //-RAC@   ensures \result.value == 0 <==> (this.value == 0 & val.value == 0);
     //-RAC@   ensures \result.value != 0 ==> (this.value % \result.value == 0 && val.value % \result.value == 0);
     //-RAC@   ensures this.value == 0 ==> \result.value == (val.value >= 0 ? val.value : -val.value);
     //-RAC@   ensures val.value == 0 ==> \result.value == (this.value >= 0 ? this.value : -this.value);
@@ -361,7 +361,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@ public normal_behavior
     //@   requires m != null && m.signum() > 0;
     //@   ensures \result != null;
-    //-RAC@   ensures 0 <= \result.value && \result.value < m.value;
+    //-RAC@   ensures 0 <= \result.value < m.value;
     //-RAC@   ensures (this.value - \result.value) % m.value == 0;
     //@ also public exceptional_behavior
     //@   requires m != null && m.signum() <= 0;
@@ -375,16 +375,16 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     // Exponentiation by a negative exponent, which needs an inverse, is not specified
     //@ public normal_behavior
     //@   requires m != null & exponent != null;
-    //@   requires m.signum() > 0 && exponent.signum() >= 0;
+    //@   requires m.signum() > 0 & exponent.signum() >= 0;
     //@   ensures \result != null;
-    //-RAC@   ensures 0 <= \result.value && \result.value < m.value;
+    //-RAC@   ensures 0 <= \result.value < m.value;
     //-RAC@   ensures exponent.value == 0 ==> \result.value == (m.value == 1 ? 0 : 1);
     //@ also public exceptional_behavior
     //@   requires m != null & exponent != null;
     //@   requires m.signum() <= 0;
     //@   signals_only ArithmeticException;
     //@ also public exceptional_behavior
-    //@   requires m == null || exponent == null;
+    //@   requires m == null | exponent == null;
     //@   signals_only NullPointerException;
     //@ pure
     public BigInteger modPow(BigInteger exponent, BigInteger m);
@@ -399,7 +399,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@ public behavior
     //@   requires m != null && m.signum() > 0;
     //@   ensures \result != null;
-    //-RAC@   ensures 0 <= \result.value && \result.value < m.value;
+    //-RAC@   ensures 0 <= \result.value < m.value;
     //-RAC@   ensures m.value == 1 ? \result.value == 0 : (this.value * \result.value - 1) % m.value == 0;
     //@   signals_only ArithmeticException;
     //@ also public exceptional_behavior
@@ -416,14 +416,14 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@ public normal_behavior
     //@   ensures \result != null;
     //-RAC@   ensures n >= 0 ==> \result.value == this.value * pow2(n);
-    //-RAC@   ensures n < 0 && n != Integer.MIN_VALUE ==> \result.value * pow2(-n) <= this.value && this.value < (\result.value + 1) * pow2(-n);
+    //-RAC@   ensures n < 0 & n != Integer.MIN_VALUE ==> \result.value * pow2(-n) <= this.value < (\result.value + 1) * pow2(-n);
     public BigInteger shiftLeft(int n);
 
     // A floor division: rounds toward negative infinity
     //@ public normal_behavior
     //@   ensures \result != null;
-    //-RAC@   ensures n >= 0 ==> \result.value * pow2(n) <= this.value && this.value < (\result.value + 1) * pow2(n);
-    //-RAC@   ensures n < 0 && n != Integer.MIN_VALUE ==> \result.value == this.value * pow2(-n);
+    //-RAC@   ensures n >= 0 ==> \result.value * pow2(n) <= this.value < (\result.value + 1) * pow2(n);
+    //-RAC@   ensures n < 0 & n != Integer.MIN_VALUE ==> \result.value == this.value * pow2(-n);
     //@ spec_pure
     public BigInteger shiftRight(int n);
 
@@ -435,7 +435,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@   requires val != null;
     //@   ensures \result != null;
     //@   ensures (\forall int i; 0 <= i; \result.testBit(i) == (this.testBit(i) && val.testBit(i)));
-    //-RAC@   ensures \result.value < 0 <==> (this.value < 0 && val.value < 0);
+    //-RAC@   ensures \result.value < 0 <==> (this.value < 0 & val.value < 0);
     //@ also public exceptional_behavior
     //@   requires val == null;
     //@   signals_only NullPointerException;
@@ -446,7 +446,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@   requires val != null;
     //@   ensures \result != null;
     //@   ensures (\forall int i; 0 <= i; \result.testBit(i) == (this.testBit(i) || val.testBit(i)));
-    //-RAC@   ensures \result.value < 0 <==> (this.value < 0 || val.value < 0);
+    //-RAC@   ensures \result.value < 0 <==> (this.value < 0 | val.value < 0);
     //@ also public exceptional_behavior
     //@   requires val == null;
     //@   signals_only NullPointerException;
@@ -474,7 +474,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@   requires val != null;
     //@   ensures \result != null;
     //@   ensures (\forall int i; 0 <= i; \result.testBit(i) == (this.testBit(i) && !val.testBit(i)));
-    //-RAC@   ensures \result.value < 0 <==> (this.value < 0 && val.value >= 0);
+    //-RAC@   ensures \result.value < 0 <==> (this.value < 0 & val.value >= 0);
     //@ also public exceptional_behavior
     //@   requires val == null;
     //@   signals_only NullPointerException;
@@ -531,9 +531,9 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     // The number of bits in the minimal two's-complement representation, excluding a sign bit
     //@ public normal_behavior
     //-RAC@   ensures value == 0 ==> \result == 0;
-    //-RAC@   ensures value != 0 && value != -1 ==> \result > 0;
-    //-RAC@   ensures value >= 0 ==> value < pow2(\result) && (\result == 0 || pow2(\result - 1) <= value);
-    //-RAC@   ensures value < 0 ==> -pow2(\result) <= value && (\result == 0 || value < -pow2(\result - 1));
+    //-RAC@   ensures value != 0 & value != -1 ==> \result > 0;
+    //-RAC@   ensures value >= 0 ==> value < pow2(\result) & (\result == 0 || pow2(\result - 1) <= value);
+    //-RAC@   ensures value < 0 ==> -pow2(\result) <= value & (\result == 0 || value < -pow2(\result - 1));
     //@   ensures \result >= 0;
     //@ spec_pure
     public int bitLength();
@@ -584,10 +584,10 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     public int compareTo(BigInteger val);
 
     //@ also public normal_behavior
-    //@   requires x != null && x instanceof BigInteger;
+    //@   requires x != null & x instanceof BigInteger;
     //-RAC@   ensures \result == (this.value == ((BigInteger)x).value);
     //@ also
-    //@   requires !(x != null && x instanceof BigInteger);
+    //@   requires !(x != null & x instanceof BigInteger);
     //@   ensures \result == false;
     public /*@ spec_pure helper @*/ boolean equals(/*@ nullable */ Object x);
 
@@ -705,22 +705,22 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
 
     //@ public normal_behavior
     //-RAC@   requires Short.MIN_VALUE <= this.value <= Short.MAX_VALUE;
-    //+RAC@   requires bitLength() <= 31 && Short.MIN_VALUE <= intValue() && intValue() <= Short.MAX_VALUE;
+    //+RAC@   requires bitLength() <= 31 & Short.MIN_VALUE <= intValue() <= Short.MAX_VALUE;
     //-RAC@   ensures \result == this.value;
     //@ also public exceptional_behavior
     //-RAC@   requires !(Short.MIN_VALUE <= this.value <= Short.MAX_VALUE);
-    //+RAC@   requires !(bitLength() <= 31 && Short.MIN_VALUE <= intValue() && intValue() <= Short.MAX_VALUE);
+    //+RAC@   requires !(bitLength() <= 31 & Short.MIN_VALUE <= intValue() <= Short.MAX_VALUE);
     //@   signals_only ArithmeticException;
     //@ spec_pure
     public short shortValueExact();
 
     //@ public normal_behavior
     //-RAC@   requires Byte.MIN_VALUE <= this.value <= Byte.MAX_VALUE;
-    //+RAC@   requires bitLength() <= 31 && Byte.MIN_VALUE <= intValue() && intValue() <= Byte.MAX_VALUE;
+    //+RAC@   requires bitLength() <= 31 & Byte.MIN_VALUE <= intValue() <= Byte.MAX_VALUE;
     //-RAC@   ensures \result == this.value;
     //@ also public exceptional_behavior
     //-RAC@   requires !(Byte.MIN_VALUE <= this.value <= Byte.MAX_VALUE);
-    //+RAC@   requires !(bitLength() <= 31 && Byte.MIN_VALUE <= intValue() && intValue() <= Byte.MAX_VALUE);
+    //+RAC@   requires !(bitLength() <= 31 & Byte.MIN_VALUE <= intValue() <= Byte.MAX_VALUE);
     //@   signals_only ArithmeticException;
     //@ spec_pure
     public byte byteValueExact();

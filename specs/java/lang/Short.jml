@@ -36,11 +36,11 @@ public /*@ pure @*/ final
     /*@
       @
       @    public normal_behavior
-      @      requires Character.MIN_RADIX <= r && r <= Character.MAX_RADIX;
+      @      requires Character.MIN_RADIX <= r <= Character.MAX_RADIX;
       @      ensures \result <==>
       @         ( s != null && s.length()>0 &&
       @       (s.charAt(0) == '-' || Character.digit(s.charAt(0), r) != -1) &&
-      @          (\forall int i; 1 <= i && i < s.length(); 
+      @          (\forall int i; 1 <= i < s.length(); 
       @               Character.digit(s.charAt(i), r) != -1));
       @   model public static spec_pure boolean parseable( String s, int r ){
         try { short ss = Short.parseShort(s,r); return true; }
@@ -49,22 +49,22 @@ public /*@ pure @*/ final
 
       @    public normal_behavior
       @     {|
-      @       requires (nm.charAt(0) == 'O' && nm.charAt(1) == 'x');  // posititve hex
+      @       requires (nm.charAt(0) == 'O' & nm.charAt(1) == 'x');  // posititve hex
       @       { return parseable(nm.substring(2), 16); }
       @      also
-      @       requires (nm.charAt(0) == '-' && nm.charAt(1) == 'O' && nm.charAt(2) == 'x');  // negative hex
+      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == 'O' & nm.charAt(2) == 'x');  // negative hex
       @       { return parseable(nm.substring(3), 16); }
       @      also
       @       requires (nm.charAt(0) == '#');              // positive hex
       @      { return parseable(nm.substring(1), 16); }
       @      also
-      @       requires (nm.charAt(0) == '-' && nm.charAt(1) == '#');  // negetive hex
+      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == '#');  // negetive hex
       @       { return parseable(nm.substring(2), 16); }
       @      also
       @       requires (nm.charAt(0) == 'O');              //positive octal
       @       { return parseable(nm.substring(1), 8); }
       @      also
-      @       requires (nm.charAt(0) == '-' && nm.charAt(1) == 'O');  // negetive octal
+      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == 'O');  // negetive octal
       @       { return parseable(nm.substring(2), 8); }
       @      also
       @       { return parseable(nm, 10); } // positive or negetive short, radix 10
@@ -92,7 +92,7 @@ public /*@ pure @*/ final
       @ public normal_behavior
       @   {|
       @    requires s < 0;
-      @    ensures \result != null && \result.length() >= 2 && parseable(\result,10) &&  \result.charAt(0) == '-' && \result.charAt(1) != '0'
+      @    ensures \result != null && \result.length() >= 2 && parseable(\result,10) &&  (\result.charAt(0) == '-' & \result.charAt(1) != '0')
       @        && s == parseShort(\result);
       @   also
       @    requires s > 0;
@@ -132,7 +132,7 @@ public /*@ pure @*/ final
       @   signals_only NumberFormatException;
       @ for_example
       @   public normal_example
-      @    requires s.equals("-34")  && radix == 10;
+      @    requires s.equals("-34")  & radix == 10;
       @    ensures \result == -34;
       @*/
     public static /*@ spec_pure @*/ short parseShort(String s, int radix)
