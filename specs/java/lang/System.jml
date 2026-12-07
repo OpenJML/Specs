@@ -324,6 +324,7 @@ t *);
 
     /*-RAC@ public normal_behavior
       @    ensures \result == systemProperties;
+      @    ensures \invariant_for(\result);
       @    //signals (SecurityException) (* if access is not permitted *);
       @*/
     //@ helper // TODO - reads?
@@ -349,19 +350,36 @@ t *);
     public static void setProperties(Properties props);
 
 
+    // The checks are made in this order: key null, key empty, permission.
     //@ public behavior
-    //@   { return getProperties().getProperty(key, null); }
-    //@ helper // TODO - reads?
-    public /*@ spec_pure @*/ static /*@nullable*/ String getProperty(/*@non_null*/ String key) throws RuntimeException;
-
-
-    //@ public behavior
-    //@   ensures key != null && \result == getProperties().getProperty(key,def);
-    //@   signals_only SecurityException, NullPointerException;
+    //@   requires key != null && !key.isEmpty();
+    //@   ensures \result == getProperties().getProperty(key);
+    //@   signals_only SecurityException;
     //@   signals (SecurityException) (* if access is not permitted *);
-    //@   signals (NullPointerException) key == null;
+    //@ also public exceptional_behavior
+    //@   requires key == null;
+    //@   signals_only NullPointerException;
+    //@ also public exceptional_behavior
+    //@   requires key != null && key.isEmpty();
+    //@   signals_only IllegalArgumentException;
     //@ helper // TODO - reads?
-    public /*@ spec_pure @*/ static /*@nullable*/ String getProperty(/*@non_null*/ String key, /*@nullable*/ String def) throws RuntimeException;    
+    public /*@ spec_pure @*/ static /*@nullable*/ String getProperty(/*@nullable*/ String key) throws RuntimeException;
+
+
+    // The checks are made in this order: key null, key empty, permission.
+    //@ public behavior
+    //@   requires key != null && !key.isEmpty();
+    //@   ensures \result == getProperties().getProperty(key,def);
+    //@   signals_only SecurityException;
+    //@   signals (SecurityException) (* if access is not permitted *);
+    //@ also public exceptional_behavior
+    //@   requires key == null;
+    //@   signals_only NullPointerException;
+    //@ also public exceptional_behavior
+    //@   requires key != null && key.isEmpty();
+    //@   signals_only IllegalArgumentException;
+    //@ helper // TODO - reads?
+    public /*@ spec_pure @*/ static /*@nullable*/ String getProperty(/*@nullable*/ String key, /*@nullable*/ String def) throws RuntimeException;
 
 
     // The checks are made in this order: key null, key empty, permission, value null.
