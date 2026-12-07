@@ -69,26 +69,26 @@ public final class System {
     //@ public static invariant System.err == null || \invariant_for(System.err);
 
     //-RAC@ public normal_behavior
-    //-RAC@   ensures (allowNullStreams || in != null) && (in == null || in.isOpen);
-    //-RAC@   ensures (allowNullStreams || out != null) && (out == null || out.isOpen);
-    //-RAC@   ensures (allowNullStreams || err != null) && (err == null || err.isOpen);
+    //-RAC@   ensures (allowNullStreams | in != null) && (in == null || in.isOpen);
+    //-RAC@   ensures (allowNullStreams | out != null) && (out == null || out.isOpen);
+    //-RAC@   ensures (allowNullStreams | err != null) && (err == null || err.isOpen);
     //-RAC@ static_initializer
     
-    //@ requires allowNullStreams || in != null;
+    //@ requires allowNullStreams | in != null;
     //@ reads \nothing;
     //@ assignable System.in;
     //@ ensures System.in == in;
     //@ helper
     public static void setIn(InputStream in);
 
-    //@ requires allowNullStreams || out != null;
+    //@ requires allowNullStreams | out != null;
     //@ reads \nothing;
     //@ assignable System.out;
     //@ ensures System.out == out;
     //@ helper
     public static void setOut(PrintStream out);
 
-    //@ requires allowNullStreams || err != null;
+    //@ requires allowNullStreams | err != null;
     //@ reads \nothing;
     //@ assignable System.err;
     //@ ensures System.err == err;
@@ -188,7 +188,7 @@ t *);
       @ also
       */
     /*@   public normal_behavior // FIXME - temp bigint problem
-    @    requires !(    srcPos < 0 || destPos < 0 || length_ < 0 );
+    @    requires !(    srcPos < 0 | destPos < 0 | length_ < 0 );
       {|
         requires (src instanceof Object[]) &&
                  (dest instanceof Object[]) &&
@@ -365,7 +365,7 @@ t *);
 
 
     //@ public behavior
-    //@    requires key != null && value != null;
+    //@    requires key != null & value != null;
     //-RAC@    assignable systemProperties;
     //@   signals_only SecurityException, NullPointerException;
     //-RAC@   signals (SecurityException) (* if access is not permitted *) && \not_modified(systemProperties);

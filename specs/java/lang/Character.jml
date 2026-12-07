@@ -297,7 +297,7 @@ public /*@ pure @*/ final
     //@ axiom isDigit('8');
     //@ axiom isDigit('9');
     //@ axiom (\forall char c;; ('0' <= c <= '9') ==> isDigit(c));
-    //@ axiom (\forall char c;; (!('0' <= c <= '9') && (int)c <= 255) ==> !isDigit(c));
+    //@ axiom (\forall char c;; (!('0' <= c <= '9') & (int)c <= 255) ==> !isDigit(c));
 
     /*@  public normal_behavior
       @   ensures \result <==> getType(ch) == DECIMAL_DIGIT_NUMBER;
@@ -311,10 +311,10 @@ public /*@ pure @*/ final
 
     /*@  public normal_behavior
       @   ensures \result <==>
-      @               getType(ch) == UPPERCASE_LETTER ||
-      @               getType(ch) == LOWERCASE_LETTER ||
-      @               getType(ch) == TITLECASE_LETTER ||
-      @               getType(ch) == MODIFIER_LETTER ||
+      @               getType(ch) == UPPERCASE_LETTER |
+      @               getType(ch) == LOWERCASE_LETTER |
+      @               getType(ch) == TITLECASE_LETTER |
+      @               getType(ch) == MODIFIER_LETTER |
       @               getType(ch) == OTHER_LETTER;
       @*/
     public static /*@ no_state helper @*/ boolean isLetter(char ch);
@@ -338,8 +338,8 @@ public /*@ pure @*/ final
 
     /*@  public normal_behavior
       @   ensures \result <==> isLetter(ch) || 
-      @                         getType(ch) == CURRENCY_SYMBOL || 
-      @                         getType(ch) == CONNECTOR_PUNCTUATION;
+      @                         (getType(ch) == CURRENCY_SYMBOL | 
+      @                         getType(ch) == CONNECTOR_PUNCTUATION);
       @  //(* ch is permissible as the first character in a Java identifier *);
       @*/
     public static /*@ no_state helper @*/ boolean isJavaIdentifierStart(char ch);
@@ -347,10 +347,10 @@ public /*@ pure @*/ final
     /*@  public normal_behavior
       @   ensures \result <==> isJavaIdentifierStart(ch) ||
       @                         isDigit(ch) ||
-      @                         getType(ch) == LETTER_NUMBER ||
-      @                         getType(ch) == COMBINING_SPACING_MARK ||
-      @                         getType(ch) == NON_SPACING_MARK ||
-      @                         isIdentifierIgnorable(ch);
+      @                         (getType(ch) == LETTER_NUMBER |
+      @                         getType(ch) == COMBINING_SPACING_MARK |
+      @                         getType(ch) == NON_SPACING_MARK |
+      @                         isIdentifierIgnorable(ch));
       @  //(* ch is permissible as a character in a Java identifier *);
       @*/
     public static /*@ no_state helper @*/ boolean isJavaIdentifierPart(char ch);
@@ -363,23 +363,23 @@ public /*@ pure @*/ final
 
     /*@  public normal_behavior
       @   ensures \result <==> isLetter(ch) ||
-      @                         getType(ch) == CONNECTOR_PUNCTUATION ||
-      @                         isDigit(ch) ||
-      @                         getType(ch) == LETTER_NUMBER ||
-      @                         getType(ch) == COMBINING_SPACING_MARK ||
-      @                         getType(ch) == NON_SPACING_MARK ||
-      @                         isIdentifierIgnorable(ch);
+      @                         (getType(ch) == CONNECTOR_PUNCTUATION |
+      @                         isDigit(ch)) ||
+      @                         (getType(ch) == LETTER_NUMBER |
+      @                         getType(ch) == COMBINING_SPACING_MARK |
+      @                         getType(ch) == NON_SPACING_MARK |
+      @                         isIdentifierIgnorable(ch));
       @ //(* ch is permissible as a character in a Unicode identifier *);
       @*/
     public static /*@ no_state helper @*/ boolean isUnicodeIdentifierPart(char ch);
 
     /*@  public normal_behavior
-      @   ensures \result <==> ('\u0000' <= ch && ch <= '\u0008') ||
-      @                         ('\u000e' <= ch && ch <= '\u001b') ||
-      @                         ('\u007F' <= ch && ch <= '\u009F') ||
-      @                         ('\u200C' <= ch && ch <= '\u200F') ||
-      @                         ('\u200A' <= ch && ch <= '\u200E') ||
-      @                         ('\u206A' <= ch && ch <= '\u206F') ||
+      @   ensures \result <==> ('\u0000' <= ch <= '\u0008') |
+      @                         ('\u000e' <= ch <= '\u001b') |
+      @                         ('\u007F' <= ch <= '\u009F') |
+      @                         ('\u200C' <= ch <= '\u200F') |
+      @                         ('\u200A' <= ch <= '\u200E') |
+      @                         ('\u206A' <= ch <= '\u206F') |
       @                         ch == '\uFEFF';
       @*/
     public static /*@ no_state helper @*/ boolean isIdentifierIgnorable(char ch);
@@ -437,7 +437,7 @@ public /*@ pure @*/ final
     //@ axiom digitVal('8') == 8;
     //@ axiom digitVal('9') == 9;
     //@ public normal_behavior
-    //@   ensures -1 <= \result && \result <= 9;
+    //@   ensures -1 <= \result <= 9;
     /*@ public static model helper no_state int digitVal(char ch)
       @ {
       @   if (!isDigit(ch)) {
@@ -447,7 +447,7 @@ public /*@ pure @*/ final
       @    // Determine the base (0 value) depending on the type of digit 
       @    // (e.g., ISO-LATIN-1, Arabic-Indic, Tibetan)
       @    int base;
-      @    if (val <= 0x06F9 || val >= 0x0E50) {
+      @    if (val <= 0x06F9 | val >= 0x0E50) {
       @      base = val & 0xFFF0;
       @    } else {
       @      base = ((val - 6) & 0xFFF0) | 0x0006;
@@ -460,33 +460,33 @@ public /*@ pure @*/ final
           
     /*@  public normal_behavior
       @ {|
-      @   requires (MIN_RADIX <= radix && radix <= MAX_RADIX) &&
-      @             isDigit(ch) && 
+      @   requires ((MIN_RADIX <= radix <= MAX_RADIX) &
+      @             isDigit(ch)) && 
       @             digitVal(ch) < radix;
       @   ensures \result == digitVal(ch);
       @ also
-      @   requires (MIN_RADIX <= radix && radix <= MAX_RADIX) &&
-      @             (ch >= 'A' && ch <= 'Z') &&
+      @   requires ((MIN_RADIX <= radix <= MAX_RADIX) &
+      @             ('A' <= ch <= 'Z')) &&
       @             (ch - 'A' + 10) < radix;
       @   ensures \result == (ch - 'A' + 10);
       @ also
-      @   requires (MIN_RADIX <= radix && radix <= MAX_RADIX) &&
-      @             (ch >= 'a' && ch <= 'z') &&
+      @   requires ((MIN_RADIX <= radix <= MAX_RADIX) &
+      @             ('a' <= ch <= 'z')) &&
       @             (ch - 'a' + 10) < radix;
       @   ensures \result == (ch - 'a' + 10);
       @ also
-      @   requires radix < MIN_RADIX || radix > MAX_RADIX ||
-      @             (isDigit(ch) && digitVal(ch) >= radix) ||
-      @             (ch >= 'A' && ch <='Z' && (ch - 'A' + 10) >= radix) ||
-      @             (ch >= 'a' && ch <='z' && (ch - 'a' + 10) >= radix) ||
-      @             (!isDigit(ch) && 
-      @              !(ch >= 'A' && ch <='Z') && 
-      @              !(ch >= 'a' && ch <='z'));
+      @   requires (radix < MIN_RADIX | radix > MAX_RADIX |
+      @             (isDigit(ch) && digitVal(ch) >= radix) |
+      @             ('A' <= ch <= 'Z' && (ch - 'A' + 10) >= radix) |
+      @             ('a' <= ch <= 'z' && (ch - 'a' + 10) >= radix)) ||
+      @             (!isDigit(ch) & 
+      @              !('A' <= ch <= 'Z') & 
+      @              !('a' <= ch <= 'z'));
       @   requires_redundantly (* none of the other requires clauses are met *);
       @   ensures \result == -1;
       @
       @ also
-      @   ensures -1 <= \result && \result < radix;
+      @   ensures -1 <= \result < radix;
       @ |}
       @*/
     public static /*@ no_state helper @*/ int digit(char ch, int radix);
@@ -512,76 +512,76 @@ public /*@ pure @*/ final
 
     /** @deprecated Replaced by isWhitespace(char). */
     /*@  public normal_behavior
-      @   ensures \result <==> ch == '\t' ||
-      @                         ch == '\n' ||
-      @                         ch == '\f' ||
-      @                         ch == '\r' ||
+      @   ensures \result <==> ch == '\t' |
+      @                         ch == '\n' |
+      @                         ch == '\f' |
+      @                         ch == '\r' |
       @                         ch == ' ';
       @*/
     @Deprecated public static /*@ no_state helper @*/ boolean isSpace(char ch);
 
     /*@  public normal_behavior
       @   ensures \result <==> 
-      @              getType(ch) == SPACE_SEPARATOR ||
-      @              getType(ch) == LINE_SEPARATOR ||
+      @              getType(ch) == SPACE_SEPARATOR |
+      @              getType(ch) == LINE_SEPARATOR |
       @              getType(ch) == PARAGRAPH_SEPARATOR;
       @*/
     public static /*@ no_state helper @*/ boolean isSpaceChar(char ch);
 
     /*@  public normal_behavior
-      @   ensures \result <==> (getType(ch) == SPACE_SEPARATOR &&
-      @                          ch != '\u00A0' && ch != '\uFEFF') ||
-      @                         getType(ch) == LINE_SEPARATOR ||
-      @                         getType(ch) == PARAGRAPH_SEPARATOR ||
-      @                         ch == '\r' ||  // CARRIAGE RETURN
-      @                         ch == '\n'     ||  // LINE FEED
+      @   ensures \result <==> (getType(ch) == SPACE_SEPARATOR &
+      @                          ch != '\u00A0' & ch != '\uFEFF') ||
+      @                         (getType(ch) == LINE_SEPARATOR |
+      @                         getType(ch) == PARAGRAPH_SEPARATOR |
+      @                         ch == '\r' |  // CARRIAGE RETURN
+      @                         ch == '\n'     |  // LINE FEED
                     // Note: Can't put the unicode for
                     // a linefeed directly in the quotes
                     // because it is converted into a
                     // real linefeed before lexing occurs.
                     // Real linefeeds are not allowed in
                     // quotes - you have to use \n
-      @                         ch == '\u0009' ||  // HORIZONTAL TABULATION
-      @                         ch == '\u000B' ||  // VERTICAL TABULATION
-      @                         ch == '\u000C' ||  // FORM FEED
-      @                         ch == '\u001C' ||  // FILE SEPARATOR
-      @                         ch == '\u001D' ||  // GROUP SEPARATOR
-      @                         ch == '\u001E' ||  // RECORD SEPARATOR
-      @                         ch == '\u001F';    // UNIT SEPARATOR 
+      @                         ch == '\u0009' |  // HORIZONTAL TABULATION
+      @                         ch == '\u000B' |  // VERTICAL TABULATION
+      @                         ch == '\u000C' |  // FORM FEED
+      @                         ch == '\u001C' |  // FILE SEPARATOR
+      @                         ch == '\u001D' |  // GROUP SEPARATOR
+      @                         ch == '\u001E' |  // RECORD SEPARATOR
+      @                         ch == '\u001F');    // UNIT SEPARATOR 
       @*/
     public static /*@ no_state helper @*/ boolean isWhitespace(char ch); 
 
     /*@  public normal_behavior
       @   ensures \result <==> getType(ch) == CONTROL;
       @   ensures_redundantly \result <==>
-      @                ('\u0000' <= ch && ch <= '\u001F')
-      @                 || ('\u007F' <= ch && ch <= '\u009F');
+      @                ('\u0000' <= ch <= '\u001F')
+      @                 | ('\u007F' <= ch <= '\u009F');
       @*/
     public static /*@ no_state helper @*/ boolean isISOControl(char ch);
 
     /*@  public normal_behavior
       @   ensures UNASSIGNED <= \result && \result <= OTHER_SYMBOL
       @            && (* \result == the Unicode character category of ch *);
-      @   ensures (ch == '\u0020' || ch == '\u00A0' || ch == '\u2000') ==> (\result == SPACE_SEPARATOR);
+      @   ensures (ch == '\u0020' | ch == '\u00A0' | ch == '\u2000') ==> (\result == SPACE_SEPARATOR);
       @*/
     public static /*@ helper no_state @*/ int getType(char ch);
 
     /*@  public normal_behavior
       @ {|
-      @   requires MIN_RADIX <= radix && radix <= MAX_RADIX &&
-      @             0 <= digit && digit < radix &&
+      @   requires MIN_RADIX <= radix <= MAX_RADIX &
+      @             0 <= digit < radix &
       @             digit < 10;
       @   ensures \result == (char) ('0' + digit);
       @   ensures digit(\result,radix) == digit;
       @ also
-      @   requires MIN_RADIX <= radix && radix <= MAX_RADIX &&
-      @             0 <= digit && digit < radix &&
+      @   requires MIN_RADIX <= radix <= MAX_RADIX &
+      @             0 <= digit < radix &
       @             digit >= 10;
       @   ensures \result == (char) ('a' + digit - 10);
       @   ensures digit(\result,radix) == digit;
       @ also
-      @   requires MIN_RADIX > radix || radix > MAX_RADIX ||
-      @             0 > digit || digit >= radix;
+      @   requires MIN_RADIX > radix | radix > MAX_RADIX |
+      @             0 > digit | digit >= radix;
       @   ensures \result == '\u0000';
       @ |}
       @*/
