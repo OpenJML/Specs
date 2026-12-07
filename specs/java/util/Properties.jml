@@ -7,25 +7,27 @@ package java.util;
 //@ non_null_by_default
 public class Properties extends Hashtable<Object,Object> {
 
-    /*@  public normal_behavior
+    /*-RAC@  public normal_behavior
       @    ensures true;
       @  // ensures \result <==> ( initialHashtable() && // FIXME - after we handle generics
       @  //                        isEmpty() && defaults == p);
-      @ public pure model boolean initialProperties(Properties p);
+      @ public pure model boolean initialProperties(nullable Properties p);
       @*/
 
     //@ spec_public
-    volatile protected Properties defaults;
+    volatile protected /*@ nullable */ Properties defaults;
 
     //@ public normal_behavior
-    //@    ensures initialProperties(null);
+    //-RAC@    ensures initialProperties(null);
+    //-RAC@    ensures this.defaults == null;
     //@ pure
     public Properties();
 
     //@ public normal_behavior
-    //@   ensures initialProperties(defaults);
+    //-RAC@   ensures initialProperties(defaults);
+    //-RAC@   ensures this.defaults == defaults;
     //@ pure
-    public Properties(Properties defaults);
+    public Properties(/*@ nullable */ Properties defaults);
 
     public synchronized void load(java.io.InputStream in)
        throws java.io.IOException;
@@ -42,19 +44,18 @@ public class Properties extends Hashtable<Object,Object> {
        throws java.io.IOException;
 
 
-    /*@ public normal_behavior
-      @   requires key != null;
-      @*/
-    /*  @ also public normal_behavior
-      @   requires key != null;
-      @   { return getProperty(key, null); }
-      @*/
+    // The value of key if it is a String, else the value in defaults, if any
+    //@ public normal_behavior
+    //@   requires key != null;
+    //@   ensures get(key) instanceof String ==> \result == get(key);
+    //-RAC@   ensures !(get(key) instanceof String) && defaults == null ==> \result == null;
+    //-RAC@   ensures !(get(key) instanceof String) && defaults != null ==> \result == defaults.getProperty(key);
     /*@ also public exceptional_behavior
       @   requires key == null;
       @   signals_only NullPointerException;
       @*/
-    //@ spec_pure
-    public String getProperty(String key) throws NullPointerException;
+    //@ spec_pure helper
+    public /*@ nullable */ String getProperty(/*@ nullable */ String key) throws NullPointerException;
 
     /*@ public normal_behavior
       @   requires key != null & value != null;
@@ -77,22 +78,28 @@ public class Properties extends Hashtable<Object,Object> {
       @   requires key == null | value == null;
       @   signals_only NullPointerException;
       @*/
-    public synchronized Object setProperty(String key, String value) throws NullPointerException;
+    public synchronized /*@ nullable */ Object setProperty(/*@ nullable */ String key, /*@ nullable */ String value) throws NullPointerException;
 
     //@ public normal_behavior
     //@   requires key != null;
-    //@   { return containsKey(key) ? (String)get(key) : defaultValue; }
+    //@   ensures \result == (getProperty(key) != null ? getProperty(key) : defaultValue);
     //@ also public exceptional_behavior
     //@   requires key == null;
     //@   signals_only NullPointerException;
     //@ spec_pure
-    public String getProperty(String key, String defaultValue) throws NullPointerException;
+    public /*@ nullable */ String getProperty(/*@ nullable */ String key, /*@ nullable */ String defaultValue) throws NullPointerException;
 
     @Override
-    public boolean containsKey(Object key);
+    public boolean containsKey(/*@ nullable */ Object key);
 
     @Override
-    public Object get(Object key);
+    public /*@ nullable */ Object get(/*@ nullable */ Object key);
+
+    @Override
+    public synchronized /*@ nullable */ Object put(/*@ nullable */ Object key, /*@ nullable */ Object value);
+
+    @Override
+    public synchronized /*@ nullable */ Object remove(/*@ nullable */ Object key);
 
     @Override
     public synchronized boolean equals(Object o);
