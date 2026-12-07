@@ -36,7 +36,7 @@ import java.util.Random;
 //@ nullable_by_default
 public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInteger> {
 
-    //-RAC@ public model \bigint value;
+    //-RAC@ public final model \bigint value;
 
     // See also Number.parseable()
 
@@ -83,13 +83,13 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
 
     //@ public normal_behavior
     //@   requires val != null && val.length != 0;
-    //@   requires 0 <= off & 0 <= len & off + len <= val.length;
+    //@   requires (0 <= off & 0 <= len) && off + len <= val.length;
     //@ also public exceptional_behavior
     //@   requires val != null && val.length == 0;
     //@   signals_only NumberFormatException;
     //@ also public exceptional_behavior
     //@   requires val != null && val.length != 0;
-    //@   requires !(0 <= off & 0 <= len & off + len <= val.length);
+    //@   requires !((0 <= off & 0 <= len) && off + len <= val.length);
     //@   signals_only IndexOutOfBoundsException;
     //@ pure
     public BigInteger(byte[] val, int off, int len);
@@ -121,7 +121,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@ public normal_behavior
     //@    requires magnitude != null;
     //@    requires signum == 0 | signum == 1 | signum == -1;
-    //@    requires 0 <= off & 0 <= len & off + len <= magnitude.length;
+    //@    requires (0 <= off & 0 <= len) && off + len <= magnitude.length;
     //@    requires signum == 0 ==> (\forall int i; off <= i < off + len; magnitude[i] == 0);
     //-RAC@    ensures (\forall int i; off <= i < off + len; magnitude[i] == 0) <==> value == 0;
     //-RAC@    ensures value > 0 ==> signum > 0;
@@ -220,8 +220,12 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     public static final BigInteger TWO;
     public static final BigInteger TEN;
 
+    //-RAC@ public static invariant ZERO != null & ONE != null & TWO != null & TEN != null;
+    //-RAC@ public static invariant ZERO.value == 0 & ONE.value == 1 & TWO.value == 2 & TEN.value == 10;
+
     //@ public normal_behavior
     //@   ensures ZERO != null & ONE != null & TWO != null & TEN != null;
+    //@   ensures ZERO.signum() == 0 & ONE.intValue() == 1 & TWO.intValue() == 2 & TEN.longValue() == 10L;
     //-RAC@   ensures ZERO != null && ZERO.value == 0;
     //-RAC@   ensures ONE != null && ONE.value == 1;
     //-RAC@   ensures TWO != null && TWO.value == 2;

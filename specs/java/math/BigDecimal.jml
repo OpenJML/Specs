@@ -11,9 +11,9 @@ package java.math;
 //         stringCache are cached lazily after construction
 //@ pure non_null_by_default
 public class BigDecimal extends Number implements Comparable<BigDecimal> {
-    //-RAC@ model public \bigint _unscaled;
-    //-RAC@ model public int _scale;
-    //-RAC@ model public \real value;
+    //-RAC@ public final model \bigint _unscaled;
+    //-RAC@ public final model int _scale;
+    //-RAC@ public final model \real value;
 
     //-RAC@ public invariant _scale >= 0 ? value * pow10(_scale) == _unscaled : value == _unscaled * pow10(-_scale);
 
@@ -36,15 +36,22 @@ public class BigDecimal extends Number implements Comparable<BigDecimal> {
     //@ public normal_behavior
     //@   requires n >= 0;
     //@   ensures \result == (n == 0 ? 1 : 10 * pow10(n-1));
+    //@   ensures \result >= 1;
     //@ model public static no_state helper \bigint pow10(int n);
 
     public static final BigDecimal ZERO;
     public static final BigDecimal ONE;
     public static final BigDecimal TWO;
     public static final BigDecimal TEN;
+    //-RAC@ public static invariant ZERO != null & ONE != null & TWO != null & TEN != null;
+    //-RAC@ public static invariant ZERO._unscaled == 0 & ZERO._scale == 0 & ZERO.value == 0;
+    //-RAC@ public static invariant ONE._unscaled == 1 & ONE._scale == 0 & ONE.value == 1;
+    //-RAC@ public static invariant TWO._unscaled == 2 & TWO._scale == 0 & TWO.value == 2;
+    //-RAC@ public static invariant TEN._unscaled == 10 & TEN._scale == 0 & TEN.value == 10;
 
     //@ public normal_behavior
     //@   ensures ZERO != null & ONE != null & TWO != null & TEN != null;
+    //@   ensures ZERO.signum() == 0 & ZERO.scale() == 0 & ONE.intValue() == 1 & TWO.intValue() == 2 & TEN.longValue() == 10L;
     //-RAC@   ensures ZERO != null && (ZERO._unscaled == 0 & ZERO._scale == 0 & ZERO.value == 0);
     //-RAC@   ensures ONE != null && (ONE._unscaled == 1 & ONE._scale == 0 & ONE.value == 1);
     //-RAC@   ensures TWO != null && (TWO._unscaled == 2 & TWO._scale == 0 & TWO.value == 2);
@@ -242,8 +249,8 @@ public class BigDecimal extends Number implements Comparable<BigDecimal> {
     // The number of decimal digits in the unscaled value (1 for zero)
     //@ public normal_behavior
     //@   ensures \result >= 1;
-    //-RAC@   ensures _unscaled < pow10(\result) & -_unscaled < pow10(\result);
-    //-RAC@   ensures \result == 1 || (pow10(\result - 1) <= _unscaled | pow10(\result - 1) <= -_unscaled);
+    //-RAC@   ensures _unscaled < pow10(\result) && -_unscaled < pow10(\result);
+    //-RAC@   ensures \result == 1 || pow10(\result - 1) <= _unscaled || pow10(\result - 1) <= -_unscaled;
     //@ spec_pure
     public int precision();
 
@@ -364,15 +371,15 @@ public class BigDecimal extends Number implements Comparable<BigDecimal> {
     public BigInteger toBigIntegerExact();
 
     //@ also public normal_behavior
-    //-RAC@   requires Long.MIN_VALUE <= this.toBigInteger().value <= Long.MAX_VALUE;
-    //-RAC@   ensures \result == this.toBigInteger().value;
-    //@ spec_pure
+    //-RAC@   requires Long.MIN_VALUE <= (_scale >= 0 ? _unscaled / pow10(_scale) : _unscaled * pow10(-_scale)) <= Long.MAX_VALUE;
+    //-RAC@   ensures \result == (_scale >= 0 ? _unscaled / pow10(_scale) : _unscaled * pow10(-_scale));
+    //@ spec_pure helper
     public long longValue();
 
     //@ also public normal_behavior
-    //-RAC@   requires Integer.MIN_VALUE <= this.toBigInteger().value <= Integer.MAX_VALUE;
-    //-RAC@   ensures \result == this.toBigInteger().value;
-    //@ spec_pure
+    //-RAC@   requires Integer.MIN_VALUE <= (_scale >= 0 ? _unscaled / pow10(_scale) : _unscaled * pow10(-_scale)) <= Integer.MAX_VALUE;
+    //-RAC@   ensures \result == (_scale >= 0 ? _unscaled / pow10(_scale) : _unscaled * pow10(-_scale));
+    //@ spec_pure helper
     public int intValue();
 
     //@ public behavior
