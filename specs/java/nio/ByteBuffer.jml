@@ -78,7 +78,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     public static ByteBuffer allocate(int n);
 
     //@ public normal_behavior
-    //@   requires 0 <= offset & 0 <= length <= b.length - offset;
+    //@   requires 0 <= offset && 0 <= length <= b.length - offset;
     //@   ensures \fresh(\result);
     //-RAC@   ensures \result.offset == 0;
     //-RAC@   ensures \result.mark == offset;
@@ -94,7 +94,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //+RAC@   ensures \result.isReadOnly() == false;
     //@ also
     //@ private exceptional_behavior
-    //@   requires offset < 0 | length < 0 | length > b.length - offset;
+    //@   requires (offset < 0 | length < 0) || length > b.length - offset;
     //@   signals_only IndexOutOfBoundsException;
     //@ pure
     public static ByteBuffer wrap(byte[] b, int offset, int length);
@@ -247,10 +247,10 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //+RAC@   requires this.position() <= this.limit() - length;
     //@ also
     //@ public exceptional_behavior
-    //-RAC@   requires length < 0 | offset < 0 | offset > buf.length - length | this.position > this.limit - length;
-    //+RAC@   requires (length < 0 | offset < 0 | offset > buf.length - length) || this.position() > this.limit() - length;
+    //-RAC@   requires (length < 0 | offset < 0) || (offset > buf.length - length | this.position > this.limit - length);
+    //+RAC@   requires (length < 0 | offset < 0) || offset > buf.length - length || this.position() > this.limit() - length;
     //@   assignable \nothing;
-    //@   signals (IndexOutOfBoundsException) length < 0 | offset < 0 | offset > buf.length - length;
+    //@   signals (IndexOutOfBoundsException) (length < 0 | offset < 0) || offset > buf.length - length;
     //-RAC@   signals (BufferUnderflowException)  position > limit - length;
     //+RAC@   signals (BufferUnderflowException)  position() > limit() - length;
     public ByteBuffer get(byte[] buf, int offset, int length);
