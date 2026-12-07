@@ -152,7 +152,7 @@ public class GregorianCalendar extends Calendar {
     //-RAC@ public pure model boolean milliFieldsAreSet();
     /*+RAC@ public pure model boolean milliFieldsAreSet() {
       @    return time <= System.currentTimeMillis()
-      @        && isTimeSet && areFieldsSet && areAllFieldsSet;
+      @        & isTimeSet & areFieldsSet & areAllFieldsSet;
       @ }
       @*/
     
@@ -161,7 +161,7 @@ public class GregorianCalendar extends Calendar {
      * @return true if isTimeSet and areFieldsSet are false; false otherwise.
      */
     /*@ public pure model boolean calendarFieldsAreSet() {
-      @     return !isTimeSet && !areFieldsSet;
+      @     return !isTimeSet & !areFieldsSet;
       @ }
       @*/
     
@@ -171,7 +171,7 @@ public class GregorianCalendar extends Calendar {
      *         false otherwise.
      */
     /*@ public pure model boolean isComplete() {
-      @    return areFieldsSet && areAllFieldsSet;
+      @    return areFieldsSet & areAllFieldsSet;
       @ }
       @*/
        
@@ -463,13 +463,13 @@ public class GregorianCalendar extends Calendar {
     //@ public normal_behavior
     //-RAC@   assignable zone, locale;
     //-RAC@ ensures this.zone == TimeZone.getDefault()
-    //-RAC@         && this.locale == Locale.getDefault();
+    //-RAC@         & this.locale == Locale.getDefault();
     public GregorianCalendar();
 
     //@ public normal_behavior
     //@  requires zone != null;
     //-RAC@  ensures this.zone == zone
-    //-RAC@          && this.locale == Locale.getDefault();
+    //-RAC@          & this.locale == Locale.getDefault();
     //@  pure
     public GregorianCalendar(TimeZone zone);
 
@@ -477,13 +477,13 @@ public class GregorianCalendar extends Calendar {
     //@  requires aLocale != null;
     //-RAC@  assignable zone, locale;
     //-RAC@  ensures this.zone == TimeZone.getDefault()
-    //-RAC@          && this.locale == aLocale;
+    //-RAC@          & this.locale == aLocale;
     public GregorianCalendar(Locale aLocale);
 
     //@ public normal_behavior
-    //@  requires zone != null && aLocale != null;
+    //@  requires zone != null & aLocale != null;
     //-RAC@  ensures this.zone == zone
-    //-RAC@          && this.locale == aLocale;
+    //-RAC@          & this.locale == aLocale;
     //@  ensures_redundantly milliFieldsAreSet();
     //@  pure
     public GregorianCalendar(TimeZone zone, Locale aLocale);
@@ -507,14 +507,14 @@ public class GregorianCalendar extends Calendar {
     //@  assignable_redundantly fields[YEAR], fields[MONTH], fields[DATE],
     //@                         fields[HOUR_OF_DAY], fields[MINUTE],
     //@                         isTimeSet, areFieldsSet, isSet[*];
-    //-RAC@  ensures this.zone == TimeZone.getDefault() &&
+    //-RAC@  ensures this.zone == TimeZone.getDefault() &
     //-RAC@          this.locale == Locale.getDefault();
     //-RAC@  ensures_redundantly fields[YEAR] == year
     //-RAC@                      && fields[MONTH] == month
     //-RAC@                      && fields[DATE] == dayOfMonth
     //-RAC@                      && fields[HOUR_OF_DAY] == hourOfDay
-    //-RAC@                      && fields[MINUTE] == minute
-    //-RAC@                      && isSet[YEAR] && isSet[MONTH]
+    //-RAC@                      && (fields[MINUTE] == minute
+    //-RAC@                      & isSet[YEAR]) && isSet[MONTH]
     //-RAC@                      && isSet[DATE] && isSet[HOUR_OF_DAY]
     //-RAC@                      && isSet[MINUTE] && calendarFieldsAreSet();
     public GregorianCalendar(int year, int month, int dayOfMonth, int hourOfDay,
@@ -526,15 +526,15 @@ public class GregorianCalendar extends Calendar {
     //@                         fields[HOUR_OF_DAY], fields[MINUTE],
     //@                         fields[SECOND], isTimeSet, areFieldsSet,
     //@                         isSet[*];
-    //-RAC@  ensures this.zone == TimeZone.getDefault() &&
+    //-RAC@  ensures this.zone == TimeZone.getDefault() &
     //-RAC@          this.locale == Locale.getDefault();
     //-RAC@  ensures_redundantly fields[YEAR] == year
     //-RAC@                      && fields[MONTH] == month
     //-RAC@                      && fields[DATE] == dayOfMonth
     //-RAC@                      && fields[HOUR_OF_DAY] == hourOfDay
     //-RAC@                      && fields[MINUTE] == minute
-    //-RAC@                      && fields[SECOND] == second
-    //-RAC@                      && isSet[YEAR] && isSet[MONTH]
+    //-RAC@                      && (fields[SECOND] == second
+    //-RAC@                      & isSet[YEAR]) && isSet[MONTH]
     //-RAC@                      && isSet[DATE] && isSet[HOUR_OF_DAY]
     //-RAC@                      && isSet[MINUTE] && isSet[SECOND]
     //-RAC@                      && calendarFieldsAreSet();
@@ -576,8 +576,8 @@ public class GregorianCalendar extends Calendar {
     //-RAC@ public normal_behavior
     //-RAC@      requires year >= gregorianCutoverYear;
     //-RAC@      assignable \nothing;
-    //-RAC@      ensures \result == ((year%4 == 0) && ((year%100 != 0)
-    //-RAC@                         || (year%400 == 0)));
+    //-RAC@      ensures \result == ((year%4 == 0) & ((year%100 != 0)
+    //-RAC@                         | (year%400 == 0)));
     //+RAC@ public behavior
     //@  also
     //-RAC@    public normal_behavior
@@ -621,29 +621,29 @@ public class GregorianCalendar extends Calendar {
     //@          requires year > 0;
     //@          assignable_redundantly fields[YEAR], isTimeSet, areFieldsSet,
     //@                                 isSet[YEAR];
-    //-RAC@          ensures_redundantly fields[YEAR] == \old(fields[YEAR]) + amount
-    //-RAC@                              && isSet[YEAR] && calendarFieldsAreSet();
+    //-RAC@          ensures_redundantly (fields[YEAR] == \old(fields[YEAR]) + amount
+    //-RAC@                              & isSet[YEAR]) && calendarFieldsAreSet();
     //@        also
     //@          {|
     //@                  requires year <= 0;
     //@                  assignable_redundantly fields[YEAR], fields[ERA],
     //@                                         isTimeSet, areFieldsSet,
     //@                                         isSet[*];
-    //-RAC@                  ensures_redundantly fields[YEAR]
+    //-RAC@                  ensures_redundantly (fields[YEAR]
     //-RAC@                                      == 1 - \old(fields[YEAR])
-    //-RAC@                                      && isSet[YEAR] && isSet[ERA]
+    //-RAC@                                      & isSet[YEAR]) && isSet[ERA]
     //-RAC@                                      && calendarFieldsAreSet();
     //@          also
     //-RAC@                  requires this.internalGetEra() == AD;
     //@                  assignable_redundantly fields[ERA], isTimeSet,
     //@                                         areFieldsSet, isSet[ERA];
-    //-RAC@                  ensures_redundantly fields[ERA] == BC && isSet[ERA]
+    //-RAC@                  ensures_redundantly (fields[ERA] == BC & isSet[ERA])
     //-RAC@                                      && calendarFieldsAreSet();
     //@          also
     //-RAC@                  requires this.internalGetEra() == BC;
     //@                  assignable_redundantly fields[ERA], isTimeSet,
     //@                                         areFieldsSet, isSet[ERA];
-    //-RAC@                  ensures_redundantly fields[ERA] == AD && isSet[ERA]
+    //-RAC@                  ensures_redundantly (fields[ERA] == AD & isSet[ERA])
     //-RAC@                                      && calendarFieldsAreSet();
     //@          |}
     //@       |}
@@ -664,9 +664,9 @@ public class GregorianCalendar extends Calendar {
     //@                  requires year > 0;
     //@                  assignable_redundantly fields[YEAR], isTimeSet,
     //@                                         areFieldsSet, isSet[YEAR];
-    //-RAC@                  ensures_redundantly fields[YEAR]
+    //-RAC@                  ensures_redundantly (fields[YEAR]
     //-RAC@                                      == \old(fields[YEAR]) + amount
-    //-RAC@                                      && isSet[YEAR]
+    //-RAC@                                      & isSet[YEAR])
     //-RAC@                                      && calendarFieldsAreSet();
     //@          also
     //@              {|
@@ -674,36 +674,36 @@ public class GregorianCalendar extends Calendar {
     //@                  assignable_redundantly fields[YEAR], fields[ERA],
     //@                                         isTimeSet, areFieldsSet,
     //@                                         isSet[*];
-    //-RAC@                  ensures_redundantly fields[YEAR]
+    //-RAC@                  ensures_redundantly (fields[YEAR]
     //-RAC@                                      == 1 - \old(fields[YEAR])
-    //-RAC@                                      && isSet[YEAR] && isSet[ERA]
+    //-RAC@                                      & isSet[YEAR]) && isSet[ERA]
     //-RAC@                                      && calendarFieldsAreSet();
     //@              also
     //-RAC@                  requires this.internalGetEra() == AD;
     //@                  assignable_redundantly fields[ERA], isTimeSet,
     //@                                         areFieldsSet, isSet[ERA];
-    //-RAC@                  ensures_redundantly fields[ERA] == BC && isSet[ERA]
+    //-RAC@                  ensures_redundantly (fields[ERA] == BC & isSet[ERA])
     //-RAC@                                      && calendarFieldsAreSet();
     //@              also
     //-RAC@                  requires this.internalGetEra() == BC;
     //@                  assignable_redundantly fields[ERA], isTimeSet,
     //@                                         areFieldsSet, isSet[ERA];
-    //-RAC@                  ensures_redundantly fields[ERA] == AD && isSet[ERA]
+    //-RAC@                  ensures_redundantly (fields[ERA] == AD & isSet[ERA])
     //-RAC@                                      && calendarFieldsAreSet();
     //@              |}
     //@          also
     //@              requires month >= 0;
     //@              assignable_redundantly fields[MONTH], isTimeSet,
     //@                                     areFieldsSet, isSet[MONTH];
-    //-RAC@              ensures_redundantly fields[MONTH] == (int) (month % 12)
-    //-RAC@                                  && isSet[MONTH]
+    //-RAC@              ensures_redundantly (fields[MONTH] == (int) (month % 12)
+    //-RAC@                                  & isSet[MONTH])
     //-RAC@                                  && calendarFieldsAreSet();
     //@          also
     //@                  requires month < 0;
     //@                  assignable_redundantly fields[MONTH], isTimeSet,
     //@                                         areFieldsSet, isSet[MONTH];
-    //-RAC@                  ensures_redundantly fields[MONTH] == JANUARY + month
-    //-RAC@                                      && isSet[MONTH]
+    //-RAC@                  ensures_redundantly (fields[MONTH] == JANUARY + month
+    //-RAC@                                      & isSet[MONTH])
     //-RAC@                                      && calendarFieldsAreSet();
     //@          |}
     //@      |}
@@ -712,15 +712,15 @@ public class GregorianCalendar extends Calendar {
     //@          requires field == ERA;
     //@          assignable_redundantly fields[ERA], isTimeSet, areFieldsSet,
     //@                                 isSet[ERA];
-    //-RAC@          ensures_redundantly fields[ERA] == era && isSet[ERA]
+    //-RAC@          ensures_redundantly (fields[ERA] == era & isSet[ERA])
     //-RAC@                              && calendarFieldsAreSet();
     //@      also
-    //@          requires field == WEEK_OF_YEAR || field == WEEK_OF_MONTH
-    //@                   || field == DAY_OF_WEEK_IN_MONTH || field == AM_PM
-    //@                   || field == DATE || field == DAY_OF_YEAR
-    //@                   || field== DAY_OF_WEEK || field == HOUR_OF_DAY
-    //@                   || field == HOUR || field == MINUTE
-    //@                   || field == SECOND || field == MILLISECOND;
+    //@          requires field == WEEK_OF_YEAR | field == WEEK_OF_MONTH
+    //@                   | field == DAY_OF_WEEK_IN_MONTH | field == AM_PM
+    //@                   | field == DATE | field == DAY_OF_YEAR
+    //@                   | field== DAY_OF_WEEK | field == HOUR_OF_DAY
+    //@                   | field == HOUR | field == MINUTE
+    //@                   | field == SECOND | field == MILLISECOND;
     //@          assignable \nothing;
     //@      also
     //@          {|
@@ -731,12 +731,12 @@ public class GregorianCalendar extends Calendar {
     //@              ensures_redundantly milliFieldsAreSet();
     //@          also
     //@              old boolean adjustDST = (field == WEEK_OF_YEAR
-    //@                                       || field == WEEK_OF_MONTH
-    //@                                       || field == DAY_OF_WEEK_IN_MONTH
-    //@                                       || field == AM_PM
-    //@                                       || field == DATE
-    //@                                       || field == DAY_OF_YEAR
-    //@                                       || field == DAY_OF_WEEK);
+    //@                                       | field == WEEK_OF_MONTH
+    //@                                       | field == DAY_OF_WEEK_IN_MONTH
+    //@                                       | field == AM_PM
+    //@                                       | field == DATE
+    //@                                       | field == DAY_OF_YEAR
+    //@                                       | field == DAY_OF_WEEK);
     //@              old int oldDSTOffset = get(DST_OFFSET);
     //@              requires adjustDST && computeDST(adjustDST, oldDSTOffset,
     //@                                               get(DST_OFFSET)) != 0;
@@ -751,7 +751,7 @@ public class GregorianCalendar extends Calendar {
     //@  |}
     //@  also
     //@    public exceptional_behavior
-    //@      requires amount != 0 && (field < 0 || field >= ZONE_OFFSET);
+    //@      requires amount != 0 & (field < 0 | field >= ZONE_OFFSET);
     //@     assignable \nothing;
     //@     signals_only IllegalArgumentException;
     public void add(int field, int amount)
@@ -779,14 +779,14 @@ public class GregorianCalendar extends Calendar {
     //-RAC@      assignable \nothing;
     //-RAC@  also
     //-RAC@    public normal_behavior
-    //-RAC@      requires field == ERA || field == YEAR || field == AM_PM
-    //-RAC@               || field == MINUTE || field == SECOND
-    //-RAC@               || field == MILLISECOND || field == DAY_OF_MONTH;
+    //-RAC@      requires field == ERA | field == YEAR | field == AM_PM
+    //-RAC@               | field == MINUTE | field == SECOND
+    //-RAC@               | field == MILLISECOND | field == DAY_OF_MONTH;
     //-RAC@      assignable \nothing;
     //-RAC@      ensures isComplete();
     //-RAC@  also
     //-RAC@    public normal_behavior  // FIXME
-    //-RAC@      requires field == HOUR || field == HOUR_OF_DAY;
+    //-RAC@      requires field == HOUR | field == HOUR_OF_DAY;
     //-RAC@      assignable time, isTimeSet, areFieldsSet, areAllFieldsSet;
     //-RAC@      {  ghost Date start = getTime();
     //-RAC@         ghost int oldHour = get(field);
@@ -804,14 +804,14 @@ public class GregorianCalendar extends Calendar {
     //-RAC@          requires field == MONTH;
     //-RAC@          assignable fields[MONTH], fields[DAY_OF_MONTH],
     //-RAC@                     isTimeSet, areFieldsSet, isSet[*];
-    //-RAC@          ensures fields[MONTH] == mon && isSet[MONTH]
+    //-RAC@          ensures (fields[MONTH] == mon & isSet[MONTH])
     //-RAC@                  && isSet[DAY_OF_MONTH] && calendarFieldsAreSet();
     //-RAC@      also
     //-RAC@          requires dom > monthLen;
     //-RAC@          assignable fields[DAY_OF_MONTH], isTimeSet,
     //-RAC@                     areFieldsSet, isSet[DAY_OF_MONTH];
-    //-RAC@          ensures fields[DAY_OF_MONTH] == monthLen
-    //-RAC@                  && isSet[DAY_OF_MONTH] && calendarFieldsAreSet();
+    //-RAC@          ensures (fields[DAY_OF_MONTH] == monthLen
+    //-RAC@                  & isSet[DAY_OF_MONTH]) && calendarFieldsAreSet();
     //-RAC@      |}
     //-RAC@  also
     //-RAC@    public normal_behavior
@@ -821,7 +821,7 @@ public class GregorianCalendar extends Calendar {
     //-RAC@      assignable fields[WEEK_OF_YEAR], fields[YEAR], isTimeSet,
     //-RAC@                 areFieldsSet, isSet[*];
     //-RAC@      ensures fields[WEEK_OF_YEAR] == woy
-    //-RAC@              && fields[YEAR] == isoYear && isSet[WEEK_OF_YEAR]
+    //-RAC@              && (fields[YEAR] == isoYear & isSet[WEEK_OF_YEAR])
     //-RAC@              && isSet[YEAR] && calendarFieldsAreSet();
     //-RAC@  also
     //-RAC@    public normal_behavior
@@ -829,8 +829,8 @@ public class GregorianCalendar extends Calendar {
     //-RAC@      requires field == WEEK_OF_MONTH;
     //-RAC@      assignable fields[DAY_OF_MONTH], isTimeSet, areFieldsSet,
     //-RAC@                 isSet[DAY_OF_MONTH];
-    //-RAC@      ensures fields[DAY_OF_MONTH] == day_of_month
-    //-RAC@              && isSet[DAY_OF_MONTH] && calendarFieldsAreSet();
+    //-RAC@      ensures (fields[DAY_OF_MONTH] == day_of_month
+    //-RAC@              & isSet[DAY_OF_MONTH]) && calendarFieldsAreSet();
     //-RAC@  also
     //-RAC@    public normal_behavior
     //-RAC@      old long oldTime = time;
@@ -902,21 +902,21 @@ public class GregorianCalendar extends Calendar {
     //-RAC@      |}
     //-RAC@  also
     //-RAC@    public exceptional_behavior
-    //-RAC@      requires amount != 0 && (field < 0 || field >= ZONE_OFFSET);
+    //-RAC@      requires amount != 0 & (field < 0 | field >= ZONE_OFFSET);
     //-RAC@      assignable \nothing;
     //-RAC@      signals_only IllegalArgumentException;
     //-RAC@  also
     //-RAC@    public normal_behavior
     //-RAC@      old int value = computeValue(field, amount);
     //-RAC@      assignable fields[field], isTimeSet, areFieldsSet, isSet[field];
-    //-RAC@      ensures fields[field] == value && isSet[field]
+    //-RAC@      ensures (fields[field] == value & isSet[field])
     //-RAC@              && calendarFieldsAreSet();
     public void roll(int field, int amount)
     throws IllegalArgumentException;
 
     //@ also
     //-RAC@  public normal_behavior
-    //-RAC@  requires 0 <= field && field <= MIN_VALUES.length;
+    //-RAC@  requires 0 <= field <= MIN_VALUES.length;
     //-RAC@  assignable \nothing;
     //-RAC@  ensures \result == MIN_VALUES[field];
     //+RAC@ public behavior
@@ -924,7 +924,7 @@ public class GregorianCalendar extends Calendar {
 
     //@ also
     //-RAC@  public normal_behavior
-    //-RAC@  requires 0 <= field && field <= MAX_VALUES.length;
+    //-RAC@  requires 0 <= field <= MAX_VALUES.length;
     //-RAC@  assignable \nothing;
     //-RAC@  ensures \result == MAX_VALUES[field];
     //+RAC@ public behavior
@@ -932,7 +932,7 @@ public class GregorianCalendar extends Calendar {
 
     //@ also
     //-RAC@  public normal_behavior
-    //-RAC@  requires 0 <= field && field <= MIN_VALUES.length;
+    //-RAC@  requires 0 <= field <= MIN_VALUES.length;
     //-RAC@  assignable \nothing;
     //-RAC@  ensures \result == getMinimum(field);
     //+RAC@ public behavior
@@ -940,7 +940,7 @@ public class GregorianCalendar extends Calendar {
 
     //@ also
     //-RAC@  public normal_behavior
-    //-RAC@  requires 0 <= field && field <= LEAST_MAX_VALUES.length;
+    //-RAC@  requires 0 <= field <= LEAST_MAX_VALUES.length;
     //-RAC@  assignable \nothing;
     //-RAC@  ensures \result == LEAST_MAX_VALUES[field];
     //+RAC@ public behavior
@@ -948,7 +948,7 @@ public class GregorianCalendar extends Calendar {
     
     //@ also
     //-RAC@  public normal_behavior
-    //-RAC@      requires 0 <= field && field <= MIN_VALUES.length;
+    //-RAC@      requires 0 <= field <= MIN_VALUES.length;
     //-RAC@      assignable \nothing;
     //-RAC@      ensures \result == MIN_VALUES[field];
     //+RAC@ public behavior
@@ -967,8 +967,8 @@ public class GregorianCalendar extends Calendar {
     //@  also
     //@    public normal_behavior
     //@      requires field == WEEK_OF_YEAR
-    //@               || field == WEEK_OF_MONTH
-    //@               || field == DAY_OF_WEEK_IN_MONTH;
+    //@               | field == WEEK_OF_MONTH
+    //@               | field == DAY_OF_WEEK_IN_MONTH;
     //@      assignable \nothing;
     //@      ensures \result == super.getActualMaximum(field);
     //@  also
@@ -979,11 +979,11 @@ public class GregorianCalendar extends Calendar {
     //@  also
     //@    public normal_behavior
     //@      requires field != DAY_OF_MONTH
-    //@               && field != DAY_OF_YEAR
-    //@               && field != WEEK_OF_YEAR
-    //@               && field != WEEK_OF_MONTH
-    //@               && field != DAY_OF_WEEK_IN_MONTH
-    //@               && field != YEAR;
+    //@               & field != DAY_OF_YEAR
+    //@               & field != WEEK_OF_YEAR
+    //@               & field != WEEK_OF_MONTH
+    //@               & field != DAY_OF_WEEK_IN_MONTH
+    //@               & field != YEAR;
     //@      assignable \nothing;
     //@      ensures \result == getMaximum(field);
     public /*@ pure @*/ int getActualMaximum(int field);
@@ -1046,7 +1046,7 @@ public class GregorianCalendar extends Calendar {
     //@      signals_only IllegalArgumentException;
     //@  also
     //@    protected exceptional_behavior
-    //@      requires !isLenient() && get(ERA) != BC && get(ERA) != AD;
+    //@      requires !isLenient() && (get(ERA) != BC & get(ERA) != AD);
     //@      assignable \nothing;
     //@      signals_only IllegalArgumentException;
     //@  also

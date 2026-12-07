@@ -14,7 +14,7 @@ public final class Year implements java.time.temporal.Temporal, java.time.tempor
     //@ spec_public
     private final int year; //-RAC@ in theHashCode;
 
-    //-RAC@ public invariant MIN_VALUE <= year && year <= MAX_VALUE;
+    //-RAC@ public invariant MIN_VALUE <= year <= MAX_VALUE;
 
     // Connects Object.hashCode's specification to this class's hashCode
     //-RAC@ public represents theHashCode = year;
@@ -22,17 +22,17 @@ public final class Year implements java.time.temporal.Temporal, java.time.tempor
     private Year(int year);
 
     //@ public normal_behavior
-    //@   requires MIN_VALUE <= isoYear && isoYear <= MAX_VALUE;
+    //@   requires MIN_VALUE <= isoYear <= MAX_VALUE;
     //@   ensures \result.getValue() == isoYear;
     //@ also public exceptional_behavior
-    //@   requires isoYear < MIN_VALUE || isoYear > MAX_VALUE;
+    //@   requires isoYear < MIN_VALUE | isoYear > MAX_VALUE;
     //@   signals_only DateTimeException;
     //@ spec_pure
     public static Year of(int isoYear);
 
     // The ISO proleptic leap-year rule
     //@ public normal_behavior
-    //@   ensures \result == (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
+    //@   ensures \result == (year % 4 == 0 & (year % 100 != 0 | year % 400 == 0));
     //@ pure
     public static boolean isLeap(long year);
 
@@ -53,19 +53,19 @@ public final class Year implements java.time.temporal.Temporal, java.time.tempor
     public int length();
 
     //@ public normal_behavior
-    //@   requires MIN_VALUE <= (\bigint)getValue() + yearsToAdd && (\bigint)getValue() + yearsToAdd <= MAX_VALUE;
+    //@   requires MIN_VALUE <= (\bigint)getValue() + yearsToAdd <= MAX_VALUE;
     //@   ensures \result.getValue() == getValue() + yearsToAdd;
     //@ also public exceptional_behavior
-    //@   requires !(MIN_VALUE <= (\bigint)getValue() + yearsToAdd && (\bigint)getValue() + yearsToAdd <= MAX_VALUE);
+    //@   requires !(MIN_VALUE <= (\bigint)getValue() + yearsToAdd <= MAX_VALUE);
     //@   signals_only DateTimeException;
     //@ pure
     public Year plusYears(long yearsToAdd);
 
     //@ public normal_behavior
-    //@   requires MIN_VALUE <= (\bigint)getValue() - yearsToSubtract && (\bigint)getValue() - yearsToSubtract <= MAX_VALUE;
+    //@   requires MIN_VALUE <= (\bigint)getValue() - yearsToSubtract <= MAX_VALUE;
     //@   ensures \result.getValue() == getValue() - yearsToSubtract;
     //@ also public exceptional_behavior
-    //@   requires !(MIN_VALUE <= (\bigint)getValue() - yearsToSubtract && (\bigint)getValue() - yearsToSubtract <= MAX_VALUE);
+    //@   requires !(MIN_VALUE <= (\bigint)getValue() - yearsToSubtract <= MAX_VALUE);
     //@   signals_only DateTimeException;
     //@ pure
     public Year minusYears(long yearsToSubtract);

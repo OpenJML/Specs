@@ -40,41 +40,41 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>
       @   model public static strictly_pure boolean parseable( String s ); 
 
       @    public normal_behavior
-      @      requires Character.MIN_RADIX <= r && r <= Character.MAX_RADIX;
+      @      requires Character.MIN_RADIX <= r <= Character.MAX_RADIX;
       @       assignable \nothing;
       @      ensures \result <==>
       @          s != null && !s.chars.isEmpty() &&
-      @          (\forall int i; index <= i && i < s.length(); 
+      @          (\forall int i; index <= i < s.length(); 
       @               Character.digit(s.charAt(i), r) != -1);
       @     also
       @    public normal_behavior
-      @       requires Character.MIN_RADIX <= r && r <= Character.MAX_RADIX;
+      @       requires Character.MIN_RADIX <= r <= Character.MAX_RADIX;
       @       assignable \nothing;
       @       ensures \result <==>
       @               s != null && !s.chars.isEmpty() && s.charAt(index) == '-' &&
-      @               (\forall int i; index < i && i < s.length();
+      @               (\forall int i; index < i < s.length();
       @                        Character.digit(s.charAt(i), r) != -1);
       @*/
     //@ model public static strictly_pure boolean parseable( String s, int index, int r );
 
     /*-RAC@    public normal_behavior
       @     {|
-      @       requires (nm.charAt(0) == 'O' && nm.charAt(1) == 'x'); // posititve hex
+      @       requires (nm.charAt(0) == 'O' & nm.charAt(1) == 'x'); // posititve hex
       @       { return parseable(nm, 2, 16); }
       @      also
-      @       requires (nm.charAt(0) == '-' && nm.charAt(1) == 'O' && nm.charAt(2) == 'x'); // negative hex
+      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == 'O' & nm.charAt(2) == 'x'); // negative hex
       @       { return parseable(nm, 3, 16); }
       @      also
       @       requires (nm.charAt(0) == '#');              // positive hex
       @       { return parseable(nm, 1, 16); }
       @      also
-      @       requires (nm.charAt(0) == '-' && nm.charAt(1) == '#');  // negative hex
+      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == '#');  // negative hex
       @       { return parseable(nm, 2, 16); }
       @      also
       @       requires (nm.charAt(0) == 'O');              //positive octal
       @       { return parseable(nm, 1, 8); }
       @      also
-      @       requires (nm.charAt(0) == '-' && nm.charAt(1) == 'O');  // negative octal
+      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == 'O');  // negative octal
       @       { return parseable(nm, 2, 8); }
       @      also
       @       { return parseable(nm, 0, 10); }  // positive or negative byte, radix 10
@@ -97,7 +97,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>
       @ public normal_behavior
       @   {|
       @    requires b < 0;
-      @    ensures \result != null && \result.length() >= 2 &&  \result.charAt(0) == '-' && \result.charAt(1) != '0'
+      @    ensures \result != null && \result.length() >= 2 &&  (\result.charAt(0) == '-' & \result.charAt(1) != '0')
       @        && parseable(\result,0,10) && b == parseByte(\result);
       @   also
       @    requires b > 0;
@@ -141,7 +141,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>
       @   signals_only NumberFormatException;
       @ for_example
       @   public normal_example
-      @    requires s.equals("-34")  && radix == 10;
+      @    requires s.equals("-34")  & radix == 10;
       @    ensures \result == -34;
       @*/
     public static /*@ strictly_pure @*/ byte parseByte(String s, int radix)

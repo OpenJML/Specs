@@ -67,8 +67,8 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
     /** True if s is exactly NaN or Infinity, optionally signed, with no surrounding whitespace. */
     /*@ public normal_behavior
       @   requires s != null;
-      @   ensures \result == (s.equals("NaN") || s.equals("+NaN") || s.equals("-NaN")
-      @                     || s.equals("Infinity") || s.equals("+Infinity") || s.equals("-Infinity"));
+      @   ensures \result == (s.equals("NaN") | s.equals("+NaN") | s.equals("-NaN")
+      @                     | s.equals("Infinity") | s.equals("+Infinity") | s.equals("-Infinity"));
       @ public static model spec_pure boolean isSpecial(String s);
       @*/
     
@@ -139,8 +139,8 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
     
     /*-RAC@ public normal_behavior
       @    requires s != null && parseable(s);
-      @    ensures (s.equals("NaN") || s.equals("+NaN") || s.equals("-NaN")) <==> isNaN(\result);
-      @    ensures (s.equals("Infinity") || s.equals("+Infinity")) ==> \result == POSITIVE_INFINITY;
+      @    ensures (s.equals("NaN") | s.equals("+NaN") | s.equals("-NaN")) <==> isNaN(\result);
+      @    ensures (s.equals("Infinity") | s.equals("+Infinity")) ==> \result == POSITIVE_INFINITY;
       @    ensures s.equals("-Infinity") ==> \result == NEGATIVE_INFINITY;
       @ also
       @ public exceptional_behavior
@@ -163,7 +163,7 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
 
     /*-RAC@ public normal_behavior
       @   ensures \result <==>
-      @           (v == POSITIVE_INFINITY || v == NEGATIVE_INFINITY);
+      @           (v == POSITIVE_INFINITY | v == NEGATIVE_INFINITY);
       @*/
     public static /*@ no_state helper @*/ boolean isInfinite(double v);
 
@@ -324,9 +324,9 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
       @     ensures \result == NEGATIVE_INFINITY;
       @   also
       @     requires ( 0x7ff0000000000001L <= bits
-      @                && bits <= 0x7fffffffffffffffL )
-      @              || ( 0xfff0000000000001L <= bits
-      @                && bits <= 0xffffffffffffffffL );
+      @                & bits <= 0x7fffffffffffffffL )
+      @              | ( 0xfff0000000000001L <= bits
+      @                & bits <= 0xffffffffffffffffL );
       @     ensures isNaN(\result);
       @   also
       @     ensures (* \result is floating-point value with
