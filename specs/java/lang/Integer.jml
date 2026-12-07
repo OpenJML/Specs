@@ -72,7 +72,7 @@ public  /*@ pure @*/ final
       @   ensures i == parseInt(\result, radix);
       @ also public normal_behavior
       @   requires !(Character.MIN_RADIX <= radix <= Character.MAX_RADIX) 
-      @            || radix == 10;
+      @            | radix == 10;
       @   ensures \result != null;
       @   ensures parseable(\result,10);
       @   ensures i == parseInt(\result, 10);
@@ -288,11 +288,11 @@ public  /*@ pure @*/ final
 
     /*-RAC@ 
       @   public normal_behavior
-      @     requires i != null && ii != null;
+      @     requires i != null & ii != null;
       @     ensures \result <==> (i.theInteger == ii.theInteger);
       @   also
       @   public normal_behavior
-      @     requires i == null || ii == null;
+      @     requires i == null | ii == null;
       @     ensures \result <==> (i == ii);
       @ spec_pure
       @ public model static boolean equalsInteger(Integer i, Integer ii);
@@ -377,14 +377,14 @@ public  /*@ pure @*/ final
     /*@ public normal_behavior
       @     // We enumerate some cases that we need to avoid using bit arithmetic
       @   ensures (\result == 0) <==> (i == 0);
-      @   ensures (\result == 1) <==> (i == 1 || i == 2 || i == 4 || i == 8 
-      @                             || i == 16 || i == 32 || i == 64 || i == 128 
-      @                             || i == 256 || i == 512 || i == 1024 || i == 0x800 
-      @                             || i == 0x1000 || i == 0x2000 || i == 0x4000 || i == 0x8000 
-      @                             || i == 0x1_0000 || i == 0x2_0000 || i == 0x4_0000 || i == 0x8_0000 
-      @                             || i == 0x10_0000 || i == 0x20_0000 || i == 0x40_0000 || i == 0x80_0000 
-      @                             || i == 0x100_0000 || i == 0x200_0000 || i == 0x400_0000 || i == 0x800_0000 
-      @                             || i == 0x1000_0000 || i == 0x2000_0000 || i == 0x4000_0000 || i == 0x8000_0000 
+      @   ensures (\result == 1) <==> (i == 1 | i == 2 | i == 4 | i == 8 
+      @                             | i == 16 | i == 32 | i == 64 | i == 128 
+      @                             | i == 256 | i == 512 | i == 1024 | i == 0x800 
+      @                             | i == 0x1000 | i == 0x2000 | i == 0x4000 | i == 0x8000 
+      @                             | i == 0x1_0000 | i == 0x2_0000 | i == 0x4_0000 | i == 0x8_0000 
+      @                             | i == 0x10_0000 | i == 0x20_0000 | i == 0x40_0000 | i == 0x80_0000 
+      @                             | i == 0x100_0000 | i == 0x200_0000 | i == 0x400_0000 | i == 0x800_0000 
+      @                             | i == 0x1000_0000 | i == 0x2000_0000 | i == 0x4000_0000 | i == 0x8000_0000 
       @                             );
       @ //   ensures \result == (
       @ //         (i&1) + ((i>>1)&1) + ((i>>2)&1) + ((i>>3)&1) +
@@ -406,7 +406,7 @@ public  /*@ pure @*/ final
     //@ model public static helper no_state int asInt(byte b0, byte b1, byte b2, byte b3);
 
     //@ public normal_behavior // Avoids bit arithmetic
-    //@   ensures \result == \bigint_math(x < 0 ? ((long)x - Integer.MIN_VALUE - Integer.MIN_VALUE) : x) && (0 <= \result <= MAX_UNSIGNED_INT);
+    //@   ensures \result == \bigint_math(x < 0 ? ((long)x - Integer.MIN_VALUE - Integer.MIN_VALUE) : x) & (0 <= \result <= MAX_UNSIGNED_INT);
     //@ spec_pure helper
     public static long toUnsignedLong(int x);
     
@@ -433,7 +433,7 @@ public  /*@ pure @*/ final
 
     /*@ public normal_behavior
       @   requires i > 0;
-      @   ensures 0 < \result && \result <= i && i < 2 * (long)\result;
+      @   ensures 0 < \result <= i < 2 * (long)\result;
       @ also public normal_behavior
       @   requires i == 0;
       @   ensures \result == 0;
@@ -592,22 +592,22 @@ public  /*@ pure @*/ final
     public static /*@ pure code_java_math spec_java_math @*/ int rotateRight(int i, int distance);
 
     /*@ public normal_behavior
-      @   ensures ((\result >>> 0) & 1) == ((i >>> 31) & 1) && ((\result >>> 1) & 1) == ((i >>> 30) & 1);
-      @   ensures ((\result >>> 2) & 1) == ((i >>> 29) & 1) && ((\result >>> 3) & 1) == ((i >>> 28) & 1);
-      @   ensures ((\result >>> 4) & 1) == ((i >>> 27) & 1) && ((\result >>> 5) & 1) == ((i >>> 26) & 1);
-      @   ensures ((\result >>> 6) & 1) == ((i >>> 25) & 1) && ((\result >>> 7) & 1) == ((i >>> 24) & 1);
-      @   ensures ((\result >>> 8) & 1) == ((i >>> 23) & 1) && ((\result >>> 9) & 1) == ((i >>> 22) & 1);
-      @   ensures ((\result >>> 10) & 1) == ((i >>> 21) & 1) && ((\result >>> 11) & 1) == ((i >>> 20) & 1);
-      @   ensures ((\result >>> 12) & 1) == ((i >>> 19) & 1) && ((\result >>> 13) & 1) == ((i >>> 18) & 1);
-      @   ensures ((\result >>> 14) & 1) == ((i >>> 17) & 1) && ((\result >>> 15) & 1) == ((i >>> 16) & 1);
-      @   ensures ((\result >>> 16) & 1) == ((i >>> 15) & 1) && ((\result >>> 17) & 1) == ((i >>> 14) & 1);
-      @   ensures ((\result >>> 18) & 1) == ((i >>> 13) & 1) && ((\result >>> 19) & 1) == ((i >>> 12) & 1);
-      @   ensures ((\result >>> 20) & 1) == ((i >>> 11) & 1) && ((\result >>> 21) & 1) == ((i >>> 10) & 1);
-      @   ensures ((\result >>> 22) & 1) == ((i >>> 9) & 1) && ((\result >>> 23) & 1) == ((i >>> 8) & 1);
-      @   ensures ((\result >>> 24) & 1) == ((i >>> 7) & 1) && ((\result >>> 25) & 1) == ((i >>> 6) & 1);
-      @   ensures ((\result >>> 26) & 1) == ((i >>> 5) & 1) && ((\result >>> 27) & 1) == ((i >>> 4) & 1);
-      @   ensures ((\result >>> 28) & 1) == ((i >>> 3) & 1) && ((\result >>> 29) & 1) == ((i >>> 2) & 1);
-      @   ensures ((\result >>> 30) & 1) == ((i >>> 1) & 1) && ((\result >>> 31) & 1) == ((i >>> 0) & 1);
+      @   ensures ((\result >>> 0) & 1) == ((i >>> 31) & 1) & ((\result >>> 1) & 1) == ((i >>> 30) & 1);
+      @   ensures ((\result >>> 2) & 1) == ((i >>> 29) & 1) & ((\result >>> 3) & 1) == ((i >>> 28) & 1);
+      @   ensures ((\result >>> 4) & 1) == ((i >>> 27) & 1) & ((\result >>> 5) & 1) == ((i >>> 26) & 1);
+      @   ensures ((\result >>> 6) & 1) == ((i >>> 25) & 1) & ((\result >>> 7) & 1) == ((i >>> 24) & 1);
+      @   ensures ((\result >>> 8) & 1) == ((i >>> 23) & 1) & ((\result >>> 9) & 1) == ((i >>> 22) & 1);
+      @   ensures ((\result >>> 10) & 1) == ((i >>> 21) & 1) & ((\result >>> 11) & 1) == ((i >>> 20) & 1);
+      @   ensures ((\result >>> 12) & 1) == ((i >>> 19) & 1) & ((\result >>> 13) & 1) == ((i >>> 18) & 1);
+      @   ensures ((\result >>> 14) & 1) == ((i >>> 17) & 1) & ((\result >>> 15) & 1) == ((i >>> 16) & 1);
+      @   ensures ((\result >>> 16) & 1) == ((i >>> 15) & 1) & ((\result >>> 17) & 1) == ((i >>> 14) & 1);
+      @   ensures ((\result >>> 18) & 1) == ((i >>> 13) & 1) & ((\result >>> 19) & 1) == ((i >>> 12) & 1);
+      @   ensures ((\result >>> 20) & 1) == ((i >>> 11) & 1) & ((\result >>> 21) & 1) == ((i >>> 10) & 1);
+      @   ensures ((\result >>> 22) & 1) == ((i >>> 9) & 1) & ((\result >>> 23) & 1) == ((i >>> 8) & 1);
+      @   ensures ((\result >>> 24) & 1) == ((i >>> 7) & 1) & ((\result >>> 25) & 1) == ((i >>> 6) & 1);
+      @   ensures ((\result >>> 26) & 1) == ((i >>> 5) & 1) & ((\result >>> 27) & 1) == ((i >>> 4) & 1);
+      @   ensures ((\result >>> 28) & 1) == ((i >>> 3) & 1) & ((\result >>> 29) & 1) == ((i >>> 2) & 1);
+      @   ensures ((\result >>> 30) & 1) == ((i >>> 1) & 1) & ((\result >>> 31) & 1) == ((i >>> 0) & 1);
       @*/
     public static /*@ pure code_java_math spec_java_math @*/ int reverse(int i);
 

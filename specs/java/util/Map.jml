@@ -28,7 +28,7 @@ package java.util;
 public interface Map<K,V> {
     /*@ public normal_behavior
       @   ensures \result == ( o == oo ||
-      @        ( o != null && oo != null && o.equals(oo)));
+      @        ( (o != null & oo != null) && o.equals(oo)));
       @ static public model pure boolean nullequals(Object o, Object oo);
       @*/
 
@@ -79,7 +79,7 @@ public interface Map<K,V> {
           @
           @
           @ public normal_behavior
-          @   ensures \result <==> (abstractKey == key &&
+          @   ensures \result <==> (abstractKey == key &
           @                         abstractValue == value);
           @ public pure model boolean equalsObjects(Object key, Object value);
           @
@@ -122,9 +122,9 @@ public interface Map<K,V> {
 
     /*-RAC@ public behavior
       @    ensures isEmpty() ==> !\result;
-      @    ensures value == null ==> (\result <==> ((nullPresent && nullValue == null)
+      @    ensures value == null ==> (\result <==> ((nullPresent & nullValue == null)
       @                || \exists \bigint i;; keys[i] && modelMap[i] == null));
-      @    ensures value != null ==> (\result <==> ((nullPresent && nullValue != null && nullValue.uniqueHash == value.uniqueHash)
+      @    ensures value != null ==> (\result <==> (((nullPresent & nullValue != null) && nullValue.uniqueHash == value.uniqueHash)
       @                || \exists \bigint i;; keys[i] && modelMap[i] != null && modelMap[i].uniqueHash == value.uniqueHash));
       @
       @    signals_only ClassCastException, NullPointerException;
@@ -147,8 +147,8 @@ public interface Map<K,V> {
       @    assignable objectState;
       @    ensures keys[key.uniqueHash];
       @    ensures modelMap[key.uniqueHash] == value;
-      @    ensures (\forall \bigint i; i != key.uniqueHash; keys[i] == \old(keys[i]) && modelMap[i] == \old(modelMap[i]));
-      @    ensures nullPresent == \old(nullPresent) && nullValue == \old(nullValue);
+      @    ensures (\forall \bigint i; i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+      @    ensures nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
       @    ensures \result == (\old(keys[key.uniqueHash]) ? \old(modelMap[key.uniqueHash]) : null);
       @    ensures _size == (\old(keys[key.uniqueHash]) ? \old(_size) : \old(_size)+1);
       @    ensures _size > 0;
@@ -158,7 +158,7 @@ public interface Map<K,V> {
       @    assignable objectState;
       @    ensures nullValue == value;
       @    ensures nullPresent;
-      @    ensures keys == \old(keys) && modelMap == \old(modelMap);
+      @    ensures keys == \old(keys) & modelMap == \old(modelMap);
       @    ensures \result == (\old(nullPresent) ? \old(nullValue) : null);
       @    ensures _size == (\old(nullPresent) ? \old(_size) : \old(_size)+1);
       @*/
@@ -182,15 +182,15 @@ public interface Map<K,V> {
       @    requires key != null;
       @    assignable objectState;
       @    ensures !keys[key.uniqueHash];
-      @    ensures (\forall \bigint i; i != key.uniqueHash; keys[i] == \old(keys[i]) && modelMap[i] == \old(modelMap[i]));
-      @    ensures nullPresent == \old(nullPresent) && nullValue == \old(nullValue);
+      @    ensures (\forall \bigint i; i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+      @    ensures nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
       @    ensures \result == (\old(keys[key.uniqueHash]) ? \old(modelMap[key.uniqueHash]) : null);
       @    ensures _size == (\old(keys[key.uniqueHash]) ? \old(_size)-1 : \old(_size));
       @  also public normal_behavior
       @    requires key == null;
       @    assignable objectState;
       @    ensures nullPresent == false;
-      @    ensures keys == \old(keys) && modelMap == \old(modelMap);
+      @    ensures keys == \old(keys) & modelMap == \old(modelMap);
       @    ensures \result == (\old(nullPresent) ? \old(nullValue) : null);
       @    ensures _size == (\old(nullPresent) ? \old(_size)-1 : \old(_size));
       @*/
@@ -238,7 +238,7 @@ public interface Map<K,V> {
 
     /*-RAC@ public normal_behavior
       @    assignable objectState;
-      @    ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+      @    ensures (_size == 0 & !nullPresent) && (\forall \bigint i;; !keys[i]);
       @*/
     void clear();
     

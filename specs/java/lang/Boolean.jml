@@ -42,12 +42,12 @@ public final /*@ pure @*/ class Boolean implements java.io.Serializable, Compara
     //@ model public static final String FALSE_S = "false";
     
     //@ public normal_behavior
-    //@   ensures TRUE != null && FALSE != null && TRUE != FALSE;
+    //@   ensures TRUE != null & FALSE != null & TRUE != FALSE;
     //-RAC@   ensures TRUE.theBoolean;  // FIXME - why does theBoolean work, but not booleanValue()
     //-RAC@   ensures !FALSE.theBoolean;
     //@   ensures TYPE == boolean.class;
     //@ static_initializer
-    //-RAC@ public static final invariant TRUE != null && FALSE != null && TRUE != FALSE && TRUE.theBoolean && !FALSE.theBoolean;
+    //-RAC@ public static final invariant (TRUE != null & FALSE != null & TRUE != FALSE) && (TRUE.theBoolean & !FALSE.theBoolean);
 
     //-RAC@ public model final boolean theBoolean; in objectState;
     //  FIXME: +RAC@ public represents theBoolean = booleanValue();
@@ -143,15 +143,15 @@ public final /*@ pure @*/ class Boolean implements java.io.Serializable, Compara
     
     //@ also public normal_behavior
     //@   ensures (this.booleanValue() == b.booleanValue()) ==> \result == 0;
-    //@   ensures (this.booleanValue() && !b.booleanValue()) ==> \result > 0;
-    //@   ensures (!this.booleanValue() && b.booleanValue()) ==> \result < 0;
+    //@   ensures (this.booleanValue() & !b.booleanValue()) ==> \result > 0;
+    //@   ensures (!this.booleanValue() & b.booleanValue()) ==> \result < 0;
     //@ spec_pure
     public int compareTo(Boolean b); // null argument produces exception
     
     //@ public normal_behavior
     //@   ensures (x == y) ==> \result == 0;
-    //@   ensures (x && !y) ==> \result > 0;
-    //@   ensures (!x && y) ==> \result < 0;
+    //@   ensures (x & !y) ==> \result > 0;
+    //@   ensures (!x & y) ==> \result < 0;
     //@ no_state
     public static int compare(boolean x, boolean y);
     
@@ -167,11 +167,11 @@ public final /*@ pure @*/ class Boolean implements java.io.Serializable, Compara
     public static /*@ pure @*/ int hashCode(boolean value);
 
     //@ public normal_behavior
-    //@   ensures \result == (a && b);
+    //@   ensures \result == (a & b);
     public static /*@ pure @*/ boolean logicalAnd(boolean a, boolean b);
 
     //@ public normal_behavior
-    //@   ensures \result == (a || b);
+    //@   ensures \result == (a | b);
     public static /*@ pure @*/ boolean logicalOr(boolean a, boolean b);
 
     //@ public normal_behavior

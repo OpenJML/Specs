@@ -140,13 +140,13 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
       */
     //-RAC@ protected normal_behavior
     //-RAC@         old int[] data = (int[]) cachedLocaleData.get(aLocale);
-    //-RAC@         requires zone != null && aLocale != null;
-    //-RAC@         ensures this.zone.equals(zone)
-    //-RAC@              && this.locale.equals(aLocale)
-    //-RAC@              && firstDayOfWeek == data[0]
+    //-RAC@         requires zone != null & aLocale != null;
+    //-RAC@         ensures (this.zone.equals(zone)
+    //-RAC@              & this.locale.equals(aLocale)
+    //-RAC@              & firstDayOfWeek == data[0])
     //-RAC@              && minimalDaysInFirstWeek == data[1];
     //+RAC@ protected behavior
-    //+RAC@         requires zone != null && aLocale != null;
+    //+RAC@         requires zone != null & aLocale != null;
     //@  pure
     protected Calendar(TimeZone zone, Locale aLocale);
 
@@ -170,11 +170,11 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     public /*@ pure @*/ static Calendar getInstance(Locale aLocale);
 
     //@ public normal_behavior
-    //@         requires zone != null && aLocale != null;
+    //@         requires zone != null & aLocale != null;
     //@         assignable \nothing;
     //-RAC@         ensures \result != null
-    //-RAC@              && \result.zone == zone
-    //-RAC@              && \result.locale == aLocale;
+    //-RAC@              && (\result.zone == zone
+    //-RAC@              & \result.locale == aLocale);
     public /*@ pure @*/ static Calendar getInstance(TimeZone zone,
                                        Locale aLocale);
                                            
@@ -223,36 +223,36 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
      */
     //@ public normal_behavior
     //-RAC@         assignable isTimeSet, areFieldsSet, areAllFieldsSet;
-    //-RAC@         ensures time == millis && isTimeSet &&
-    //-RAC@                 areFieldsSet && areAllFieldsSet;
+    //-RAC@         ensures time == millis & isTimeSet &
+    //-RAC@                 areFieldsSet & areAllFieldsSet;
     public void setTimeInMillis(long millis);
 
     //@ public normal_behavior
-    //@         requires 0 <= field && field < FIELD_COUNT;
+    //@         requires 0 <= field < FIELD_COUNT;
     //@         assignable \nothing;
     //-RAC@         ensures \result == fields[field];
     public /*@ pure @*/ int get(int field);
 
     //@ protected normal_behavior
-    //@         requires_redundantly 0 <= field && field < FIELD_COUNT;
+    //@         requires_redundantly 0 <= field < FIELD_COUNT;
     //@         assignable \nothing;
     //-RAC@         ensures \result == fields[field];
     protected /*@ pure @*/ final int internalGet(int field);
 
     //@ normal_behavior
-    //@         requires_redundantly 0 <= field && field < FIELD_COUNT;
+    //@         requires_redundantly 0 <= field < FIELD_COUNT;
     //-RAC@         assignable fields[field];
     //-RAC@         ensures fields[field] == value;
     final void internalSet(int field, int value);
 
     //@ public normal_behavior
-    //@         requires 0 <= field && field < FIELD_COUNT;
+    //@         requires 0 <= field < FIELD_COUNT;
     //-RAC@         assignable isTimeSet, areFieldsSet, stamp[*], isSet[*];
-    //-RAC@         ensures !isTimeSet && !areFieldsSet && isSet[field];
+    //-RAC@         ensures (!isTimeSet & !areFieldsSet) && isSet[field];
     public void set(int field, int value);
 
     //@ public normal_behavior
-    //@         requires 0 <= year && 0 <= month && 1 <= date;
+    //@         requires 0 <= year & 0 <= month & 1 <= date;
     //@         assignable \nothing;
     //-RAC@         ensures_redundantly fields[YEAR] == year &&
     //-RAC@                             fields[MONTH] == month &&
@@ -260,8 +260,8 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     public /*@ pure @*/ final void set(int year, int month, int date);
 
    //@ public normal_behavior
-   //@          requires 0 <= year && 0 <= month && 1 <= date &&
-   //@                   0 <= hourOfDay && 0 <= minute;
+   //@          requires 0 <= year & 0 <= month & 1 <= date &
+   //@                   0 <= hourOfDay & 0 <= minute;
    //@          assignable \nothing;
    //-RAC@          ensures_redundantly fields[YEAR] == year &&
    //-RAC@                  fields[MONTH] == month &&
@@ -271,8 +271,8 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     public /*@ pure @*/ final void set(int year, int month, int date, int hourOfDay, int minute);
 
    //@ public normal_behavior
-   //@          requires 0 <= year && 0 <= month && 1 <= date &&
-   //@                   0 <= hourOfDay && 0 <= minute && 0 <= second;
+   //@          requires 0 <= year & 0 <= month & 1 <= date &
+   //@                   0 <= hourOfDay & 0 <= minute & 0 <= second;
    //@          assignable \nothing;
    //-RAC@          ensures_redundantly fields[YEAR] == year &&
    //-RAC@                  fields[MONTH] == month &&
@@ -286,29 +286,29 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     //@ public normal_behavior
     //-RAC@         assignable fields[*], stamp[*], areFieldsSet,
     //-RAC@                    areAllFieldsSet, isSet[*], isTimeSet;
-    //-RAC@         ensures !areFieldsSet && !areAllFieldsSet && !isTimeSet &&
-    //-RAC@                 fields != null && stamp != null && isSet != null;
+    //-RAC@         ensures !areFieldsSet & !areAllFieldsSet & !isTimeSet &
+    //-RAC@                 fields != null & stamp != null & isSet != null;
     public final void clear();
 
     //@ public normal_behavior
-    //@         requires 0 <= field && field < FIELD_COUNT;
+    //@         requires 0 <= field < FIELD_COUNT;
     //-RAC@         assignable fields[*], stamp[*], areFieldsSet,
     //-RAC@                    areAllFieldsSet, isSet[*], isTimeSet;
-    //-RAC@         ensures fields[field] == 0 &&
-    //-RAC@                 stamp[field] == UNSET &&
-    //-RAC@                 !areFieldsSet && !areAllFieldsSet &&
-    //-RAC@                 !isSet[field] && !isTimeSet;
+    //-RAC@         ensures (fields[field] == 0 &
+    //-RAC@                 stamp[field] == UNSET &
+    //-RAC@                 !areFieldsSet & !areAllFieldsSet) &&
+    //-RAC@                 (!isSet[field] & !isTimeSet);
     public final void clear(int field);
 
     //@ public normal_behavior
-    //@         requires 0 <= field && field < FIELD_COUNT;
+    //@         requires 0 <= field < FIELD_COUNT;
     //@         assignable \nothing;
     //-RAC@         ensures \result == (stamp[field] != UNSET);
     public /*@ pure @*/ final boolean isSet(int field);
 
     //@ protected normal_behavior
     //-RAC@         assignable areFieldsSet, areAllFieldsSet;
-    //-RAC@         ensures areFieldsSet && areAllFieldsSet;
+    //-RAC@         ensures areFieldsSet & areAllFieldsSet;
     protected void complete();
 
     //@ also
@@ -317,10 +317,10 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     //@         requires obj != null;
     //@         assignable \nothing;
     //-RAC@         ensures obj instanceof Calendar &&
-    //-RAC@                 this.getTimeInMillis() == calendar.getTimeInMillis() &&
-    //-RAC@                 this.lenient == calendar.lenient &&
-    //-RAC@                 this.firstDayOfWeek == calendar.firstDayOfWeek &&
-    //-RAC@                 this.minimalDaysInFirstWeek == calendar.minimalDaysInFirstWeek &&
+    //-RAC@                 (this.getTimeInMillis() == calendar.getTimeInMillis() &
+    //-RAC@                 this.lenient == calendar.lenient &
+    //-RAC@                 this.firstDayOfWeek == calendar.firstDayOfWeek &
+    //-RAC@                 this.minimalDaysInFirstWeek == calendar.minimalDaysInFirstWeek) &&
     //-RAC@                 zone.equals(calendar.zone);
     public /*@ pure @*/ boolean equals(Object obj);
 
@@ -367,7 +367,7 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     //@ public normal_behavior
     //@         requires value != null;
     //-RAC@         assignable this.zone, areFieldsSet;
-    //-RAC@         ensures this.zone.equals(value) && !areFieldsSet;
+    //-RAC@         ensures this.zone.equals(value) & !areFieldsSet;
     public void setTimeZone(TimeZone value);
 
     //@ public normal_behavior
@@ -409,42 +409,42 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     public /*@ pure @*/ int getMinimalDaysInFirstWeek();
 
     /*@ public normal_behavior
-       @        requires 0 <= field && field < FIELD_COUNT;
+       @        requires 0 <= field < FIELD_COUNT;
        @        assignable \nothing;
        @        ensures resultIsMinimum();
        @*/
     abstract /*@ pure @*/ public int getMinimum(int field);
 
     /*@ public normal_behavior
-       @        requires 0 <= field && field < FIELD_COUNT;
+       @        requires 0 <= field < FIELD_COUNT;
        @        assignable \nothing;
        @        ensures resultIsMaximum();
        @*/
     abstract /*@ pure @*/ public int getMaximum(int field);
 
     /*@ public normal_behavior
-       @        requires 0 <= field && field < FIELD_COUNT;
+       @        requires 0 <= field < FIELD_COUNT;
        @        assignable \nothing;
        @        ensures resultIsMinimum();
        @*/
     abstract /*@ pure @*/ public int getGreatestMinimum(int field);
 
      /*@ public normal_behavior
-       @        requires 0 <= field && field < FIELD_COUNT;
+       @        requires 0 <= field < FIELD_COUNT;
        @        assignable \nothing;
        @        ensures resultIsMaximum();
        @*/
     abstract /*@ pure @*/ public int getLeastMaximum(int field);
 
     /*@ public normal_behavior
-       @        requires 0 <= field && field < FIELD_COUNT;
+       @        requires 0 <= field < FIELD_COUNT;
        @        assignable \nothing;
        @        ensures resultIsMinimum();
        @*/
     public /*@ pure @*/ int getActualMinimum(int field);
 
    /*@ public normal_behavior
-       @        requires 0 <= field && field < FIELD_COUNT;
+       @        requires 0 <= field < FIELD_COUNT;
        @        assignable \nothing;
        @        ensures resultIsMaximum();
        @*/
@@ -453,7 +453,7 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     /*@ also
        @ public normal_behavior
        @        assignable \nothing;
-       @        ensures \fresh(\result) && \result.equals(this);
+       @        ensures \fresh(\result) & \result.equals(this);
        @*/
     public Object clone();
 
