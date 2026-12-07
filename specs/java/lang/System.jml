@@ -364,14 +364,27 @@ t *);
     public /*@ spec_pure @*/ static /*@nullable*/ String getProperty(/*@non_null*/ String key, /*@nullable*/ String def) throws RuntimeException;    
 
 
+    // The checks are made in this order: key null, key empty, permission, value null.
     //@ public behavior
-    //@    requires key != null && value != null;
+    //@    requires key != null && !key.isEmpty() & value != null;
     //-RAC@    assignable systemProperties;
-    //@   signals_only SecurityException, NullPointerException;
-    //-RAC@   signals (SecurityException) (* if access is not permitted *) && \not_modified(systemProperties);
-    //-RAC@   signals (NullPointerException) key == null || value == null && \not_modified(systemProperties);
+    //@    ensures getProperty(key) == value;
+    //@   signals_only SecurityException;
+    //-RAC@   signals (SecurityException) (* if access is not permitted *) & \not_modified(systemProperties);
+    //@ also public exceptional_behavior
+    //@    requires key == null;
+    //@    assignable \nothing;
+    //@   signals_only NullPointerException;
+    //@ also public exceptional_behavior
+    //@    requires key != null && key.isEmpty();
+    //@    assignable \nothing;
+    //@   signals_only IllegalArgumentException;
+    //@ also public exceptional_behavior
+    //@    requires key != null && !key.isEmpty() & value == null;
+    //@    assignable \nothing;
+    //@   signals_only NullPointerException, SecurityException;
     //@ helper // TODO - reads?
-    public static /*@nullable*/ String setProperty(/*@non_null*/ String key, /*@nullable*/ String value) throws RuntimeException;
+    public static /*@nullable*/ String setProperty(/*@nullable*/ String key, /*@nullable*/ String value) throws RuntimeException;
 
     public static String clearProperty(String name);
 
