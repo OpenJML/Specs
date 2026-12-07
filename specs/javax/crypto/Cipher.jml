@@ -136,7 +136,7 @@ public class Cipher {
     //@ public normal_behavior
     //@   requires isInitialized;
     //@   requires inputLen >= 0;
-    //@   requires inputOffset >= 0 && inputOffset <= buf.length - inputLen;
+    //@   requires 0 <= inputOffset <= buf.length - inputLen;
     //@   ensures inputLen > 0 ==> \fresh(\result);
     //@   ensures inputLen == 0 ==> \result == null;
     //@ also public exceptional_behavior
@@ -145,7 +145,7 @@ public class Cipher {
     //@   signals_only IllegalStateException;
     //@ also public exceptional_behavior
     //@   requires !isInitialized;
-    //@   requires inputLen < 0 || !(inputOffset >= 0 && inputOffset <= buf.length - inputLen);
+    //@   requires inputLen < 0 | !(0 <= inputOffset <= buf.length - inputLen);
     //@   signals_only ShortBufferException;
     //@ pure 
     public final byte /*@ nullable */ [] update(byte[] buf, int inputOffset, int inputLen);
@@ -153,7 +153,7 @@ public class Cipher {
     //@ public normal_behavior
     //@   requires isInitialized;
     //@   requires inputLen >= 0;
-    //@   requires inputOffset >= 0 && inputOffset <= buf.length - inputLen;
+    //@   requires 0 <= inputOffset <= buf.length - inputLen;
     //@   assignable this.content,output[0 .. inputLen-1];
     //@ also public exceptional_behavior
     //@   requires !isInitialized;
@@ -161,7 +161,7 @@ public class Cipher {
     //@   signals_only IllegalStateException;
     //@ also public exceptional_behavior
     //@   requires !isInitialized;
-    //@   requires !(inputLen >= 0) || !(inputOffset >= 0 && inputOffset <= buf.length - inputLen) ;
+    //@   requires !(inputLen >= 0) | !(0 <= inputOffset <= buf.length - inputLen) ;
     //@   assignable \nothing;
     //@   signals_only ShortBufferException;
     public final int update(byte[] buf, int inputOffset, int inputLen, byte[] output) throws javax.crypto.ShortBufferException;
@@ -169,8 +169,8 @@ public class Cipher {
     //@ public normal_behavior
     //@   requires isInitialized;
     //@   requires inputLen >= 0;
-    //@   requires inputOffset >= 0 && inputOffset <= buf.length - inputLen;
-    //@   requires outputOffset >= 0 && outputOffset <= output.length - inputLen;
+    //@   requires 0 <= inputOffset <= buf.length - inputLen;
+    //@   requires 0 <= outputOffset <= output.length - inputLen;
     //@   assignable this.content,output[outputOffset .. outputOffset+inputLen-1];
     //@ also public exceptional_behavior
     //@   requires !isInitialized;
@@ -178,7 +178,7 @@ public class Cipher {
     //@   signals_only IllegalStateException;
     //@ also public exceptional_behavior
     //@   requires !isInitialized;
-    //@   requires !(inputLen >= 0) || !(inputOffset >= 0 && inputOffset <= buf.length - inputLen) && !(outputOffset >= 0 && outputOffset <= output.length - outputOffset);
+    //@   requires !(inputLen >= 0) | !(0 <= inputOffset <= buf.length - inputLen) & !(0 <= outputOffset <= output.length - outputOffset);
     //@   assignable \nothing;
     //@   signals_only ShortBufferException;
     public final int update(byte[] buf, int inputOffset, int inputLen, byte[] output, int outputOffset) throws javax.crypto.ShortBufferException;

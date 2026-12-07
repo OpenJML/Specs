@@ -28,9 +28,9 @@ public class ByteArrayInputStream extends InputStream {
     // ESC only: RAC cannot read the protected fields
     //@ public normal_behavior
     //-RAC@    ensures \result == (
-    //-RAC@               buf != null && (0 <= pos <= count) &&
-    //-RAC@               count <= buf.length &&
-    //-RAC@               (0 <= mark <= count));
+    //-RAC@               buf != null && ((0 <= pos <= count) &
+    //-RAC@               count <= buf.length &
+    //-RAC@               (0 <= mark <= count)));
     //@  model spec_pure public boolean valid();
 
     // CONSTRUCTORS
@@ -45,7 +45,7 @@ public class ByteArrayInputStream extends InputStream {
       @    ensures offset == 0;
       @    ensures count == buf.length;
       @    ensures mark == 0;
-      @    ensures markPosition == mark && markLimit == buf.length;
+      @    ensures markPosition == mark & markLimit == buf.length;
       @    ensures valid();
       @    ensures inputBytes.length == buf.length;
       @    ensures \forall int i; 0 <= i < buf.length; inputBytes[i] == buf[i];
@@ -56,7 +56,7 @@ public class ByteArrayInputStream extends InputStream {
     /*-RAC@
       @ public normal_behavior
       @    requires buf != null;
-      @    requires offset >= 0 && length >= 0; 
+      @    requires offset >= 0 & length >= 0; 
       @    ensures _markSupported;
       @    ensures initialInputStream();
       @    ensures this.buf == buf;
@@ -64,7 +64,7 @@ public class ByteArrayInputStream extends InputStream {
       @    ensures this.offset == offset;
       @    ensures this.count == Math.min(buf.length,offset+length);
       @    ensures this.mark == offset;
-      @    ensures markPosition == mark - offset && markLimit == this.count - offset;
+      @    ensures markPosition == mark - offset & markLimit == this.count - offset;
       @    ensures valid();
       @    ensures inputBytes.length == length;
       @    ensures \forall int i; 0 <= i < length; inputBytes[i] == buf[i+offset];
@@ -86,7 +86,7 @@ public class ByteArrayInputStream extends InputStream {
 
     /*-RAC@ // CAUTION: RAC cannot support either Java-protected nor model fields
       @ also public behavior
-      @   requires isOpen && pos < count;
+      @   requires isOpen & pos < count;
       @   assigns streamState;
       @   ensures \result == \old(buf[pos]);
       @   ensures pos == \old(pos+1);
@@ -94,7 +94,7 @@ public class ByteArrayInputStream extends InputStream {
       @   ensures \not_modified(mark, offset, markPosition, markLimit);
       @   ensures valid();
       @ also public normal_behavior
-      @   requires isOpen && pos >= count;
+      @   requires isOpen & pos >= count;
       @   assigns \nothing;
       @   ensures \result == -1;
       @*/
@@ -124,7 +124,7 @@ public class ByteArrayInputStream extends InputStream {
 
     /*-RAC@
       @ also public normal_behavior
-      @   requires _markSupported && isOpen;
+      @   requires _markSupported & isOpen;
       @   assigns mark, markPosition, markLimit;
       @   ensures mark == \old(pos);
       @   ensures markPosition == \old(pos - offset);
@@ -136,11 +136,11 @@ public class ByteArrayInputStream extends InputStream {
 
     /*-RAC@
       @ also public normal_behavior
-      @   requires isOpen && n <= 0;
+      @   requires isOpen & n <= 0;
       @   assigns \nothing;
       @   ensures \result == 0;
       @ also public normal_behavior
-      @   requires isOpen && n > 0;
+      @   requires isOpen & n > 0;
       @   assigns streamState;
       @   ensures isOpen;
       @   ensures \result == \old(Math.min(n, count-pos));
@@ -163,7 +163,7 @@ public class ByteArrayInputStream extends InputStream {
     /*-RAC@ also public behavior
       @   requires b != null;
       @   requires isOpen;
-      @   requires len <= 0 && pos < count;
+      @   requires len <= 0 & pos < count;
       @   assigns \nothing;
       @   ensures \result == 0;
       @ also public behavior
@@ -174,7 +174,7 @@ public class ByteArrayInputStream extends InputStream {
       @ also public normal_behavior
       @   requires isOpen;
       @   requires b != null;
-      @   requires off >= 0 && off + len <= b.length;
+      @   requires off >= 0 & off + len <= b.length;
       @   requires len > 0;
       @   requires pos < count;
       @   assigns streamState, b[off .. off+len-1];
@@ -183,9 +183,9 @@ public class ByteArrayInputStream extends InputStream {
       @   ensures pos == \old(pos) + \result;
                      // These quantified equalities work better if one of the
                      // array arguments is a simple variable.
-      @   ensures (\forall int i; 0 <= off+i && i < off+\result;
+      @   ensures (\forall int i; 0 <= off+i & i < off+\result;
                         b[i] == buf[\old(pos) + i-off]);
-      @   ensures (\forall int i; off+\result <= i && i < off+len;
+      @   ensures (\forall int i; off+\result <= i < off+len;
                         b[i] == \old(b[i]));
       @   ensures valid();
       @*/

@@ -22,7 +22,7 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   // Representation: keys at even indices of table (null key stored as NULL_KEY), each value just after its key;
   // empty slots are null
   //@ invariant table != null && table.length % 2 == 0;
-  //@ invariant 8 <= table.length && table.length <= (1 << 30); // 2 * MINIMUM_CAPACITY, 2 * MAXIMUM_CAPACITY
+  //@ invariant 8 <= table.length <= (1 << 30); // 2 * MINIMUM_CAPACITY, 2 * MAXIMUM_CAPACITY
   //-RAC@ public invariant size >= 0;
   //+RAC@ public invariant size() >= 0; // RAC cannot read the package-private field
 
@@ -38,12 +38,12 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
 
   //@ private normal_behavior
   //@   requires expectedMaxSize >= 0;
-  //@   ensures MINIMUM_CAPACITY <= \result && \result <= MAXIMUM_CAPACITY;
+  //@   ensures MINIMUM_CAPACITY <= \result <= MAXIMUM_CAPACITY;
   //@ pure
   private static int capacity(int expectedMaxSize);
 
   //@ private normal_behavior
-  //@   requires MINIMUM_CAPACITY <= initCapacity && initCapacity <= MAXIMUM_CAPACITY;
+  //@   requires MINIMUM_CAPACITY <= initCapacity <= MAXIMUM_CAPACITY;
   //@   assigns table;
   //@   ensures table.length == 2 * initCapacity;
   //@ helper
@@ -52,13 +52,13 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   // The index is even since the shifted hash is even; length need not be a power of two
   //@ private normal_behavior
   //@   requires length >= 2 && length % 2 == 0;
-  //@   ensures 0 <= \result && \result < length && \result % 2 == 0;
+  //@   ensures 0 <= \result < length && \result % 2 == 0;
   //@ pure code_java_math
   private static int hash(Object x, int length);
 
   //@ private normal_behavior
-  //@   requires 0 <= i && i < len && i % 2 == 0 && len % 2 == 0;
-  //@   ensures 0 <= \result && \result < len && \result % 2 == 0;
+  //@   requires 0 <= i < len & i % 2 == 0 & len % 2 == 0;
+  //@   ensures 0 <= \result < len & \result % 2 == 0;
   //@ pure
   private static int nextKeyIndex(int i, int len);
   
@@ -141,7 +141,7 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   
   //@ also public normal_behavior
   //@   old IdentityHashMap<K,V> m = (IdentityHashMap)o;
-  //-RAC@   ensures \result == (this.size == m.size && this._keyset == m._keyset && (\forall K k; _keyset.contains(k); this._map.get(k) == m._map.get(k)));
+  //-RAC@   ensures \result == ((this.size == m.size & this._keyset == m._keyset) && (\forall K k; _keyset.contains(k); this._map.get(k) == m._map.get(k)));
   //@ pure
   @SuppressWarnings("unchecked")
   public boolean equals(Object o); // TODO

@@ -24,7 +24,7 @@ public final class StringJoiner {
     //@ public normal_behavior
     //@   requires delimiter != null;
     //-RAC@   ensures _prefix.isEmpty() && _suffix.isEmpty() && (delimiter instanceof String ==> _delimiter.equals(delimiter));
-    //-RAC@   ensures _emptyValue == null && _size == 0;
+    //-RAC@   ensures _emptyValue == null & _size == 0;
     //@ also public exceptional_behavior
     //@   requires delimiter == null;
     //@   signals_only NullPointerException;
@@ -32,13 +32,13 @@ public final class StringJoiner {
     public StringJoiner(CharSequence delimiter);
 
     //@ public normal_behavior
-    //@   requires delimiter != null && prefix != null && suffix != null;
+    //@   requires delimiter != null & prefix != null & suffix != null;
     //@   requires prefix.length() + suffix.length() <= Integer.MAX_VALUE;
-    //-RAC@   ensures prefix instanceof String && suffix instanceof String ==> _prefix.equals(prefix) && _suffix.equals(suffix);
+    //-RAC@   ensures prefix instanceof String & suffix instanceof String ==> _prefix.equals(prefix) & _suffix.equals(suffix);
     //-RAC@   ensures (delimiter instanceof String ==> _delimiter.equals(delimiter));
-    //-RAC@   ensures _emptyValue == null && _size == 0;
+    //-RAC@   ensures _emptyValue == null & _size == 0;
     //@ also public exceptional_behavior
-    //@   requires delimiter == null || prefix == null || suffix == null;
+    //@   requires delimiter == null | prefix == null | suffix == null;
     //@   signals_only NullPointerException;
     //@ pure
     public StringJoiner(CharSequence delimiter, CharSequence prefix, CharSequence suffix);
@@ -55,8 +55,8 @@ public final class StringJoiner {
     public /*@ non_null */ StringJoiner setEmptyValue(CharSequence emptyValue);
 
     //@ also public normal_behavior
-    //-RAC@   ensures _size == 0 && _emptyValue != null ==> \result.equals(_emptyValue);
-    //-RAC@   ensures _size == 0 && _emptyValue == null ==> \result.equals(_prefix + _suffix);
+    //-RAC@   ensures _size == 0 & _emptyValue != null ==> \result.equals(_emptyValue);
+    //-RAC@   ensures _size == 0 & _emptyValue == null ==> \result.equals(_prefix + _suffix);
     //@ pure
     public /*@ non_null */ String toString();
 
@@ -73,8 +73,8 @@ public final class StringJoiner {
     //@   assignable \nothing;
     //@   ensures \result == this;
     //@ also public normal_behavior
-    //@   requires other != null && other != this;
-    //-RAC@   requires other._size > 0 && _size < Integer.MAX_VALUE;
+    //@   requires other != null & other != this;
+    //-RAC@   requires other._size > 0 & _size < Integer.MAX_VALUE;
     //-RAC@   assignable _size, objectState, other.objectState;
     //-RAC@   ensures _size == \old(_size) + 1;
     //@   ensures \result == this;
@@ -85,8 +85,8 @@ public final class StringJoiner {
     public /*@ non_null */ StringJoiner merge(StringJoiner other);
 
     //@ public normal_behavior
-    //-RAC@   ensures _size == 0 && _emptyValue != null ==> \result == _emptyValue.length();
-    //-RAC@   ensures _size == 0 && _emptyValue == null ==> \result == _prefix.length() + _suffix.length();
+    //-RAC@   ensures _size == 0 & _emptyValue != null ==> \result == _emptyValue.length();
+    //-RAC@   ensures _size == 0 & _emptyValue == null ==> \result == _prefix.length() + _suffix.length();
     //@   ensures \result >= 0;
     //@ pure
     public int length();
