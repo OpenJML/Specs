@@ -85,21 +85,19 @@ public final class String
     /*@
       @  public exceptional_behavior
       @   requires value == null
-      @             || (offset < 0
-      @                 | (offset + count) > value.length
-      @                 | count < 0);
+      @             || ((offset < 0 | count < 0)
+      @                 || (offset + count) > value.length);
       @   assignable \nothing;
       @   signals_only StringIndexOutOfBoundsException, NullPointerException;
       @   signals (NullPointerException) value == null;
-      @   signals (StringIndexOutOfBoundsException) offset < 0 | count < 0 |
+      @   signals (StringIndexOutOfBoundsException) (offset < 0 | count < 0) ||
                  (value != null && (offset+count)>value.length);
       @
       @ also
       @  public normal_behavior
       @   requires (value != null
-      @             & 0 <= offset) 
-      @             && ((offset + count) <= value.length
-      @             & 0 <= count);
+      @             & 0 <= offset & 0 <= count)
+      @             && (offset + count) <= value.length;
       @   //-RAC@ ensures CharSequence.equal(chars,0,value,offset,count);
       @   //-RAC@ ensures chars.length == count;
       @   //-RAC@ ensures (offset == 0 && count == value.length) ==> CharSequence.equal(chars,value);
@@ -114,18 +112,16 @@ public final class String
     /** @deprecated as of 1.1 */
     /*@  public normal_behavior
       @   requires (ascii != null
-      @             & 0 <= offset) 
-      @             && ((offset + count) < ascii.length
-      @             & 0 <= count);
+      @             & 0 <= offset & 0 <= count)
+      @            && (offset + count) <= ascii.length;
       @   //-RAC@ ensures chars.length == count;
       @   //-RAC@ ensures (\forall int i; 0 <= i && i < count;
       @   //-RAC@             (chars[i] == byteToChar(hibyte, ascii[i+offset])));
       @ also
       @  public exceptional_behavior
       @   requires ascii != null
-      @             && (offset < 0
-      @                 | (offset + count) < ascii.length
-      @                 | count < 0);
+      @             && ((offset < 0 | count < 0)
+      @                 || (offset + count) > ascii.length);
       @   signals_only StringIndexOutOfBoundsException;
       @
       @ also public exceptional_behavior
@@ -159,9 +155,8 @@ public final class String
 
     /*+ESC@ public normal_behavior
       @  requires (bytes != null & charsetName != null
-      @             & 0 <= offset) 
-      @             && ((offset + length) <= bytes.length
-      @             & 0 <= length);
+      @             & 0 <= offset & 0 <= length)
+      @             && (offset + length) <= bytes.length;
       @     requires supportedEncoding(charsetName);
       @     ensures chars.length <= length;
       @     ensures 
@@ -172,13 +167,13 @@ public final class String
       @
       @ also public exceptional_behavior
       @   requires (bytes == null | charsetName == null) ||
-                   (!supportedEncoding(charsetName) |
-                   (offset < 0 | length < 0 | offset+length>bytes.length));
+                   !supportedEncoding(charsetName) ||
+                   ((offset < 0 | length < 0) || offset+length>bytes.length);
       @   assignable \nothing;
       @   signals_only NullPointerException, StringIndexOutOfBoundsException,
                                   UnsupportedEncodingException;
       @   signals (StringIndexOutOfBoundsException e) 
-                           offset<0 | length<0 | (offset+length)>bytes.length;
+                           (offset<0 | length<0) || (offset+length)>bytes.length;
       @   signals (NullPointerException) bytes==null | charsetName == null;
       @   signals (UnsupportedEncodingException) charsetName != null &&
                          !supportedEncoding(charsetName);
@@ -190,9 +185,8 @@ public final class String
 
     /*+ESC@ public normal_behavior
       @  requires (bytes != null & charset != null
-      @             & 0 <= offset) 
-      @             && ((offset + length) <= bytes.length
-      @             & 0 <= length);
+      @             & 0 <= offset & 0 <= length)
+      @             && (offset + length) <= bytes.length;
       @     requires supportedEncoding(charset);
       @     ensures chars.length <= length;
       @     ensures 
@@ -203,13 +197,13 @@ public final class String
       @
       @ also public exceptional_behavior
       @   requires (bytes == null | charset == null) ||
-                   (!supportedEncoding(charset) |
-                   (offset < 0 | length < 0 | offset+length>bytes.length));
+                   !supportedEncoding(charset) ||
+                   ((offset < 0 | length < 0) || offset+length>bytes.length);
       @   assignable \nothing;
       @   signals_only NullPointerException, StringIndexOutOfBoundsException,
                                   UnsupportedEncodingException;
       @   signals (StringIndexOutOfBoundsException e) 
-                           offset<0 | length<0 | (offset+length)>bytes.length;
+                           (offset<0 | length<0) || (offset+length)>bytes.length;
       @   signals (NullPointerException) bytes==null | charset == null;
       @   //signals (UnsupportedEncodingException) charset != null &&
           //                 !supportedEncoding(charset);
@@ -577,20 +571,18 @@ public final class String
     /*@ public normal_behavior
       @  requires other != null;
       @  {|
-      @   requires (0 <= toffset & (toffset + len) <= length())
-      @             && ((0 <= ooffset & (ooffset + len) <= other.length())
-      @             & ignoreCase);
+      @   requires ignoreCase & (0 <= toffset && (toffset + len) <= length())
+      @             && (0 <= ooffset && (ooffset + len) <= other.length());
       @   //{ return substring(toffset, toffset + len).equalsIgnoreCase(
       @   //                     other.substring(ooffset, ooffset + len)); }
       @  also
-      @   requires (0 <= toffset & (toffset + len) <= length())
-      @             && ((0 <= ooffset & (ooffset + len) <= other.length())
-      @             & !ignoreCase);
+      @   requires !ignoreCase & (0 <= toffset && (toffset + len) <= length())
+      @             && (0 <= ooffset && (ooffset + len) <= other.length());
       @   //{ return substring(toffset, toffset + len),
       @   //                  other.substring(ooffset, ooffset + len)); }
       @  also
-      @   requires (toffset < 0 | (toffset + len) > length())
-      @             || (toffset < 0 | (ooffset + len) > other.length());
+      @   requires (toffset < 0 || (toffset + len) > length())
+      @             || (ooffset < 0 || (ooffset + len) > other.length());
       @   ensures !\result;
       @  |}
       @*/
@@ -999,7 +991,7 @@ public final class String
 
     /*@ public normal_behavior
       @   requires data != null;
-      @   requires 0 <= offset & 0 <= count & offset+count <= data.length;
+      @   requires (0 <= offset & 0 <= count) && offset+count <= data.length;
       @   ensures \result != null;
       @   ensures \fresh(\result);
       @   //-RAC@ ensures \result.chars.length == count;
@@ -1009,8 +1001,8 @@ public final class String
       @                            (offset+count)>data.length;
       @   signals_only NullPointerException, StringIndexOutOfBoundsException;
       @   signals (NullPointerException) data == null;
-      @   signals (StringIndexOutOfBoundsException) offset<0 | count < 0
-                                  | (offset+count)> data.length;
+      @   signals (StringIndexOutOfBoundsException) (offset<0 | count < 0)
+                                  || (offset+count)> data.length;
       @*/
     public static /*@ pure @*/
         /*@ non_null @*/ String copyValueOf(char[] data,

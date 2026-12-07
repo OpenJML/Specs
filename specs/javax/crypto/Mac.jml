@@ -178,7 +178,7 @@ public class Mac implements Cloneable {
       //-H3@   ensures !this.isReset;
       // -H3@   ensures this.currentHash == hmacHash(buf, SIZE); // FIXME - purity problem
       //-H1@ also public normal_behavior
-      //-H1@   requires offset >= 0 & len > 0 & offset <= buf.length - len;
+      //-H1@   requires (offset >= 0 & len > 0) && offset <= buf.length - len;
       //-H1@   requires this.initialized;
       //-H1@   requires buf[offset+len-1] == 1;
       //-H1@   requires this.savedInfo != null && this.savedInfo.length == len - 1;
@@ -222,7 +222,7 @@ public class Mac implements Cloneable {
 
       //-RAC@ public normal_behavior
       //-RAC@   requires !isReset;
-      //-RAC@   requires outOffset >= 0 & outOffset + SIZE <= out.length;
+      //-RAC@   requires outOffset >= 0 && outOffset + SIZE <= out.length;
       //-RAC@   assignable this.isReset, out[outOffset .. outOffset + SIZE -1];
       //-RAC@   ensures this.isReset;
       //-RAC@   ensures Mac.equalArrays(out,outOffset,currentHash,0,SIZE);

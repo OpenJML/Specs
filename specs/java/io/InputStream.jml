@@ -80,7 +80,7 @@ public abstract class InputStream implements Closeable {
     public InputStream();
     
     /*-RAC@ public normal_behavior
-    @   ensures \fresh(\result) & \result.initialInputStream() & \result.inputBytes.length == 0;
+    @   ensures \fresh(\result) && \result.initialInputStream() && \result.inputBytes.length == 0;
     @ pure
     @*/
     public static InputStream nullInputStream();
@@ -163,7 +163,7 @@ public abstract class InputStream implements Closeable {
       @   signals_only \nothing;
       @ also public behavior
       @   requires isOpen & (readPosition < inputBytes.length) & (b != null);
-      @   requires off >= 0 & len >= 0 & off <= b.length - len;
+      @   requires (off >= 0 & len >= 0) && off <= b.length - len;
       @   old \bigint arraylen = len;
       @   old \bigint dataAvailable = availableBytes;
       @   requires availableBytes > 0;
@@ -174,7 +174,7 @@ public abstract class InputStream implements Closeable {
       @   ensures (0 <= \result <= dataAvailable) & \result <= arraylen & \result <= \old(inputBytes.length - readPosition);
       @   ensures (\forall int i; off<=i < off+\result;  b[i] == \old(inputBytes[i-off+readPosition]));
       @   ensures (\forall int i; 
-                     (0 <= i < off) | (off+\result <= i < b.length); 
+                     (0 <= i < off) || (off+\result <= i < b.length); 
                      b[i] == \old(b[i]));
           signals_only IOException; // Something happened during the read
       @ also public exceptional_behavior
@@ -184,8 +184,8 @@ public abstract class InputStream implements Closeable {
       @   signals_only IOException, NullPointerException, IndexOutOfBoundsException;
       @   signals (IOException) true; // Could be any reason, including !isOpen
       @   signals (NullPointerException) b == null;
-      @   signals (IndexOutOfBoundsException) off < 0 | len < 0 | 
-                                     (b != null && off+len > b.length);
+      @   signals (IndexOutOfBoundsException) (b == null | off < 0 | len < 0) || 
+                                     off+len > b.length;
       @*/
     public int read(byte[] b, int off, int len) throws IOException;
 
@@ -198,7 +198,7 @@ public abstract class InputStream implements Closeable {
      @   ensures \not_modified(markPosition,markLimit);
      @   ensures isOpen;
      @   ensures readPosition == inputBytes.length;
-     @   ensures \fresh(\result) & \result.length == amountToRead;
+     @   ensures \fresh(\result) && \result.length == amountToRead;
      @   ensures \forall int i; 0 <= i < amountToRead; \result[i] == inputBytes[oldPosition+i];
      @   signals (IOException e) isOpen; // Stream stays open but may be inconsistent
      @   signals_only IOException, OutOfMemoryError;  // For any reason, and may leave the state inconsistent
@@ -217,7 +217,7 @@ public abstract class InputStream implements Closeable {
     @   assigns streamState;
     @   ensures \not_modified(markPosition,markLimit);
     @   ensures isOpen;
-    @   ensures \fresh(\result) & \result.length <= len & \result.length <= amountToRead;
+    @   ensures \fresh(\result) && (\result.length <= len & \result.length <= amountToRead);
     @   ensures \result.length < len ==> readPosition == inputBytes.length; // reads to end of file if possible (and no exception)
     @   ensures readPosition == oldPosition + \result.length;
     @   ensures \forall int i; 0 <= i < \result.length; \result[i] == inputBytes[oldPosition+i];
