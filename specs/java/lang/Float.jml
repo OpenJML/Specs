@@ -66,8 +66,8 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
     /** True if s is exactly NaN or Infinity, optionally signed, with no surrounding whitespace. */
     /*@ public normal_behavior
       @   requires s != null;
-      @   ensures \result == (s.equals("NaN") || s.equals("+NaN") || s.equals("-NaN")
-      @                     || s.equals("Infinity") || s.equals("+Infinity") || s.equals("-Infinity"));
+      @   ensures \result == (s.equals("NaN") | s.equals("+NaN") | s.equals("-NaN")
+      @                     | s.equals("Infinity") | s.equals("+Infinity") | s.equals("-Infinity"));
       @ public static model spec_pure boolean isSpecial(String s);
       @*/
         
@@ -128,8 +128,8 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
 
     /*@ public normal_behavior
       @    requires s != null && parseable(s);
-      @    ensures (s.equals("NaN") || s.equals("+NaN") || s.equals("-NaN")) <==> isNaN(\result);
-      @    ensures (s.equals("Infinity") || s.equals("+Infinity")) ==> \result == POSITIVE_INFINITY;
+      @    ensures (s.equals("NaN") | s.equals("+NaN") | s.equals("-NaN")) <==> isNaN(\result);
+      @    ensures (s.equals("Infinity") | s.equals("+Infinity")) ==> \result == POSITIVE_INFINITY;
       @    ensures s.equals("-Infinity") ==> \result == NEGATIVE_INFINITY;
       @ also
       @ public exceptional_behavior
@@ -310,8 +310,8 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @   requires bits == 0xff800000;
       @   ensures \result == NEGATIVE_INFINITY;
       @ also
-      @   requires ( 0x7f800001 <= bits && bits <= 0x7fffffff )
-      @     || ( 0xff800001 <= bits && bits <= 0xffffffff );
+      @   requires ( 0x7f800001 <= bits <= 0x7fffffff )
+      @     | ( 0xff800001 <= bits <= 0xffffffff );
       @   ensures isNaN(\result);
       @ also
       @   ensures (* \result is floating-point value with

@@ -39,8 +39,8 @@ public final class LocalTime implements java.time.temporal.Temporal, java.time.t
     //@ static_initializer
 
     private static final LocalTime[] HOURS;
-    //-RAC@ private static invariant HOURS.length == 24 & (\forall int i; 0 <= i < 24; HOURS[i] != null
-    //-RAC@         & HOURS[i].hour == i & HOURS[i].minute == 0 & HOURS[i].second == 0 & HOURS[i].nano == 0);
+    //-RAC@ private static invariant HOURS.length == 24 && (\forall int i; 0 <= i < 24; HOURS[i] != null
+    //-RAC@         && (HOURS[i].hour == i & HOURS[i].minute == 0 & HOURS[i].second == 0 & HOURS[i].nano == 0));
 
     //-RAC@ private normal_behavior
     //-RAC@   requires 0 <= hour <= 23 & 0 <= minute <= 59 & 0 <= second <= 59;
@@ -66,10 +66,10 @@ public final class LocalTime implements java.time.temporal.Temporal, java.time.t
     public static LocalTime of(int hour, int minute);
 
     //@ public normal_behavior
-    //@   requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59 && 0 <= second && second <= 59;
-    //@   ensures \result.getHour() == hour && \result.getMinute() == minute && \result.getSecond() == second && \result.getNano() == 0;
+    //@   requires 0 <= hour <= 23 & 0 <= minute <= 59 & 0 <= second <= 59;
+    //@   ensures \result.getHour() == hour & \result.getMinute() == minute & \result.getSecond() == second & \result.getNano() == 0;
     //@ also public exceptional_behavior
-    //@   requires !(0 <= hour && hour <= 23 && 0 <= minute && minute <= 59 && 0 <= second && second <= 59);
+    //@   requires !(0 <= hour <= 23 & 0 <= minute <= 59 & 0 <= second <= 59);
     //@   signals_only DateTimeException;
     //@ spec_pure
     public static LocalTime of(int hour, int minute, int second);

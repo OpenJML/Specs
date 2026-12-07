@@ -33,12 +33,12 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public boolean add(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
     
     /*-RAC@ also public behavior
-      @   ensures _get(0) == e && size() == \old(size())+1;
-      @   ensures (\forall int i; 0 < i && i < values.length; values[i+1] == \old(values[i]));
+      @   ensures _get(0) == e & size() == \old(size())+1;
+      @   ensures (\forall int i; 0 < i < values.length; values[i+1] == \old(values[i]));
       @   assignable values;
       @ also
       @ public exceptional_behavior
-      @   requires e == null && !containsNull;
+      @   requires e == null & !containsNull;
       @   signals_only NullPointerException;
       @*/
     public void addFirst(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
@@ -46,11 +46,11 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     /*-RAC@ also public behavior
       @   requires (* capacity restrictions respected *);
       @   ensures _get(size()-1) == e && size() == \old(size())+1;
-      @   ensures (\forall int i; 0 <= i && i < values.length-1; values[i] == \old(values[i]));
+      @   ensures (\forall int i; 0 <= i < values.length-1; values[i] == \old(values[i]));
       @   assignable values;
       @ also
       @ public exceptional_behavior
-      @   requires e == null && !containsNull;
+      @   requires e == null & !containsNull;
       @   signals_only NullPointerException;
       @*/
     public void addLast(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
@@ -63,18 +63,18 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   ensures \result != null;
       @   ensures \fresh(\result);
       @   ensures containsNull == \result.returnsNull;
-      @   ensures (\forall int i; 0 <= i && i < size();
+      @   ensures (\forall int i; 0 <= i < size();
       @                 contains(\result.nthNextElement(i)));
       @   ensures (\forall nullable Object o; contains(o) ==>
-      @              (\exists int i; 0 <= i && i < size(); 
+      @              (\exists int i; 0 <= i < size(); 
       @                 o == \result.nthNextElement(i)));
       @   ensures size() > 0 ==> \result.hasNext((int)(size()-1));
       @   ensures !\result.hasNext((int)(size()));
       @   ensures_redundantly
-      @           (\forall int i; 0 <= i && i < size();
+      @           (\forall int i; 0 <= i < size();
       @                 this.contains(\result.nthNextElement(i)));
       @   ensures_redundantly size() != 0 ==> \result.moreElements;
-      @   ensures (\forall int i; 0 <= i && i < values.length;
+      @   ensures (\forall int i; 0 <= i < values.length;
       @               \result.nthNextElement(i) == values[size()-1-i]);
       @*/
     public /*@ pure @*/  Iterator<E> descendingIterator();
@@ -103,7 +103,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public /*@ spec_pure nullable @*/ E getLast() throws NoSuchElementException;
     
     /*-RAC@ also public normal_behavior
-      @   ensures (\forall int i; 0 <= i && i < values.length;
+      @   ensures (\forall int i; 0 <= i < values.length;
       @               \result.nthNextElement(i) == values[i]);
       @*/
     public Iterator<E> iterator();
@@ -113,8 +113,8 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     
     /*-RAC@ public behavior
       @   requires false && (* capacity restrictions respected *);
-      @   ensures _get(0) == e && size() == \old(size())+1;
-      @   ensures (\forall int i; 0 < i && i < values.length; values[i+1] == \old(values[i]));
+      @   ensures _get(0) == e & size() == \old(size())+1;
+      @   ensures (\forall int i; 0 < i < values.length; values[i+1] == \old(values[i]));
       @   ensures \result;
       @   assignable values;
       @ also
@@ -124,7 +124,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   assignable \nothing;
       @ also
       @ public exceptional_behavior
-      @   requires e == null && !containsNull;
+      @   requires e == null & !containsNull;
       @   signals_only NullPointerException;
       @*/
     public boolean offerFirst(/*@ nullable @*/ E e) throws ClassCastException, NullPointerException, IllegalArgumentException;;
@@ -132,7 +132,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     /*-RAC@ public behavior
       @   requires  false && (* capacity restrictions respected *);
       @   ensures _get(size()-1) == e && size() == \old(size())+1;
-      @   ensures (\forall int i; 0 <= i && i < values.length-1; values[i] == \old(values[i]));
+      @   ensures (\forall int i; 0 <= i < values.length-1; values[i] == \old(values[i]));
       @   ensures \result;
       @   assignable values;
       @ also
@@ -142,7 +142,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   assignable \nothing;
       @ also
       @ public exceptional_behavior
-      @   requires e == null && !containsNull;
+      @   requires e == null & !containsNull;
       @   signals_only NullPointerException;
       @*/
     public boolean offerLast(/*@ nullable @*/ E e) throws ClassCastException, NullPointerException, IllegalArgumentException;;
@@ -173,7 +173,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @ public normal_behavior
       @   requires !isEmpty();
       @   ensures \result == \old(_get(0));
-      @   ensures (\forall \bigint i; 0 < i && i < values.length; _get(i-1) == \old(_get(i)));
+      @   ensures (\forall \bigint i; 0 < i < values.length; _get(i-1) == \old(_get(i)));
       @   ensures size() == \old(size()) -1;
       @   ensures \result == null ==> containsNull;
       @   assignable values;
@@ -188,7 +188,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @ public normal_behavior
       @   requires !isEmpty();
       @   ensures \result == \old(_get(size()-1));
-      @   ensures (\forall \bigint i; 0 <= i && i < values.length; _get(i) == \old(_get(i)));
+      @   ensures (\forall \bigint i; 0 <= i < values.length; _get(i) == \old(_get(i)));
       @   ensures size() == \old(size()) -1;
       @   ensures \result == null ==> containsNull;
       @   assignable values;
@@ -202,7 +202,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @ public normal_behavior
       @   requires !isEmpty();
       @   ensures \result == \old(_get(0));
-      @   ensures (\forall \bigint i; 0 < i && i < values.length; _get(i-1) == \old(_get(i)));
+      @   ensures (\forall \bigint i; 0 < i < values.length; _get(i-1) == \old(_get(i)));
       @   ensures size() == \old(size()) -1;
       @   ensures \result == null ==> containsNull;
       @   assignable values;
@@ -210,12 +210,12 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public /*@ nullable @*/ E pop() throws NoSuchElementException;
    
     /*-RAC@ public behavior
-      @   ensures _get(0) == e && size() == \old(size())+1;
-      @   ensures (\forall \bigint i; 0 < i && i < values.length; _get(i+1) == \old(_get(i)));
+      @   ensures _get(0) == e & size() == \old(size())+1;
+      @   ensures (\forall \bigint i; 0 < i < values.length; _get(i+1) == \old(_get(i)));
       @   assignable values;
       @ also
       @ public exceptional_behavior
-      @   requires e == null && !containsNull;
+      @   requires e == null & !containsNull;
       @   signals_only NullPointerException;
       @*/
     public void push(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
@@ -230,7 +230,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @ public normal_behavior
       @   requires !isEmpty();
       @   ensures \result == \old(_get(0));
-      @   ensures (\forall \bigint i; 0 < i && i < values.length; _get(i-1) == \old(_get(i)));
+      @   ensures (\forall \bigint i; 0 < i < values.length; _get(i-1) == \old(_get(i)));
       @   ensures size() == \old(size()) -1;
       @   ensures \result == null ==> containsNull;
       @   assignable values;
@@ -241,10 +241,10 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   requires contains(o);
       @   ensures \result;
       @   ensures size() == \old(size())-1;
-      @   ensures (\exists \bigint i; 0 <= i && i <= values.length && (\old(_get(i))==null || \old(_get(i)).equals(o)) &&
-      @               (\forall \bigint j; 0 <= j && j < i; !(\old(_get(i))== null || \old(_get(j)).equals(o)));
-      @               (\forall \bigint j; 0 <= j && j < i; _get(j)==\old(_get(j))) &&
-      @               (\forall \bigint j; i < j && j <= values.length; _get(j-1)==\old(_get(j))));
+      @   ensures (\exists \bigint i; 0 <= i <= values.length && (\old(_get(i))==null || \old(_get(i)).equals(o)) &&
+      @               (\forall \bigint j; 0 <= j < i; !(\old(_get(i))== null || \old(_get(j)).equals(o)));
+      @               (\forall \bigint j; 0 <= j < i; _get(j)==\old(_get(j))) &&
+      @               (\forall \bigint j; i < j <= values.length; _get(j-1)==\old(_get(j))));
       @   assignable values;
       @ also
       @ public behavior
@@ -258,10 +258,10 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   requires contains(o);
       @   ensures \result;
       @   ensures size() == \old(size())-1;
-      @   ensures (\exists \bigint i; 0 <= i && i <= values.length && (\old(_get(i))== null || \old(_get(i)).equals(o)) &&
-      @               (\forall \bigint j; 0 <= j && j < i; !(\old(_get(i))== null || \old(_get(j)).equals(o)));
-      @               (\forall \bigint j; 0 <= j && j < i; _get(j)==\old(_get(j))) &&
-      @               (\forall \bigint j; i < j && j <= values.length; _get(j-1)==\old(_get(j))));
+      @   ensures (\exists \bigint i; 0 <= i <= values.length && (\old(_get(i))== null || \old(_get(i)).equals(o)) &&
+      @               (\forall \bigint j; 0 <= j < i; !(\old(_get(i))== null || \old(_get(j)).equals(o)));
+      @               (\forall \bigint j; 0 <= j < i; _get(j)==\old(_get(j))) &&
+      @               (\forall \bigint j; i < j <= values.length; _get(j-1)==\old(_get(j))));
       @   assignable values;
       @ also
       @ public behavior
@@ -278,7 +278,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @ public normal_behavior
       @   requires !isEmpty();
       @   ensures \result == \old(_get(size()-1));
-      @   ensures (\forall \bigint i; 0 <= i && i < values.length; _get(i) == \old(_get(i)));
+      @   ensures (\forall \bigint i; 0 <= i < values.length; _get(i) == \old(_get(i)));
       @   ensures size() == \old(size()) -1;
       @   ensures \result == null ==> containsNull;
       @   assignable values;
@@ -290,10 +290,10 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   requires contains(o);
       @   ensures \result;
       @   ensures size() == \old(size())-1;
-      @   ensures (\exists \bigint i; 0 <= i && i <= values.length && \old(_get(i)).equals(o) &&
-      @               (\forall \bigint j; i < j && j <= values.length; !\old(_get(j)).equals(o));
-      @               (\forall \bigint j; 0 <= j && j < i; _get(j)==\old(_get(j))) &&
-      @               (\forall \bigint j; i < j && j <= values.length; _get(j-1)==\old(_get(j))));
+      @   ensures (\exists \bigint i; 0 <= i <= values.length && (\old(_get(i)).equals(o) &
+      @               (\forall \bigint j; i < j <= values.length; !\old(_get(j)).equals(o)));
+      @               (\forall \bigint j; 0 <= j < i; _get(j)==\old(_get(j))) &&
+      @               (\forall \bigint j; i < j <= values.length; _get(j-1)==\old(_get(j))));
       @   assignable values;
       @ also
       @ public behavior
