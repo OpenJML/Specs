@@ -29,7 +29,7 @@ package java.lang;
 //+OPENJML@ immutable
 //@ non_null_by_default
 public /*@ pure @*/ final
-    class Long extends Number implements Comparable<Long> {
+    class Long extends Number implements Comparable<Long>, java.lang.constant.Constable, java.lang.constant.ConstantDesc {
 
     //@ public model final long theLong;
     //+RAC@ represents theLong = longValue();
@@ -356,20 +356,6 @@ public /*@ pure @*/ final
     //@ pure
     public static int compare(long x, long y);
 
-    /*@ 
-      @   public normal_behavior
-      @     requires o != null && (o instanceof Long);
-      @     ensures \result == compareTo((Long) o);
-      @ also
-      @   public exceptional_behavior
-      @     requires o != null && !(o instanceof Long);
-      @     signals_only ClassCastException;
-      @ also
-      @   public exceptional_behavior
-      @     requires o == null;
-      @     signals_only NullPointerException;
-      @*/
-    public int compareTo(Object o);
 
     //@ public normal_behavior
     //@   ensures \result == (b0*(0x100_0000_0000_0000L) + Byte.toUnsignedLong(b1)*(0x1_0000_0000_0000L) + Byte.toUnsignedLong(b2)*(0x100_0000_0000L) + Byte.toUnsignedLong(b3)*(0x1_0000_0000L) + Byte.toUnsignedLong(b4)*(0x100_0000L) + Byte.toUnsignedLong(b5)*(0x1_0000L) + Byte.toUnsignedLong(b6)*(0x100L) + Byte.toUnsignedLong(b7));
@@ -382,4 +368,316 @@ public /*@ pure @*/ final
     //@ no_state helper
     //@ model public static int asSignedInt(long i);
     
+
+    //@ // The value of x read as an unsigned 64-bit number
+    //@ public normal_behavior
+    //@   ensures \result == (x < 0 ? (\bigint)x + 2 * ((\bigint)Long.MAX_VALUE + 1) : (\bigint)x);
+    //@ model public static helper no_state \bigint unsignedValue(long x);
+
+    //@ public normal_behavior
+    //@   ensures \result == (int)(value ^ (value >>> 32));
+    public static /*@ pure code_java_math spec_java_math @*/ int hashCode(long value);
+
+    //@ public normal_behavior
+    //@   ensures \result == \java_math(a+b);
+    public static /*@ pure code_java_math @*/ long sum(long a, long b);
+
+    //@ public normal_behavior
+    //@   ensures \result == (a>b?a:b);
+    public static /*@ pure @*/ long max(long a, long b);
+
+    //@ public normal_behavior
+    //@   ensures \result == (a<b?a:b);
+    public static /*@ pure @*/ long min(long a, long b);
+
+    //@ public normal_behavior
+    //@   ensures \result == (i>0? 1: i == 0? 0: -1);
+    public static /*@ pure code_java_math spec_java_math @*/ int signum(long i);
+
+    //@ public normal_behavior
+    //@   ensures \result == (unsignedValue(x) < unsignedValue(y) ? -1 : unsignedValue(x) == unsignedValue(y) ? 0 : 1);
+    public static /*@ pure code_java_math spec_java_math @*/ int compareUnsigned(long x, long y);
+
+    // lowestOneBit, numberOfLeadingZeros, numberOfTrailingZeros are stated arithmetically so callers need no bit-vector
+    // reasoning; the rotate and reverse methods are inherently bit-level.
+
+    /*@ public normal_behavior
+      @   ensures 0 <= \result <= 64;
+      @   ensures i == 0 <==> \result == 0;
+      @   ensures i == -1 <==> \result == 64;
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int bitCount(long i);
+
+    /*@ public normal_behavior
+      @   ensures \result == (
+      @         i < 0 ? Long.MIN_VALUE :
+      @         i == 0 ? 0L :
+      @         i >= 0x4000000000000000L ? 0x4000000000000000L :
+      @         i >= 0x2000000000000000L ? 0x2000000000000000L :
+      @         i >= 0x1000000000000000L ? 0x1000000000000000L :
+      @         i >= 0x800000000000000L ? 0x800000000000000L :
+      @         i >= 0x400000000000000L ? 0x400000000000000L :
+      @         i >= 0x200000000000000L ? 0x200000000000000L :
+      @         i >= 0x100000000000000L ? 0x100000000000000L :
+      @         i >= 0x80000000000000L ? 0x80000000000000L :
+      @         i >= 0x40000000000000L ? 0x40000000000000L :
+      @         i >= 0x20000000000000L ? 0x20000000000000L :
+      @         i >= 0x10000000000000L ? 0x10000000000000L :
+      @         i >= 0x8000000000000L ? 0x8000000000000L :
+      @         i >= 0x4000000000000L ? 0x4000000000000L :
+      @         i >= 0x2000000000000L ? 0x2000000000000L :
+      @         i >= 0x1000000000000L ? 0x1000000000000L :
+      @         i >= 0x800000000000L ? 0x800000000000L :
+      @         i >= 0x400000000000L ? 0x400000000000L :
+      @         i >= 0x200000000000L ? 0x200000000000L :
+      @         i >= 0x100000000000L ? 0x100000000000L :
+      @         i >= 0x80000000000L ? 0x80000000000L :
+      @         i >= 0x40000000000L ? 0x40000000000L :
+      @         i >= 0x20000000000L ? 0x20000000000L :
+      @         i >= 0x10000000000L ? 0x10000000000L :
+      @         i >= 0x8000000000L ? 0x8000000000L :
+      @         i >= 0x4000000000L ? 0x4000000000L :
+      @         i >= 0x2000000000L ? 0x2000000000L :
+      @         i >= 0x1000000000L ? 0x1000000000L :
+      @         i >= 0x800000000L ? 0x800000000L :
+      @         i >= 0x400000000L ? 0x400000000L :
+      @         i >= 0x200000000L ? 0x200000000L :
+      @         i >= 0x100000000L ? 0x100000000L :
+      @         i >= 0x80000000L ? 0x80000000L :
+      @         i >= 0x40000000L ? 0x40000000L :
+      @         i >= 0x20000000L ? 0x20000000L :
+      @         i >= 0x10000000L ? 0x10000000L :
+      @         i >= 0x8000000L ? 0x8000000L :
+      @         i >= 0x4000000L ? 0x4000000L :
+      @         i >= 0x2000000L ? 0x2000000L :
+      @         i >= 0x1000000L ? 0x1000000L :
+      @         i >= 0x800000L ? 0x800000L :
+      @         i >= 0x400000L ? 0x400000L :
+      @         i >= 0x200000L ? 0x200000L :
+      @         i >= 0x100000L ? 0x100000L :
+      @         i >= 0x80000L ? 0x80000L :
+      @         i >= 0x40000L ? 0x40000L :
+      @         i >= 0x20000L ? 0x20000L :
+      @         i >= 0x10000L ? 0x10000L :
+      @         i >= 0x8000L ? 0x8000L :
+      @         i >= 0x4000L ? 0x4000L :
+      @         i >= 0x2000L ? 0x2000L :
+      @         i >= 0x1000L ? 0x1000L :
+      @         i >= 0x800L ? 0x800L :
+      @         i >= 0x400L ? 0x400L :
+      @         i >= 0x200L ? 0x200L :
+      @         i >= 0x100L ? 0x100L :
+      @         i >= 0x80L ? 0x80L :
+      @         i >= 0x40L ? 0x40L :
+      @         i >= 0x20L ? 0x20L :
+      @         i >= 0x10L ? 0x10L :
+      @         i >= 8L ? 8L :
+      @         i >= 4L ? 4L :
+      @         i >= 2L ? 2L :
+      @         1L);
+      @*/
+    public static /*@ pure code_java_math @*/ long highestOneBit(long i);
+
+    /*@ public normal_behavior
+      @   ensures \result == (
+      @         i == 0 ? 0 :
+      @         i % 2L != 0 ? 1L :
+      @         i % 4L != 0 ? 2L :
+      @         i % 8L != 0 ? 4L :
+      @         i % 0x10L != 0 ? 8L :
+      @         i % 0x20L != 0 ? 0x10L :
+      @         i % 0x40L != 0 ? 0x20L :
+      @         i % 0x80L != 0 ? 0x40L :
+      @         i % 0x100L != 0 ? 0x80L :
+      @         i % 0x200L != 0 ? 0x100L :
+      @         i % 0x400L != 0 ? 0x200L :
+      @         i % 0x800L != 0 ? 0x400L :
+      @         i % 0x1000L != 0 ? 0x800L :
+      @         i % 0x2000L != 0 ? 0x1000L :
+      @         i % 0x4000L != 0 ? 0x2000L :
+      @         i % 0x8000L != 0 ? 0x4000L :
+      @         i % 0x10000L != 0 ? 0x8000L :
+      @         i % 0x20000L != 0 ? 0x10000L :
+      @         i % 0x40000L != 0 ? 0x20000L :
+      @         i % 0x80000L != 0 ? 0x40000L :
+      @         i % 0x100000L != 0 ? 0x80000L :
+      @         i % 0x200000L != 0 ? 0x100000L :
+      @         i % 0x400000L != 0 ? 0x200000L :
+      @         i % 0x800000L != 0 ? 0x400000L :
+      @         i % 0x1000000L != 0 ? 0x800000L :
+      @         i % 0x2000000L != 0 ? 0x1000000L :
+      @         i % 0x4000000L != 0 ? 0x2000000L :
+      @         i % 0x8000000L != 0 ? 0x4000000L :
+      @         i % 0x10000000L != 0 ? 0x8000000L :
+      @         i % 0x20000000L != 0 ? 0x10000000L :
+      @         i % 0x40000000L != 0 ? 0x20000000L :
+      @         i % 0x80000000L != 0 ? 0x40000000L :
+      @         i % 0x100000000L != 0 ? 0x80000000L :
+      @         i % 0x200000000L != 0 ? 0x100000000L :
+      @         i % 0x400000000L != 0 ? 0x200000000L :
+      @         i % 0x800000000L != 0 ? 0x400000000L :
+      @         i % 0x1000000000L != 0 ? 0x800000000L :
+      @         i % 0x2000000000L != 0 ? 0x1000000000L :
+      @         i % 0x4000000000L != 0 ? 0x2000000000L :
+      @         i % 0x8000000000L != 0 ? 0x4000000000L :
+      @         i % 0x10000000000L != 0 ? 0x8000000000L :
+      @         i % 0x20000000000L != 0 ? 0x10000000000L :
+      @         i % 0x40000000000L != 0 ? 0x20000000000L :
+      @         i % 0x80000000000L != 0 ? 0x40000000000L :
+      @         i % 0x100000000000L != 0 ? 0x80000000000L :
+      @         i % 0x200000000000L != 0 ? 0x100000000000L :
+      @         i % 0x400000000000L != 0 ? 0x200000000000L :
+      @         i % 0x800000000000L != 0 ? 0x400000000000L :
+      @         i % 0x1000000000000L != 0 ? 0x800000000000L :
+      @         i % 0x2000000000000L != 0 ? 0x1000000000000L :
+      @         i % 0x4000000000000L != 0 ? 0x2000000000000L :
+      @         i % 0x8000000000000L != 0 ? 0x4000000000000L :
+      @         i % 0x10000000000000L != 0 ? 0x8000000000000L :
+      @         i % 0x20000000000000L != 0 ? 0x10000000000000L :
+      @         i % 0x40000000000000L != 0 ? 0x20000000000000L :
+      @         i % 0x80000000000000L != 0 ? 0x40000000000000L :
+      @         i % 0x100000000000000L != 0 ? 0x80000000000000L :
+      @         i % 0x200000000000000L != 0 ? 0x100000000000000L :
+      @         i % 0x400000000000000L != 0 ? 0x200000000000000L :
+      @         i % 0x800000000000000L != 0 ? 0x400000000000000L :
+      @         i % 0x1000000000000000L != 0 ? 0x800000000000000L :
+      @         i % 0x2000000000000000L != 0 ? 0x1000000000000000L :
+      @         i % 0x4000000000000000L != 0 ? 0x2000000000000000L :
+      @         i != Long.MIN_VALUE ? 0x4000000000000000L :
+      @         Long.MIN_VALUE);
+      @*/
+    public static /*@ pure code_java_math @*/ long lowestOneBit(long i);
+
+    /*@ public normal_behavior
+      @   ensures \result == (
+      @         i < 0 ? 0 :
+      @         i == 0 ? 64 :
+      @         i >= 0x4000000000000000L ? 1 :
+      @         i >= 0x2000000000000000L ? 2 :
+      @         i >= 0x1000000000000000L ? 3 :
+      @         i >= 0x800000000000000L ? 4 :
+      @         i >= 0x400000000000000L ? 5 :
+      @         i >= 0x200000000000000L ? 6 :
+      @         i >= 0x100000000000000L ? 7 :
+      @         i >= 0x80000000000000L ? 8 :
+      @         i >= 0x40000000000000L ? 9 :
+      @         i >= 0x20000000000000L ? 10 :
+      @         i >= 0x10000000000000L ? 11 :
+      @         i >= 0x8000000000000L ? 12 :
+      @         i >= 0x4000000000000L ? 13 :
+      @         i >= 0x2000000000000L ? 14 :
+      @         i >= 0x1000000000000L ? 15 :
+      @         i >= 0x800000000000L ? 16 :
+      @         i >= 0x400000000000L ? 17 :
+      @         i >= 0x200000000000L ? 18 :
+      @         i >= 0x100000000000L ? 19 :
+      @         i >= 0x80000000000L ? 20 :
+      @         i >= 0x40000000000L ? 21 :
+      @         i >= 0x20000000000L ? 22 :
+      @         i >= 0x10000000000L ? 23 :
+      @         i >= 0x8000000000L ? 24 :
+      @         i >= 0x4000000000L ? 25 :
+      @         i >= 0x2000000000L ? 26 :
+      @         i >= 0x1000000000L ? 27 :
+      @         i >= 0x800000000L ? 28 :
+      @         i >= 0x400000000L ? 29 :
+      @         i >= 0x200000000L ? 30 :
+      @         i >= 0x100000000L ? 31 :
+      @         i >= 0x80000000L ? 32 :
+      @         i >= 0x40000000L ? 33 :
+      @         i >= 0x20000000L ? 34 :
+      @         i >= 0x10000000L ? 35 :
+      @         i >= 0x8000000L ? 36 :
+      @         i >= 0x4000000L ? 37 :
+      @         i >= 0x2000000L ? 38 :
+      @         i >= 0x1000000L ? 39 :
+      @         i >= 0x800000L ? 40 :
+      @         i >= 0x400000L ? 41 :
+      @         i >= 0x200000L ? 42 :
+      @         i >= 0x100000L ? 43 :
+      @         i >= 0x80000L ? 44 :
+      @         i >= 0x40000L ? 45 :
+      @         i >= 0x20000L ? 46 :
+      @         i >= 0x10000L ? 47 :
+      @         i >= 0x8000L ? 48 :
+      @         i >= 0x4000L ? 49 :
+      @         i >= 0x2000L ? 50 :
+      @         i >= 0x1000L ? 51 :
+      @         i >= 0x800L ? 52 :
+      @         i >= 0x400L ? 53 :
+      @         i >= 0x200L ? 54 :
+      @         i >= 0x100L ? 55 :
+      @         i >= 0x80L ? 56 :
+      @         i >= 0x40L ? 57 :
+      @         i >= 0x20L ? 58 :
+      @         i >= 0x10L ? 59 :
+      @         i >= 8L ? 60 :
+      @         i >= 4L ? 61 :
+      @         i >= 2L ? 62 :
+      @         63);
+      @*/
+    public static /*@ pure code_java_math @*/ int numberOfLeadingZeros(long i);
+
+    // The halves of i, from Integer.numberOfTrailingZeros: when the low half is 0, i / 2^32 is exact
+    /*@ public normal_behavior
+      @   ensures \result == ((int)i != 0 ? Integer.numberOfTrailingZeros((int)i)
+      @                               : 32 + Integer.numberOfTrailingZeros((int)(i / 0x1_0000_0000L)));
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ int numberOfTrailingZeros(long i);
+
+    //@ public normal_behavior
+    //@   ensures \result == ((i << distance) | (i >>> -distance));
+    public static /*@ pure code_java_math spec_java_math @*/ long rotateLeft(long i, int distance);
+
+    //@ public normal_behavior
+    //@   ensures \result == ((i >>> distance) | (i << -distance));
+    public static /*@ pure code_java_math spec_java_math @*/ long rotateRight(long i, int distance);
+
+    /*@ public normal_behavior
+      @   ensures ((\result >>> 0) & 1) == ((i >>> 63) & 1) & ((\result >>> 1) & 1) == ((i >>> 62) & 1);
+      @   ensures ((\result >>> 2) & 1) == ((i >>> 61) & 1) & ((\result >>> 3) & 1) == ((i >>> 60) & 1);
+      @   ensures ((\result >>> 4) & 1) == ((i >>> 59) & 1) & ((\result >>> 5) & 1) == ((i >>> 58) & 1);
+      @   ensures ((\result >>> 6) & 1) == ((i >>> 57) & 1) & ((\result >>> 7) & 1) == ((i >>> 56) & 1);
+      @   ensures ((\result >>> 8) & 1) == ((i >>> 55) & 1) & ((\result >>> 9) & 1) == ((i >>> 54) & 1);
+      @   ensures ((\result >>> 10) & 1) == ((i >>> 53) & 1) & ((\result >>> 11) & 1) == ((i >>> 52) & 1);
+      @   ensures ((\result >>> 12) & 1) == ((i >>> 51) & 1) & ((\result >>> 13) & 1) == ((i >>> 50) & 1);
+      @   ensures ((\result >>> 14) & 1) == ((i >>> 49) & 1) & ((\result >>> 15) & 1) == ((i >>> 48) & 1);
+      @   ensures ((\result >>> 16) & 1) == ((i >>> 47) & 1) & ((\result >>> 17) & 1) == ((i >>> 46) & 1);
+      @   ensures ((\result >>> 18) & 1) == ((i >>> 45) & 1) & ((\result >>> 19) & 1) == ((i >>> 44) & 1);
+      @   ensures ((\result >>> 20) & 1) == ((i >>> 43) & 1) & ((\result >>> 21) & 1) == ((i >>> 42) & 1);
+      @   ensures ((\result >>> 22) & 1) == ((i >>> 41) & 1) & ((\result >>> 23) & 1) == ((i >>> 40) & 1);
+      @   ensures ((\result >>> 24) & 1) == ((i >>> 39) & 1) & ((\result >>> 25) & 1) == ((i >>> 38) & 1);
+      @   ensures ((\result >>> 26) & 1) == ((i >>> 37) & 1) & ((\result >>> 27) & 1) == ((i >>> 36) & 1);
+      @   ensures ((\result >>> 28) & 1) == ((i >>> 35) & 1) & ((\result >>> 29) & 1) == ((i >>> 34) & 1);
+      @   ensures ((\result >>> 30) & 1) == ((i >>> 33) & 1) & ((\result >>> 31) & 1) == ((i >>> 32) & 1);
+      @   ensures ((\result >>> 32) & 1) == ((i >>> 31) & 1) & ((\result >>> 33) & 1) == ((i >>> 30) & 1);
+      @   ensures ((\result >>> 34) & 1) == ((i >>> 29) & 1) & ((\result >>> 35) & 1) == ((i >>> 28) & 1);
+      @   ensures ((\result >>> 36) & 1) == ((i >>> 27) & 1) & ((\result >>> 37) & 1) == ((i >>> 26) & 1);
+      @   ensures ((\result >>> 38) & 1) == ((i >>> 25) & 1) & ((\result >>> 39) & 1) == ((i >>> 24) & 1);
+      @   ensures ((\result >>> 40) & 1) == ((i >>> 23) & 1) & ((\result >>> 41) & 1) == ((i >>> 22) & 1);
+      @   ensures ((\result >>> 42) & 1) == ((i >>> 21) & 1) & ((\result >>> 43) & 1) == ((i >>> 20) & 1);
+      @   ensures ((\result >>> 44) & 1) == ((i >>> 19) & 1) & ((\result >>> 45) & 1) == ((i >>> 18) & 1);
+      @   ensures ((\result >>> 46) & 1) == ((i >>> 17) & 1) & ((\result >>> 47) & 1) == ((i >>> 16) & 1);
+      @   ensures ((\result >>> 48) & 1) == ((i >>> 15) & 1) & ((\result >>> 49) & 1) == ((i >>> 14) & 1);
+      @   ensures ((\result >>> 50) & 1) == ((i >>> 13) & 1) & ((\result >>> 51) & 1) == ((i >>> 12) & 1);
+      @   ensures ((\result >>> 52) & 1) == ((i >>> 11) & 1) & ((\result >>> 53) & 1) == ((i >>> 10) & 1);
+      @   ensures ((\result >>> 54) & 1) == ((i >>> 9) & 1) & ((\result >>> 55) & 1) == ((i >>> 8) & 1);
+      @   ensures ((\result >>> 56) & 1) == ((i >>> 7) & 1) & ((\result >>> 57) & 1) == ((i >>> 6) & 1);
+      @   ensures ((\result >>> 58) & 1) == ((i >>> 5) & 1) & ((\result >>> 59) & 1) == ((i >>> 4) & 1);
+      @   ensures ((\result >>> 60) & 1) == ((i >>> 3) & 1) & ((\result >>> 61) & 1) == ((i >>> 2) & 1);
+      @   ensures ((\result >>> 62) & 1) == ((i >>> 1) & 1) & ((\result >>> 63) & 1) == ((i >>> 0) & 1);
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ long reverse(long i);
+
+    /*@ public normal_behavior
+      @   ensures ((\result >>> 0) & 0xff) == ((i >>> 56) & 0xff);
+      @   ensures ((\result >>> 8) & 0xff) == ((i >>> 48) & 0xff);
+      @   ensures ((\result >>> 16) & 0xff) == ((i >>> 40) & 0xff);
+      @   ensures ((\result >>> 24) & 0xff) == ((i >>> 32) & 0xff);
+      @   ensures ((\result >>> 32) & 0xff) == ((i >>> 24) & 0xff);
+      @   ensures ((\result >>> 40) & 0xff) == ((i >>> 16) & 0xff);
+      @   ensures ((\result >>> 48) & 0xff) == ((i >>> 8) & 0xff);
+      @   ensures ((\result >>> 56) & 0xff) == ((i >>> 0) & 0xff);
+      @*/
+    public static /*@ pure code_java_math spec_java_math @*/ long reverseBytes(long i);
 }

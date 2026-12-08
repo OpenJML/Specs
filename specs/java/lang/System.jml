@@ -56,15 +56,20 @@ public final class System {
     step further and annotating in, out and err as non_null.  If ever you
     change allowNullStreams to be true, then you will need to change the
     annotations of in, out and err to be nullable.
+
+    OPENJML (2026-11): in, out and err are declared nullable, with the non-null property carried by the static
+    invariants below. They really are null during class initialization (the source initializes them to null and
+    initPhase1 sets them natively), and the invariants are not assumed in helper methods; the helper setters keep
+    them non-null through their allowNullStreams preconditions.
     */
 
-    public final static /*@ non_null*//*see note above*/ InputStream in;
+    public final static /*@ nullable @*//*see note above*/ InputStream in;
     //@ public static invariant !allowNullStreams ==> System.in != null;
     //@ public static invariant System.in == null || \invariant_for(System.in);
-    public final static /*@ non_null*//*see note above*/ PrintStream out;
+    public final static /*@ nullable @*//*see note above*/ PrintStream out;
     //@ public static invariant !allowNullStreams ==> System.out != null;
     //@ public static invariant System.out == null || \invariant_for(System.out);
-    public final static /*@ non_null*//*see note above*/ PrintStream err;
+    public final static /*@ nullable @*//*see note above*/ PrintStream err;
     //@ public static invariant !allowNullStreams ==> System.err != null;
     //@ public static invariant System.err == null || \invariant_for(System.err);
 
@@ -101,7 +106,9 @@ public final class System {
     
     public static java.nio.channels.Channel inheritedChannel() throws java.io.IOException;
     
-    public static String lineSeparator();
+    //@ public normal_behavior
+    //@   ensures true;
+    public static /*@ spec_pure non_null @*/ String lineSeparator();
 
     
 
@@ -138,9 +145,9 @@ public final class System {
       @ also public exceptional_behavior
            requires (src instanceof byte[]) &&
                  (dest instanceof byte[]) &&
-                 ( length_ < 0 || srcPos < 0 || destPos < 0 ||
-                     ((byte[])src).length - srcPos < length_ ||
-                     ((byte[])dest).length - destPos < length_);
+                 ( length < 0 || srcPos < 0 || destPos < 0 ||
+                     ((byte[])src).length - srcPos < length ||
+                     ((byte[])dest).length - destPos < length);
            assignable \nothing;
            signals_only ArrayIndexOutOfBoundsException;
         also
@@ -149,9 +156,9 @@ public final class System {
       @  public exceptional_behavior
       @    // requires !(src == null || dest == null);
       @    requires !(!(src.getClass().isArray()) || !(dest.getClass().isArray()));
-      @    requires (srcPos < 0 || destPos < 0 || length_ < 0
-      @                  || srcPos + length_ > ((Object[])src).length
-      @                  || destPos + length_ > ((Object[])dest).length);
+      @    requires (srcPos < 0 || destPos < 0 || length < 0
+      @                  || srcPos + length > ((Object[])src).length
+      @                  || destPos + length > ((Object[])dest).length);
               // FIXME - need the length restriction for primitive type arrays also
       @    reads \nothing;
       @    assignable \nothing;
@@ -188,84 +195,84 @@ t *);
       @ also
       */
     /*@   public normal_behavior // FIXME - temp bigint problem
-    @    requires !(    srcPos < 0 | destPos < 0 | length_ < 0 );
+    @    requires !(    srcPos < 0 | destPos < 0 | length < 0 );
       {|
         requires (src instanceof Object[]) &&
                  (dest instanceof Object[]) &&
                  \elemtype(\typeof(src)) <:= \elemtype(\typeof(dest)) &&
-    @                 srcPos + length_ <= ((Object[])src).length
-    @                && destPos + length_ <= ((Object[])dest).length;
+    @                 srcPos + length <= ((Object[])src).length
+    @                && destPos + length <= ((Object[])dest).length;
     @   {|
     @      old Object [] sa = (Object[]) src;
     @      old Object [] da = (Object[]) dest;
-    @      assignable da[destPos .. destPos + length_ - 1];
-    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length_);
+    @      assignable da[destPos .. destPos + length - 1];
+    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length);
     @   |}
        also
         requires (src instanceof int[]) &&
                  (dest instanceof int[]) &&
-    @                 srcPos + length_ <= ((int[])src).length
-    @                && destPos + length_ <= ((int[])dest).length;
+    @                 srcPos + length <= ((int[])src).length
+    @                && destPos + length <= ((int[])dest).length;
     @   {|
     @      old int [] sa = (int[]) src;
     @      old int [] da = (int[]) dest;
-    @      assignable da[destPos .. destPos + length_ - 1];
-    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length_);
+    @      assignable da[destPos .. destPos + length - 1];
+    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length);
     @   |}
        also
         requires (src instanceof long[]) &&
                  (dest instanceof long[]) &&
-    @                 srcPos + length_ <= ((long[])src).length
-    @                && destPos + length_ <= ((long[])dest).length;
+    @                 srcPos + length <= ((long[])src).length
+    @                && destPos + length <= ((long[])dest).length;
     @   {|
     @      old long [] sa = (long[]) src;
     @      old long [] da = (long[]) dest;
-    @      assignable da[destPos .. destPos + length_ - 1];
-    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length_);
+    @      assignable da[destPos .. destPos + length - 1];
+    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length);
     @   |}
        also
     @    requires (src instanceof char[]) &&
                  (dest instanceof char[]) &&
-    @                 srcPos + length_ <= ((char[])src).length
-    @                && destPos + length_ <= ((char[])dest).length;
+    @                 srcPos + length <= ((char[])src).length
+    @                && destPos + length <= ((char[])dest).length;
     @   {|
     @      old char [] sa = (char[]) src;
     @      old char [] da = (char[]) dest;
-    @      assignable da[destPos .. destPos + length_ - 1];
-    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length_);
+    @      assignable da[destPos .. destPos + length - 1];
+    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length);
     @   |}
        also
         requires (src instanceof boolean[]) &&
                  (dest instanceof boolean[]) &&
-    @                 srcPos + length_ <= ((boolean[])src).length
-    @                && destPos + length_ <= ((boolean[])dest).length;
+    @                 srcPos + length <= ((boolean[])src).length
+    @                && destPos + length <= ((boolean[])dest).length;
     @   {|
     @      old boolean [] sa = (boolean[]) src;
     @      old boolean [] da = (boolean[]) dest;
-    @      assignable da[destPos .. destPos + length_ - 1];
-    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length_);
+    @      assignable da[destPos .. destPos + length - 1];
+    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length);
     @   |}
        also
         requires (src instanceof short[]) &&
                  (dest instanceof short[]) &&
-    @                 srcPos + length_ <= ((short[])src).length
-    @                && destPos + length_ <= ((short[])dest).length;
+    @                 srcPos + length <= ((short[])src).length
+    @                && destPos + length <= ((short[])dest).length;
     @   {|
     @      old short [] sa = (short[]) src;
     @      old short [] da = (short[]) dest;
-    @      assignable da[destPos .. destPos + length_ - 1];
-    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length_);
+    @      assignable da[destPos .. destPos + length - 1];
+    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length);
     @   |}
        also
         requires (src instanceof byte[]) &&
                  (dest instanceof byte[]) &&
-    @                 srcPos + length_ <= ((byte[])src).length
-    @                && destPos + length_ <= ((byte[])dest).length;
+    @                 srcPos + length <= ((byte[])src).length
+    @                && destPos + length <= ((byte[])dest).length;
     @   {|
     @      old byte [] sa = (byte[]) src;
     @      old byte [] da = (byte[]) dest;
-    @      assignable da[destPos .. destPos + length_ - 1];
-    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length_);
+    @      assignable da[destPos .. destPos + length - 1];
+    @      ensures java.util.Arrays.equalArrays(da,destPos,sa,srcPos,length);
     @   |}
       |}
     @*//* @
@@ -301,7 +308,7 @@ t *);
                                         int srcPos,
                                         /*@nullable*/ Object dest,
                                         int destPos,
-                                        int length_);
+                                        int length);
 
     //@ axiom (\forall Object x, y; identityHashCode(x) != identityHashCode(y); x != y);
     
@@ -309,6 +316,11 @@ t *);
     //@  requires \invariant_for(x); // FIXME - should not be needed?
     //@ spec_pure helper
     public static native int identityHashCode(/*@nullable*/ Object x);
+
+    private static java.util.Properties props;
+    private static String lineSeparator;
+    // Set by initPhase1 before any user code runs (also works around #1147)
+    //@ private static invariant props != null & lineSeparator != null;
 
     //-RAC@ public model static non_null Properties systemProperties;
     //-RAC@    initially systemProperties.containsKey("java.home");
@@ -387,6 +399,7 @@ t *);
     //@    requires key != null && !key.isEmpty() & value != null;
     //-RAC@    assignable systemProperties;
     //@    ensures getProperty(key) == value;
+    //@    ensures \result == \old(getProperty(key));
     //@   signals_only SecurityException;
     //-RAC@   signals (SecurityException) (* if access is not permitted *) & \not_modified(systemProperties);
     //@ also public exceptional_behavior
@@ -404,7 +417,7 @@ t *);
     //@ helper // TODO - reads?
     public static /*@nullable*/ String setProperty(/*@nullable*/ String key, /*@nullable*/ String value) throws RuntimeException;
 
-    public static String clearProperty(String name);
+    public static String clearProperty(String key);
 
     public static /*@ pure nullable @*/ String getenv(/*@non_null*/ String name);
     
@@ -451,7 +464,7 @@ t *);
     public static java.lang.System.Logger getLogger(java.lang.String name);
     public static java.lang.System.Logger getLogger(java.lang.String name, java.util.ResourceBundle bundle);
 
-// Deprecated
+// Deprecated for removal; declaring these makes every compile note the use of a deprecated-for-removal API
 //  public static void setSecurityManager(/*@nullable*/ SecurityManager sm) throws SecurityException;
 //  public /*@ pure @*/ static /*@nullable*/ SecurityManager getSecurityManager();
 

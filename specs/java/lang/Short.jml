@@ -28,7 +28,7 @@ package java.lang;
 //+OPENJML@ immutable
 //@ non_null_by_default
 public /*@ pure @*/ final
-    class Short extends Number implements Comparable<Short> {
+    class Short extends Number implements Comparable<Short>, java.lang.constant.Constable {
 
     //@ public model final short theShort;
     //+RAC@ represents theShort = shortValue();
@@ -268,29 +268,15 @@ public /*@ pure @*/ final
       @*/
     public int compareTo(/*@ non_null @*/ Short anotherShort) ;
 
-    /*@ 
-      @     public normal_behavior
-      @       requires o != null && (o instanceof Short);
-      @       ensures \result == compareTo((Short) o);
-      @   also
-      @     public exceptional_behavior
-      @       requires o == null;
-      @       signals_only NullPointerException;
-      @   also
-      @     public exceptional_behavior
-      @       requires o != null && !(o instanceof Short);
-      @       signals_only ClassCastException;
-      @*/
-    public int compareTo(Object o) throws ClassCastException;
 
     //@ public normal_behavior
     //@   ensures \result == (b0*256 + Byte.toUnsignedInt(b1));
     //@ model public static helper no_state short asShort(byte b0, byte b1);
     
     //@ public normal_behavior
-    //@   ensures \result == (i < 0 ? 0x10000 + i : i);
+    //@   ensures \result == (x < 0 ? 0x10000 + x : x);
     //@ helper no_state
-    public static int toUnsignedInt(short i);
+    public static int toUnsignedInt(short x);
 
     //@ public normal_behavior
     //@   ensures \result == (i < 0 ? 0x10000 + i : i);
@@ -298,9 +284,9 @@ public /*@ pure @*/ final
     //@ model public static int toUnsignedIntNF(short i);
 
     //@ public normal_behavior
-    //@   ensures \result == (i < 0 ? 0x10000 + i : i);
+    //@   ensures \result == (x < 0 ? 0x10000 + x : x);
     //@ helper no_state
-    public static long toUnsignedLong(short i);
+    public static long toUnsignedLong(short x);
 
     /*@
     ensures 0 <= toUnsignedInt(i);
@@ -315,4 +301,20 @@ public /*@ pure @*/ final
     model public static void lemma2(short i) {}
     */
 
+    //@ public normal_behavior
+    //@   ensures \result == (int)value;
+    public static /*@ pure @*/ int hashCode(short value);
+
+    //@ public normal_behavior
+    //@   ensures \result == x - y;
+    public static /*@ pure @*/ int compare(short x, short y);
+
+    //@ public normal_behavior
+    //@   ensures \result == toUnsignedInt(x) - toUnsignedInt(y);
+    public static /*@ pure @*/ int compareUnsigned(short x, short y);
+
+    //@ public normal_behavior
+    //@   ensures (\result & 0xff) == ((i >> 8) & 0xff);
+    //@   ensures ((\result >> 8) & 0xff) == (i & 0xff);
+    public static /*@ pure code_java_math spec_java_math @*/ short reverseBytes(short i);
 }

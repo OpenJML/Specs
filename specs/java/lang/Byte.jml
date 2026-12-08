@@ -27,7 +27,7 @@ package java.lang;
  */
 //+OPENJML@ immutable
 //@ non_null_by_default
-public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>
+public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>, java.lang.constant.Constable
 {
 
     //@ public model final byte theByte;
@@ -127,7 +127,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>
       @      assignable \nothing;
       @      signals_only NumberFormatException;
       @*/
-    public static /*@ strictly_pure @*/ byte parseByte(String s)
+    public static /*@ spec_pure @*/ byte parseByte(String s)
         throws NumberFormatException;
 
     /*@ public normal_behavior
@@ -144,7 +144,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>
       @    requires s.equals("-34")  & radix == 10;
       @    ensures \result == -34;
       @*/
-    public static /*@ strictly_pure @*/ byte parseByte(String s, int radix)
+    public static /*@ spec_pure @*/ byte parseByte(String s, int radix)
         throws NumberFormatException;
 
     /*@ public normal_behavior
@@ -320,4 +320,16 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>
     //@   requires 0 <= i <= 255;
     //@   ensures (byte)i == (byte)(i<128?i:i-256);
     //@ model public static no_state helper void unsignedCastLemma(int i);
+
+    //@ public normal_behavior
+    //@   ensures \result == (int)value;
+    public static /*@ pure @*/ int hashCode(byte value);
+
+    //@ public normal_behavior
+    //@   ensures \result == x - y;
+    public static /*@ pure @*/ int compare(byte x, byte y);
+
+    //@ public normal_behavior
+    //@   ensures \result == toUnsignedInt(x) - toUnsignedInt(y);
+    public static /*@ pure @*/ int compareUnsigned(byte x, byte y);
 }
