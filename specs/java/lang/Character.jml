@@ -30,7 +30,7 @@ package java.lang;
 //+OPENJML@ immutable
 //@ non_null_by_default
 public /*@ pure @*/ final 
-    class Character extends Object implements java.io.Serializable, Comparable<Character>
+    class Character extends Object implements java.io.Serializable, Comparable<Character>, java.lang.constant.Constable
 {
 
     //@ public model final char theCharacter;
@@ -44,6 +44,15 @@ public /*@ pure @*/ final
     public static final int MAX_RADIX;
     public static final char MIN_VALUE;
     public static final char MAX_VALUE;
+    public static final char MIN_HIGH_SURROGATE;
+    public static final char MAX_HIGH_SURROGATE;
+    public static final char MIN_LOW_SURROGATE;
+    public static final char MAX_LOW_SURROGATE;
+    public static final char MIN_SURROGATE;
+    public static final char MAX_SURROGATE;
+    public static final int MIN_SUPPLEMENTARY_CODE_POINT;
+    public static final int MIN_CODE_POINT;
+    public static final int MAX_CODE_POINT;
     public static final Class<Character> TYPE;
     public static final byte UNASSIGNED;
     public static final byte UPPERCASE_LETTER;
@@ -272,19 +281,22 @@ public /*@ pure @*/ final
     public static /*@ pure @*/ String toString(char c);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) == LOWERCASE_LETTER;
       @*/
-    public static /*@ helper no_state @*/ boolean isLowerCase(char ch);
+    public static /*@ helper spec_pure @*/ boolean isLowerCase(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) == UPPERCASE_LETTER;
       @*/
-    public static /*@ helper no_state @*/ boolean isUpperCase(char ch);
+    public static /*@ helper spec_pure @*/ boolean isUpperCase(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  ensures \result <==> getType(ch) == TITLECASE_LETTER;
       @*/
-    public static /*@ helper no_state @*/ boolean isTitleCase(char ch);
+    public static /*@ helper spec_pure @*/ boolean isTitleCase(char ch);
 
     //@ axiom isDigit('0');
     //@ axiom isDigit('1');
@@ -300,16 +312,19 @@ public /*@ pure @*/ final
     //@ axiom (\forall char c;; (!('0' <= c <= '9') & (int)c <= 255) ==> !isDigit(c));
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) == DECIMAL_DIGIT_NUMBER;
       @*/
-    public static /*@ no_state helper @*/ boolean isDigit(char ch);
+    public static /*@ spec_pure helper @*/ boolean isDigit(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) != UNASSIGNED;
       @*/
-    public static /*@ no_state helper @*/ boolean isDefined(char ch);
+    public static /*@ spec_pure helper @*/ boolean isDefined(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==>
       @               getType(ch) == UPPERCASE_LETTER |
       @               getType(ch) == LOWERCASE_LETTER |
@@ -317,34 +332,39 @@ public /*@ pure @*/ final
       @               getType(ch) == MODIFIER_LETTER |
       @               getType(ch) == OTHER_LETTER;
       @*/
-    public static /*@ no_state helper @*/ boolean isLetter(char ch);
+    public static /*@ spec_pure helper @*/ boolean isLetter(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  ensures \result <==> isDigit(ch) || isLetter(ch);
       @*/
-    public static /*@ no_state helper @*/ boolean isLetterOrDigit(char ch);
+    public static /*@ spec_pure helper @*/ boolean isLetterOrDigit(char ch);
 
     /** @deprecated Replaced by isJavaIdentifierStart(char). */
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isJavaIdentifierStart(ch);
       @*/
-    @Deprecated public static /*@ no_state helper @*/ boolean isJavaLetter(char ch);
+    @Deprecated public static /*@ spec_pure helper @*/ boolean isJavaLetter(char ch);
 
     /** @deprecated Replaced by isJavaIdentifierPart(char). */
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isJavaIdentifierPart(ch);
       @*/
-    @Deprecated public static /*@ no_state helper @*/ boolean isJavaLetterOrDigit(char ch);
+    @Deprecated public static /*@ spec_pure helper @*/ boolean isJavaLetterOrDigit(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isLetter(ch) || 
       @                         (getType(ch) == CURRENCY_SYMBOL | 
       @                         getType(ch) == CONNECTOR_PUNCTUATION);
       @  //(* ch is permissible as the first character in a Java identifier *);
       @*/
-    public static /*@ no_state helper @*/ boolean isJavaIdentifierStart(char ch);
+    public static /*@ spec_pure helper @*/ boolean isJavaIdentifierStart(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isJavaIdentifierStart(ch) ||
       @                         isDigit(ch) ||
       @                         (getType(ch) == LETTER_NUMBER |
@@ -353,15 +373,17 @@ public /*@ pure @*/ final
       @                         isIdentifierIgnorable(ch));
       @  //(* ch is permissible as a character in a Java identifier *);
       @*/
-    public static /*@ no_state helper @*/ boolean isJavaIdentifierPart(char ch);
+    public static /*@ spec_pure helper @*/ boolean isJavaIdentifierPart(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isLetter(ch);
       @  //(* ch is permissible as the first character in a Unicode identifier *);
       @*/
-    public static /*@ no_state helper @*/ boolean isUnicodeIdentifierStart(char ch);
+    public static /*@ spec_pure helper @*/ boolean isUnicodeIdentifierStart(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isLetter(ch) ||
       @                         (getType(ch) == CONNECTOR_PUNCTUATION |
       @                         isDigit(ch)) ||
@@ -371,9 +393,10 @@ public /*@ pure @*/ final
       @                         isIdentifierIgnorable(ch));
       @ //(* ch is permissible as a character in a Unicode identifier *);
       @*/
-    public static /*@ no_state helper @*/ boolean isUnicodeIdentifierPart(char ch);
+    public static /*@ spec_pure helper @*/ boolean isUnicodeIdentifierPart(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> ('\u0000' <= ch <= '\u0008') |
       @                         ('\u000e' <= ch <= '\u001b') |
       @                         ('\u007F' <= ch <= '\u009F') |
@@ -382,9 +405,10 @@ public /*@ pure @*/ final
       @                         ('\u206A' <= ch <= '\u206F') |
       @                         ch == '\uFEFF';
       @*/
-    public static /*@ no_state helper @*/ boolean isIdentifierIgnorable(char ch);
+    public static /*@ spec_pure helper @*/ boolean isIdentifierIgnorable(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  {|
       @    requires (* a lowercase mapping is specified for ch in the
       @                Unicode attribute table *);
@@ -396,9 +420,10 @@ public /*@ pure @*/ final
       @    ensures \result == ch;
       @  |}
       @*/
-    public static /*@ no_state helper @*/ char toLowerCase(char ch);
+    public static /*@ spec_pure helper @*/ char toLowerCase(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  {|
       @    requires (* an uppercase mapping is specified for ch in the
       @                Unicode attribute table *);
@@ -410,9 +435,10 @@ public /*@ pure @*/ final
       @    ensures \result == ch;
       @  |}
       @*/
-    public static /*@ no_state helper @*/ char toUpperCase(char ch);
+    public static /*@ spec_pure helper @*/ char toUpperCase(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  {|
       @    requires (* a titlecase mapping is specified for ch in the
       @                Unicode attribute table *);
@@ -424,7 +450,7 @@ public /*@ pure @*/ final
       @    ensures \result == ch;
       @  |}
       @*/
-    public static /*@ no_state helper @*/ char toTitleCase(char ch);
+    public static /*@ spec_pure helper @*/ char toTitleCase(char ch);
 
     //@ axiom digitVal('0') == 0;
     //@ axiom digitVal('1') == 1;
@@ -438,7 +464,7 @@ public /*@ pure @*/ final
     //@ axiom digitVal('9') == 9;
     //@ public normal_behavior
     //@   ensures -1 <= \result <= 9;
-    /*@ public static model helper no_state int digitVal(char ch)
+    /*@ public static model helper spec_pure int digitVal(char ch)
       @ {
       @   if (!isDigit(ch)) {
       @     return -1;
@@ -459,6 +485,7 @@ public /*@ pure @*/ final
       @*/
           
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @ {|
       @   requires ((MIN_RADIX <= radix <= MAX_RADIX) &
       @             isDigit(ch)) && 
@@ -489,9 +516,10 @@ public /*@ pure @*/ final
       @   ensures -1 <= \result < radix;
       @ |}
       @*/
-    public static /*@ no_state helper @*/ int digit(char ch, int radix);
+    public static /*@ spec_pure helper @*/ int digit(char ch, int radix);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  {|
       @    requires (* ch has a Unicode numeric value *);
       @     {|
@@ -508,7 +536,7 @@ public /*@ pure @*/ final
       @    ensures \result == -1;
       @  |}
       @*/
-    public static /*@ no_state helper @*/ int getNumericValue(char ch); 
+    public static /*@ spec_pure helper @*/ int getNumericValue(char ch); 
 
     /** @deprecated Replaced by isWhitespace(char). */
     /*@  public normal_behavior
@@ -521,14 +549,16 @@ public /*@ pure @*/ final
     @Deprecated public static /*@ no_state helper @*/ boolean isSpace(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> 
       @              getType(ch) == SPACE_SEPARATOR |
       @              getType(ch) == LINE_SEPARATOR |
       @              getType(ch) == PARAGRAPH_SEPARATOR;
       @*/
-    public static /*@ no_state helper @*/ boolean isSpaceChar(char ch);
+    public static /*@ spec_pure helper @*/ boolean isSpaceChar(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> (getType(ch) == SPACE_SEPARATOR &
       @                          ch != '\u00A0' & ch != '\uFEFF') ||
       @                         (getType(ch) == LINE_SEPARATOR |
@@ -549,24 +579,27 @@ public /*@ pure @*/ final
       @                         ch == '\u001E' |  // RECORD SEPARATOR
       @                         ch == '\u001F');    // UNIT SEPARATOR 
       @*/
-    public static /*@ no_state helper @*/ boolean isWhitespace(char ch); 
+    public static /*@ spec_pure helper @*/ boolean isWhitespace(char ch); 
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) == CONTROL;
       @   ensures_redundantly \result <==>
       @                ('\u0000' <= ch <= '\u001F')
       @                 | ('\u007F' <= ch <= '\u009F');
       @*/
-    public static /*@ no_state helper @*/ boolean isISOControl(char ch);
+    public static /*@ spec_pure helper @*/ boolean isISOControl(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures UNASSIGNED <= \result && \result <= OTHER_SYMBOL
       @            && (* \result == the Unicode character category of ch *);
       @   ensures (ch == '\u0020' | ch == '\u00A0' | ch == '\u2000') ==> (\result == SPACE_SEPARATOR);
       @*/
-    public static /*@ helper no_state @*/ int getType(char ch);
+    public static /*@ helper spec_pure @*/ int getType(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @ {|
       @   requires MIN_RADIX <= radix <= MAX_RADIX &
       @             0 <= digit < radix &
@@ -585,11 +618,304 @@ public /*@ pure @*/ final
       @   ensures \result == '\u0000';
       @ |}
       @*/
-    public static /*@ helper no_state @*/ char forDigit(int digit, int radix);
+    public static /*@ helper spec_pure @*/ char forDigit(int digit, int radix);
 
-    public static /*@ helper no_state @*/ byte getDirectionality(char c);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ byte getDirectionality(char ch);
 
-    public static /*@ helper no_state @*/ boolean isMirrored(char c);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isMirrored(char ch);
+
+    // Code-point overloads, called by the char methods above (no specs yet). no_state would be accurate, but see #1219
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ int digit(int codePoint, int radix);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ byte getDirectionality(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ int getNumericValue(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ int getType(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isDefined(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isDigit(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isIdentifierIgnorable(int codePoint);
+    public static /*@ helper no_state @*/ boolean isISOControl(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isJavaIdentifierPart(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isJavaIdentifierStart(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isLetter(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isLetterOrDigit(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isLowerCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isMirrored(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isSpaceChar(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isTitleCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isUnicodeIdentifierPart(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isUnicodeIdentifierStart(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isUpperCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isWhitespace(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ int toLowerCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ int toTitleCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ int toUpperCase(int codePoint);
+
+    // Code-point arithmetic: no table lookups
+    //@ public normal_behavior
+    //@   ensures \result <==> 0 <= codePoint <= MAX_CODE_POINT;
+    public static /*@ helper no_state @*/ boolean isValidCodePoint(int codePoint);
+
+    //@ public normal_behavior
+    //@   ensures \result <==> 0 <= codePoint < MIN_SUPPLEMENTARY_CODE_POINT;
+    public static /*@ helper no_state @*/ boolean isBmpCodePoint(int codePoint);
+
+    //@ public normal_behavior
+    //@   ensures \result <==> MIN_SUPPLEMENTARY_CODE_POINT <= codePoint <= MAX_CODE_POINT;
+    public static /*@ helper no_state @*/ boolean isSupplementaryCodePoint(int codePoint);
+
+    //@ public normal_behavior
+    //@   ensures \result <==> MIN_HIGH_SURROGATE <= ch <= MAX_HIGH_SURROGATE;
+    public static /*@ helper no_state @*/ boolean isHighSurrogate(char ch);
+
+    //@ public normal_behavior
+    //@   ensures \result <==> MIN_LOW_SURROGATE <= ch <= MAX_LOW_SURROGATE;
+    public static /*@ helper no_state @*/ boolean isLowSurrogate(char ch);
+
+    //@ public normal_behavior
+    //@   ensures \result <==> MIN_SURROGATE <= ch <= MAX_SURROGATE;
+    public static /*@ helper no_state @*/ boolean isSurrogate(char ch);
+
+    //@ public normal_behavior
+    //@   ensures \result <==> isHighSurrogate(high) && isLowSurrogate(low);
+    public static /*@ helper no_state @*/ boolean isSurrogatePair(char high, char low);
+
+    //@ public normal_behavior
+    //@   ensures \result == (codePoint >= MIN_SUPPLEMENTARY_CODE_POINT ? 2 : 1);
+    public static /*@ helper no_state @*/ int charCount(int codePoint);
+
+    // For a surrogate pair the result is a supplementary code point; otherwise it is not meaningful
+    //@ public normal_behavior
+    //@   ensures \result == high * 1024 + low + (MIN_SUPPLEMENTARY_CODE_POINT - MIN_HIGH_SURROGATE * 1024 - MIN_LOW_SURROGATE);
+    //@   ensures isSurrogatePair(high, low) ==> isSupplementaryCodePoint(\result);
+    public static /*@ helper no_state @*/ int toCodePoint(char high, char low);
+
+    // For a supplementary code point the results are its surrogate pair; otherwise they are not meaningful
+    //@ public normal_behavior
+    //@   ensures isValidCodePoint(codePoint) ==> \result == (char)(codePoint / 1024 + (MIN_HIGH_SURROGATE - MIN_SUPPLEMENTARY_CODE_POINT / 1024));
+    //@   ensures isSupplementaryCodePoint(codePoint) ==> isHighSurrogate(\result);
+    public static /*@ helper no_state code_java_math @*/ char highSurrogate(int codePoint);
+
+    //@ public normal_behavior
+    //@   ensures codePoint >= 0 ==> \result == (char)(codePoint % 1024 + MIN_LOW_SURROGATE);
+    //@   ensures codePoint >= 0 ==> isLowSurrogate(\result);
+    public static /*@ helper no_state @*/ char lowSurrogate(int codePoint);
+
+    //@ public normal_behavior
+    //@   ensures \result == x - y;
+    public static /*@ helper no_state @*/ int compare(char x, char y);
+
+    //@ public normal_behavior
+    //@   ensures \result == (int)value;
+    public static /*@ helper no_state @*/ int hashCode(char value);
+
+    //@ public normal_behavior
+    //@   ensures \result == (char)((ch % 256) * 256 + ch / 256);
+    public static /*@ helper no_state code_java_math @*/ char reverseBytes(char ch);
+
+    // Code-point properties held in the CharacterData tables
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    //@   ensures (getType(codePoint) == UPPERCASE_LETTER || getType(codePoint) == LOWERCASE_LETTER
+    //@             || getType(codePoint) == TITLECASE_LETTER || getType(codePoint) == MODIFIER_LETTER
+    //@             || getType(codePoint) == OTHER_LETTER || getType(codePoint) == LETTER_NUMBER) ==> \result;
+    public static /*@ helper spec_pure @*/ boolean isAlphabetic(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isIdeographic(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isEmoji(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isEmojiPresentation(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isEmojiModifier(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isEmojiModifierBase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isEmojiComponent(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
+    public static /*@ helper spec_pure @*/ boolean isExtendedPictographic(int codePoint);
+
+    // Conversions between code points and chars
+    /*@ public normal_behavior
+      @   requires isValidCodePoint(codePoint);
+      @   ensures \result.length() == charCount(codePoint);
+      @ also public exceptional_behavior
+      @   requires !isValidCodePoint(codePoint);
+      @   signals_only IllegalArgumentException;
+      @*/
+    public static /*@ pure @*/ String toString(int codePoint);
+
+    //@ public normal_behavior
+    //@   requires isValidCodePoint(codePoint);
+    //-RAC@ ensures \fresh(\result); // separate clause: the conjoined form crashes RAC (#1223)
+    //@   ensures \result.length == charCount(codePoint);
+    //@   ensures isBmpCodePoint(codePoint) ==> \result[0] == (char)codePoint;
+    //@   ensures !isBmpCodePoint(codePoint) ==> \result[0] == highSurrogate(codePoint) && \result[1] == lowSurrogate(codePoint);
+    //@ also public exceptional_behavior
+    //@   requires !isValidCodePoint(codePoint);
+    //@   signals_only IllegalArgumentException;
+    public static /*@ pure @*/ char[] toChars(int codePoint);
+
+    // toChars(int,char[],int) writes dst, which a pure class cannot specify; left unspecified (#1222)
+
+    /*@ public normal_behavior
+      @   requires 0 <= index < a.length;
+      @   ensures (isHighSurrogate(a[index]) && index + 1 < a.length && isLowSurrogate(a[index+1]))
+      @               ? \result == toCodePoint(a[index], a[index+1]) : \result == a[index];
+      @ also public exceptional_behavior
+      @   requires !(0 <= index < a.length);
+      @   signals_only ArrayIndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int codePointAt(char[] a, int index);
+
+    /*@ public normal_behavior
+      @   requires 0 <= index < limit <= a.length;
+      @   ensures (isHighSurrogate(a[index]) && index + 1 < limit && isLowSurrogate(a[index+1]))
+      @               ? \result == toCodePoint(a[index], a[index+1]) : \result == a[index];
+      @ also public exceptional_behavior
+      @   requires !(0 <= index < limit <= a.length);
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int codePointAt(char[] a, int index, int limit);
+
+    /*@ public normal_behavior
+      @   requires 0 <= index < seq.length();
+      @   ensures (isHighSurrogate(seq.charAt(index)) && index + 1 < seq.length() && isLowSurrogate(seq.charAt(index+1)))
+      @               ? \result == toCodePoint(seq.charAt(index), seq.charAt(index+1)) : \result == seq.charAt(index);
+      @ also public exceptional_behavior
+      @   requires !(0 <= index < seq.length());
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int codePointAt(CharSequence seq, int index);
+
+    /*@ public normal_behavior
+      @   requires 0 < index <= a.length;
+      @   ensures (isLowSurrogate(a[index-1]) && index - 1 > 0 && isHighSurrogate(a[index-2]))
+      @               ? \result == toCodePoint(a[index-2], a[index-1]) : \result == a[index-1];
+      @ also public exceptional_behavior
+      @   requires !(0 < index <= a.length);
+      @   signals_only ArrayIndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int codePointBefore(char[] a, int index);
+
+    /*@ public normal_behavior
+      @   requires 0 <= start < index <= a.length;
+      @   ensures (isLowSurrogate(a[index-1]) && index - 1 > start && isHighSurrogate(a[index-2]))
+      @               ? \result == toCodePoint(a[index-2], a[index-1]) : \result == a[index-1];
+      @ also public exceptional_behavior
+      @   requires !(0 <= start < index <= a.length);
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int codePointBefore(char[] a, int index, int start);
+
+    /*@ public normal_behavior
+      @   requires 0 < index <= seq.length();
+      @   ensures (isLowSurrogate(seq.charAt(index-1)) && index - 1 > 0 && isHighSurrogate(seq.charAt(index-2)))
+      @               ? \result == toCodePoint(seq.charAt(index-2), seq.charAt(index-1)) : \result == seq.charAt(index-1);
+      @ also public exceptional_behavior
+      @   requires !(0 < index <= seq.length());
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int codePointBefore(CharSequence seq, int index);
+
+    // Each code point takes one or two chars
+    /*@ public normal_behavior
+      @   requires 0 <= offset && 0 <= count && offset + count <= a.length;
+      @   ensures (count + 1) / 2 <= \result <= count;
+      @ also public exceptional_behavior
+      @   requires !(0 <= offset && 0 <= count && offset + count <= a.length);
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int codePointCount(char[] a, int offset, int count);
+
+    /*@ public normal_behavior
+      @   requires 0 <= beginIndex <= endIndex <= seq.length();
+      @   ensures (endIndex - beginIndex + 1) / 2 <= \result <= endIndex - beginIndex;
+      @ also public exceptional_behavior
+      @   requires !(0 <= beginIndex <= endIndex <= seq.length());
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int codePointCount(CharSequence seq, int beginIndex, int endIndex);
+
+    /*@ public behavior
+      @   ensures 0 <= \result <= seq.length();
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int offsetByCodePoints(CharSequence seq, int index, int codePointOffset);
+
+    /*@ public behavior
+      @   ensures start <= \result <= start + count;
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public static /*@ helper spec_pure @*/ int offsetByCodePoints(char[] a, int start, int count, int index, int codePointOffset);
+
+    // Unicode character names
+    /*@ public normal_behavior
+      @   requires isValidCodePoint(codePoint);
+      @ also public exceptional_behavior
+      @   requires !isValidCodePoint(codePoint);
+      @   signals_only IllegalArgumentException;
+      @*/
+    public static /*@ pure nullable @*/ String getName(int codePoint);
+
+    /*@ public behavior
+      @   ensures isValidCodePoint(\result);
+      @   signals_only IllegalArgumentException;
+      @*/
+    public static /*@ spec_pure @*/ int codePointOf(String name);
 
     /*@ also public normal_behavior
       @   ensures (int)this == (int)anotherCharacter ==> \result == 0;

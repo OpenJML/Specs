@@ -39,7 +39,7 @@ import java.nio.charset.Charset;
 //+OPENJML@ immutable 
 //@ non_null_by_default
 public final class String
-    implements java.io.Serializable, Comparable<String>, CharSequence
+    implements java.io.Serializable, Comparable<String>, CharSequence, java.lang.constant.Constable, java.lang.constant.ConstantDesc
 {
     // NOTE: The value of the String is a \string modeled by 'chars' in CharSequence
 
@@ -184,43 +184,43 @@ public final class String
         throws UnsupportedEncodingException;
 
     /*+ESC@ public normal_behavior
-      @  requires (bytes != null & charsetName != null
+      @  requires (bytes != null & charset != null
       @             & 0 <= offset & 0 <= length)
       @             && (offset + length) <= bytes.length;
-      @     requires supportedEncoding(charsetName);
+      @     requires supportedEncoding(charset);
       @     ensures chars.length <= length;
       @     ensures 
       @            (\forall int i; 0 <= i < length;
       @                  (* chars[i] == 
       @                     char at position i of the conversion of subarray
-      @                     of bytes using the encoding charsetName *));
+      @                     of bytes using the encoding charset *));
       @
       @ also public exceptional_behavior
-      @   requires (bytes == null | charsetName == null) ||
-                   !supportedEncoding(charsetName) ||
+      @   requires (bytes == null | charset == null) ||
+                   !supportedEncoding(charset) ||
                    ((offset < 0 | length < 0) || offset+length>bytes.length);
       @   assignable \nothing;
       @   signals_only NullPointerException, StringIndexOutOfBoundsException,
                                   UnsupportedEncodingException;
       @   signals (StringIndexOutOfBoundsException e) 
                            (offset<0 | length<0) || (offset+length)>bytes.length;
-      @   signals (NullPointerException) bytes==null | charsetName == null;
-      @   //signals (UnsupportedEncodingException) charsetName != null &&
-          //                 !supportedEncoding(charsetName);
+      @   signals (NullPointerException) bytes==null | charset == null;
+      @   //signals (UnsupportedEncodingException) charset != null &&
+          //                 !supportedEncoding(charset);
       @*/
     public /*@ pure @*/ String(byte[] bytes,
                                  int offset, int length,
-                                 Charset charsetName)
+                                 Charset charset)
         throws UnsupportedEncodingException;
     
     /*+ESC@ public normal_behavior
-      @   requires bytes != null & charsetName != null;
+      @   requires bytes != null & charset != null;
       @   ensures chars.length <= bytes.length;
       @ also public exceptional_behavior
-      @   requires bytes == null | charsetName == null;
-      @   signals (NullPointerException) bytes==null | charsetName == null;
+      @   requires bytes == null | charset == null;
+      @   signals (NullPointerException) bytes==null | charset == null;
       @*/
-    public /*@ pure @*/ String(byte[] bytes, Charset charsetName);
+    public /*@ pure @*/ String(byte[] bytes, Charset charset);
     
     /*@
       @  public exceptional_behavior
@@ -281,6 +281,10 @@ public final class String
       @*/
     public /*@ strictly_pure helper @*/ char charAt(int index)
         throws StringIndexOutOfBoundsException;
+
+    // Implementation helpers called by length() and charAt
+    /*@ strictly_pure helper @*/ byte coder();
+    /*@ strictly_pure helper @*/ boolean isLatin1();
 
     /*@  public normal_behavior
       @   requires (srcBegin >= 0
@@ -831,7 +835,7 @@ public final class String
       @    ensures \result != null;
       @  pure
       @*/
-    public String replace(CharSequence oldString, CharSequence newString);
+    public String replace(CharSequence target, CharSequence replacement);
 
     /* FIXME @ public normal_behavior
       @     requires regex != null;
