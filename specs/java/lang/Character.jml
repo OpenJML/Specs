@@ -272,16 +272,19 @@ public /*@ pure @*/ final
     public static /*@ pure @*/ String toString(char c);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) == LOWERCASE_LETTER;
       @*/
     public static /*@ helper spec_pure @*/ boolean isLowerCase(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) == UPPERCASE_LETTER;
       @*/
     public static /*@ helper spec_pure @*/ boolean isUpperCase(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  ensures \result <==> getType(ch) == TITLECASE_LETTER;
       @*/
     public static /*@ helper spec_pure @*/ boolean isTitleCase(char ch);
@@ -300,16 +303,19 @@ public /*@ pure @*/ final
     //@ axiom (\forall char c;; (!('0' <= c <= '9') & (int)c <= 255) ==> !isDigit(c));
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) == DECIMAL_DIGIT_NUMBER;
       @*/
     public static /*@ spec_pure helper @*/ boolean isDigit(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) != UNASSIGNED;
       @*/
     public static /*@ spec_pure helper @*/ boolean isDefined(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==>
       @               getType(ch) == UPPERCASE_LETTER |
       @               getType(ch) == LOWERCASE_LETTER |
@@ -320,23 +326,27 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ boolean isLetter(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  ensures \result <==> isDigit(ch) || isLetter(ch);
       @*/
     public static /*@ spec_pure helper @*/ boolean isLetterOrDigit(char ch);
 
     /** @deprecated Replaced by isJavaIdentifierStart(char). */
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isJavaIdentifierStart(ch);
       @*/
     @Deprecated public static /*@ spec_pure helper @*/ boolean isJavaLetter(char ch);
 
     /** @deprecated Replaced by isJavaIdentifierPart(char). */
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isJavaIdentifierPart(ch);
       @*/
     @Deprecated public static /*@ spec_pure helper @*/ boolean isJavaLetterOrDigit(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isLetter(ch) || 
       @                         (getType(ch) == CURRENCY_SYMBOL | 
       @                         getType(ch) == CONNECTOR_PUNCTUATION);
@@ -345,6 +355,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ boolean isJavaIdentifierStart(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isJavaIdentifierStart(ch) ||
       @                         isDigit(ch) ||
       @                         (getType(ch) == LETTER_NUMBER |
@@ -356,12 +367,14 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ boolean isJavaIdentifierPart(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isLetter(ch);
       @  //(* ch is permissible as the first character in a Unicode identifier *);
       @*/
     public static /*@ spec_pure helper @*/ boolean isUnicodeIdentifierStart(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> isLetter(ch) ||
       @                         (getType(ch) == CONNECTOR_PUNCTUATION |
       @                         isDigit(ch)) ||
@@ -374,6 +387,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ boolean isUnicodeIdentifierPart(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> ('\u0000' <= ch <= '\u0008') |
       @                         ('\u000e' <= ch <= '\u001b') |
       @                         ('\u007F' <= ch <= '\u009F') |
@@ -385,6 +399,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ boolean isIdentifierIgnorable(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  {|
       @    requires (* a lowercase mapping is specified for ch in the
       @                Unicode attribute table *);
@@ -399,6 +414,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ char toLowerCase(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  {|
       @    requires (* an uppercase mapping is specified for ch in the
       @                Unicode attribute table *);
@@ -413,6 +429,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ char toUpperCase(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  {|
       @    requires (* a titlecase mapping is specified for ch in the
       @                Unicode attribute table *);
@@ -459,6 +476,7 @@ public /*@ pure @*/ final
       @*/
           
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @ {|
       @   requires ((MIN_RADIX <= radix <= MAX_RADIX) &
       @             isDigit(ch)) && 
@@ -492,6 +510,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ int digit(char ch, int radix);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @  {|
       @    requires (* ch has a Unicode numeric value *);
       @     {|
@@ -518,9 +537,10 @@ public /*@ pure @*/ final
       @                         ch == '\r' |
       @                         ch == ' ';
       @*/
-    @Deprecated public static /*@ spec_pure helper @*/ boolean isSpace(char ch);
+    @Deprecated public static /*@ no_state helper @*/ boolean isSpace(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> 
       @              getType(ch) == SPACE_SEPARATOR |
       @              getType(ch) == LINE_SEPARATOR |
@@ -529,6 +549,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ boolean isSpaceChar(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> (getType(ch) == SPACE_SEPARATOR &
       @                          ch != '\u00A0' & ch != '\uFEFF') ||
       @                         (getType(ch) == LINE_SEPARATOR |
@@ -552,6 +573,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ boolean isWhitespace(char ch); 
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures \result <==> getType(ch) == CONTROL;
       @   ensures_redundantly \result <==>
       @                ('\u0000' <= ch <= '\u001F')
@@ -560,6 +582,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure helper @*/ boolean isISOControl(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @   ensures UNASSIGNED <= \result && \result <= OTHER_SYMBOL
       @            && (* \result == the Unicode character category of ch *);
       @   ensures (ch == '\u0020' | ch == '\u00A0' | ch == '\u2000') ==> (\result == SPACE_SEPARATOR);
@@ -567,6 +590,7 @@ public /*@ pure @*/ final
     public static /*@ helper spec_pure @*/ int getType(char ch);
 
     /*@  public normal_behavior
+      @   reads CharacterData.tables;
       @ {|
       @   requires MIN_RADIX <= radix <= MAX_RADIX &
       @             0 <= digit < radix &
@@ -587,33 +611,81 @@ public /*@ pure @*/ final
       @*/
     public static /*@ helper spec_pure @*/ char forDigit(int digit, int radix);
 
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ byte getDirectionality(char ch);
 
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isMirrored(char ch);
 
     // Code-point overloads, called by the char methods above (no specs yet). no_state would be accurate, but see #1219
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ int digit(int codePoint, int radix);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ byte getDirectionality(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ int getNumericValue(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ int getType(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isDefined(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isDigit(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isIdentifierIgnorable(int codePoint);
-    public static /*@ helper spec_pure @*/ boolean isISOControl(int codePoint);
+    public static /*@ helper no_state @*/ boolean isISOControl(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isJavaIdentifierPart(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isJavaIdentifierStart(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isLetter(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isLetterOrDigit(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isLowerCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isMirrored(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isSpaceChar(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isTitleCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isUnicodeIdentifierPart(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isUnicodeIdentifierStart(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isUpperCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ boolean isWhitespace(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ int toLowerCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ int toTitleCase(int codePoint);
+    //@ public normal_behavior
+    //@   reads CharacterData.tables;
     public static /*@ helper spec_pure @*/ int toUpperCase(int codePoint);
 
     /*@ also public normal_behavior
