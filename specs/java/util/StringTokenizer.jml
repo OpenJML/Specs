@@ -1,26 +1,135 @@
-// @(#)$Id$
-
 package java.util;
 
-//@ non_null_by_default
-public class StringTokenizer extends Object implements Enumeration {
+// The precise results of hasMoreTokens, nextToken and countTokens are specified
+// only for delimiter sets without surrogate characters.
+//@ nullable_by_default
+public class StringTokenizer implements Enumeration<Object> {
 
-    public StringTokenizer(/*@non_null*/String str, /*@non_null*/String delim, boolean returnDelims);
+    //-RAC@ public model non_null String _str;
+    //-RAC@ public model nullable String _delims;
+    //-RAC@ public model boolean _retDelims;
+    //-RAC@ public model int _pos;
+    //-RAC@ public invariant 0 <= _pos <= _str.length();
 
-    public StringTokenizer(/*@non_null*/String str, /*@non_null*/String delim);
+    private int currentPosition; //-RAC@ in _pos;
+    private int maxPosition;
+    private /*@ non_null */ String str; //-RAC@ in _str;
+    private String delimiters; //-RAC@ in _delims;
+    private boolean retDelims; //-RAC@ in _retDelims;
+    //-RAC@ private represents _str = str;
+    //-RAC@ private represents _delims = delimiters;
+    //-RAC@ private represents _retDelims = retDelims;
+    //-RAC@ private represents _pos = currentPosition;
+    //-RAC@ private invariant maxPosition == str.length();
 
-    public StringTokenizer(/*@non_null*/String str);
+    /*-RAC@ public normal_behavior
+      @   requires _delims != null;
+      @   ensures \result == (\forall int i; 0 <= i < _delims.length(); !('\uD800' <= _delims.charAt(i) <= '\uDFFF'));
+      @ public model pure helper boolean _simpleDelims();
+      @*/
 
+    /*-RAC@ public normal_behavior
+      @   requires _delims != null;
+      @   ensures \result == (\exists int j; 0 <= j < _delims.length(); _delims.charAt(j) == c);
+      @ public model pure helper boolean _isDelim(char c);
+      @*/
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires _delims != null && 0 <= from <= _str.length();
+    //-RAC@   ensures \result == (\exists int i; from <= i < _str.length(); _retDelims || !_isDelim(_str.charAt(i)));
+    //-RAC@ public model pure helper boolean _hasMore(int from);
+
+    //@ public normal_behavior
+    //@   requires str != null;
+    //-RAC@   ensures _str == str & _delims == delim & _retDelims == returnDelims & _pos == 0;
+    //@ also public exceptional_behavior
+    //@   requires str == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public StringTokenizer(String str, String delim, boolean returnDelims);
+
+    //@ public normal_behavior
+    //@   requires str != null;
+    //-RAC@   ensures _str == str & _delims == delim & !_retDelims & _pos == 0;
+    //@ also public exceptional_behavior
+    //@   requires str == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public StringTokenizer(String str, String delim);
+
+    //@ public normal_behavior
+    //@   requires str != null;
+    //-RAC@   ensures _str == str & " \t\n\r\f".equals(_delims) & !_retDelims & _pos == 0;
+    //@ also public exceptional_behavior
+    //@   requires str == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public StringTokenizer(String str);
+
+    //@ public normal_behavior
+    //-RAC@   requires _delims != null;
+    //@   assignable \nothing;
+    //-RAC@   ensures _retDelims ==> (\result == (_pos < _str.length()));
+    //-RAC@   ensures \result ==> _pos < _str.length();
+    //-RAC@   ensures _simpleDelims() ==> (\result == _hasMore(_pos));
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires _delims == null;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only NullPointerException;
     public boolean hasMoreTokens();
 
-    public /*@non_null*/String nextToken();
+    //-RAC@ public normal_behavior
+    //-RAC@   requires _delims != null && _simpleDelims() && _hasMore(_pos);
+    //-RAC@   assignable _pos;
+    //-RAC@   ensures \old(_pos) < _pos;
+    //-RAC@   ensures 0 < \result.length() <= _pos - \old(_pos);
+    //-RAC@   ensures (\forall int i; 0 <= i < \result.length(); \result.charAt(i) == _str.charAt(_pos - \result.length() + i));
+    //-RAC@   ensures !_retDelims ==> (\forall int i; 0 <= i < \result.length(); !_isDelim(\result.charAt(i)));
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires _delims != null && _simpleDelims() && !_hasMore(_pos);
+    //-RAC@   assignable _pos;
+    //-RAC@   signals_only NoSuchElementException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires _delims == null;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only NullPointerException;
+    public /*@ non_null */ String nextToken();
 
-    public /*@non_null*/String nextToken(/*@non_null*/String delim);
+    //@ public behavior
+    //-RAC@   assignable _delims, _pos;
+    //-RAC@   ensures _delims == delim;
+    //@   signals_only NoSuchElementException, NullPointerException;
+    //-RAC@   signals (NullPointerException) delim == null;
+    public /*@ non_null */ String nextToken(String delim);
 
+    //@ also public normal_behavior
+    //-RAC@   requires _delims != null;
+    //@   assignable \nothing;
+    //-RAC@   ensures _retDelims ==> (\result == (_pos < _str.length()));
+    //-RAC@   ensures _simpleDelims() ==> (\result == _hasMore(_pos));
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires _delims == null;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only NullPointerException;
     public boolean hasMoreElements();
 
-    public Object nextElement();
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires _delims != null && _simpleDelims() && _hasMore(_pos);
+    //-RAC@   assignable _pos;
+    //-RAC@   ensures \old(_pos) < _pos;
+    //-RAC@   ensures \result instanceof String;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires _delims != null && _simpleDelims() && !_hasMore(_pos);
+    //-RAC@   assignable _pos;
+    //-RAC@   signals_only NoSuchElementException;
+    public /*@ non_null */ Object nextElement();
 
+    //@ public normal_behavior
+    //-RAC@   requires _delims != null || _pos == _str.length();
+    //@   assignable \nothing;
+    //@   ensures \result >= 0;
+    //-RAC@   ensures \result <= _str.length() - _pos;
+    //-RAC@   ensures _delims != null && _simpleDelims() ==> ((\result > 0) == _hasMore(_pos));
     public int countTokens();
 }
 

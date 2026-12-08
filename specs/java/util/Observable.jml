@@ -20,83 +20,85 @@
 
 package java.util;
 
-/**
- * JML's specification of the java.util.Observable.
- * @author  Gary T. Leavens
- * @version $Revision: 1287 $
- */
 //@ non_null_by_default
 public class Observable {
 
-    //@ public model non_null Observer[] observers;
-    //@ public model boolean _changed;
+    //-RAC@ public model int _count;
+    //-RAC@ public model boolean _changed;
+    //-RAC@ public invariant _count >= 0;
 
-    /*@ public invariant \nonnullelements(observers);
-      @*/
+    private boolean changed; //-RAC@ in _changed;
+    private Vector<Observer> obs; //-RAC@ in _count;
+    //-RAC@ private represents _changed = changed;
+    //-RAC@ private represents _count = obs.size();
 
-    /*@ public normal_behavior
-      @   ensures observers.length==0 & !_changed;
-      @ pure
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures _count == 0 & !_changed;
+    //+RAC@   ensures countObservers() == 0 & !hasChanged();
+    //@ pure
     public Observable();
 
-    /* FIXME @ public normal_behavior
-      @   requires o != null;
-      @   assignable observers;
-      @   ensures observers.equals(\old(observers.insert(o)));
-      @*/
-    public synchronized void addObserver(Observer o);
+    //@ public normal_behavior
+    //@   requires o != null;
+    //-RAC@   assignable _count;
+    //-RAC@   ensures _count == \old(_count) || _count == \old(_count) + 1;
+    //-RAC@   ensures _changed == \old(_changed);
+    //@ also public exceptional_behavior
+    //@   requires o == null;
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException;
+    public synchronized void addObserver(/*@ nullable */ Observer o);
 
-    /* FIXME @ public normal_behavior
-      @   requires o != null;
-      @   assignable observers;
-      @   ensures observers.equals(\old(observers.remove(o)));
-      @*/
-    public synchronized void deleteObserver(Observer o);
+    //@ public normal_behavior
+    //-RAC@   assignable _count;
+    //-RAC@   ensures _count == \old(_count) || _count == \old(_count) - 1;
+    //-RAC@   ensures _changed == \old(_changed);
+    public synchronized void deleteObserver(/*@ nullable */ Observer o);
 
-    /*@   public normal_behavior
-      @     requires !_changed;
-      @     assignable \nothing;
-      @ also
-      @   public model_program {
-      @     notifyObservers(null);
-      @   }
-      @*/
+    //@ public normal_behavior
+    //-RAC@   requires !_changed;
+    //+RAC@   requires !hasChanged();
+    //@   assignable \nothing;
+    //@ also public behavior
+    //-RAC@   requires _changed;
+    //+RAC@   requires hasChanged();
+    //@   assignable \everything;
     public void notifyObservers();
 
-    /*@   public normal_behavior
-      @     requires !_changed;
-      @     assignable \nothing;
-      @*/
-    public void notifyObservers(Object arg);
+    //@ public normal_behavior
+    //-RAC@   requires !_changed;
+    //+RAC@   requires !hasChanged();
+    //@   assignable \nothing;
+    //@ also public behavior
+    //-RAC@   requires _changed;
+    //+RAC@   requires hasChanged();
+    //@   assignable \everything;
+    public void notifyObservers(/*@ nullable */ Object arg);
 
-    /*@ public normal_behavior
-      @   assignable observers;
-      @   ensures observers.length == 0;
-      @*/
+    //@ public normal_behavior
+    //-RAC@   assignable _count;
+    //-RAC@   ensures _count == 0;
+    //+RAC@   ensures countObservers() == 0;
     public synchronized void deleteObservers();
 
-    /*@ protected normal_behavior
-      @   assignable _changed;
-      @   ensures _changed;
-      @*/
+    //@ protected normal_behavior
+    //-RAC@   assignable _changed;
+    //-RAC@   ensures _changed;
+    //+RAC@   ensures hasChanged();
     protected synchronized void setChanged();
 
-    /*@ protected normal_behavior
-      @   assignable _changed;
-      @   ensures !_changed;
-      @*/
+    //@ protected normal_behavior
+    //-RAC@   assignable _changed;
+    //-RAC@   ensures !_changed;
+    //+RAC@   ensures !hasChanged();
     protected synchronized void clearChanged();
 
-    /*@ public normal_behavior
-      @   assignable \nothing;
-      @   ensures \result <==> _changed;
-      @*/
-    public /*@ pure @*/ synchronized boolean hasChanged();
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _changed;
+    public /*@ pure */ synchronized boolean hasChanged();
 
-    /*@ public normal_behavior
-      @   assignable \nothing;
-      @   ensures \result == observers.length;
-      @*/
-    public /*@ pure @*/ synchronized int countObservers();
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _count;
+    //@   ensures \result >= 0;
+    public /*@ pure */ synchronized int countObservers();
 }

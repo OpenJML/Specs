@@ -1,0 +1,107 @@
+package java.util;
+
+import java.util.function.IntConsumer;
+import java.util.function.LongConsumer;
+
+//@ nullable_by_default
+public class LongSummaryStatistics implements LongConsumer, IntConsumer {
+
+    //-RAC@ public model long _count;
+    //-RAC@ public model long _sum;
+    //-RAC@ public model long _min;
+    //-RAC@ public model long _max;
+    //-RAC@ public invariant _count >= 0;
+    //-RAC@ public invariant _count == 0 ==> _min == Long.MAX_VALUE & _max == Long.MIN_VALUE & _sum == 0;
+    //-RAC@ public invariant _count > 0 ==> _min <= _max;
+
+    private long count; //-RAC@ in _count;
+    private long sum; //-RAC@ in _sum;
+    private long min; //-RAC@ in _min;
+    private long max; //-RAC@ in _max;
+    //-RAC@ private represents _count = count;
+    //-RAC@ private represents _sum = sum;
+    //-RAC@ private represents _min = min;
+    //-RAC@ private represents _max = max;
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public normal_behavior
+    //-RAC@   ensures _count == 0;
+    //+RAC@   ensures getCount() == 0 & getSum() == 0 & getMin() == Long.MAX_VALUE & getMax() == Long.MIN_VALUE;
+    //@ pure
+    public LongSummaryStatistics();
+
+    //@ public normal_behavior
+    //@   requires count == 0;
+    //-RAC@   ensures _count == 0;
+    //+RAC@   ensures getCount() == 0 & getSum() == 0 & getMin() == Long.MAX_VALUE & getMax() == Long.MIN_VALUE;
+    //@ also public normal_behavior
+    //@   requires count > 0 & min <= max;
+    //-RAC@   ensures _count == count & _sum == sum & _min == min & _max == max;
+    //+RAC@   ensures getCount() == count & getSum() == sum & getMin() == min & getMax() == max;
+    //@ also public exceptional_behavior
+    //@   requires count < 0 | (count > 0 & min > max);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public LongSummaryStatistics(long count, long min, long max, long sum) throws IllegalArgumentException;
+
+    //@ also public normal_behavior
+    //-RAC@   requires _count < Long.MAX_VALUE;
+    //-RAC@   assignable _count, _sum, _min, _max;
+    //-RAC@   ensures _count == \old(_count) + 1;
+    //-RAC@   ensures _sum == \java_math(\old(_sum) + value);
+    //-RAC@   ensures _min == (\old(_min) <= value ? \old(_min) : value);
+    //-RAC@   ensures _max == (\old(_max) >= value ? \old(_max) : value);
+    //@ code_java_math
+    public void accept(int value);
+
+    //@ also public normal_behavior
+    //-RAC@   requires _count < Long.MAX_VALUE;
+    //-RAC@   assignable _count, _sum, _min, _max;
+    //-RAC@   ensures _count == \old(_count) + 1;
+    //-RAC@   ensures _sum == \java_math(\old(_sum) + value);
+    //-RAC@   ensures _min == (\old(_min) <= value ? \old(_min) : value);
+    //-RAC@   ensures _max == (\old(_max) >= value ? \old(_max) : value);
+    //@ code_java_math
+    public void accept(long value);
+
+    //@ public normal_behavior
+    //@   requires other != null & other != this;
+    //-RAC@   requires _count + other._count <= Long.MAX_VALUE;
+    //-RAC@   assignable _count, _sum, _min, _max;
+    //-RAC@   ensures _count == \old(_count) + other._count;
+    //-RAC@   ensures _sum == \java_math(\old(_sum) + other._sum);
+    //-RAC@   ensures _min == (\old(_min) <= other._min ? \old(_min) : other._min);
+    //-RAC@   ensures _max == (\old(_max) >= other._max ? \old(_max) : other._max);
+    //@ also public exceptional_behavior
+    //@   requires other == null;
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException;
+    //@ code_java_math
+    public void combine(LongSummaryStatistics other);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _count;
+    //+RAC@   ensures \result >= 0;
+    public final /*@ pure */ long getCount();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _sum;
+    public final /*@ pure */ long getSum();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _min;
+    public final /*@ pure */ long getMin();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _max;
+    public final /*@ pure */ long getMax();
+
+    //@ public normal_behavior
+    //-RAC@   ensures _count == 0 ==> \result == 0.0;
+    //-RAC@   ensures _count > 0 ==> \result == (double)_sum / _count;
+    public final /*@ pure */ double getAverage();
+
+    //@ also public normal_behavior
+    //@   ensures \result != null;
+    public /*@ pure non_null */ String toString();
+}

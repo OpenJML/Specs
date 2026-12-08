@@ -1,0 +1,94 @@
+package java.util;
+
+//@ nullable_by_default
+public final class StringJoiner {
+
+    //-RAC@ public model non_null String _prefix;
+    //-RAC@ public model non_null String _delimiter;
+    //-RAC@ public model non_null String _suffix;
+    //-RAC@ public model nullable String _emptyValue;
+    //-RAC@ public model int _size;
+    //-RAC@ public invariant _size >= 0;
+
+    private final /*@ non_null */ String prefix; //-RAC@ in _prefix;
+    private final /*@ non_null */ String delimiter; //-RAC@ in _delimiter;
+    private final /*@ non_null */ String suffix; //-RAC@ in _suffix;
+    private String emptyValue; //-RAC@ in _emptyValue;
+    private int size; //-RAC@ in _size;
+    //-RAC@ private represents _prefix = prefix;
+    //-RAC@ private represents _delimiter = delimiter;
+    //-RAC@ private represents _suffix = suffix;
+    //-RAC@ private represents _emptyValue = emptyValue;
+    //-RAC@ private represents _size = size;
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public normal_behavior
+    //@   requires delimiter != null;
+    //-RAC@   ensures _prefix.isEmpty() && _suffix.isEmpty() && (delimiter instanceof String ==> _delimiter.equals(delimiter));
+    //-RAC@   ensures _emptyValue == null & _size == 0;
+    //@ also public exceptional_behavior
+    //@   requires delimiter == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public StringJoiner(CharSequence delimiter);
+
+    //@ public normal_behavior
+    //@   requires delimiter != null & prefix != null & suffix != null;
+    //@   requires prefix.length() + suffix.length() <= Integer.MAX_VALUE;
+    //-RAC@   ensures prefix instanceof String & suffix instanceof String ==> _prefix.equals(prefix) & _suffix.equals(suffix);
+    //-RAC@   ensures (delimiter instanceof String ==> _delimiter.equals(delimiter));
+    //-RAC@   ensures _emptyValue == null & _size == 0;
+    //@ also public exceptional_behavior
+    //@   requires delimiter == null | prefix == null | suffix == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public StringJoiner(CharSequence delimiter, CharSequence prefix, CharSequence suffix);
+
+    //@ public normal_behavior
+    //@   requires emptyValue != null;
+    //-RAC@   assignable _emptyValue;
+    //-RAC@   ensures emptyValue instanceof String ==> _emptyValue != null && _emptyValue.equals(emptyValue);
+    //@   ensures \result == this;
+    //@ also public exceptional_behavior
+    //@   requires emptyValue == null;
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException;
+    public /*@ non_null */ StringJoiner setEmptyValue(CharSequence emptyValue);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures _size == 0 & _emptyValue != null ==> \result.equals(_emptyValue);
+    //-RAC@   ensures _size == 0 & _emptyValue == null ==> \result.equals(_prefix + _suffix);
+    //@ pure
+    public /*@ non_null */ String toString();
+
+    //@ public normal_behavior
+    //-RAC@   requires _size < Integer.MAX_VALUE;
+    //-RAC@   assignable _size, objectState;
+    //-RAC@   ensures _size == \old(_size) + 1;
+    //@   ensures \result == this;
+    public /*@ non_null */ StringJoiner add(CharSequence newElement);
+
+    //@ public normal_behavior
+    //@   requires other != null;
+    //-RAC@   requires other._size == 0;
+    //@   assignable \nothing;
+    //@   ensures \result == this;
+    //@ also public normal_behavior
+    //@   requires other != null & other != this;
+    //-RAC@   requires other._size > 0 & _size < Integer.MAX_VALUE;
+    //-RAC@   assignable _size, objectState, other.objectState;
+    //-RAC@   ensures _size == \old(_size) + 1;
+    //@   ensures \result == this;
+    //@ also public exceptional_behavior
+    //@   requires other == null;
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException;
+    public /*@ non_null */ StringJoiner merge(StringJoiner other);
+
+    //@ public normal_behavior
+    //-RAC@   ensures _size == 0 & _emptyValue != null ==> \result == _emptyValue.length();
+    //-RAC@   ensures _size == 0 & _emptyValue == null ==> \result == _prefix.length() + _suffix.length();
+    //@   ensures \result >= 0;
+    //@ pure
+    public int length();
+}

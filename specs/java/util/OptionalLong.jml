@@ -1,0 +1,134 @@
+package java.util;
+
+import java.util.function.LongConsumer;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+import java.util.stream.LongStream;
+
+//@ nullable_by_default
+public final /*@ immutable */ class OptionalLong {
+
+    //-RAC@ public model boolean _present;
+    //-RAC@ public model long _value;
+    //-RAC@ public invariant !_present ==> _value == 0;
+
+    private final boolean isPresent; //-RAC@ in _present;
+    private final long value; //-RAC@ in _value;
+    //-RAC@ private represents _present = isPresent;
+    //-RAC@ private represents _value = value;
+    //-RAC@ public represents toStringModeled = false;
+
+    private static final /*@ non_null @*/ OptionalLong EMPTY;
+    //-RAC@ private static invariant !EMPTY.isPresent;
+
+    //@ private normal_behavior
+    //@   ensures !isPresent & value == 0;
+    //@ pure
+    private OptionalLong();
+
+    //@ private normal_behavior
+    //@   ensures isPresent & this.value == value;
+    //@ pure
+    private OptionalLong(long value);
+
+    //@ public normal_behavior
+    //-RAC@   ensures !\result._present;
+    //+RAC@   ensures !\result.isPresent();
+    //@ pure
+    public static /*@ non_null */ OptionalLong empty();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result._present & \result._value == value;
+    //+RAC@   ensures \result.isPresent() && \result.getAsLong() == value;
+    //@ pure
+    public static /*@ non_null */ OptionalLong of(long value);
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //+RAC@   requires isPresent();
+    //-RAC@   ensures \result == _value;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !_present;
+    //+RAC@   requires !isPresent();
+    //@   signals_only NoSuchElementException;
+    //@ pure
+    public long getAsLong();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _present;
+    public /*@ pure helper */ boolean isPresent();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == !_present;
+    //+RAC@   ensures \result == !isPresent();
+    public /*@ pure helper */ boolean isEmpty();
+
+    //@ public behavior
+    //-RAC@   requires _present ==> action != null;
+    //@   assignable \everything;
+    public void ifPresent(LongConsumer action);
+
+    //@ public behavior
+    //-RAC@   requires _present ==> action != null;
+    //-RAC@   requires !_present ==> emptyAction != null;
+    //@   assignable \everything;
+    public void ifPresentOrElse(LongConsumer action, Runnable emptyAction);
+
+    //@ public normal_behavior
+    //@   ensures \result != null;
+    //@ pure
+    public LongStream stream();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (_present ? _value : other);
+    //@ pure
+    public long orElse(long other);
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //+RAC@   requires isPresent();
+    //-RAC@   ensures \result == _value;
+    //@ also public behavior
+    //-RAC@   requires !_present;
+    //@   requires supplier != null;
+    //@   assignable \everything;
+    public long orElseGet(LongSupplier supplier);
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //+RAC@   requires isPresent();
+    //-RAC@   ensures \result == _value;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !_present;
+    //+RAC@   requires !isPresent();
+    //@   signals_only NoSuchElementException;
+    //@ pure
+    public long orElseThrow();
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //+RAC@   requires isPresent();
+    //-RAC@   ensures \result == _value;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !_present;
+    //@   requires exceptionSupplier != null;
+    //@   assignable \everything;
+    public <X extends Throwable> long orElseThrow(Supplier<? extends X> exceptionSupplier) throws X;
+
+    //@ also public normal_behavior
+    //@   requires obj instanceof OptionalLong;
+    //-RAC@   ensures \result == (\let OptionalLong o = (OptionalLong)obj; _present == o._present & (_present ==> _value == o._value));
+    //@ also public normal_behavior
+    //@   requires !(obj instanceof OptionalLong);
+    //@   ensures !\result;
+    public /*@ pure */ boolean equals(Object obj);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == (_present ? \java_math((int)(_value ^ (_value >>> 32))) : 0);
+    public /*@ pure */ int hashCode();
+
+    //@ also public normal_behavior
+    //@   ensures \result != null;
+    public /*@ pure non_null */ String toString();
+}

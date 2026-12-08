@@ -1,0 +1,119 @@
+package java.util;
+
+// Scheduling a valid task also throws IllegalStateException if the timer thread has terminated.
+//@ nullable_by_default
+public class Timer {
+
+    //-RAC@ public model boolean _cancelled;
+
+    //@ public normal_behavior
+    //-RAC@   ensures !_cancelled;
+    public Timer();
+
+    //@ public normal_behavior
+    //-RAC@   ensures !_cancelled;
+    public Timer(boolean isDaemon);
+
+    //@ public normal_behavior
+    //@   requires name != null;
+    //-RAC@   ensures !_cancelled;
+    //@ also public exceptional_behavior
+    //@   requires name == null;
+    //@   signals_only NullPointerException;
+    public Timer(String name);
+
+    //@ public normal_behavior
+    //@   requires name != null;
+    //-RAC@   ensures !_cancelled;
+    //@ also public exceptional_behavior
+    //@   requires name == null;
+    //@   signals_only NullPointerException;
+    public Timer(String name, boolean isDaemon);
+
+    //@ public behavior
+    //@   requires task != null && 0 <= delay <= Long.MAX_VALUE / 2;
+    //-RAC@   requires task._state == TimerTask.VIRGIN & !_cancelled;
+    //-RAC@   assignable task._state;
+    //-RAC@   ensures task._state == TimerTask.SCHEDULED;
+    //@   signals_only IllegalStateException;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !(task != null && (0 <= delay <= Long.MAX_VALUE / 2 & task._state == TimerTask.VIRGIN & !_cancelled));
+    //+RAC@   requires !(task != null && 0 <= delay <= Long.MAX_VALUE / 2);
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException, IllegalArgumentException, IllegalStateException;
+    public void schedule(TimerTask task, long delay);
+
+    //@ public behavior
+    //@   requires (task != null & time != null) && time.getTime() >= 0;
+    //-RAC@   requires task._state == TimerTask.VIRGIN & !_cancelled;
+    //-RAC@   assignable task._state;
+    //-RAC@   ensures task._state == TimerTask.SCHEDULED;
+    //@   signals_only IllegalStateException;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !((task != null & time != null) && (time.getTime() >= 0 & task._state == TimerTask.VIRGIN & !_cancelled));
+    //+RAC@   requires !((task != null & time != null) && time.getTime() >= 0);
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException, IllegalArgumentException, IllegalStateException;
+    public void schedule(TimerTask task, Date time);
+
+    //@ public behavior
+    //@   requires task != null && (0 <= delay <= Long.MAX_VALUE / 2 & 0 < period);
+    //-RAC@   requires task._state == TimerTask.VIRGIN & !_cancelled;
+    //-RAC@   assignable task._state;
+    //-RAC@   ensures task._state == TimerTask.SCHEDULED;
+    //@   signals_only IllegalStateException;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !(task != null && (0 <= delay <= Long.MAX_VALUE / 2 & 0 < period & task._state == TimerTask.VIRGIN & !_cancelled));
+    //+RAC@   requires !(task != null && (0 <= delay <= Long.MAX_VALUE / 2 & 0 < period));
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException, IllegalArgumentException, IllegalStateException;
+    public void schedule(TimerTask task, long delay, long period);
+
+    //@ public behavior
+    //@   requires (task != null & firstTime != null) && (firstTime.getTime() >= 0 & 0 < period);
+    //-RAC@   requires task._state == TimerTask.VIRGIN & !_cancelled;
+    //-RAC@   assignable task._state;
+    //-RAC@   ensures task._state == TimerTask.SCHEDULED;
+    //@   signals_only IllegalStateException;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !((task != null & firstTime != null) && (firstTime.getTime() >= 0 & 0 < period & task._state == TimerTask.VIRGIN & !_cancelled));
+    //+RAC@   requires !((task != null & firstTime != null) && (firstTime.getTime() >= 0 & 0 < period));
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException, IllegalArgumentException, IllegalStateException;
+    public void schedule(TimerTask task, Date firstTime, long period);
+
+    //@ public behavior
+    //@   requires task != null && (0 <= delay <= Long.MAX_VALUE / 2 & 0 < period);
+    //-RAC@   requires task._state == TimerTask.VIRGIN & !_cancelled;
+    //-RAC@   assignable task._state;
+    //-RAC@   ensures task._state == TimerTask.SCHEDULED;
+    //@   signals_only IllegalStateException;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !(task != null && (0 <= delay <= Long.MAX_VALUE / 2 & 0 < period & task._state == TimerTask.VIRGIN & !_cancelled));
+    //+RAC@   requires !(task != null && (0 <= delay <= Long.MAX_VALUE / 2 & 0 < period));
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException, IllegalArgumentException, IllegalStateException;
+    public void scheduleAtFixedRate(TimerTask task, long delay, long period);
+
+    //@ public behavior
+    //@   requires (task != null & firstTime != null) && (firstTime.getTime() >= 0 & 0 < period);
+    //-RAC@   requires task._state == TimerTask.VIRGIN & !_cancelled;
+    //-RAC@   assignable task._state;
+    //-RAC@   ensures task._state == TimerTask.SCHEDULED;
+    //@   signals_only IllegalStateException;
+    //@ also public exceptional_behavior
+    //-RAC@   requires !((task != null & firstTime != null) && (firstTime.getTime() >= 0 & 0 < period & task._state == TimerTask.VIRGIN & !_cancelled));
+    //+RAC@   requires !((task != null & firstTime != null) && (firstTime.getTime() >= 0 & 0 < period));
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException, IllegalArgumentException, IllegalStateException;
+    public void scheduleAtFixedRate(TimerTask task, Date firstTime, long period);
+
+    //@ public normal_behavior
+    //-RAC@   assignable _cancelled;
+    //-RAC@   ensures _cancelled;
+    public void cancel();
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    public int purge();
+}

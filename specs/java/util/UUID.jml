@@ -1,0 +1,126 @@
+package java.util;
+
+//@ nullable_by_default
+public final /*@ immutable */ class UUID implements java.io.Serializable, Comparable<UUID> {
+
+    //-RAC@ public model long _msb;
+    //-RAC@ public model long _lsb;
+    private final long mostSigBits; //-RAC@ in _msb;
+    private final long leastSigBits; //-RAC@ in _lsb;
+    //-RAC@ private represents _msb = mostSigBits;
+    //-RAC@ private represents _lsb = leastSigBits;
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ private normal_behavior
+    //@   requires data != null && data.length == 16;
+    //@ pure
+    private UUID(byte[] data);
+
+    //@ public normal_behavior
+    //-RAC@   ensures _msb == mostSigBits & _lsb == leastSigBits;
+    //+RAC@   ensures getMostSignificantBits() == mostSigBits & getLeastSignificantBits() == leastSigBits;
+    //@ pure
+    public UUID(long mostSigBits, long leastSigBits);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.version() == 4 & \result.variant() == 2;
+    public static /*@ non_null */ UUID randomUUID();
+
+    //@ public normal_behavior
+    //@   requires name != null;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.version() == 3 & \result.variant() == 2;
+    //@ also public exceptional_behavior
+    //@   requires name == null;
+    //@   signals_only NullPointerException;
+    public static /*@ non_null */ UUID nameUUIDFromBytes(byte[] name);
+
+    //@ public behavior
+    //@   requires name != null;
+    //@   ensures \result != null;
+    //@   signals_only IllegalArgumentException, NumberFormatException;
+    //@   signals (IllegalArgumentException) name.length() > 36;
+    //@ also public exceptional_behavior
+    //@   requires name == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public static UUID fromString(String name);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _lsb;
+    public /*@ pure helper */ long getLeastSignificantBits();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _msb;
+    public /*@ pure helper */ long getMostSignificantBits();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (int)((_msb >> 12) & 0x0f);
+    //@   ensures 0 <= \result <= 15;
+    public /*@ pure helper */ int version();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (int)((_lsb >>> (64 - (_lsb >>> 62))) & (_lsb >> 63));
+    //@   ensures \result == 0 | \result == 2 | \result == 6 | \result == 7;
+    public /*@ pure helper */ int variant();
+
+    //@ public normal_behavior
+    //@   requires version() == 1;
+    //-RAC@   ensures \result == ((_msb & 0x0FFFL) << 48 | ((_msb >> 16) & 0x0FFFFL) << 32 | _msb >>> 32);
+    //@ also public exceptional_behavior
+    //@   requires version() != 1;
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public long timestamp();
+
+    //@ public normal_behavior
+    //@   requires version() == 1;
+    //-RAC@   ensures \result == (int)((_lsb & 0x3FFF000000000000L) >>> 48);
+    //@   ensures 0 <= \result < 0x4000;
+    //@ also public exceptional_behavior
+    //@   requires version() != 1;
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public int clockSequence();
+
+    //@ public normal_behavior
+    //@   requires version() == 1;
+    //-RAC@   ensures \result == (_lsb & 0x0000FFFFFFFFFFFFL);
+    //@   ensures 0 <= \result;
+    //@ also public exceptional_behavior
+    //@   requires version() != 1;
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public long node();
+
+    //@ also public normal_behavior
+    //@   ensures \result.length() == 36;
+    //@ pure
+    public /*@ non_null */ String toString();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == \java_math((int)((_msb ^ _lsb) ^ ((_msb ^ _lsb) >>> 32)));
+    //@ pure
+    public int hashCode();
+
+    //@ also public normal_behavior
+    //@   requires obj instanceof UUID;
+    //-RAC@   ensures \result == (_msb == ((UUID)obj)._msb & _lsb == ((UUID)obj)._lsb);
+    //+RAC@   ensures \result == (getMostSignificantBits() == ((UUID)obj).getMostSignificantBits()
+    //+RAC@                        & getLeastSignificantBits() == ((UUID)obj).getLeastSignificantBits());
+    //@ also public normal_behavior
+    //@   requires !(obj instanceof UUID);
+    //@   ensures !\result;
+    //@ pure
+    public boolean equals(Object obj);
+
+    //@ also public normal_behavior
+    //@   requires val != null;
+    //-RAC@   ensures \result == (_msb < val._msb ? -1 : _msb > val._msb ? 1 : _lsb < val._lsb ? -1 : _lsb > val._lsb ? 1 : 0);
+    //@ also public exceptional_behavior
+    //@   requires val == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public int compareTo(UUID val);
+}

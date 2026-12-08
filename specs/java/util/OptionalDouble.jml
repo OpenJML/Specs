@@ -1,0 +1,140 @@
+package java.util;
+
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
+import java.util.stream.DoubleStream;
+
+//@ nullable_by_default
+public final /*@ immutable */ class OptionalDouble {
+
+    //-RAC@ public model boolean _present;
+    //-RAC@ public model double _value;
+    //-RAC@ public invariant !_present ==> Double.isNaN(_value);
+
+    private final boolean isPresent; //-RAC@ in _present;
+    private final double value; //-RAC@ in _value;
+    //-RAC@ private represents _present = isPresent;
+    //-RAC@ private represents _value = value;
+    //-RAC@ public represents toStringModeled = false;
+
+    private static final /*@ non_null @*/ OptionalDouble EMPTY;
+    //-RAC@ private static invariant !EMPTY.isPresent;
+
+    //@ private normal_behavior
+    //@   ensures !isPresent & Double.isNaN(value);
+    //@ pure
+    private OptionalDouble();
+
+    //@ private normal_behavior
+    //@   ensures isPresent & (this.value == value || (Double.isNaN(this.value) && Double.isNaN(value)));
+    //@ pure
+    private OptionalDouble(double value);
+
+    //@ public normal_behavior
+    //-RAC@   ensures !\result._present;
+    //+RAC@   ensures !\result.isPresent();
+    //@ pure
+    public static /*@ non_null */ OptionalDouble empty();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result._present & (\result._value == value || (Double.isNaN(\result._value) && Double.isNaN(value)));
+    //+RAC@   ensures \result.isPresent() && (\result.getAsDouble() == value || (Double.isNaN(\result.getAsDouble()) && Double.isNaN(value)));
+    //@ pure
+    public static /*@ non_null */ OptionalDouble of(double value);
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //+RAC@   requires isPresent();
+    //-RAC@   ensures (\result == _value || (Double.isNaN(\result) && Double.isNaN(_value)));
+    //@ also public exceptional_behavior
+    //-RAC@   requires !_present;
+    //+RAC@   requires !isPresent();
+    //@   signals_only NoSuchElementException;
+    //@ pure
+    public double getAsDouble();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _present;
+    public /*@ pure helper */ boolean isPresent();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == !_present;
+    //+RAC@   ensures \result == !isPresent();
+    public /*@ pure helper */ boolean isEmpty();
+
+    //@ public behavior
+    //-RAC@   requires _present ==> action != null;
+    //@   assignable \everything;
+    public void ifPresent(DoubleConsumer action);
+
+    //@ public behavior
+    //-RAC@   requires _present ==> action != null;
+    //-RAC@   requires !_present ==> emptyAction != null;
+    //@   assignable \everything;
+    public void ifPresentOrElse(DoubleConsumer action, Runnable emptyAction);
+
+    //@ public normal_behavior
+    //@   ensures \result != null;
+    //@ pure
+    public DoubleStream stream();
+
+    //@ public normal_behavior
+    //-RAC@   ensures _present ? (\result == _value || (Double.isNaN(\result) && Double.isNaN(_value))) : (\result == other || (Double.isNaN(\result) && Double.isNaN(other)));
+    //@ pure
+    public double orElse(double other);
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //+RAC@   requires isPresent();
+    //-RAC@   ensures (\result == _value || (Double.isNaN(\result) && Double.isNaN(_value)));
+    //@ also public behavior
+    //-RAC@   requires !_present;
+    //@   requires supplier != null;
+    //@   assignable \everything;
+    public double orElseGet(DoubleSupplier supplier);
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //+RAC@   requires isPresent();
+    //-RAC@   ensures (\result == _value || (Double.isNaN(\result) && Double.isNaN(_value)));
+    //@ also public exceptional_behavior
+    //-RAC@   requires !_present;
+    //+RAC@   requires !isPresent();
+    //@   signals_only NoSuchElementException;
+    //@ pure
+    public double orElseThrow();
+
+    //@ public normal_behavior
+    //-RAC@   requires _present;
+    //+RAC@   requires isPresent();
+    //-RAC@   ensures (\result == _value || (Double.isNaN(\result) && Double.isNaN(_value)));
+    //@ also public exceptional_behavior
+    //-RAC@   requires !_present;
+    //@   requires exceptionSupplier != null;
+    //@   assignable \everything;
+    public <X extends Throwable> double orElseThrow(Supplier<? extends X> exceptionSupplier) throws X;
+
+    //@ also public normal_behavior
+    //@   requires obj instanceof OptionalDouble;
+    // Equal values are Double.compare-equal except that +0.0 and -0.0 differ (left unspecified here)
+    //-RAC@   ensures (\let OptionalDouble o = (OptionalDouble)obj; _present != o._present) ==> !\result;
+    //-RAC@   ensures (\let OptionalDouble o = (OptionalDouble)obj; !_present && !o._present) ==> \result;
+    //-RAC@   ensures (\let OptionalDouble o = (OptionalDouble)obj; _present && o._present &&
+    //-RAC@             ((_value == o._value && _value != 0) || (Double.isNaN(_value) && Double.isNaN(o._value)))) ==> \result;
+    //-RAC@   ensures (\let OptionalDouble o = (OptionalDouble)obj; _present && o._present &&
+    //-RAC@             _value != o._value && !(Double.isNaN(_value) && Double.isNaN(o._value))) ==> !\result;
+    //@ also public normal_behavior
+    //@   requires !(obj instanceof OptionalDouble);
+    //@   ensures !\result;
+    public /*@ pure */ boolean equals(Object obj);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures !_present ==> \result == 0;
+    public /*@ pure */ int hashCode();
+
+    //@ also public normal_behavior
+    //@   ensures \result != null;
+    public /*@ pure non_null */ String toString();
+}

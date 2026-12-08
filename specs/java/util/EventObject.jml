@@ -1,0 +1,27 @@
+package java.util;
+
+//@ nullable_by_default
+public class EventObject implements java.io.Serializable {
+
+    //@ spec_public
+    protected transient /*@ non_null */ Object source;
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public normal_behavior
+    //@   requires source != null;
+    //-RAC@   ensures this.source == source;
+    //+RAC@   ensures getSource() == source;
+    //@ also public exceptional_behavior
+    //@   requires source == null;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public EventObject(Object source);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == source;
+    public /*@ spec_pure non_null */ Object getSource();
+
+    //@ also public normal_behavior
+    //@   ensures \result != null;
+    public /*@ pure non_null */ String toString();
+}
