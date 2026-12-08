@@ -30,7 +30,7 @@ public class StringTokenizer implements Enumeration<Object> {
 
     /*-RAC@ public normal_behavior
       @   requires _delims != null;
-      @   ensures \result == (_delims.indexOf(c) >= 0);
+      @   ensures \result == (\exists int j; 0 <= j < _delims.length(); _delims.charAt(j) == c);
       @ public model pure helper boolean _isDelim(char c);
       @*/
 
@@ -59,7 +59,7 @@ public class StringTokenizer implements Enumeration<Object> {
 
     //@ public normal_behavior
     //@   requires str != null;
-    //-RAC@   ensures _str == str & _delims.equals(" \t\n\r\f") & !_retDelims & _pos == 0;
+    //-RAC@   ensures _str == str & " \t\n\r\f".equals(_delims) & !_retDelims & _pos == 0;
     //@ also public exceptional_behavior
     //@   requires str == null;
     //@   signals_only NullPointerException;
@@ -82,7 +82,7 @@ public class StringTokenizer implements Enumeration<Object> {
     //-RAC@   requires _delims != null && _simpleDelims() && _hasMore(_pos);
     //-RAC@   assignable _pos;
     //-RAC@   ensures \old(_pos) < _pos;
-    //-RAC@   ensures \result.length() > 0;
+    //-RAC@   ensures 0 < \result.length() <= _pos - \old(_pos);
     //-RAC@   ensures (\forall int i; 0 <= i < \result.length(); \result.charAt(i) == _str.charAt(_pos - \result.length() + i));
     //-RAC@   ensures !_retDelims ==> (\forall int i; 0 <= i < \result.length(); !_isDelim(\result.charAt(i)));
     //-RAC@ also public exceptional_behavior

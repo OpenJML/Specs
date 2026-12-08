@@ -16,6 +16,10 @@ public final /*@ immutable */ class OptionalLong {
     private final long value; //-RAC@ in _value;
     //-RAC@ private represents _present = isPresent;
     //-RAC@ private represents _value = value;
+    //-RAC@ public represents toStringModeled = false;
+
+    private static final /*@ non_null @*/ OptionalLong EMPTY;
+    //-RAC@ private static invariant !EMPTY.isPresent;
 
     //@ private normal_behavior
     //@   ensures !isPresent & value == 0;
@@ -121,7 +125,7 @@ public final /*@ immutable */ class OptionalLong {
     public /*@ pure */ boolean equals(Object obj);
 
     //@ also public normal_behavior
-    //-RAC@   ensures \result == (_present ? (int)(_value ^ (_value >>> 32)) : 0);
+    //-RAC@   ensures \result == (_present ? \java_math((int)(_value ^ (_value >>> 32))) : 0);
     public /*@ pure */ int hashCode();
 
     //@ also public normal_behavior
