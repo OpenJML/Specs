@@ -87,13 +87,13 @@ public class Object {
     //  FIXME - how do we ensure the following
     //     (\forall Object o,oo; oo.equals(o) ==> o.theHashCode == oo.theHashCode);
 
-    /*@  public code normal_behavior
-      @     requires obj != null;
-      @     assignable \nothing;
-      @     ensures (* result is true when obj is "equal to" this object *);
-      @     //-RAC@ ensures \result <==> (uniqueHash == obj.uniqueHash);
-      @  also
-      @   public normal_behavior
+    // equals is not pure (#8): it may assign privateState, so specifications use the model method isEqualTo
+    // (end of class) instead.
+    // An override is verified against the cases below only. A class that defines isEqualTo states
+    // 'ensures \result == isEqualTo(o)' on its own equals; Object does not, so overrides need not define isEqualTo.
+    // There is no code case: ESC would assume a code case for every caller whose static type is Object, whatever
+    // the receiver's dynamic type.
+    /*@   public normal_behavior
       @     requires this == obj;
       @     assignable privateState;
       @     ensures \result;
@@ -102,13 +102,13 @@ public class Object {
       @     requires obj == null;
       @     assignable privateState;
       @     ensures !\result;
-      @  also
-      @   public normal_behavior
+      @  also public normal_behavior
+      @     requires \typeof(this) == \type(Object);
+      @     assignable privateState;
+      @     ensures \result == (this == obj);
+      @  also public normal_behavior
       @     assignable privateState;
       @*/
-    // equals is not pure (#8), so specifications use isEqualTo (end of class) instead; overrides redefine
-    // isEqualTo rather than giving equals a specification
-    //-RAC@ ensures \result == isEqualTo(obj);
     public boolean equals(/*@ nullable*/ Object obj);
 
     /*@ public normal_behavior
@@ -261,8 +261,7 @@ public class Object {
     //@ model public \datagroup equalityState; in objectState;
 
     // The value of equals(obj), for use in specifications. An override restates the reads clause, puts the fields
-    // its definition reads in equalityState, and, if it does not determine the result, restates equals' last
-    // postcondition on its own equals (#8)
+    // its definition reads in equalityState, and states 'ensures \result == isEqualTo(o)' on its own equals (#8)
     /*-RAC@ public normal_behavior
       @     reads this.equalityState, obj.equalityState;
       @     ensures obj == null ==> !\result;

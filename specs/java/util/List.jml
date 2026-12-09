@@ -162,7 +162,7 @@ public interface List<E> extends SequencedCollection<E> {
     /*-RAC@ also public normal_behavior
       @   reads this.equalityState, obj.equalityState;
       @   ensures \result <==> (obj instanceof List && size() == ((List) obj).size()
-      @       && (\forall \bigint i; 0 <= i < values.length; Objects.equals(values[i],((List<?>)obj).values[i])));
+      @       && (\forall \bigint i; 0 <= i < values.length; Objects.isEqualTo(values[i],((List<?>)obj).values[i])));
       @ public model pure boolean isEqualTo(nullable Object obj);
       @*/
 
@@ -296,9 +296,9 @@ public interface List<E> extends SequencedCollection<E> {
     /*@ public behavior
       @   ensures -1 <= \result < size();
       @   ensures \result == -1 <==> !contains(o);
-      @   //-RAC@ ensures \result >= 0 ==> Objects.equals(o, values[\result]);
-      @   //-RAC@ ensures (\forall int i; 0 <= i < \result; !Objects.equals(o, values[i]));
-      @   //-RAC@ ensures \result == -1 <==> (\forall int i; 0 <= i < size(); !Objects.equals(o, values[i]));
+      @   //-RAC@ ensures \result >= 0 ==> Objects.isEqualTo(o, values[\result]);
+      @   //-RAC@ ensures (\forall int i; 0 <= i < \result; !Objects.isEqualTo(o, values[i]));
+      @   //-RAC@ ensures \result == -1 <==> (\forall int i; 0 <= i < size(); !Objects.isEqualTo(o, values[i]));
       @   signals_only ClassCastException, NullPointerException;
       @   signals (ClassCastException)
       @           (* class of specified element is incompatible with this *);
@@ -319,8 +319,8 @@ public interface List<E> extends SequencedCollection<E> {
       @               supported by this *);
       @*/
     /*-RAC@
-      @   ensures \result != -1 ==> Objects.equals(o,values[\result]);
-      @   ensures (\forall int i; \result<i < size(); !Objects.equals(o,values[i]));
+      @   ensures \result != -1 ==> Objects.isEqualTo(o,values[\result]);
+      @   ensures (\forall int i; \result<i < size(); !Objects.isEqualTo(o,values[i]));
       @*/
     /*@ pure @*/ int lastIndexOf(Object o);
 
