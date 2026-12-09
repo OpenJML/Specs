@@ -1,31 +1,34 @@
 package java.lang.reflect;
 
-// FIXME - needs completion
- 
-//@ non_null_by_default
+//@ nullable_by_default
 public class InvocationTargetException extends ReflectiveOperationException {
-  
-    /*@ protected normal_behavior
-      @   ensures standardThrowable();
-      @*/
+
+    //@ spec_public
+    private final Throwable target;
+
+    // getCause returns target
+
+    //@ protected normal_behavior
+    //-RAC@   ensures standardThrowable((Throwable) null);
+    //-RAC@   ensures this.target == null;
     //@ pure
     protected InvocationTargetException();
-  
-    /*@ public normal_behavior
-      @   ensures standardThrowable(target);
-      @*/
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable((String) null, target);
+    //-RAC@   ensures this.target == target;
     //@ pure
     public InvocationTargetException(Throwable target);
-  
-    /*@ public normal_behavior
-      @   ensures standardThrowable(s,target);
-      @*/
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(s, target);
+    //-RAC@   ensures this.target == target;
     //@ pure
     public InvocationTargetException(Throwable target, String s);
 
-    //@ spec_pure helper
-    public Throwable getCause();
+    //@ public normal_behavior
+    //-RAC@   ensures \result == this.target;
+    public /*@ spec_pure */ Throwable getTargetException();
 
-    //@ spec_pure
-    public Throwable getTargetException();
+    public /*@ spec_pure helper */ Throwable getCause();
 }

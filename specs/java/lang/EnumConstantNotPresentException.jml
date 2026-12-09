@@ -4,19 +4,17 @@ package java.lang;
 @SuppressWarnings("rawtypes")
 public class EnumConstantNotPresentException extends RuntimeException {
 
-    //-RAC@ public model non_null Object _enumType; // FIXME - type Class<? extends Enum> or Class<?> fails: represents captures the model field type
-    //-RAC@ public model nullable String _constantName;
-    private /*@ non_null @*/ Class<? extends Enum> enumType; //-RAC@ in _enumType;
-    private /*@ nullable @*/ String constantName; //-RAC@ in _constantName;
-    //-RAC@ private represents _enumType = enumType;
-    //-RAC@ private represents _constantName = constantName;
+    //@ spec_public
+    private /*@ non_null @*/ Class<? extends Enum> enumType;
+    //@ spec_public
+    private /*@ nullable @*/ String constantName;
 
     //@ public normal_behavior
     //@   requires enumType != null;
     //-RAC@   ensures standardThrowableUnspecifiedMessage();
     //-RAC@   ensures _message != null;
-    //-RAC@   ensures _enumType == enumType;
-    //-RAC@   ensures _constantName == constantName;
+    //-RAC@   ensures this.enumType == enumType;
+    //-RAC@   ensures this.constantName == constantName;
     //@ also public exceptional_behavior
     //@   requires enumType == null;
     //@   signals_only NullPointerException;
@@ -24,10 +22,10 @@ public class EnumConstantNotPresentException extends RuntimeException {
     public EnumConstantNotPresentException(/*@ nullable @*/ Class<? extends Enum> enumType, /*@ nullable @*/ String constantName);
 
     //@ public normal_behavior
-    //-RAC@   ensures \result == _enumType;
+    //-RAC@   ensures \result == this.enumType;
     public /*@ spec_pure non_null @*/ Class<? extends Enum> enumType();
 
     //@ public normal_behavior
-    //-RAC@   ensures \result == _constantName;
+    //-RAC@   ensures \result == this.constantName;
     public /*@ spec_pure nullable @*/ String constantName();
 }

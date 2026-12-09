@@ -1,27 +1,20 @@
 package java.lang.reflect;
 
-import org.jmlspecs.annotation.*;
-
-// FIXME - needs completion
- 
-//@ non_null_by_default
+//@ nullable_by_default
 public class UndeclaredThrowableException extends RuntimeException {
 
     //@ public normal_behavior
-    //@   ensures \result == getCause();
-    public /*@pure*/ /*@nullable*/ Throwable getUndeclaredThrowable();
-    
-    /*@ public normal_behavior
-      @   ensures standardThrowable(null,undeclaredThrowable);
-      @   ensures getCause() == undeclaredThrowable;
-      @*/
+    //-RAC@   ensures standardThrowable((String) null, undeclaredThrowable);
     //@ pure
-    public UndeclaredThrowableException(/*@nullable*/ Throwable undeclaredThrowable);
-  
-    /*@ public normal_behavior
-      @   ensures standardThrowable(s,undeclaredThrowable);
-      @   ensures getCause() == undeclaredThrowable;
-      @*/
+    public UndeclaredThrowableException(Throwable undeclaredThrowable);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(s, undeclaredThrowable);
     //@ pure
-    public UndeclaredThrowableException(/*@nullable*/ Throwable undeclaredThrowable, String s);
+    public UndeclaredThrowableException(Throwable undeclaredThrowable, String s);
+
+    //@ public normal_behavior
+    //-RAC@   reads _cause;
+    //-RAC@   ensures \result == _cause;
+    public /*@ spec_pure helper */ Throwable getUndeclaredThrowable();
 }
