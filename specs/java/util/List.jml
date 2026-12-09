@@ -159,18 +159,20 @@ public interface List<E> extends SequencedCollection<E> {
     // specification inherited
     void clear();
 
-    /*-RAC@ also
-      @ public normal_behavior
-      @   requires o instanceof List && size() == ((List) o).size(); 
-      @   ensures \result <==> (\forall \bigint i; 0 <= i < values.length; // FIXME:  \bigint instead of int
-      @       Objects.equals(values[i],((List<E>)o).values[i])); 
-      @ also public normal_behavior
-      @   requires !(o instanceof List && size() == ((List<E>) o).size());
-      @   ensures !\result;
+    /*-RAC@ also public normal_behavior
+      @   reads this.equalityState, obj.equalityState;
+      @   ensures \result <==> (obj instanceof List && size() == ((List) obj).size()
+      @       && (\forall \bigint i; 0 <= i < values.length; Objects.equals(values[i],((List<E>)obj).values[i])));
+      @ public model pure boolean isEqualTo(nullable Object obj);
       @*/
-    /*+RAC@ also public behavior requires true; */
+
+    /*@ also public normal_behavior
+      @   assignable privateState;
+      @   ensures !(o instanceof List && size() == ((List) o).size()) ==> !\result;
+      @*/
+    //-RAC@ ensures \result == isEqualTo(o);
     @SuppressWarnings("unchecked")
-    /*@ pure @*/ boolean equals(Object o);
+    boolean equals(/*@ nullable */ Object o);
 
     // specification inherited
     int hashCode();

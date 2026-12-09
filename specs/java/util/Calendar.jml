@@ -79,14 +79,14 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     protected /*@ spec_public @*/ int []        fields; 
     protected /*@ spec_public @*/ boolean []    isSet; 
     transient /*@ spec_public @*/ private int []        stamp;
-    protected /*@ spec_public @*/ long          time;
+    protected /*@ spec_public @*/ long          time; //@ in equalityState;
     protected /*@ spec_public @*/ boolean       isTimeSet; 
     protected /*@ spec_public @*/ boolean       areFieldsSet; 
     transient /*@ spec_public @*/ boolean       areAllFieldsSet;
-    private   /*@ spec_public @*/ boolean       lenient;
-    private   /*@ spec_public @*/ TimeZone      zone;
-    private   /*@ spec_public @*/ int           firstDayOfWeek;
-    private   /*@ spec_public @*/ int           minimalDaysInFirstWeek;
+    private   /*@ spec_public @*/ boolean       lenient; //@ in equalityState;
+    private   /*@ spec_public @*/ TimeZone      zone; //@ in equalityState;
+    private   /*@ spec_public @*/ int           firstDayOfWeek; //@ in equalityState;
+    private   /*@ spec_public @*/ int           minimalDaysInFirstWeek; //@ in equalityState;
     private   /*@ spec_public @*/ static final  java.util.concurrent.ConcurrentMap<Locale,int[]> cachedLocaleData;
     
     private /*@ spec_public @*/ static final int UNSET;
@@ -141,7 +141,7 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     //-RAC@ protected normal_behavior
     //-RAC@         old int[] data = (int[]) cachedLocaleData.get(aLocale);
     //-RAC@         requires zone != null & aLocale != null;
-    //-RAC@         ensures (this.zone.equals(zone)
+    //-RAC@         ensures (this.zone.isEqualTo(zone)
     //-RAC@              & this.locale.equals(aLocale)
     //-RAC@              & firstDayOfWeek == data[0])
     //-RAC@              && minimalDaysInFirstWeek == data[1];
@@ -311,18 +311,22 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     //-RAC@         ensures areFieldsSet & areAllFieldsSet;
     protected void complete();
 
-    //@ also
-    //@  public normal_behavior
-    //@         old Calendar calendar = (Calendar)obj;
-    //@         requires obj != null;
-    //@         assignable \nothing;
-    //-RAC@         ensures obj instanceof Calendar &&
-    //-RAC@                 (this.getTimeInMillis() == calendar.getTimeInMillis() &
-    //-RAC@                 this.lenient == calendar.lenient &
-    //-RAC@                 this.firstDayOfWeek == calendar.firstDayOfWeek &
-    //-RAC@                 this.minimalDaysInFirstWeek == calendar.minimalDaysInFirstWeek) &&
-    //-RAC@                 zone.equals(calendar.zone);
-    public /*@ pure @*/ boolean equals(Object obj);
+    // Only ==>, since GregorianCalendar.equals also compares the cutover
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result ==> obj instanceof Calendar &&
+    //-RAC@                 (this.getTimeInMillis() == ((Calendar)obj).getTimeInMillis() &
+    //-RAC@                 this.lenient == ((Calendar)obj).lenient &
+    //-RAC@                 this.firstDayOfWeek == ((Calendar)obj).firstDayOfWeek &
+    //-RAC@                 this.minimalDaysInFirstWeek == ((Calendar)obj).minimalDaysInFirstWeek) &&
+    //-RAC@                 zone.isEqualTo(((Calendar)obj).zone);
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof Calendar) ==> !\result;
+    //-RAC@ ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
 
     // Specification is inherited
     public int hashCode();
@@ -367,12 +371,12 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     //@ public normal_behavior
     //@         requires value != null;
     //-RAC@         assignable this.zone, areFieldsSet;
-    //-RAC@         ensures this.zone.equals(value) & !areFieldsSet;
+    //-RAC@         ensures this.zone.isEqualTo(value) & !areFieldsSet;
     public void setTimeZone(TimeZone value);
 
     //@ public normal_behavior
     //@         assignable \nothing;
-    //-RAC@         ensures \result.equals(this.zone);
+    //-RAC@         ensures \result.isEqualTo(this.zone);
     public /*@ pure @*/ TimeZone getTimeZone();
 
     //@ public normal_behavior
@@ -452,8 +456,8 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
 
     /*@ also
        @ public normal_behavior
-       @        assignable \nothing;
-       @        ensures \fresh(\result) && \result.equals(this);
+       @        assignable \nothing; ensures \fresh(\result);
+       @        //-RAC@ ensures ((Calendar)\result).isEqualTo(this);
        @*/
     public Object clone();
 

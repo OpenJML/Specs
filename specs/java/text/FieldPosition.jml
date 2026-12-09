@@ -5,13 +5,13 @@ package java.text;
 public class FieldPosition {
 
     //@ spec_public
-    int field; //-RAC@ in theHashCode;
+    int field; //-RAC@ in theHashCode; //@ in equalityState;
     //@ spec_public
-    int endIndex; //-RAC@ in theHashCode;
+    int endIndex; //-RAC@ in theHashCode; //@ in equalityState;
     //@ spec_public
-    int beginIndex; //-RAC@ in theHashCode;
+    int beginIndex; //-RAC@ in theHashCode; //@ in equalityState;
     //@ spec_public
-    private /*@ nullable */ Format.Field attribute;
+    private /*@ nullable */ Format.Field attribute; //@ in equalityState;
 
     // Connects Object.hashCode's specification to this class's hashCode
     //-RAC@ public represents theHashCode = (field << 24) | (beginIndex << 16) | endIndex;
@@ -65,16 +65,20 @@ public class FieldPosition {
     //@   ensures getFieldAttribute() == \old(getFieldAttribute());
     public void setEndIndex(int ei);
 
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures !(obj instanceof FieldPosition) ==> !\result;
+    //-RAC@   ensures obj instanceof FieldPosition && getFieldAttribute() == null ==>
+    //-RAC@                    \result == (((FieldPosition)obj).getFieldAttribute() == null
+    //-RAC@                       && (((FieldPosition)obj).getBeginIndex() == getBeginIndex()
+    //-RAC@                       & ((FieldPosition)obj).getEndIndex() == getEndIndex()
+    //-RAC@                       & ((FieldPosition)obj).getField() == getField()));
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
     //@ also public normal_behavior
-    //@   requires !(obj instanceof FieldPosition);
-    //@   ensures !\result;
-    //@ also public normal_behavior
-    //@   requires obj instanceof FieldPosition && getFieldAttribute() == null;
-    //@   ensures \result == (((FieldPosition)obj).getFieldAttribute() == null
-    //@                       && (((FieldPosition)obj).getBeginIndex() == getBeginIndex()
-    //@                       & ((FieldPosition)obj).getEndIndex() == getEndIndex()
-    //@                       & ((FieldPosition)obj).getField() == getField()));
-    //@ pure
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof FieldPosition) ==> !\result;
+    //-RAC@ ensures \result == isEqualTo(obj);
     public boolean equals(/*@ nullable */ Object obj);
 
     //@ also public normal_behavior

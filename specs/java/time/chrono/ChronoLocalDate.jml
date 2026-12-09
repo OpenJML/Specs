@@ -54,8 +54,15 @@ public interface ChronoLocalDate extends java.time.temporal.Temporal, java.time.
     boolean isEqual(ChronoLocalDate other);
 
     // Equal dates have the same epoch day (and the same chronology)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result ==> obj instanceof ChronoLocalDate && toEpochDay() == ((ChronoLocalDate)obj).toEpochDay();
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
     //@ also public normal_behavior
+    //@   assignable privateState;
     //@   ensures \result ==> obj instanceof ChronoLocalDate && toEpochDay() == ((ChronoLocalDate)obj).toEpochDay();
+    //-RAC@ ensures \result == isEqualTo(obj);
     boolean equals(/*@ nullable */ Object obj);
 
     // inherited specs
