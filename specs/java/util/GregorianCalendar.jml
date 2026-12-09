@@ -45,10 +45,10 @@ public class GregorianCalendar extends Calendar {
     /*@ spec_public*/ static final int LEAP_MONTH_LENGTH[] ;//= {31,29,31,30,31,30,31,31,30,31,30,31};
 
     //-RAC@ public constraint
-    //-RAC@         \old(NUM_DAYS).equals(NUM_DAYS) &
-    //-RAC@         \old(LEAP_NUM_DAYS).equals(LEAP_NUM_DAYS) &
-    //-RAC@         \old(MONTH_LENGTH).equals(MONTH_LENGTH) &
-    //-RAC@         \old(LEAP_MONTH_LENGTH).equals(LEAP_MONTH_LENGTH);
+    //-RAC@         \old(NUM_DAYS) == NUM_DAYS &
+    //-RAC@         \old(LEAP_NUM_DAYS) == LEAP_NUM_DAYS &
+    //-RAC@         \old(MONTH_LENGTH) == MONTH_LENGTH &
+    //-RAC@         \old(LEAP_MONTH_LENGTH) == LEAP_MONTH_LENGTH;
 
     private /*@ spec_public */ final static int  ONE_SECOND; //public static represents ONE_SECOND = 1000;
     private /*@ spec_public */ final static int  ONE_MINUTE; //public static represents ONE_MINUTE = 60*ONE_SECOND;
@@ -104,7 +104,7 @@ public class GregorianCalendar extends Calendar {
       @        \old(LEAST_MAX_VALUES).equals(LEAST_MAX_VALUES);
       @*/
 
-    private /*@ spec_public*/ long gregorianCutover; //@ in normalizedGregorianCutover;
+    private /*@ spec_public*/ long gregorianCutover; //@ in normalizedGregorianCutover, equalityState;
     // FIXME //@ public represents gregorianCutover = -12219292800000L;
     //@ public model long normalizedGregorianCutover;
     //-RAC@ public represents normalizedGregorianCutover = gregorianCutover;
@@ -587,14 +587,17 @@ public class GregorianCalendar extends Calendar {
     //+RAC@ public behavior
     public /*@ pure @*/ boolean isLeapYear(int year);
 
-    //@ also
-    //@    public normal_behavior
-    //@      old GregorianCalendar gcal = (GregorianCalendar)obj;
-    //@      requires obj != null;
-    //@      assignable \nothing;
-    //-RAC@      ensures obj instanceof GregorianCalendar
-    //-RAC@              && gregorianCutover == gcal.gregorianCutover;
-    public boolean equals(Object obj);
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result ==> obj instanceof GregorianCalendar
+    //-RAC@              && gregorianCutover == ((GregorianCalendar)obj).gregorianCutover;
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof GregorianCalendar) ==> !\result;
+    //-RAC@ ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
     
     // Specification is inherited
     public int hashCode();

@@ -5,9 +5,9 @@ package java.text;
 public class ParsePosition {
 
     //@ spec_public
-    int index; //-RAC@ in theHashCode;
+    int index; //-RAC@ in theHashCode; //@ in equalityState;
     //@ spec_public
-    int errorIndex; //-RAC@ in theHashCode;
+    int errorIndex; //-RAC@ in theHashCode; //@ in equalityState;
 
     // Connects Object.hashCode's specification to this class's hashCode
     //-RAC@ public represents theHashCode = (errorIndex << 16) | index;
@@ -40,10 +40,17 @@ public class ParsePosition {
     //@ pure helper
     public int getErrorIndex();
 
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result == (obj instanceof ParsePosition && (((ParsePosition)obj).getIndex() == getIndex()
+    //-RAC@                                                  & ((ParsePosition)obj).getErrorIndex() == getErrorIndex()));
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
     //@ also public normal_behavior
+    //@   assignable privateState;
     //@   ensures \result == (obj instanceof ParsePosition && (((ParsePosition)obj).getIndex() == getIndex()
     //@                                                  & ((ParsePosition)obj).getErrorIndex() == getErrorIndex()));
-    //@ pure
+    //-RAC@ ensures \result == isEqualTo(obj);
     public boolean equals(/*@ nullable */ Object obj);
 
     //@ also public normal_behavior

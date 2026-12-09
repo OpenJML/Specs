@@ -12,7 +12,7 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   //@ static_initializer
   private static final long serialVersionUID;
   
-  //@ model public \datagroup content;
+  //@ model public \datagroup content; in equalityState;
   //@ model public \map<K,V> _map; //@ in content;
   //@ model public \set<K> _keyset; //@ in content;
   //@ spec_public
@@ -139,12 +139,19 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   //-RAC@   ensures size == 0 && _keyset.isEmpty();
   public void clear();
   
+  // Equality with a Map that is not an IdentityHashMap is not specified
+  //-RAC@ also public normal_behavior
+  //-RAC@   reads this.equalityState, obj.equalityState;
+  //-RAC@   ensures obj instanceof IdentityHashMap ==> \result == ((this.size == ((IdentityHashMap)obj).size & this._keyset == ((IdentityHashMap)obj)._keyset)
+  //-RAC@             && (\forall K k; _keyset.contains(k); this._map.get(k) == ((IdentityHashMap<K,V>)obj)._map.get(k)));
+  //-RAC@ @SuppressWarnings("unchecked")
+  //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
   //@ also public normal_behavior
-  //@   old IdentityHashMap<K,V> m = (IdentityHashMap)o;
-  //-RAC@   ensures \result == ((this.size == m.size & this._keyset == m._keyset) && (\forall K k; _keyset.contains(k); this._map.get(k) == m._map.get(k)));
-  //@ pure
+  //@   assignable privateState;
+  //-RAC@ ensures \result == isEqualTo(o);
   @SuppressWarnings("unchecked")
-  public boolean equals(Object o); // TODO
+  public boolean equals(/*@ nullable */ Object o);
   
   //@ also public normal_behavior
   //@ pure // No additional specs needed

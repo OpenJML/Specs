@@ -12,7 +12,7 @@ public class BitSet implements Cloneable, java.io.Serializable{
     /*@
       @ immutable 
       @ model static class Content {}
-      @ model public Content content;
+      @ model public Content content; in equalityState;
       @
       @ public normal_behavior
       @   ensures \result >= 0;
@@ -297,18 +297,19 @@ public class BitSet implements Cloneable, java.io.Serializable{
       @*/
     public Object clone();
 
+    /*-RAC@ also public normal_behavior
+      @   reads this.equalityState, obj.equalityState;
+      @   ensures \result <==> (obj instanceof BitSet && (\forall int i; 0<=i;
+      @                 isSet(content,i) == isSet(((BitSet)obj).content,i)));
+      @ public model pure boolean isEqualTo(nullable Object obj);
+      @*/
+
     /*@ also public normal_behavior
-      @   requires obj != null & obj instanceof BitSet; */
-    /*-RAC@  ensures \result <==> (\forall int i; 
-      @            0<=i;
-      @                 isSet(content,i) == isSet(((BitSet)obj).content,i)); 
+      @   assignable privateState;
+      @   ensures !(obj instanceof BitSet) ==> !\result;
+      @   ensures obj instanceof BitSet && (cardinality() != ((BitSet)obj).cardinality()) ==> !\result;
       @*/
-    /*@   ensures (cardinality() != ((BitSet)obj).cardinality()) ==> !\result;
-      @ also public normal_behavior
-      @   requires obj == null || !(obj instanceof BitSet);
-      @   ensures !\result;
-      @*/
-    //@ pure
+    //-RAC@ ensures \result == isEqualTo(obj);
     public boolean equals(/*@ nullable*/Object obj);
 
     // FIXME - review

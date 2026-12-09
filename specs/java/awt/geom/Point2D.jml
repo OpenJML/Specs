@@ -7,8 +7,8 @@ import java.io.Serializable;
 //@ non_null_by_default
 public abstract class Point2D implements Cloneable {
 
-    //@ public model double xCoordinate; in objectState;
-    //@ public model double yCoordinate; in objectState;
+    //@ public model double xCoordinate; in equalityState;
+    //@ public model double yCoordinate; in equalityState;
     
     //@ requires true;
     //@ pure
@@ -105,11 +105,15 @@ public abstract class Point2D implements Cloneable {
     //@ pure
     public Object clone();
 
-    //@ also
-    //@ ensures obj == null ==> !\result;
-    //@ ensures !(obj instanceof Point2D) ==> !\result;
-    //@ ensures (obj instanceof Point2D) && \result ==> (java.lang.Double.compare(xCoordinate, ((Point2D)obj).xCoordinate) == 0 & java.lang.Double.compare(yCoordinate, ((Point2D)obj).yCoordinate) == 0);
-    //@ pure
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result ==> (obj instanceof Point2D && java.lang.Double.compare(xCoordinate, ((Point2D)obj).xCoordinate) == 0 & java.lang.Double.compare(yCoordinate, ((Point2D)obj).yCoordinate) == 0);
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof Point2D) ==> !\result;
+    //-RAC@ ensures \result == isEqualTo(obj);
     public boolean equals(/*@ nullable @*/ Object obj);
 
 

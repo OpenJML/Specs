@@ -53,9 +53,14 @@ public interface JMLSetType<E> extends JMLIterable<E>
       @*/    
     boolean has(/*@ nullable */ Object elem );  // TODO - should be contains?
 
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures !(obj instanceof JMLSetType) ==> !\result; // TODO should be JMLSetType<E>
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
     //@ also public normal_behavior
-    //@    ensures s2 == null ==> !\result;
     //@    ensures !(s2 instanceof JMLSetType) ==> !\result; // TODO should be JMLSetType<E>
+    //-RAC@ ensures \result == isEqualTo(s2);
     boolean equals(/*@ nullable */ Object s2);
     
     //@ public normal_behavior

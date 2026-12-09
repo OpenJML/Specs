@@ -321,13 +321,15 @@ public class BigDecimal extends Number implements Comparable<BigDecimal> {
     //@ spec_pure
     public int compareTo(BigDecimal val);
 
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result == (obj instanceof BigDecimal && this._unscaled == ((BigDecimal)obj)._unscaled & this._scale == ((BigDecimal)obj)._scale);
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
     //@ also public normal_behavior
-    //@   requires x instanceof BigDecimal;
-    //-RAC@   ensures \result == (this._unscaled == ((BigDecimal)x)._unscaled & this._scale == ((BigDecimal)x)._scale);
-    //@ also public normal_behavior
-    //@   requires !(x instanceof BigDecimal);
-    //@   ensures !\result;
-    //@ spec_pure helper
+    //@   ensures !(x instanceof BigDecimal) ==> !\result;
+    //-RAC@ ensures \result == isEqualTo(x);
+    //@ helper
     public boolean equals(/*@ nullable */ Object x);
 
     //@ public normal_behavior

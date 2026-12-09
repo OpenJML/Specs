@@ -225,7 +225,7 @@ public class Vector<E> extends AbstractList<E>
       @    ensures -1 <= \result <= index;
       @    ensures !\key("RAC") ==> \result == -1 <==> (\forall int i; 0<=i<=index; 
                                                 !Collection.nullequals(elem,get(i)));
-      @    ensures \result != -1 ==> get(\result).equals(elem);
+      @    ensures \result != -1 ==> (elem == null ? get(\result) == null : elem.isEqualTo(get(\result)));
       @    ensures !\key("RAC") ==> (\forall int i; \result<i<=index; 
                                                 !Collection.nullequals(elem,get(i)));
              // FIXME - exceptions
@@ -343,8 +343,8 @@ public class Vector<E> extends AbstractList<E>
       @    requires containsNull | obj!=null;
       @    assignable values;
       @    ensures \not_modified(containsNull);
-      @    ensures (obj == null & get(elementCount-1) == null) 
-      @            || get(elementCount-1).equals(obj); // or == ?
+      @    ensures get(elementCount-1) == obj;
+      @    // (the element added is obj itself)
       @    ensures elementCount == \old(elementCount)+1;
       @ also
       @  public normal_behavior
@@ -521,7 +521,7 @@ public class Vector<E> extends AbstractList<E>
     public synchronized boolean addAll(int index, Collection<? extends E> c);
 
     // specification inherited from List
-    public /*@ pure @*/ synchronized boolean equals(Object o);
+    public synchronized boolean equals(Object o);
 
     // specification inherited from List
     public /*@ pure @*/ synchronized int hashCode();

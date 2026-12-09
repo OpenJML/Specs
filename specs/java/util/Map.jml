@@ -27,15 +27,15 @@ package java.util;
 //@ non_null_by_default
 public interface Map<K,V> {
     /*@ public normal_behavior
-      @   ensures \result == ( o == oo ||
-      @        ( (o != null & oo != null) && o.equals(oo)));
+      @   //-RAC@ ensures \result == ( o == oo ||
+      @   //-RAC@      ( (o != null & oo != null) && o.isEqualTo(oo)));
       @ static public model pure boolean nullequals(Object o, Object oo);
       @*/
 
     public static interface Entry<K,V> {
 
-        //@ public model instance K abstractKey;
-        //@ public model instance V abstractValue;
+        //@ public model instance K abstractKey; in equalityState;
+        //@ public model instance V abstractValue; in equalityState;
         
         /*@  public normal_behavior
           @     ensures \result == abstractKey;
@@ -57,18 +57,20 @@ public interface Map<K,V> {
           @*/
         V setValue(V value);
 
-        /*@  also
-          @   public normal_behavior
-          @     requires o instanceof Entry;
-          @     ensures !\key("RAC") ==> \result ==  ( this == o ||
-          @      (    nullequals(((Entry)o).abstractKey, abstractKey)
-          @        && nullequals(((Entry)o).abstractValue, abstractValue) ));
-          @  also
-          @   public normal_behavior
-          @     requires !(o instanceof Entry);
-          @     ensures \result == false;
+        /*-RAC@ also public normal_behavior
+          @     reads this.equalityState, obj.equalityState;
+          @     ensures \result == (obj instanceof Entry && (this == obj ||
+          @      (    nullequals(((Entry)obj).abstractKey, abstractKey)
+          @        && nullequals(((Entry)obj).abstractValue, abstractValue) )));
+          @ public model pure boolean isEqualTo(nullable Object obj);
           @*/
-        /*@ pure @*/ boolean equals(Object o);
+
+        /*@ also public normal_behavior
+          @     assignable privateState;
+          @     ensures !(o instanceof Entry) ==> !\result;
+          @*/
+        //-RAC@ ensures \result == isEqualTo(o);
+        boolean equals(/*@ nullable */ Object o);
 
         /*@ pure @*/ int hashCode();
 
@@ -268,16 +270,18 @@ public interface Map<K,V> {
       @*/
     /*@ pure @*/ Set<Entry<K,V>> entrySet();
 
-    /*@
-      @ also
-      @  public normal_behavior
-      @    requires (o instanceof Map);
-      @    ensures true;  // FIXME
-      @ also public normal_behavior
-      @    requires !(o instanceof Map);
-      @    ensures !\result;
+    // FIXME - equality of Maps is not yet specified
+    /*-RAC@ also public normal_behavior
+      @    reads this.equalityState, obj.equalityState;
+      @    ensures !(obj instanceof Map) ==> !\result;
+      @ public model pure boolean isEqualTo(nullable Object obj);
       @*/
-    /*@ pure @*/ boolean equals(Object o);
+    /*@ also public normal_behavior
+      @    assignable privateState;
+      @    ensures !(o instanceof Map) ==> !\result;
+      @*/
+    //-RAC@ ensures \result == isEqualTo(o);
+    boolean equals(/*@ nullable */ Object o);
     
     /*@ pure @*/ int hashCode();
 }
