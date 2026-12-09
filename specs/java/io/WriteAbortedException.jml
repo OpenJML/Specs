@@ -1,21 +1,22 @@
 package java.io;
 
-// FIXME - needs completion
- 
 //@ nullable_by_default
 public class WriteAbortedException extends ObjectStreamException {
 
-    public Exception detail;
-    
-    //@ helper
-    public String getMessage();
-    
-    //@ helper
-    public Throwable getCause();
-    
-    /*@ public normal_behavior
-      @   ensures standardThrowable(s,ex);
-      @*/
+    public Exception detail; //-RAC@ in _cause;
+
+    // getCause reports detail as the cause; getMessage appends it, so the message is unspecified
+    //-RAC@ private represents _cause = detail;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage(ex);
+    //@   ensures this.detail == ex;
     //@ pure
     public WriteAbortedException(String s, Exception ex);
+
+    public /*@ spec_pure helper */ String getMessage();
+
+    //@ also public normal_behavior
+    //@   ensures \result == this.detail;
+    public /*@ spec_pure helper */ Throwable getCause();
 }
