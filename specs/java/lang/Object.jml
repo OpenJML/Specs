@@ -95,20 +95,20 @@ public class Object {
       @  also
       @   public normal_behavior
       @     requires this == obj;
-      @     assignable \nothing;
+      @     assignable privateState;
       @     ensures \result;
       @  also
       @   public normal_behavior
-      @     requires obj != null && \typeof(this) == \type(Object);
-      @     assignable \nothing;
-      @     ensures \result <==> this == obj;
-      @ also 
-      @   public normal_behavior
       @     requires obj == null;
-      @     assignable \nothing;
+      @     assignable privateState;
       @     ensures !\result;
+      @  also
+      @   public normal_behavior
+      @     assignable privateState;
       @*/
-    //@ pure // FIXME - really? for all subclasses also?
+    // equals is not pure (#8), so specifications use isEqualTo (end of class) instead; overrides redefine
+    // isEqualTo rather than giving equals a specification
+    //-RAC@ ensures \result == isEqualTo(obj);
     public boolean equals(/*@ nullable*/ Object obj);
 
     /*@ public normal_behavior
@@ -257,4 +257,17 @@ public class Object {
     // finalize is deprecated
     // protected void finalize();
 
+    // The state on which equals and isEqualTo depend; it excludes privateState, which equals may assign (#8)
+    //-RAC@ model public \datagroup equalityState; in objectState;
+
+    // The value of equals(obj), for use in specifications. An override restates the reads clause, puts the fields
+    // its definition reads in equalityState, and, if it does not determine the result, restates equals' last
+    // postcondition on its own equals (#8)
+    /*-RAC@ public normal_behavior
+      @     reads this.equalityState, obj.equalityState;
+      @     ensures obj == null ==> !\result;
+      @     ensures this == obj ==> \result;
+      @     ensures obj != null && \typeof(this) == \type(Object) ==> (\result <==> this == obj);
+      @ public model pure boolean isEqualTo(nullable Object obj);
+      @*/
 }
