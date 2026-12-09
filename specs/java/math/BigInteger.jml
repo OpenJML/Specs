@@ -587,13 +587,15 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@ spec_pure
     public int compareTo(BigInteger val);
 
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result == (obj instanceof BigInteger && this.value == ((BigInteger)obj).value);
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
     //@ also public normal_behavior
-    //@   requires x != null & x instanceof BigInteger;
-    //-RAC@   ensures \result == (this.value == ((BigInteger)x).value);
-    //@ also
-    //@   requires !(x != null & x instanceof BigInteger);
-    //@   ensures \result == false;
-    public /*@ spec_pure helper @*/ boolean equals(/*@ nullable */ Object x);
+    //@   ensures !(x instanceof BigInteger) ==> !\result;
+    //-RAC@ ensures \result == isEqualTo(x);
+    public /*@ helper @*/ boolean equals(/*@ nullable */ Object x);
 
     //@ public normal_behavior
     //@   requires val != null;
@@ -675,13 +677,13 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@ spec_pure helper
     public long longValue();
 
-    //@ also
-    //@ ensures_redundantly this.equals(\old(this));
+    //-RAC@ also
+    //-RAC@ ensures_redundantly this.isEqualTo(\old(this));
     //@ spec_pure helper
     public float floatValue();
 
-    //@ also
-    //@ ensures_redundantly this.equals(\old(this));
+    //-RAC@ also
+    //-RAC@ ensures_redundantly this.isEqualTo(\old(this));
     //@ spec_pure helper
     public double doubleValue();
 

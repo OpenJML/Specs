@@ -9,12 +9,18 @@ public final class Objects {
     //@ pure
     private Objects();
 
+    // Not pure: a.equals(b) may assign a.privateState (#8). Specifications use isEqualTo(a, b).
     //@ public normal_behavior
-    //@   ensures (a == null & b == null) ==> \result;
-    //@   ensures (a == null & b != null | a != null & b == null) ==> !\result;
-    //@   ensures (a != null & b != null) ==> \result == (a == b || a.equals(b));
-    //@ pure
+    //@   assignable a.privateState;
+    //@   ensures a == null ==> \result == (b == null);
+    //@   ensures a == b ==> \result;
+    //@   ensures a != null && b == null ==> !\result;
     public static boolean equals(/*@ nullable */Object a, /*@ nullable */Object b);
+
+    // The value Objects.equals(a, b) has when a's class defines isEqualTo (#8)
+    //-RAC@ public normal_behavior
+    //-RAC@   ensures \result == (a == null ? b == null : a.isEqualTo(b));
+    //-RAC@ public static model pure boolean isEqualTo(nullable Object a, nullable Object b);
 
     //@ public normal_behavior
     //@   ensures a == b ==> \result;

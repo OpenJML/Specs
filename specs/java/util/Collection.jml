@@ -286,12 +286,16 @@ public interface Collection<E> extends Iterable<E> {
     // must at least contain elements in common.  However, the latter two
     // conditions are not sufficient to imply equality for arbitrary collections,
     // hence the use of ==> below instead of <==>.
-    /*@ also public normal_behavior
-      @   requires c != null & c instanceof Collection;
-      @//-RAC@   ensures \result ==> ( \forall nullable Object oo; 
-      @//-RAC@                         contains(oo) <==> ((Collection)c).contains(oo));
-      @   ensures \result ==> (size() == ((Collection)c).size());
+    /*-RAC@ also public normal_behavior
+      @   reads this.equalityState, obj.equalityState;
+      @//   ensures \result ==> ( \forall nullable Object oo;
+      @//                         contains(oo) <==> ((Collection)obj).contains(oo));
+      @   ensures \result && obj instanceof Collection ==> (size() == ((Collection)obj).size());
+      @ public model pure boolean isEqualTo(nullable Object obj);
       @*/
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //-RAC@ ensures \result == isEqualTo(c);
     boolean equals(/*@ nullable*/ Object c);
 
     // Specification is inherited

@@ -36,7 +36,7 @@ import java.lang.ref.SoftReference;
 //@ non_null_by_default immutable
 public class Date implements java.io.Serializable, Cloneable, Comparable {
     //@ public model nullable Calendar cal;
-    private /*@ spec_public */ transient long fastTime;
+    private /*@ spec_public */ transient long fastTime; //@ in equalityState;
     
     /*@ public normal_behavior
        @   assignable \nothing;
@@ -68,8 +68,8 @@ public class Date implements java.io.Serializable, Cloneable, Comparable {
 
    /*@ also
        @ public normal_behavior
-       @   assignable \nothing;
-       @   ensures \fresh(\result) && \result.equals(this);
+       @   assignable \nothing; ensures \fresh(\result);
+       @   //-RAC@ ensures ((Date)\result).isEqualTo(this);
        @*/
     public Object clone();
     
@@ -168,15 +168,17 @@ public class Date implements java.io.Serializable, Cloneable, Comparable {
        @*/
     public /*@ pure @*/ boolean after(Date when);
     
-    /*@ also
-       @ public normal_behavior
-       @   old Date date = (Date)obj;
-       @   requires obj != null;
-       @   assignable \nothing;
-       @   ensures obj instanceof Date &&
-       @           \result == (this.getTime() == date.getTime());
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result == (obj instanceof Date && this.getTime() == ((Date)obj).getTime());
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
+    /*@ also public normal_behavior
+       @   assignable privateState;
+       @   ensures \result == (obj instanceof Date && this.getTime() == ((Date)obj).getTime());
        @*/
-    public /*@ pure @*/ boolean equals(Object obj);
+    //-RAC@ ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
 
     /*@ public normal_behavior
        @   requires anotherDate != null && this.before(anotherDate);
@@ -184,7 +186,7 @@ public class Date implements java.io.Serializable, Cloneable, Comparable {
        @   ensures \result < 0;
        @ also
        @ public normal_behavior
-       @   requires anotherDate != null && this.equals(anotherDate);
+       @   requires anotherDate != null && this.getTime() == anotherDate.getTime();
        @   assignable \nothing;
        @   ensures \result == 0;
        @ also

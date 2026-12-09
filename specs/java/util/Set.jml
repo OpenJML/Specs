@@ -98,14 +98,19 @@ public interface Set<E> extends Collection<E> {
 
     // Comparison and hashing
 
+    /*-RAC@ also public normal_behavior
+      @   reads this.equalityState, obj.equalityState;
+      @   ensures \result <==> (obj instanceof Set &&
+      @          ((\forall nullable Object oo; contains(oo) <==> ((Set)obj).contains(oo))
+      @             && contains(null) <==> ((Set)obj).contains(null)));
+      @   ensures  \result ==> (values.length == ((Set)obj).values.length);
+      @ public model pure boolean isEqualTo(nullable Object obj);
+      @*/
     //@ also public normal_behavior
-    //@   requires o != null;
-    //@   requires o instanceof Set;
-    /*@   ensures \result <==>
-               ((\forall nullable Object oo; contains(oo) <==> ((Set)o).contains(oo))
-             && contains(null) <==> ((Set)o).contains(null)); */
-    //-RAC@   ensures  \result ==> (values.length == ((Set)o).values.length);
-    /*@ pure @*/ boolean equals(/*@ nullable*/ Object o);
+    //@   assignable privateState;
+    //@   ensures !(o instanceof Set) ==> !\result;
+    //-RAC@ ensures \result == isEqualTo(o);
+    boolean equals(/*@ nullable*/ Object o);
 
     // specification inherited
     int hashCode();
