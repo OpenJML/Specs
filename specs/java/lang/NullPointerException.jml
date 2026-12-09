@@ -11,5 +11,17 @@ public class NullPointerException extends RuntimeException {
     //-RAC@   ensures standardThrowable(s);
     //@ pure
     public NullPointerException(String s);
+
+    // The extended (helpful NPE) message is computed lazily from the stack trace
+    private transient int extendedMessageState; //-RAC@ in _stackTrace;
+    private transient String extendedMessage; //-RAC@ in _stackTrace;
+
+    //@ private normal_behavior
+    //@   ensures true;
+    private native /*@ spec_pure */ String getExtendedNPEMessage();
+
+    //@ also public normal_behavior
+    //@   ensures \result == this;
+    public synchronized /*@ non_null */ Throwable fillInStackTrace();
 }
 

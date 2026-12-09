@@ -4,9 +4,10 @@ package java.lang.reflect;
 public class InvocationTargetException extends ReflectiveOperationException {
 
     //@ spec_public
-    private final Throwable target;
+    private final Throwable target; //-RAC@ in _cause;
 
-    // getCause returns target
+    // getCause reports target as the cause
+    //-RAC@ private represents _cause = target;
 
     //@ protected normal_behavior
     //-RAC@   ensures standardThrowable((Throwable) null);
@@ -30,5 +31,7 @@ public class InvocationTargetException extends ReflectiveOperationException {
     //-RAC@   ensures \result == this.target;
     public /*@ spec_pure */ Throwable getTargetException();
 
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == this.target;
     public /*@ spec_pure helper */ Throwable getCause();
 }

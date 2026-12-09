@@ -3,9 +3,10 @@ package java.io;
 //@ nullable_by_default
 public class WriteAbortedException extends ObjectStreamException {
 
-    public Exception detail;
+    public Exception detail; //-RAC@ in _cause;
 
-    // getCause returns detail and getMessage appends it, so the cause is detail and the message is unspecified
+    // getCause reports detail as the cause; getMessage appends it, so the message is unspecified
+    //-RAC@ private represents _cause = detail;
 
     //@ public normal_behavior
     //-RAC@   ensures standardThrowableUnspecifiedMessage(ex);
@@ -15,5 +16,7 @@ public class WriteAbortedException extends ObjectStreamException {
 
     public /*@ spec_pure helper */ String getMessage();
 
+    //@ also public normal_behavior
+    //@   ensures \result == this.detail;
     public /*@ spec_pure helper */ Throwable getCause();
 }
