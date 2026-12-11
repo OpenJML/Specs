@@ -112,7 +112,7 @@ public interface Map<K,V> {
     /*-RAC@ public behavior
       @    ensures _size==0 ==> !\result;
       @    ensures key == null ==> (\result <==> nullPresent);
-      @    ensures key != null ==> (\result <==> keys[key.uniqueHash]);
+      @    ensures key != null ==> (\result <==> keys[key.uniqueHash()]);
       @
       @    signals_only ClassCastException, NullPointerException;
       @    signals (ClassCastException)
@@ -126,8 +126,8 @@ public interface Map<K,V> {
       @    ensures isEmpty() ==> !\result;
       @    ensures value == null ==> (\result <==> ((nullPresent & nullValue == null)
       @                || \exists \bigint i;; keys[i] && modelMap[i] == null));
-      @    ensures value != null ==> (\result <==> (((nullPresent & nullValue != null) && nullValue.uniqueHash == value.uniqueHash)
-      @                || \exists \bigint i;; keys[i] && modelMap[i] != null && modelMap[i].uniqueHash == value.uniqueHash));
+      @    ensures value != null ==> (\result <==> (((nullPresent & nullValue != null) && nullValue.uniqueHash() == value.uniqueHash())
+      @                || \exists \bigint i;; keys[i] && modelMap[i] != null && modelMap[i].uniqueHash() == value.uniqueHash()));
       @
       @    signals_only ClassCastException, NullPointerException;
       @    signals (ClassCastException)
@@ -139,7 +139,7 @@ public interface Map<K,V> {
 
     /*-RAC@ public normal_behavior
       @    ensures key == null ==> \result == ( nullPresent ? nullValue : null);
-      @    ensures key != null ==> \result == ( keys[key.uniqueHash] ? modelMap[key.uniqueHash] : null);
+      @    ensures key != null ==> \result == ( keys[key.uniqueHash()] ? modelMap[key.uniqueHash()] : null);
            // FIXME - exceptions?
       @*/
     /*@ spec_pure nullable @*/ V get(/*@ nullable */ Object key);
@@ -147,12 +147,12 @@ public interface Map<K,V> {
     /*-RAC@ public normal_behavior
       @    requires key != null;
       @    assignable objectState;
-      @    ensures keys[key.uniqueHash];
-      @    ensures modelMap[key.uniqueHash] == value;
-      @    ensures (\forall \bigint i; i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+      @    ensures keys[key.uniqueHash()];
+      @    ensures modelMap[key.uniqueHash()] == value;
+      @    ensures (\forall \bigint i; i != key.uniqueHash(); keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
       @    ensures nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
-      @    ensures \result == (\old(keys[key.uniqueHash]) ? \old(modelMap[key.uniqueHash]) : null);
-      @    ensures _size == (\old(keys[key.uniqueHash]) ? \old(_size) : \old(_size)+1);
+      @    ensures \result == (\old(keys[key.uniqueHash()]) ? \old(modelMap[key.uniqueHash()]) : null);
+      @    ensures _size == (\old(keys[key.uniqueHash()]) ? \old(_size) : \old(_size)+1);
       @    ensures _size > 0;
       @ also public normal_behavior
       @    requires key == null;
@@ -183,11 +183,11 @@ public interface Map<K,V> {
       @  public normal_behavior
       @    requires key != null;
       @    assignable objectState;
-      @    ensures !keys[key.uniqueHash];
-      @    ensures (\forall \bigint i; i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+      @    ensures !keys[key.uniqueHash()];
+      @    ensures (\forall \bigint i; i != key.uniqueHash(); keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
       @    ensures nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
-      @    ensures \result == (\old(keys[key.uniqueHash]) ? \old(modelMap[key.uniqueHash]) : null);
-      @    ensures _size == (\old(keys[key.uniqueHash]) ? \old(_size)-1 : \old(_size));
+      @    ensures \result == (\old(keys[key.uniqueHash()]) ? \old(modelMap[key.uniqueHash()]) : null);
+      @    ensures _size == (\old(keys[key.uniqueHash()]) ? \old(_size)-1 : \old(_size));
       @  also public normal_behavior
       @    requires key == null;
       @    assignable objectState;
