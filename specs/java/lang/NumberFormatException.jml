@@ -1,17 +1,27 @@
 package java.lang;
 
-// FIXME - needs completion
- 
 //@ nullable_by_default
 public class NumberFormatException extends IllegalArgumentException {
-  
+
     //@ public normal_behavior
     //-RAC@   ensures standardThrowable();
     //@ pure
     public NumberFormatException();
-  
+
     //@ public normal_behavior
     //-RAC@   ensures standardThrowable(s);
     //@ pure
     public NumberFormatException(String s);
+
+    //@ normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    static /*@ non_null */ NumberFormatException forInputString(String s, int radix);
+
+    //@ normal_behavior
+    //@   requires s != null && 0 <= beginIndex & beginIndex <= endIndex & endIndex <= s.length()
+    //@           & beginIndex <= errorIndex & errorIndex <= endIndex;
+    //@   ensures \fresh(\result);
+    //@ pure
+    static /*@ non_null */ NumberFormatException forCharSequence(CharSequence s, int beginIndex, int endIndex, int errorIndex);
 }

@@ -1,8 +1,54 @@
 package java.net;
 
-// FIXME - needs completion
- 
 //@ nullable_by_default
 public class URISyntaxException extends Exception {
-  
+
+    //@ spec_public
+    private final /*@ non_null */ String input;
+    //@ spec_public
+    private final int index;
+
+    // getMessage adds the index and input to the reason, so the message is unspecified; the reason is kept apart
+    //-RAC@ public model String _reason;
+
+    //@ public normal_behavior
+    //@   requires input != null & reason != null & index >= -1;
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _message != null;
+    //-RAC@   ensures this.input == input & this.index == index & _reason == reason;
+    //@ also public exceptional_behavior
+    //@   requires input == null | reason == null;
+    //@   signals_only NullPointerException;
+    //@ also public exceptional_behavior
+    //@   requires input != null & reason != null & index < -1;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public URISyntaxException(String input, String reason, int index);
+
+    //@ public normal_behavior
+    //@   requires input != null & reason != null;
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _message != null;
+    //-RAC@   ensures this.input == input & this.index == -1 & _reason == reason;
+    //@ also public exceptional_behavior
+    //@   requires input == null | reason == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public URISyntaxException(String input, String reason);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == this.input;
+    public /*@ spec_pure non_null */ String getInput();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _reason;
+    public /*@ spec_pure non_null */ String getReason();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == this.index;
+    public /*@ pure */ int getIndex();
+
+    //@ also public normal_behavior
+    //@   ensures \result != null;
+    public /*@ spec_pure non_null */ String getMessage();
 }

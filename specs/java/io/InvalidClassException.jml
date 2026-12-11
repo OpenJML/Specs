@@ -1,24 +1,35 @@
 package java.io;
-// FIXME - neeeds completion
- 
+
 //@ nullable_by_default
 public class InvalidClassException extends ObjectStreamException {
-  
+
     public String classname;
-    
-    //@ helper
-    public String getMessage();
-    
-    /*@ public normal_behavior
-      @   ensures standardThrowable(reason);
-      @*/
+
+    // getMessage prefixes classname to the reason, so the constructors leave the message unspecified
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //@   ensures this.classname == null;
     //@ pure
     public InvalidClassException(String reason);
-  
-    /*@ public normal_behavior
-      @   ensures standardThrowable(reason);
-      @   ensures this.classname == classname;
-      @*/
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //@   ensures this.classname == cname;
     //@ pure
-    public InvalidClassException(String classname, String reason);
+    public InvalidClassException(String cname, String reason);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage(cause);
+    //@   ensures this.classname == null;
+    //@ pure
+    public InvalidClassException(String reason, Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage(cause);
+    //@   ensures this.classname == cname;
+    //@ pure
+    public InvalidClassException(String cname, String reason, Throwable cause);
+
+    public /*@ spec_pure helper */ String getMessage();
 }

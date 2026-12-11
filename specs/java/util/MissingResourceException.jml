@@ -1,39 +1,33 @@
 package java.util;
 
-// FIXME - needs completion; Throwable non null? what about message
-// Java 1.6 differs in adding a protected constructor
 
 //@ nullable_by_default
 public class MissingResourceException extends RuntimeException {
 
-    //@ model public non_null String theKey;
-    //@ model public non_null String theClass;
-    private String className; //@ in theClass;
-    private String key; //@ in theKey;
-    //@ private represents theKey = key;
-    //@ private represents theClass = className;
+    //@ spec_public
+    private String className;
+    //@ spec_public
+    private String key;
     
-    /*@ public normal_behavior
-      @   ensures standardThrowable(s);
-      @   ensures theClass.equals(className);
-      @   ensures theKey.equals(key);
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(s);
+    //-RAC@   ensures this.className == className;
+    //-RAC@   ensures this.key == key;
     //@ pure
-    public MissingResourceException(/*@ non_null*/String s, /*@ non_null*/String className, /*@ non_null*/String key);
+    public MissingResourceException(String s, String className, String key);
 
-    /*@ normal_behavior
-      @   ensures standardThrowable(message,cause);
-      @   ensures theClass.equals(className);
-      @   ensures theKey.equals(key);
-      @*/
+    //@ normal_behavior
+    //-RAC@   ensures standardThrowable(message, cause);
+    //-RAC@   ensures this.className == className;
+    //-RAC@   ensures this.key == key;
     //@ pure
-    MissingResourceException(/*@ non_null*/String message, /*@ non_null*/String className, /*@ non_null*/String key, Throwable cause); // ADDED in 1.6
+    MissingResourceException(String message, String className, String key, Throwable cause); // ADDED in 1.6
 
     //@ public normal_behavior
-    //@ ensures theKey.equals(\result);
-    public /*@ pure non_null*/String getKey();
+    //-RAC@   ensures \result == key;
+    public /*@ spec_pure */ String getKey();
 
     //@ public normal_behavior
-    //@ ensures theClass.equals(\result);
-    public /*@ pure non_null*/String getClassName();
+    //-RAC@   ensures \result == className;
+    public /*@ spec_pure */ String getClassName();
 }
