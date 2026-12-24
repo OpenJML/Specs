@@ -8,15 +8,14 @@ import java.util.stream.LongStream;
 //@ nullable_by_default
 public final /*@ immutable */ class OptionalLong {
 
-    //-RAC@ public model boolean _present;
-    //-RAC@ public model long _value;
+    //-RAC@ public model boolean _present; in equalityState;
+    //-RAC@ public model long _value; in equalityState;
     //-RAC@ public invariant !_present ==> _value == 0;
 
     private final boolean isPresent; //-RAC@ in _present;
     private final long value; //-RAC@ in _value;
     //-RAC@ private represents _present = isPresent;
     //-RAC@ private represents _value = value;
-    //-RAC@ private represents theHashCode = isPresent ? \java_math((int)(value ^ (value >>> 32))) : 0;
     //-RAC@ public represents toStringModeled = false;
 
     private static final /*@ non_null @*/ OptionalLong EMPTY;
@@ -124,6 +123,12 @@ public final /*@ immutable */ class OptionalLong {
     //@   requires !(obj instanceof OptionalLong);
     //@   ensures !\result;
     public /*@ pure */ boolean equals(Object obj);
+
+    // The value hashCode returns (#1255)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState;
+    //-RAC@   ensures \result == (_present ? \java_math((int)(_value ^ (_value >>> 32))) : 0);
+    //-RAC@ public model pure int theHashCode();
 
     //@ also public normal_behavior
     //-RAC@   ensures \result == (_present ? \java_math((int)(_value ^ (_value >>> 32))) : 0);
