@@ -390,13 +390,23 @@ public class Vector<E> extends AbstractList<E>
       @ ensures ((Vector)\result).containsNull == containsNull;
       @ ensures (\forall int i;0<=i<elementCount; values[i] == ((Vector)\result).get(i));
       @*/
+    /*@ also public normal_behavior
+      @ ensures \result != this && \result instanceof Vector;
+      @ //-RAC@ ensures \fresh(\result);
+      @ ensures ((Vector)\result).size() == size();
+      @ ensures (\forall int i; 0 <= i < size(); ((Vector)\result).get(i) == get(i));
+      @*/
     public /*@ pure @*/ synchronized Object clone(); // Overrides Object
 
     // inherited spec
     public /*@ pure @*/ synchronized Object[] toArray();
 
-    // inherited specs
-    public synchronized <T> T[] toArray(T[] a);
+    // specification inherited, with the argument nullable
+    //@ also public exceptional_behavior
+    //@    requires a == null;
+    //@    assignable \nothing;
+    //@    signals_only NullPointerException;
+    public synchronized <T> T[] toArray(T /*@ nullable */ [] a);
 
      // FIXME - all inherited?
     /*@ also
@@ -480,20 +490,40 @@ public class Vector<E> extends AbstractList<E>
       @*/
     public void clear();
 
-    // specification inherited from List
-    public /*@ pure @*/ synchronized boolean containsAll(Collection<?> c);
+    // specification inherited from List, with the argument nullable
+    //@ also public exceptional_behavior
+    //@    requires c == null;
+    //@    assignable \nothing;
+    //@    signals_only NullPointerException;
+    public /*@ pure @*/ synchronized boolean containsAll(/*@ nullable */ Collection<?> c);
 
-    // specification inherited from List
-    public synchronized boolean addAll(Collection<? extends E> c);
+    // specification inherited from List, with the argument nullable
+    //@ also public exceptional_behavior
+    //@    requires c == null;
+    //@    assignable \nothing;
+    //@    signals_only NullPointerException;
+    public synchronized boolean addAll(/*@ nullable */ Collection<? extends E> c);
 
-    // specification inherited from List
-    public synchronized boolean removeAll(Collection<?> c);
+    // specification inherited from List, with the argument nullable
+    //@ also public exceptional_behavior
+    //@    requires c == null;
+    //@    assignable \nothing;
+    //@    signals_only NullPointerException;
+    public synchronized boolean removeAll(/*@ nullable */ Collection<?> c);
 
-    // specification inherited from List
-    public synchronized boolean retainAll(Collection<?> c);
+    // specification inherited from List, with the argument nullable
+    //@ also public exceptional_behavior
+    //@    requires c == null;
+    //@    assignable \nothing;
+    //@    signals_only NullPointerException;
+    public synchronized boolean retainAll(/*@ nullable */ Collection<?> c);
 
-    // specification inherited from List
-    public synchronized boolean addAll(int index, Collection<? extends E> c);
+    // specification inherited from List, with the argument nullable
+    //@ also public exceptional_behavior
+    //@    requires c == null && 0 <= index <= size();
+    //@    assignable \nothing;
+    //@    signals_only NullPointerException;
+    public synchronized boolean addAll(int index, /*@ nullable */ Collection<? extends E> c);
 
     // specification inherited from List
     public synchronized boolean equals(Object o);
