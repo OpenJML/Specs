@@ -34,12 +34,18 @@ public abstract class Enum<E  extends Enum<E>> implements Comparable<E>, java.io
 //      public final int compareTo(E);
 //      public final Class<E> getDeclaringClass();
 
-      //@ public behavior 
+      //-RAC@ public normal_behavior
+      //-RAC@   requires name != null && hasConstant(enumClass, name);
+      //+RAC@ public behavior
       //@   ensures \result.name().equals(name);
       //@   ensures \result.getClass() == enumClass;
-      //@   signals_only IllegalArgumentException, NullPointerException;
-      //@   signals (NullPointerException) name == null;
-      //-RAC@ signals (IllegalArgumentException) name != null && !hasConstant(enumClass, name);
+      //+RAC@   signals_only IllegalArgumentException, NullPointerException;
+      //+RAC@   signals (NullPointerException) name == null;
+      //-RAC@ also public exceptional_behavior
+      //-RAC@   requires name == null || !hasConstant(enumClass, name);
+      //-RAC@   signals_only IllegalArgumentException, NullPointerException;
+      //-RAC@   signals (NullPointerException) name == null;
+      //-RAC@   signals (IllegalArgumentException) name != null;
       //@ pure 
       public static <T extends Enum<T>> T valueOf(Class<T> enumClass, /*@ nullable */ String name);
 

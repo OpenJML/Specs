@@ -67,8 +67,10 @@ public final class URI implements Comparable<URI>, Serializable {
     //@ pure
     public URI(String str) throws URISyntaxException;
 
-    /*@  public behavior
-      @    ensures this._scheme.equals(scheme)
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validURI(scheme, userInfo, host, port, path, query, fragment);
+    //+RAC@ public behavior
+    /*@    ensures this._scheme.equals(scheme)
       @         & this._userInfo.equals(userInfo) 
       @         & this._host.equals(host) 
       @         & this._port==port
@@ -79,15 +81,19 @@ public final class URI implements Comparable<URI>, Serializable {
       @         && this._ssp==null;
       @    ensures (scheme==null) ==>    // FIXME - ensuring a condition on the parameters?
       @              (host.startsWith("/") | host.equals(""));
-      @    signals (URISyntaxException) !validURI(scheme, userInfo, host, port, path, query, fragment);
       @*/
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !validURI(scheme, userInfo, host, port, path, query, fragment);
+    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(String scheme, String userInfo, String host, int port,
                String path, String query, String fragment)
         throws URISyntaxException;
 
-    /*@  public behavior
-      @    ensures this._scheme.equals(scheme)
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validURI(scheme, authority, path, query, fragment);
+    //+RAC@ public behavior
+    /*@    ensures this._scheme.equals(scheme)
       @         & this._authority.equals(authority) 
       @         & this._path.equals(path)
       @         & this._query.equals(query)
@@ -98,15 +104,19 @@ public final class URI implements Comparable<URI>, Serializable {
       @         && this._ssp==null;
       @    ensures (scheme==null) ==>  // FIXME - ensuring a condition on the parameters?
       @              (path.startsWith("/") | path.equals(""));
-      @    signals (URISyntaxException) !validURI(scheme, authority, path, query, fragment);
       @*/
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !validURI(scheme, authority, path, query, fragment);
+    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(String scheme, String authority, String path, String query,
                String fragment)
         throws URISyntaxException;
 
-    /*@  public behavior
-      @    ensures this._scheme.equals(scheme)
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validURI(scheme, host, path, fragment);
+    //+RAC@ public behavior
+    /*@    ensures this._scheme.equals(scheme)
       @         & this._host.equals(host) 
       @         & this._path.equals(path)
       @         & this._fragment.equals(fragment);
@@ -117,14 +127,18 @@ public final class URI implements Comparable<URI>, Serializable {
       @         && this._ssp==null;
       @    ensures (scheme==null) ==>   // FIXME???
       @               (path.startsWith("/") | path.equals(""));
-      @    signals (URISyntaxException) !validURI(scheme, host, path, fragment);
       @*/
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !validURI(scheme, host, path, fragment);
+    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(String scheme, String host, String path, String fragment)
         throws URISyntaxException;
 
-    /*@  public behavior
-      @    ensures this._scheme.equals(scheme)
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validURI(scheme, ssp, fragment);
+    //+RAC@ public behavior
+    /*@    ensures this._scheme.equals(scheme)
       @         & this._ssp.equals(ssp) 
       @         & this._fragment.equals(fragment);
       @    ensures this._userInfo==null
@@ -133,8 +147,10 @@ public final class URI implements Comparable<URI>, Serializable {
       @         && this._authority==null
       @         && this._query==null
       @         && this._ssp==null;
-      @    signals (URISyntaxException) !validURI(scheme, ssp, fragment);
       @*/
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !validURI(scheme, ssp, fragment);
+    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(String scheme, String ssp, String fragment)
         throws URISyntaxException;
@@ -148,12 +164,18 @@ public final class URI implements Comparable<URI>, Serializable {
     /*@  public normal_behavior
       @    requires _authority==null;
       @    ensures \result.equals(this);
-      @ also public behavior
+      @*/
+    //-RAC@ also public normal_behavior
+    //-RAC@    requires _authority!=null && validServerAuthority(_authority);
+    //-RAC@    ensures \result == this;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@    requires _authority!=null && !validServerAuthority(_authority);
+    //-RAC@    signals_only URISyntaxException;
+    /*+RAC@ also public behavior
       @    requires (_authority!=null);
       @    ensures \result == this;
       @    signals_only URISyntaxException;
       @*/
-    //-RAC@  signals (URISyntaxException) !validServerAuthority(_authority);
     public /*@ pure @*/ URI parseServerAuthority() throws URISyntaxException;
 
     /*@

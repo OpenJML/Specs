@@ -35,10 +35,14 @@ public enum Month implements TemporalAccessor, java.time.temporal.TemporalAdjust
     //@ public normal_behavior
     //@   requires temporal instanceof Month;
     //@   ensures \result == temporal;
-    //@ also public behavior
-    //@   requires !(temporal instanceof Month);
-    //@   signals_only DateTimeException;
-    //-RAC@ signals (DateTimeException) !convertible(temporal);
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires !(temporal instanceof Month) && convertible(temporal);
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !(temporal instanceof Month) && !convertible(temporal);
+    //-RAC@   signals_only DateTimeException;
+    //+RAC@ also public behavior
+    //+RAC@   requires !(temporal instanceof Month);
+    //+RAC@   signals_only DateTimeException;
     //@ spec_pure
     public static Month from(TemporalAccessor temporal);
 

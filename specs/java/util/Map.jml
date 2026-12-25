@@ -115,27 +115,31 @@ public interface Map<K,V> {
       @*/
     /*@ spec_pure @*/ boolean isEmpty();
     
-    /*-RAC@ public behavior
+    /*-RAC@ public normal_behavior
+      @    requires !(key != null && typedQueries) && !(key == null && nullQueryThrows);
       @    ensures _size==0 ==> !\result;
       @    ensures key == null ==> (\result <==> nullPresent);
       @    ensures key != null ==> (\result <==> keys[key.uniqueHash]);
-      @
+      @ also public exceptional_behavior
+      @    requires (key != null && typedQueries) || (key == null && nullQueryThrows);
       @    signals_only ClassCastException, NullPointerException;
-      @    signals (ClassCastException) key != null && typedQueries;
-      @    signals (NullPointerException) key == null && nullQueryThrows;
+      @    signals (ClassCastException) key != null;
+      @    signals (NullPointerException) key == null;
       @*/
     /*@ spec_pure @*/ boolean containsKey(/*@nullable*/ Object key) throws RuntimeException;
 
-    /*-RAC@ public behavior
+    /*-RAC@ public normal_behavior
+      @    requires !(value != null && typedQueries) && !(value == null && nullQueryThrows);
       @    ensures isEmpty() ==> !\result;
       @    ensures value == null ==> (\result <==> ((nullPresent & nullValue == null)
       @                || \exists \bigint i;; keys[i] && modelMap[i] == null));
       @    ensures value != null ==> (\result <==> (((nullPresent & nullValue != null) && nullValue.uniqueHash == value.uniqueHash)
       @                || \exists \bigint i;; keys[i] && modelMap[i] != null && modelMap[i].uniqueHash == value.uniqueHash));
-      @
+      @ also public exceptional_behavior
+      @    requires (value != null && typedQueries) || (value == null && nullQueryThrows);
       @    signals_only ClassCastException, NullPointerException;
-      @    signals (ClassCastException) value != null && typedQueries;
-      @    signals (NullPointerException) value == null && nullQueryThrows;
+      @    signals (ClassCastException) value != null;
+      @    signals (NullPointerException) value == null;
       @*/
     /*@ spec_pure @*/ boolean containsValue(/*@ nullable */ Object value);
 

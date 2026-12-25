@@ -41,15 +41,23 @@ public class ObjectStreamField implements Comparable<Object> {
     //@ pure
     public /*@ nullable */ Class<?> getType();
 
-    //@ public behavior
-    //@   signals_only NullPointerException;
-    //-RAC@ signals (NullPointerException) !hasType;
+    //-RAC@ public normal_behavior
+    //-RAC@   requires hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !hasType;
+    //-RAC@   signals_only NullPointerException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NullPointerException;
     //@ pure
     public char getTypeCode();
 
-    //@ public behavior
-    //@   signals_only NullPointerException;
-    //-RAC@ signals (NullPointerException) !hasType;
+    //-RAC@ public normal_behavior
+    //-RAC@   requires hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !hasType;
+    //-RAC@   signals_only NullPointerException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NullPointerException;
     //@ pure
     public /*@ nullable */ String getTypeString();
 
@@ -62,9 +70,13 @@ public class ObjectStreamField implements Comparable<Object> {
     //@   ensures getOffset() == offset;
     protected void setOffset(int offset);
 
-    //@ public behavior
-    //@   signals_only NullPointerException;
-    //-RAC@ signals (NullPointerException) !hasType;
+    //-RAC@ public normal_behavior
+    //-RAC@   requires hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !hasType;
+    //-RAC@   signals_only NullPointerException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NullPointerException;
     //@ pure
     public boolean isPrimitive();
 
@@ -73,17 +85,26 @@ public class ObjectStreamField implements Comparable<Object> {
     //@ spec_pure helper
     public boolean isUnshared();
 
-    //@ also public behavior
-    //@   signals_only NullPointerException, ClassCastException;
-    //-RAC@ signals (NullPointerException) obj == null || !hasType
-    //-RAC@                 || (obj instanceof ObjectStreamField && !((ObjectStreamField)obj).hasType);
-    //-RAC@ signals (ClassCastException) obj != null && !(obj instanceof ObjectStreamField);
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires obj instanceof ObjectStreamField && hasType && ((ObjectStreamField)obj).hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !(obj instanceof ObjectStreamField && hasType && ((ObjectStreamField)obj).hasType);
+    //-RAC@   signals_only NullPointerException, ClassCastException;
+    //-RAC@   signals (NullPointerException) obj == null || !hasType
+    //-RAC@                   || (obj instanceof ObjectStreamField && !((ObjectStreamField)obj).hasType);
+    //-RAC@   signals (ClassCastException) obj != null && !(obj instanceof ObjectStreamField);
+    //+RAC@ also public behavior
+    //+RAC@   signals_only NullPointerException, ClassCastException;
     //@ pure
     public int compareTo(/*@ nullable */ Object obj);
 
-    //@ also public behavior
-    //@   signals_only NullPointerException;
-    //-RAC@ signals (NullPointerException) !hasType;
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !hasType;
+    //-RAC@   signals_only NullPointerException;
+    //+RAC@ also public behavior
+    //+RAC@   signals_only NullPointerException;
     //@ pure
     public String toString();
 }

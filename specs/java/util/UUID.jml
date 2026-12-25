@@ -36,12 +36,17 @@ public final /*@ immutable */ class UUID implements java.io.Serializable, Compar
     //@   signals_only NullPointerException;
     public static /*@ non_null */ UUID nameUUIDFromBytes(byte[] name);
 
-    //@ public behavior
-    //@   requires name != null;
-    //@   ensures \result != null;
-    //@   signals_only IllegalArgumentException, NumberFormatException;
-    //@   signals (IllegalArgumentException) name.length() > 36;
-    //-RAC@ signals (IllegalArgumentException) !isUUIDString(name);
+    //-RAC@ public normal_behavior
+    //-RAC@   requires name != null && isUUIDString(name);
+    //-RAC@   ensures \result != null;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires name != null && !isUUIDString(name);
+    //-RAC@   signals_only IllegalArgumentException;
+    //+RAC@ public behavior
+    //+RAC@   requires name != null;
+    //+RAC@   ensures \result != null;
+    //+RAC@   signals_only IllegalArgumentException, NumberFormatException;
+    //+RAC@   signals (IllegalArgumentException) name.length() > 36;
     //@ also public exceptional_behavior
     //@   requires name == null;
     //@   signals_only NullPointerException;

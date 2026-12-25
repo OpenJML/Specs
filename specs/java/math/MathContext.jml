@@ -40,12 +40,18 @@ public final class MathContext implements java.io.Serializable {
     public MathContext(int setPrecision, /*@ nullable */ RoundingMode setRoundingMode);
 
     // Whether val has the form of toString() with a valid precision and rounding mode (#1380)
+    //-RAC@ public normal_behavior
+    //-RAC@   ensures \result ==> val.startsWith("precision=");
     //-RAC@ public static model pure helper boolean validFormat(String val);
 
-    //@ public behavior
-    //@   requires val != null;
-    //@   signals_only IllegalArgumentException;
-    //-RAC@ signals (IllegalArgumentException) !validFormat(val);
+    //-RAC@ public normal_behavior
+    //-RAC@   requires val != null && validFormat(val);
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires val != null && !validFormat(val);
+    //-RAC@   signals_only IllegalArgumentException;
+    //+RAC@ public behavior
+    //+RAC@   requires val != null;
+    //+RAC@   signals_only IllegalArgumentException;
     //@ also public exceptional_behavior
     //@   requires val != null && !val.startsWith("precision=");
     //@   signals_only IllegalArgumentException;

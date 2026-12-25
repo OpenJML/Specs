@@ -55,7 +55,7 @@ public interface List<E> extends SequencedCollection<E> {
     boolean contains(/*@nullable*/ Object o);
 
     /*@ also
-      @ public behavior
+      @ public normal_behavior
       @   ensures \result != null;
       @*/
     /* FIXME
@@ -293,29 +293,39 @@ public interface List<E> extends SequencedCollection<E> {
     /*+RAC@ public behavior requires true; */
     E remove(int index);
 
-    /*@ public behavior
-      @   ensures -1 <= \result < size();
+    //-RAC@ public normal_behavior
+    //-RAC@   requires !(o != null && typedQueries) && !(o == null && nullQueryThrows);
+    //+RAC@ public behavior
+    /*@ ensures -1 <= \result < size();
       @   ensures \result == -1 <==> !contains(o);
       @   //-RAC@ ensures \result >= 0 ==> Objects.isEqualTo(o, values[\result]);
       @   //-RAC@ ensures (\forall int i; 0 <= i < \result; !Objects.isEqualTo(o, values[i]));
       @   //-RAC@ ensures \result == -1 <==> (\forall int i; 0 <= i < size(); !Objects.isEqualTo(o, values[i]));
-      @   signals_only ClassCastException, NullPointerException;
       @*/
-    //-RAC@ signals (ClassCastException) o != null && typedQueries;
-    //-RAC@ signals (NullPointerException) o == null && nullQueryThrows;
+    //+RAC@   signals_only ClassCastException, NullPointerException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires (o != null && typedQueries) || (o == null && nullQueryThrows);
+    //-RAC@   signals_only ClassCastException, NullPointerException;
+    //-RAC@   signals (ClassCastException) o != null;
+    //-RAC@   signals (NullPointerException) o == null;
     /*@ pure @*/ int indexOf(/*@ nullable*/Object o);
 
-    /*@ public behavior
-      @   ensures -1 <= \result < size();
+    //-RAC@ public normal_behavior
+    //-RAC@   requires !(o != null && typedQueries) && !(o == null && nullQueryThrows);
+    //+RAC@ public behavior
+    /*@ ensures -1 <= \result < size();
       @   ensures \result == -1 <==> !contains(o);
-      @   signals_only ClassCastException, NullPointerException;
       @*/
-    //-RAC@ signals (ClassCastException) o != null && typedQueries;
-    //-RAC@ signals (NullPointerException) o == null && nullQueryThrows;
     /*-RAC@
       @   ensures \result != -1 ==> Objects.isEqualTo(o,values[\result]);
       @   ensures (\forall int i; \result<i < size(); !Objects.isEqualTo(o,values[i]));
       @*/
+    //+RAC@   signals_only ClassCastException, NullPointerException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires (o != null && typedQueries) || (o == null && nullQueryThrows);
+    //-RAC@   signals_only ClassCastException, NullPointerException;
+    //-RAC@   signals (ClassCastException) o != null;
+    //-RAC@   signals (NullPointerException) o == null;
     /*@ pure @*/ int lastIndexOf(/*@ nullable */ Object o);
 
     /* FIXME @ 
