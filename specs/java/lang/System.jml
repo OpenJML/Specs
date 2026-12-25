@@ -334,10 +334,6 @@ t *);
      */
     //-RAC@ public model static final non_null Properties nullSystemProperties;
 
-    // Whether a security manager is installed, without which no SecurityException is thrown (#1380). In JDK 21 one
-    // can be installed only when java.security.manager is set; setSecurityManager is not declared (see below).
-    //-RAC@ public static model boolean securityManagerInstalled;
-
     /*-RAC@ public normal_behavior
       @    ensures \result == systemProperties;
       @    ensures \invariant_for(\result);
@@ -366,12 +362,11 @@ t *);
     public static void setProperties(Properties props);
 
 
-    // The checks are made in this order: key null, key empty, permission.
-    //@ public behavior
+    // The checks are made in this order: key null, key empty, permission. A security manager, and so a
+    // SecurityException, is not modeled: JDK 21 disallows one by default (#1380).
+    //@ public normal_behavior
     //@   requires key != null && !key.isEmpty();
     //@   ensures \result == getProperties().getProperty(key);
-    //@   signals_only SecurityException;
-    //-RAC@ signals (SecurityException) securityManagerInstalled;
     //@ also public exceptional_behavior
     //@   requires key == null;
     //@   signals_only NullPointerException;
@@ -382,12 +377,11 @@ t *);
     public /*@ spec_pure @*/ static /*@nullable*/ String getProperty(/*@nullable*/ String key) throws RuntimeException;
 
 
-    // The checks are made in this order: key null, key empty, permission.
-    //@ public behavior
+    // The checks are made in this order: key null, key empty, permission. A security manager, and so a
+    // SecurityException, is not modeled: JDK 21 disallows one by default (#1380).
+    //@ public normal_behavior
     //@   requires key != null && !key.isEmpty();
     //@   ensures \result == getProperties().getProperty(key,def);
-    //@   signals_only SecurityException;
-    //-RAC@ signals (SecurityException) securityManagerInstalled;
     //@ also public exceptional_behavior
     //@   requires key == null;
     //@   signals_only NullPointerException;
