@@ -12,12 +12,9 @@ public final class Year implements java.time.temporal.Temporal, java.time.tempor
     public static final int MAX_VALUE =  999999999;
 
     //@ spec_public
-    private final int year; //-RAC@ in theHashCode;
+    private final int year;
 
     //-RAC@ public invariant MIN_VALUE <= year <= MAX_VALUE;
-
-    // Connects Object.hashCode's specification to this class's hashCode
-    //-RAC@ public represents theHashCode = year;
 
     private Year(int year);
 
@@ -88,6 +85,12 @@ public final class Year implements java.time.temporal.Temporal, java.time.tempor
     //@ also public normal_behavior
     //@   ensures \result == (obj instanceof Year && ((Year)obj).getValue() == getValue());
     public boolean equals(/*@ nullable */ Object obj);
+
+    // The value hashCode returns (#1255)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState;
+    //-RAC@   ensures \result == getValue();
+    //-RAC@ public model pure int theHashCode();
 
     //@ also public normal_behavior
     //@   ensures \result == getValue();

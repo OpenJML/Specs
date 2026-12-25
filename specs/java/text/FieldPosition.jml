@@ -5,16 +5,13 @@ package java.text;
 public class FieldPosition {
 
     //@ spec_public
-    int field; //-RAC@ in theHashCode; //@ in equalityState;
+    int field; //@ in equalityState;
     //@ spec_public
-    int endIndex; //-RAC@ in theHashCode; //@ in equalityState;
+    int endIndex; //@ in equalityState;
     //@ spec_public
-    int beginIndex; //-RAC@ in theHashCode; //@ in equalityState;
+    int beginIndex; //@ in equalityState;
     //@ spec_public
     private /*@ nullable */ Format.Field attribute; //@ in equalityState;
-
-    // Connects Object.hashCode's specification to this class's hashCode
-    //-RAC@ public represents theHashCode = (field << 24) | (beginIndex << 16) | endIndex;
 
     //@ public normal_behavior
     //@   ensures (getField() == field & getFieldAttribute() == null) && (getBeginIndex() == 0 & getEndIndex() == 0);
@@ -80,6 +77,12 @@ public class FieldPosition {
     //@   ensures !(obj instanceof FieldPosition) ==> !\result;
     //-RAC@ ensures \result == isEqualTo(obj);
     public boolean equals(/*@ nullable */ Object obj);
+
+    // The value hashCode returns (#1255)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState;
+    //-RAC@   ensures \result == ((getField() << 24) | (getBeginIndex() << 16) | getEndIndex());
+    //-RAC@ public model pure int theHashCode();
 
     //@ also public normal_behavior
     //@   ensures \result == ((getField() << 24) | (getBeginIndex() << 16) | getEndIndex());
