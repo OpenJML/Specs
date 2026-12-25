@@ -49,7 +49,22 @@ public final class Class<T> implements java.io.Serializable,
     // @ pure no_state 
     //public boolean equals(Object o);
 
-    /*@   public normal_behavior
+    // Whether a class named className has been or can be loaded by the defining loader of the calling class;
+    // forName throws ClassNotFoundException otherwise (#1380)
+    //-RAC@ public static model pure helper boolean loadable(String className);
+
+    /*-RAC@   public normal_behavior
+      @     requires className != null && loadable(className);
+      @     ensures \result != null;
+      @ also
+      @   public behavior
+      @     requires className != null;
+      @     ensures true;
+      @     signals_only ClassNotFoundException;
+            // JML does not allow Errors in specs
+      @     signals (ClassNotFoundException) !loadable(className);
+      @*/
+    /*+RAC@   public normal_behavior
       @     requires className != null
       @         && (* a class named className has been or can be loaded
       @               by the defining loader of the current class *);
@@ -59,11 +74,6 @@ public final class Class<T> implements java.io.Serializable,
       @     requires className != null;
       @     ensures true;
       @     signals_only ClassNotFoundException;
-            // JML does not allow Errors in specs
-      @     //signals (LinkageError) (* if linkage fails *);
-      @     //signals (ExceptionInInitializerError)
-      @     //          (* if the class must be loaded and its
-      @     //             initialization throws an exception *);
       @     signals (ClassNotFoundException)
       @               (* if className can't be located *);
       @*/

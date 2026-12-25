@@ -5,9 +5,14 @@ package java.io;
 //@ non_null_by_default
 public class ObjectStreamField implements Comparable<Object> {
 
+    // Whether the field has a non-null type; the methods that use the type's signature throw
+    // NullPointerException without one (#1380). In no data group: fixed at construction.
+    //-RAC@ public model boolean hasType;
+
     //@ public normal_behavior
     //@   requires name != null;
     //@   ensures getName() == name & !isUnshared();
+    //-RAC@ ensures hasType == (type != null);
     //@ also public exceptional_behavior
     //@   requires name == null;
     //@   signals_only NullPointerException;
@@ -17,6 +22,7 @@ public class ObjectStreamField implements Comparable<Object> {
     //@ public normal_behavior
     //@   requires name != null;
     //@   ensures getName() == name & isUnshared() == unshared;
+    //-RAC@ ensures hasType == (type != null);
     //@ also public exceptional_behavior
     //@   requires name == null;
     //@   signals_only NullPointerException;
@@ -31,16 +37,19 @@ public class ObjectStreamField implements Comparable<Object> {
     // With a security manager, a package access check may fail
     //@ public behavior
     //@   signals_only SecurityException;
+    //-RAC@ signals (SecurityException) System.securityManagerInstalled;
     //@ pure
     public /*@ nullable */ Class<?> getType();
 
     //@ public behavior
     //@   signals_only NullPointerException;
+    //-RAC@ signals (NullPointerException) !hasType;
     //@ pure
     public char getTypeCode();
 
     //@ public behavior
     //@   signals_only NullPointerException;
+    //-RAC@ signals (NullPointerException) !hasType;
     //@ pure
     public /*@ nullable */ String getTypeString();
 
@@ -55,6 +64,7 @@ public class ObjectStreamField implements Comparable<Object> {
 
     //@ public behavior
     //@   signals_only NullPointerException;
+    //-RAC@ signals (NullPointerException) !hasType;
     //@ pure
     public boolean isPrimitive();
 
@@ -65,11 +75,15 @@ public class ObjectStreamField implements Comparable<Object> {
 
     //@ also public behavior
     //@   signals_only NullPointerException, ClassCastException;
+    //-RAC@ signals (NullPointerException) obj == null || !hasType
+    //-RAC@                 || (obj instanceof ObjectStreamField && !((ObjectStreamField)obj).hasType);
+    //-RAC@ signals (ClassCastException) obj != null && !(obj instanceof ObjectStreamField);
     //@ pure
     public int compareTo(/*@ nullable */ Object obj);
 
     //@ also public behavior
     //@   signals_only NullPointerException;
+    //-RAC@ signals (NullPointerException) !hasType;
     //@ pure
     public String toString();
 }

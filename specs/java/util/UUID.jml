@@ -41,11 +41,18 @@ public final /*@ immutable */ class UUID implements java.io.Serializable, Compar
     //@   ensures \result != null;
     //@   signals_only IllegalArgumentException, NumberFormatException;
     //@   signals (IllegalArgumentException) name.length() > 36;
+    //-RAC@ signals (IllegalArgumentException) !isUUIDString(name);
     //@ also public exceptional_behavior
     //@   requires name == null;
     //@   signals_only NullPointerException;
     //@ pure
     public static UUID fromString(String name);
+
+    // Whether name has the form fromString accepts: five dash-separated hexadecimal fields, at most 36
+    // characters (#1380)
+    //-RAC@ public normal_behavior
+    //-RAC@   ensures \result ==> name.length() <= 36;
+    //-RAC@ public static model pure helper boolean isUUIDString(String name);
 
     //@ public normal_behavior
     //-RAC@   ensures \result == _lsb;

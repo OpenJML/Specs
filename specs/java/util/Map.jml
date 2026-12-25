@@ -96,6 +96,12 @@ public interface Map<K,V> {
     //-RAC@ model public instance \intset keys; in objectState;
     //-RAC@ model public instance nullable V nullValue; in objectState;
     //-RAC@ model public instance boolean nullPresent; in objectState;
+
+    /** Properties of the implementation, in no data group: whether a query (containsKey, containsValue) with a null
+        argument may throw NullPointerException, and whether one with an argument of an incompatible type may
+        throw ClassCastException (#1380) */
+    //-RAC@ model public instance boolean nullQueryThrows;
+    //-RAC@ model public instance boolean typedQueries;
     //-RAC@ model public instance \bigint _size; in objectState;
 
     //@ public normal_behavior
@@ -115,10 +121,8 @@ public interface Map<K,V> {
       @    ensures key != null ==> (\result <==> keys[key.uniqueHash]);
       @
       @    signals_only ClassCastException, NullPointerException;
-      @    signals (ClassCastException)
-      @         (* if the value is not appropriate for this object *);
-      @    signals (NullPointerException) key == null
-      @         && (* this type doesn't permit null values *);
+      @    signals (ClassCastException) key != null && typedQueries;
+      @    signals (NullPointerException) key == null && nullQueryThrows;
       @*/
     /*@ spec_pure @*/ boolean containsKey(/*@nullable*/ Object key) throws RuntimeException;
 
@@ -130,10 +134,8 @@ public interface Map<K,V> {
       @                || \exists \bigint i;; keys[i] && modelMap[i] != null && modelMap[i].uniqueHash == value.uniqueHash));
       @
       @    signals_only ClassCastException, NullPointerException;
-      @    signals (ClassCastException)
-      @         (* if the value is not appropriate for this object *);
-      @    signals (NullPointerException) value == null
-      @         && (* this type doesn't permit null values *);
+      @    signals (ClassCastException) value != null && typedQueries;
+      @    signals (NullPointerException) value == null && nullQueryThrows;
       @*/
     /*@ spec_pure @*/ boolean containsValue(/*@ nullable */ Object value);
 

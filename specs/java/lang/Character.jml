@@ -893,12 +893,19 @@ public /*@ pure @*/ final
     /*@ public behavior
       @   ensures 0 <= \result <= seq.length();
       @   signals_only IndexOutOfBoundsException;
+      @   signals (IndexOutOfBoundsException) index < 0 || index > seq.length()
+      @       || (codePointOffset > 0 && codePointCount(seq, index, seq.length()) < codePointOffset)
+      @       || (codePointOffset < 0 && codePointCount(seq, 0, index) < -codePointOffset);
       @*/
     public static /*@ helper spec_pure @*/ int offsetByCodePoints(CharSequence seq, int index, int codePointOffset);
 
     /*@ public behavior
       @   ensures start <= \result <= start + count;
       @   signals_only IndexOutOfBoundsException;
+      @   signals (IndexOutOfBoundsException) start < 0 || count < 0 || start > a.length - count
+      @       || index < start || index > start + count
+      @       || (codePointOffset > 0 && codePointCount(a, index, start + count - index) < codePointOffset)
+      @       || (codePointOffset < 0 && codePointCount(a, start, index - start) < -codePointOffset);
       @*/
     public static /*@ helper spec_pure @*/ int offsetByCodePoints(char[] a, int start, int count, int index, int codePointOffset);
 
@@ -915,7 +922,11 @@ public /*@ pure @*/ final
       @   ensures isValidCodePoint(\result);
       @   signals_only IllegalArgumentException;
       @*/
+    //-RAC@ signals (IllegalArgumentException) !isCharacterName(name);
     public static /*@ spec_pure @*/ int codePointOf(String name);
+
+    // Whether name is a Unicode character name or alias (case-insensitive), as codePointOf accepts (#1380)
+    //-RAC@ public static model pure helper boolean isCharacterName(String name);
 
     /*@ also public normal_behavior
       @   ensures (int)this == (int)anotherCharacter ==> \result == 0;

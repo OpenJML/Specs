@@ -39,9 +39,12 @@ public abstract class Enum<E  extends Enum<E>> implements Comparable<E>, java.io
       //@   ensures \result.getClass() == enumClass;
       //@   signals_only IllegalArgumentException, NullPointerException;
       //@   signals (NullPointerException) name == null;
-      //@   signals (IllegalArgumentException) true; // FIXME - no matching name
+      //-RAC@ signals (IllegalArgumentException) name != null && !hasConstant(enumClass, name);
       //@ pure 
       public static <T extends Enum<T>> T valueOf(Class<T> enumClass, /*@ nullable */ String name);
+
+      // Whether enumClass is an enum class with a constant named name (#1380)
+      //-RAC@ public static model pure helper boolean hasConstant(Class<?> enumClass, String name);
 
 //      protected final void finalize();
 //      private void readObject(java.io.ObjectInputStream) throws java.io.IOException, ClassNotFoundException;

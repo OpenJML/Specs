@@ -51,6 +51,14 @@ public final class URI implements Comparable<URI>, Serializable {
       @  public model int _port;  
       @*/
       
+    /* Whether the arguments of the constructor with the same parameters form a valid URI, so that it does not
+       throw URISyntaxException (#1380); the server-authority form for parseServerAuthority */
+    //@ public static model pure helper boolean validURI(nullable String scheme, nullable String userInfo, nullable String host, int port, nullable String path, nullable String qry, nullable String fragment);
+    //@ public static model pure helper boolean validURI(nullable String scheme, nullable String authority, nullable String path, nullable String qry, nullable String fragment);
+    //@ public static model pure helper boolean validURI(nullable String scheme, nullable String host, nullable String path, nullable String fragment);
+    //@ public static model pure helper boolean validURI(nullable String scheme, nullable String ssp, nullable String fragment);
+    //-RAC@ public static model pure helper boolean validServerAuthority(nullable String authority);
+
     // METHODS AND CONSTRUCTORS
 
     /*@
@@ -71,7 +79,7 @@ public final class URI implements Comparable<URI>, Serializable {
       @         && this._ssp==null;
       @    ensures (scheme==null) ==>    // FIXME - ensuring a condition on the parameters?
       @              (host.startsWith("/") | host.equals(""));
-      @    signals (URISyntaxException);
+      @    signals (URISyntaxException) !validURI(scheme, userInfo, host, port, path, query, fragment);
       @*/
     //@ pure
     public URI(String scheme, String userInfo, String host, int port,
@@ -90,7 +98,7 @@ public final class URI implements Comparable<URI>, Serializable {
       @         && this._ssp==null;
       @    ensures (scheme==null) ==>  // FIXME - ensuring a condition on the parameters?
       @              (path.startsWith("/") | path.equals(""));
-      @    signals (URISyntaxException);
+      @    signals (URISyntaxException) !validURI(scheme, authority, path, query, fragment);
       @*/
     //@ pure
     public URI(String scheme, String authority, String path, String query,
@@ -109,7 +117,7 @@ public final class URI implements Comparable<URI>, Serializable {
       @         && this._ssp==null;
       @    ensures (scheme==null) ==>   // FIXME???
       @               (path.startsWith("/") | path.equals(""));
-      @    signals (URISyntaxException);
+      @    signals (URISyntaxException) !validURI(scheme, host, path, fragment);
       @*/
     //@ pure
     public URI(String scheme, String host, String path, String fragment)
@@ -125,7 +133,7 @@ public final class URI implements Comparable<URI>, Serializable {
       @         && this._authority==null
       @         && this._query==null
       @         && this._ssp==null;
-      @    signals (URISyntaxException);
+      @    signals (URISyntaxException) !validURI(scheme, ssp, fragment);
       @*/
     //@ pure
     public URI(String scheme, String ssp, String fragment)
@@ -142,9 +150,10 @@ public final class URI implements Comparable<URI>, Serializable {
       @    ensures \result.equals(this);
       @ also public behavior
       @    requires (_authority!=null);
-      @     
-      @    signals (URISyntaxException);
+      @    ensures \result == this;
+      @    signals_only URISyntaxException;
       @*/
+    //-RAC@  signals (URISyntaxException) !validServerAuthority(_authority);
     public /*@ pure @*/ URI parseServerAuthority() throws URISyntaxException;
 
     /*@

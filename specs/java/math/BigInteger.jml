@@ -399,13 +399,14 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
 
     static int addOne(int[] a, int offset, int mlen, int carry);
 
-    // Non-invertibility is not specified, so a normal result is not promised
+    // Throws exactly when this has no inverse modulo m (#1380)
     //@ public behavior
     //@   requires m != null && m.signum() > 0;
     //@   ensures \result != null;
     //-RAC@   ensures 0 <= \result.value < m.value;
     //-RAC@   ensures m.value == 1 ? \result.value == 0 : (this.value * \result.value - 1) % m.value == 0;
     //@   signals_only ArithmeticException;
+    //-RAC@   signals (ArithmeticException) m.value != 1 && !(\exists \bigint k; 0 <= k < m.value; (this.value * k - 1) % m.value == 0);
     //@ also public exceptional_behavior
     //@   requires m != null && m.signum() <= 0;
     //@   signals_only ArithmeticException;

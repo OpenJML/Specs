@@ -36,6 +36,12 @@ public interface Collection<E> extends Iterable<E> {
 
     //-RAC@ model public instance \datagroup localState; in objectState;
 
+    /** Properties of the implementation, in no data group: whether a query (contains, indexOf, ...) with a null
+        argument may throw NullPointerException, and whether one with an argument of an incompatible type may
+        throw ClassCastException (#1380) */
+    //-RAC@ model public instance boolean nullQueryThrows;
+    //-RAC@ model public instance boolean typedQueries;
+
     /** A utility method that compares possibly-null objects,
         according to how the Collection classes do the comparison. 
         The presumption that o==oo ==> o.equals(oo) for non-null o,oo is
@@ -71,8 +77,9 @@ public interface Collection<E> extends Iterable<E> {
       @   ensures \result == (\exists \bigint i; 0 <= i < values.length; Collection.nullequals(o,values[i]));
           // various exceptions may get thrown, but are optional,
           // so they are specified in the implementing classes
-      @   signals (NullPointerException) o == null;   // but o==null might be allowed also
       @   signals_only ClassCastException,NullPointerException;
+      @   signals (NullPointerException) o == null && nullQueryThrows;
+      @   signals (ClassCastException) o != null && typedQueries;
       @*/
     /*@ spec_pure @*/ boolean contains(/*@ nullable */ Object o);
 
