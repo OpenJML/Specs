@@ -155,7 +155,7 @@ public /*@ pure @*/ final
       @    requires !parseable(s, radix);
       @    signals_only NumberFormatException;
       @*/
-    public static /*@ pure @*/ long parseLong(String s, int radix)
+    public static /*@ spec_pure @*/ long parseLong(String s, int radix)
         throws NumberFormatException;
 
     /*0-RAC@    public normal_behavior
@@ -166,7 +166,7 @@ public /*@ pure @*/ final
       @      requires !parseable(s);
       @      signals_only NumberFormatException;
       @*/
-    public static /*@ pure @*/ long parseLong(String s)
+    public static /*@ spec_pure @*/ long parseLong(String s)
         throws NumberFormatException;
 
     /*-RAC@ public normal_behavior
@@ -353,7 +353,7 @@ public /*@ pure @*/ final
 
     //@ public normal_behavior
     //@   ensures \result == (x < y ? -1 : x == y ? 0 : 1);
-    //@ pure
+    //@ spec_pure
     public static int compare(long x, long y);
 
 
@@ -376,27 +376,27 @@ public /*@ pure @*/ final
 
     //@ public normal_behavior
     //@   ensures \result == (int)(value ^ (value >>> 32));
-    public static /*@ pure code_java_math spec_java_math @*/ int hashCode(long value);
+    public static /*@ spec_pure code_java_math spec_java_math @*/ int hashCode(long value);
 
     //@ public normal_behavior
     //@   ensures \result == \java_math(a+b);
-    public static /*@ pure code_java_math @*/ long sum(long a, long b);
+    public static /*@ spec_pure code_java_math @*/ long sum(long a, long b);
 
     //@ public normal_behavior
     //@   ensures \result == (a>b?a:b);
-    public static /*@ pure @*/ long max(long a, long b);
+    public static /*@ spec_pure @*/ long max(long a, long b);
 
     //@ public normal_behavior
     //@   ensures \result == (a<b?a:b);
-    public static /*@ pure @*/ long min(long a, long b);
+    public static /*@ spec_pure @*/ long min(long a, long b);
 
     //@ public normal_behavior
     //@   ensures \result == (i>0? 1: i == 0? 0: -1);
-    public static /*@ pure code_java_math spec_java_math @*/ int signum(long i);
+    public static /*@ spec_pure code_java_math spec_java_math @*/ int signum(long i);
 
     //@ public normal_behavior
     //@   ensures \result == (unsignedValue(x) < unsignedValue(y) ? -1 : unsignedValue(x) == unsignedValue(y) ? 0 : 1);
-    public static /*@ pure code_java_math spec_java_math @*/ int compareUnsigned(long x, long y);
+    public static /*@ spec_pure code_java_math spec_java_math @*/ int compareUnsigned(long x, long y);
 
     // lowestOneBit, numberOfLeadingZeros, numberOfTrailingZeros are stated arithmetically so callers need no bit-vector
     // reasoning; the rotate and reverse methods are inherently bit-level.
@@ -406,7 +406,7 @@ public /*@ pure @*/ final
       @   ensures i == 0 <==> \result == 0;
       @   ensures i == -1 <==> \result == 64;
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ int bitCount(long i);
+    public static /*@ spec_pure code_java_math spec_java_math @*/ int bitCount(long i);
 
     /*@ public normal_behavior
       @   ensures \result == (
@@ -476,7 +476,7 @@ public /*@ pure @*/ final
       @         i >= 2L ? 2L :
       @         1L);
       @*/
-    public static /*@ pure code_java_math @*/ long highestOneBit(long i);
+    public static /*@ spec_pure code_java_math @*/ long highestOneBit(long i);
 
     /*@ public normal_behavior
       @   ensures \result == (
@@ -546,7 +546,7 @@ public /*@ pure @*/ final
       @         i != Long.MIN_VALUE ? 0x4000000000000000L :
       @         Long.MIN_VALUE);
       @*/
-    public static /*@ pure code_java_math @*/ long lowestOneBit(long i);
+    public static /*@ spec_pure code_java_math @*/ long lowestOneBit(long i);
 
     /*@ public normal_behavior
       @   ensures \result == (
@@ -616,22 +616,22 @@ public /*@ pure @*/ final
       @         i >= 2L ? 62 :
       @         63);
       @*/
-    public static /*@ pure code_java_math @*/ int numberOfLeadingZeros(long i);
+    public static /*@ spec_pure code_java_math @*/ int numberOfLeadingZeros(long i);
 
     // The halves of i, from Integer.numberOfTrailingZeros: when the low half is 0, i / 2^32 is exact
     /*@ public normal_behavior
       @   ensures \result == ((int)i != 0 ? Integer.numberOfTrailingZeros((int)i)
       @                               : 32 + Integer.numberOfTrailingZeros((int)(i / 0x1_0000_0000L)));
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ int numberOfTrailingZeros(long i);
+    public static /*@ spec_pure code_java_math spec_java_math @*/ int numberOfTrailingZeros(long i);
 
     //@ public normal_behavior
     //@   ensures \result == ((i << distance) | (i >>> -distance));
-    public static /*@ pure code_java_math spec_java_math @*/ long rotateLeft(long i, int distance);
+    public static /*@ spec_pure code_java_math spec_java_math @*/ long rotateLeft(long i, int distance);
 
     //@ public normal_behavior
     //@   ensures \result == ((i >>> distance) | (i << -distance));
-    public static /*@ pure code_java_math spec_java_math @*/ long rotateRight(long i, int distance);
+    public static /*@ spec_pure code_java_math spec_java_math @*/ long rotateRight(long i, int distance);
 
     /*@ public normal_behavior
       @   ensures ((\result >>> 0) & 1) == ((i >>> 63) & 1) & ((\result >>> 1) & 1) == ((i >>> 62) & 1);
@@ -667,7 +667,7 @@ public /*@ pure @*/ final
       @   ensures ((\result >>> 60) & 1) == ((i >>> 3) & 1) & ((\result >>> 61) & 1) == ((i >>> 2) & 1);
       @   ensures ((\result >>> 62) & 1) == ((i >>> 1) & 1) & ((\result >>> 63) & 1) == ((i >>> 0) & 1);
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ long reverse(long i);
+    public static /*@ spec_pure code_java_math spec_java_math @*/ long reverse(long i);
 
     /*@ public normal_behavior
       @   ensures ((\result >>> 0) & 0xff) == ((i >>> 56) & 0xff);
@@ -679,5 +679,5 @@ public /*@ pure @*/ final
       @   ensures ((\result >>> 48) & 0xff) == ((i >>> 8) & 0xff);
       @   ensures ((\result >>> 56) & 0xff) == ((i >>> 0) & 0xff);
       @*/
-    public static /*@ pure code_java_math spec_java_math @*/ long reverseBytes(long i);
+    public static /*@ spec_pure code_java_math spec_java_math @*/ long reverseBytes(long i);
 }

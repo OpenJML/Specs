@@ -101,33 +101,33 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
     //@ also public exceptional_behavior
     //@   requires unit != ChronoUnit.SECONDS & unit != ChronoUnit.NANOS;
     //@   signals_only java.time.temporal.UnsupportedTemporalTypeException;
-    //@ pure
+    //@ spec_pure
     public long get(/*@ nullable */ TemporalUnit unit);
 
     //@ public normal_behavior
     //@   ensures \result == (getSeconds() > 0 | (getSeconds() == 0 & getNano() > 0));
-    //@ pure
+    //@ spec_pure
     public boolean isPositive();
 
     //@ public normal_behavior
     //@   ensures \result == (getSeconds() == 0 & getNano() == 0);
-    //@ pure
+    //@ spec_pure
     public boolean isZero();
 
     //@ public normal_behavior
     //@   ensures \result == (getSeconds() < 0);
-    //@ pure
+    //@ spec_pure
     public boolean isNegative();
 
     //@ public normal_behavior
     //-RAC@   ensures \result == seconds;
-    //@ pure helper
+    //@ spec_pure helper
     public long getSeconds();
 
     // 0 <= getNano() < 10^9, by the invariant
     //@ public normal_behavior
     //-RAC@   ensures \result == nanos;
-    //@ pure helper
+    //@ spec_pure helper
     public int getNano();
 
     //@ public normal_behavior
@@ -302,22 +302,22 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
 
     //@ public normal_behavior
     //@   ensures \result == getSeconds() / 86400;
-    //@ pure
+    //@ spec_pure
     public long toDays();
 
     //@ public normal_behavior
     //@   ensures \result == getSeconds() / 3600;
-    //@ pure
+    //@ spec_pure
     public long toHours();
 
     //@ public normal_behavior
     //@   ensures \result == getSeconds() / 60;
-    //@ pure
+    //@ spec_pure
     public long toMinutes();
 
     //@ public normal_behavior
     //@   ensures \result == getSeconds();
-    //@ pure
+    //@ spec_pure
     public long toSeconds();
 
     // The total number of milliseconds, truncated toward zero
@@ -327,7 +327,7 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
     //@ also public exceptional_behavior
     //@   requires !(Long.MIN_VALUE <= ((\bigint)getSeconds() * 1000000000 + getNano()) / 1000000 <= Long.MAX_VALUE);
     //@   signals_only ArithmeticException;
-    //@ pure
+    //@ spec_pure
     public long toMillis();
 
     //@ public normal_behavior
@@ -336,54 +336,54 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
     //@ also public exceptional_behavior
     //@   requires !(Long.MIN_VALUE <= ((\bigint)getSeconds() * 1000000000 + getNano()) <= Long.MAX_VALUE);
     //@   signals_only ArithmeticException;
-    //@ pure
+    //@ spec_pure
     public long toNanos();
 
     //@ public normal_behavior
     //@   ensures \result == getSeconds() / 86400;
-    //@ pure
+    //@ spec_pure
     public long toDaysPart();
 
     //@ public normal_behavior
     //@   ensures \result == (getSeconds() / 3600) % 24;
-    //@ pure
+    //@ spec_pure
     public int toHoursPart();
 
     //@ public normal_behavior
     //@   ensures \result == (getSeconds() / 60) % 60;
-    //@ pure
+    //@ spec_pure
     public int toMinutesPart();
 
     //@ public normal_behavior
     //@   ensures \result == getSeconds() % 60;
-    //@ pure
+    //@ spec_pure
     public int toSecondsPart();
 
     //@ public normal_behavior
     //@   ensures \result == getNano() / 1000000;
-    //@ pure
+    //@ spec_pure
     public int toMillisPart();
 
     //@ public normal_behavior
     //@   ensures \result == getNano();
-    //@ pure
+    //@ spec_pure
     public int toNanosPart();
 
     //@ also public normal_behavior
     //@   ensures (\result < 0) == (((\bigint)getSeconds() * 1000000000 + getNano()) < ((\bigint)otherDuration.getSeconds() * 1000000000 + otherDuration.getNano()));
     //@   ensures (\result == 0) == (((\bigint)getSeconds() * 1000000000 + getNano()) == ((\bigint)otherDuration.getSeconds() * 1000000000 + otherDuration.getNano()));
-    //@ pure
+    //@ spec_pure
     public int compareTo(Duration otherDuration);
 
     //@ also public normal_behavior
     //@   ensures \result == (other instanceof Duration && (((Duration)other).getSeconds() == getSeconds()
     //@                                                 & ((Duration)other).getNano() == getNano()));
-    //@ pure
+    //@ spec_pure
     public boolean equals(/*@ nullable */ Object other);
 
     //@ also public normal_behavior
     //@   ensures \result == ((int) (getSeconds() ^ (getSeconds() >>> 32))) + (51 * getNano());
-    //@ pure code_java_math spec_java_math
+    //@ spec_pure code_java_math spec_java_math
     public int hashCode();
 
     private static class Lazy {

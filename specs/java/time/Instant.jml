@@ -76,13 +76,13 @@ public final class Instant implements java.time.temporal.Temporal, java.time.tem
 
     //@ public normal_behavior
     //-RAC@   ensures \result == seconds;
-    //@ pure helper
+    //@ spec_pure helper
     public long getEpochSecond();
 
     // 0 <= getNano() < 10^9, by the invariant
     //@ public normal_behavior
     //-RAC@   ensures \result == nanos;
-    //@ pure helper
+    //@ spec_pure helper
     public int getNano();
 
     //@ private normal_behavior
@@ -155,33 +155,33 @@ public final class Instant implements java.time.temporal.Temporal, java.time.tem
     //@ also public exceptional_behavior
     //@   requires !(Long.MIN_VALUE <= (\bigint)getEpochSecond() * 1000 + getNano() / 1000000 <= Long.MAX_VALUE);
     //@   signals_only ArithmeticException;
-    //@ pure
+    //@ spec_pure
     public long toEpochMilli();
 
     //@ also public normal_behavior
     //@   ensures (\result < 0) == (((\bigint)getEpochSecond() * 1000000000 + getNano()) < ((\bigint)otherInstant.getEpochSecond() * 1000000000 + otherInstant.getNano()));
     //@   ensures (\result == 0) == (((\bigint)getEpochSecond() * 1000000000 + getNano()) == ((\bigint)otherInstant.getEpochSecond() * 1000000000 + otherInstant.getNano()));
-    //@ pure
+    //@ spec_pure
     public int compareTo(Instant otherInstant);
 
     //@ public normal_behavior
     //@   ensures \result == (((\bigint)getEpochSecond() * 1000000000 + getNano()) > ((\bigint)otherInstant.getEpochSecond() * 1000000000 + otherInstant.getNano()));
-    //@ pure
+    //@ spec_pure
     public boolean isAfter(Instant otherInstant);
 
     //@ public normal_behavior
     //@   ensures \result == (((\bigint)getEpochSecond() * 1000000000 + getNano()) < ((\bigint)otherInstant.getEpochSecond() * 1000000000 + otherInstant.getNano()));
-    //@ pure
+    //@ spec_pure
     public boolean isBefore(Instant otherInstant);
 
     //@ also public normal_behavior
     //@   ensures \result == (other instanceof Instant && (((Instant)other).getEpochSecond() == getEpochSecond()
     //@                                                & ((Instant)other).getNano() == getNano()));
-    //@ pure
+    //@ spec_pure
     public boolean equals(/*@ nullable */ Object other);
 
     //@ also public normal_behavior
     //@   ensures \result == ((int) (getEpochSecond() ^ (getEpochSecond() >>> 32))) + (51 * getNano());
-    //@ pure code_java_math spec_java_math
+    //@ spec_pure code_java_math spec_java_math
     public int hashCode();
 }
