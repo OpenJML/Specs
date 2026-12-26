@@ -404,12 +404,20 @@ public final class String
 
     //-RAC@ axiom (\forall String s1,s2,s3; equals(s1,s2) ==> (equals(s1,s3) <==> equals(s2,s3)));
 
+    // The value of equals for use in specifications (#8, #1255)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, anObject.equalityState;
+    //-RAC@   ensures \result == (anObject instanceof String && this.chars == ((String)anObject).chars);
+    //-RAC@ public model pure boolean isEqualTo(nullable Object anObject);
+
     //@ also public normal_behavior
     //@       requires anObject != null && (anObject instanceof String);
     //-RAC@   ensures \result <==> (this.chars == ((String)anObject).chars);
     //@ also public normal_behavior
     //@       requires !(anObject instanceof String);
     //@       ensures !\result;
+    //-RAC@ also public normal_behavior
+    //-RAC@   ensures \result == isEqualTo(anObject);
     public /*@ spec_pure @*/ boolean equals(/*@ nullable */ Object anObject);
 
     //@ public normal_behavior

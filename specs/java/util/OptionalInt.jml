@@ -8,15 +8,14 @@ import java.util.stream.IntStream;
 //@ nullable_by_default
 public final /*@ immutable */ class OptionalInt {
 
-    //-RAC@ public model boolean _present;
-    //-RAC@ public model int _value;
+    //-RAC@ public model boolean _present; in equalityState;
+    //-RAC@ public model int _value; in equalityState;
     //-RAC@ public invariant !_present ==> _value == 0;
 
     private final boolean isPresent; //-RAC@ in _present;
     private final int value; //-RAC@ in _value;
     //-RAC@ private represents _present = isPresent;
     //-RAC@ private represents _value = value;
-    //-RAC@ private represents theHashCode = isPresent ? value : 0;
     //-RAC@ public represents toStringModeled = false;
 
     private static final /*@ non_null @*/ OptionalInt EMPTY;
@@ -124,6 +123,12 @@ public final /*@ immutable */ class OptionalInt {
     //@   requires !(obj instanceof OptionalInt);
     //@   ensures !\result;
     public /*@ spec_pure */ boolean equals(Object obj);
+
+    // The value hashCode returns (#1255)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState;
+    //-RAC@   ensures \result == (_present ? _value : 0);
+    //-RAC@ public model pure int theHashCode();
 
     //@ also public normal_behavior
     //-RAC@   ensures \result == (_present ? _value : 0);

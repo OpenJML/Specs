@@ -31,11 +31,9 @@ package java.lang;
 public  /*@ pure @*/ final
     class Integer extends Number implements Comparable<Integer>, java.lang.constant.Constable, java.lang.constant.ConstantDesc {
 
-    //@ public model final int theInteger;  in uniqueHash, objectState;
+    //@ public model final int theInteger;  in objectState;
     //+RAC@ represents theInteger = intValue();
     
-    //-RAC@ public represents uniqueHash = theInteger;
-
   /*-RAC@
     @   public normal_behavior
     @     ensures \result <==> Number.parseable( s, r, Integer.SIZE);
@@ -298,6 +296,12 @@ public  /*@ pure @*/ final
       @ public model static boolean equalsInteger(Integer i, Integer ii);
       @*/
 
+    // The value of equals for use in specifications (#8, #1255)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result == (obj instanceof Integer && theInteger == ((Integer)obj).theInteger);
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
     /*-RAC@ also
       @   public normal_behavior
       @     requires obj != null && (obj instanceof Integer);
@@ -307,6 +311,8 @@ public  /*@ pure @*/ final
       @     requires obj == null || !(obj instanceof Integer);
       @     ensures !\result;
       @*/
+    //-RAC@ also public normal_behavior
+    //-RAC@   ensures \result == isEqualTo(obj);
     public boolean equals(/*@ nullable*/Object obj);
   
     /*@ public normal_behavior

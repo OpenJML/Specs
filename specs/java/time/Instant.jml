@@ -15,9 +15,9 @@ public final class Instant implements java.time.temporal.Temporal, java.time.tem
     public static final Instant MAX;
 
     //@ spec_public
-    private final long seconds; //-RAC@ in theHashCode;
+    private final long seconds;
     //@ spec_public
-    private final int nanos; //-RAC@ in theHashCode;
+    private final int nanos;
 
     //-RAC@ public invariant 0 <= nanos < 1000000000;
     //-RAC@ public invariant -31557014167219200L <= seconds <= 31556889864403199L;
@@ -30,9 +30,6 @@ public final class Instant implements java.time.temporal.Temporal, java.time.tem
     //@   ensures MIN.getEpochSecond() == -31557014167219200L & MIN.getNano() == 0;
     //@   ensures MAX.getEpochSecond() == 31556889864403199L & MAX.getNano() == 999999999;
     //@ static_initializer
-
-    // Connects Object.hashCode's specification to this class's hashCode
-    //-RAC@ public represents theHashCode = ((int) (seconds ^ (seconds >>> 32))) + (51 * nanos);
 
     //-RAC@ private normal_behavior
     //-RAC@   requires -31557014167219200L <= epochSecond <= 31556889864403199L & 0 <= nanos < 1000000000;
@@ -48,7 +45,6 @@ public final class Instant implements java.time.temporal.Temporal, java.time.tem
     //-RAC@   signals_only DateTimeException;
     //@ spec_pure
     private static Instant create(long seconds, int nanoOfSecond);
-
 
     //@ public normal_behavior
     //@   requires -31557014167219200L <= epochSecond <= 31556889864403199L;
@@ -179,6 +175,13 @@ public final class Instant implements java.time.temporal.Temporal, java.time.tem
     //@                                                & ((Instant)other).getNano() == getNano()));
     //@ spec_pure
     public boolean equals(/*@ nullable */ Object other);
+
+    // The value hashCode returns (#1255)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState;
+    //-RAC@   ensures \result == ((int) (getEpochSecond() ^ (getEpochSecond() >>> 32))) + (51 * getNano());
+    //-RAC@ code_java_math spec_java_math
+    //-RAC@ public model pure int theHashCode();
 
     //@ also public normal_behavior
     //@   ensures \result == ((int) (getEpochSecond() ^ (getEpochSecond() >>> 32))) + (51 * getNano());

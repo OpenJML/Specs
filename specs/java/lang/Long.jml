@@ -294,6 +294,12 @@ public /*@ pure @*/ final
     /*@ public spec_pure static model boolean equalsLong(Long i, Long ii);
       @*/
 
+    // The value of equals for use in specifications (#8, #1255)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result == (obj instanceof Long && theLong == ((Long)obj).theLong);
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
     /*-RAC@ also
       @   public normal_behavior
       @     requires obj != null && (obj instanceof Long);
@@ -303,6 +309,8 @@ public /*@ pure @*/ final
       @     requires obj == null || !(obj instanceof Long);
       @     ensures !\result;
       @*/
+    //-RAC@ also public normal_behavior
+    //-RAC@   ensures \result == isEqualTo(obj);
     public boolean equals(Object obj);
 
     /*@ public normal_behavior
