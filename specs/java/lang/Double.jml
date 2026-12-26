@@ -257,6 +257,12 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
       @*/
     public static /*@ pure @*/ int hashCode(double value);
 
+    // The value of equals for use in specifications (#8, #1255)
+    //-RAC@ also public normal_behavior
+    //-RAC@   reads this.equalityState, obj.equalityState;
+    //-RAC@   ensures \result == (obj instanceof Double && identical(theDouble, ((Double)obj).theDouble));
+    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
     /*-RAC@ also
       @   public normal_behavior
       @     requires obj != null && (obj instanceof Double);
@@ -265,6 +271,8 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
       @     requires obj != null && !(obj instanceof Double);
       @     ensures !\result;
       @*/
+    //-RAC@ also public normal_behavior
+    //-RAC@   ensures \result == isEqualTo(obj);
     public boolean equals(Object obj);
 
     /*-RAC@ public normal_behavior
