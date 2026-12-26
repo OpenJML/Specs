@@ -99,9 +99,15 @@ public interface Map<K,V> {
     //-RAC@ model public instance nullable V nullValue; in objectState;
     //-RAC@ model public instance boolean nullPresent; in objectState;
 
-    /** Properties of the implementation, in no data group: whether a query (containsKey, containsValue) with a null
-        argument may throw NullPointerException, and whether one with an argument of an incompatible type may
-        throw ClassCastException (#1380) */
+    /** Properties of the implementation, in no data group (#1380):
+        - nullKeysPermitted, nullValuesPermitted: whether the map permits null keys and null values; put with a
+          null it does not permit throws NullPointerException;
+        - nullQueryThrows: whether a query (containsKey, containsValue, get, remove) with a null argument the map
+          does not permit throws NullPointerException (optional in the Javadoc: e.g. Hashtable throws, EnumMap does not);
+        - typedQueries: whether a query with an argument of an incompatible type may throw ClassCastException;
+          not used in the query specs yet (#1397) */
+    //-RAC@ model public instance boolean nullKeysPermitted;
+    //-RAC@ model public instance boolean nullValuesPermitted;
     //-RAC@ model public instance boolean nullQueryThrows;
     //-RAC@ model public instance boolean typedQueries;
     //-RAC@ model public instance \bigint _size; in objectState;
@@ -117,43 +123,52 @@ public interface Map<K,V> {
       @*/
     /*@ spec_pure @*/ boolean isEmpty();
     
+    // INCOMPLETE: the optional ClassCastException for an argument of an incompatible type is not specified,
+    // because it depends on the type arguments and the implementation; unsound for e.g. TreeMap/TreeSet (#1397)
     /*-RAC@ public normal_behavior
-      @    requires !(key != null && typedQueries) && !(key == null && nullQueryThrows);
+      @    requires !(key == null && !nullKeysPermitted && nullQueryThrows);
       @    ensures _size==0 ==> !\result;
       @    ensures key == null ==> (\result <==> nullPresent);
       @    ensures key != null ==> (\result <==> keys[key.uniqueHash]);
       @ also public exceptional_behavior
-      @    requires (key != null && typedQueries) || (key == null && nullQueryThrows);
-      @    signals_only ClassCastException, NullPointerException;
-      @    signals (ClassCastException) key != null;
-      @    signals (NullPointerException) key == null;
+      @    requires key == null && !nullKeysPermitted && nullQueryThrows;
+      @    assignable \nothing;
+      @    signals_only NullPointerException;
       @*/
     /*@ spec_pure @*/ boolean containsKey(/*@nullable*/ Object key) throws RuntimeException;
 
+    // INCOMPLETE: the optional ClassCastException for an argument of an incompatible type is not specified,
+    // because it depends on the type arguments and the implementation; unsound for e.g. TreeMap/TreeSet (#1397)
     /*-RAC@ public normal_behavior
-      @    requires !(value != null && typedQueries) && !(value == null && nullQueryThrows);
+      @    requires !(value == null && !nullValuesPermitted && nullQueryThrows);
       @    ensures isEmpty() ==> !\result;
       @    ensures value == null ==> (\result <==> ((nullPresent & nullValue == null)
       @                || \exists \bigint i;; keys[i] && modelMap[i] == null));
       @    ensures value != null ==> (\result <==> (((nullPresent & nullValue != null) && nullValue.uniqueHash == value.uniqueHash)
       @                || \exists \bigint i;; keys[i] && modelMap[i] != null && modelMap[i].uniqueHash == value.uniqueHash));
       @ also public exceptional_behavior
-      @    requires (value != null && typedQueries) || (value == null && nullQueryThrows);
-      @    signals_only ClassCastException, NullPointerException;
-      @    signals (ClassCastException) value != null;
-      @    signals (NullPointerException) value == null;
+      @    requires value == null && !nullValuesPermitted && nullQueryThrows;
+      @    assignable \nothing;
+      @    signals_only NullPointerException;
       @*/
     /*@ spec_pure @*/ boolean containsValue(/*@ nullable */ Object value);
 
+    // INCOMPLETE: the optional ClassCastException for an argument of an incompatible type is not specified (#1397)
     /*-RAC@ public normal_behavior
+      @    requires !(key == null && !nullKeysPermitted && nullQueryThrows);
       @    ensures key == null ==> \result == ( nullPresent ? nullValue : null);
       @    ensures key != null ==> \result == ( keys[key.uniqueHash] ? modelMap[key.uniqueHash] : null);
-           // FIXME - exceptions?
+      @ also public exceptional_behavior
+      @    requires key == null && !nullKeysPermitted && nullQueryThrows;
+      @    assignable \nothing;
+      @    signals_only NullPointerException;
       @*/
     /*@ spec_pure nullable @*/ V get(/*@ nullable */ Object key);
 
+    // INCOMPLETE: UnsupportedOperationException, ClassCastException (#1397) and IllegalArgumentException are not specified
     /*-RAC@ public normal_behavior
       @    requires key != null;
+      @    requires value != null || nullValuesPermitted;
       @    assignable objectState;
       @    ensures keys[key.uniqueHash];
       @    ensures modelMap[key.uniqueHash] == value;
@@ -163,19 +178,20 @@ public interface Map<K,V> {
       @    ensures _size == (\old(keys[key.uniqueHash]) ? \old(_size) : \old(_size)+1);
       @    ensures _size > 0;
       @ also public normal_behavior
-      @    requires key == null;
-      @    // requires containsNull || (key != null && value != null);
+      @    requires key == null && nullKeysPermitted;
+      @    requires value != null || nullValuesPermitted;
       @    assignable objectState;
       @    ensures nullValue == value;
       @    ensures nullPresent;
       @    ensures keys == \old(keys) & modelMap == \old(modelMap);
       @    ensures \result == (\old(nullPresent) ? \old(nullValue) : null);
       @    ensures _size == (\old(nullPresent) ? \old(_size) : \old(_size)+1);
+      @ also public exceptional_behavior
+      @    requires (key == null && !nullKeysPermitted) || (value == null && !nullValuesPermitted);
+      @    assignable \nothing;
+      @    signals_only NullPointerException;
       @*/
     /* FIXME @
-      @ also exceptional_behavior
-      @    signals (NullPointerException) \not_modified(value)
-      @             && (key==null)||(value==null) && !containsNull;
       @    signals (UnsupportedOperationException) \not_modified(theMap) 
       @             && (* if the map's put operation is not supported  *);
       @    signals (ClassCastException) \not_modified(theMap)
@@ -187,6 +203,7 @@ public interface Map<K,V> {
       @*/
     /*@ nullable */V put(/*@ nullable */ K key, /*@ nullable */ V value);
 
+    // INCOMPLETE: UnsupportedOperationException and ClassCastException (#1397) are not specified
     /*-RAC@ 
       @  public normal_behavior
       @    requires key != null;
@@ -197,12 +214,16 @@ public interface Map<K,V> {
       @    ensures \result == (\old(keys[key.uniqueHash]) ? \old(modelMap[key.uniqueHash]) : null);
       @    ensures _size == (\old(keys[key.uniqueHash]) ? \old(_size)-1 : \old(_size));
       @  also public normal_behavior
-      @    requires key == null;
+      @    requires key == null && !(!nullKeysPermitted && nullQueryThrows);
       @    assignable objectState;
       @    ensures nullPresent == false;
       @    ensures keys == \old(keys) & modelMap == \old(modelMap);
       @    ensures \result == (\old(nullPresent) ? \old(nullValue) : null);
       @    ensures _size == (\old(nullPresent) ? \old(_size)-1 : \old(_size));
+      @  also public exceptional_behavior
+      @    requires key == null && !nullKeysPermitted && nullQueryThrows;
+      @    assignable \nothing;
+      @    signals_only NullPointerException;
       @*/
     /* @ // FIXME
       @    signals_only ClassCastException, NullPointerException,

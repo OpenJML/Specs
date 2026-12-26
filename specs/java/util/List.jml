@@ -293,8 +293,10 @@ public interface List<E> extends SequencedCollection<E> {
     /*+RAC@ public behavior requires true; */
     E remove(int index);
 
+    // INCOMPLETE: the optional ClassCastException for an argument of an incompatible type is not specified,
+    // because it depends on the type arguments and the implementation; unsound for e.g. TreeMap/TreeSet (#1397)
     //-RAC@ public normal_behavior
-    //-RAC@   requires !(o != null && typedQueries) && !(o == null && nullQueryThrows);
+    //-RAC@   requires !(o == null && nullQueryThrows);
     //+RAC@ public behavior
     /*@ ensures -1 <= \result < size();
       @   ensures \result == -1 <==> !contains(o);
@@ -304,14 +306,15 @@ public interface List<E> extends SequencedCollection<E> {
       @*/
     //+RAC@   signals_only ClassCastException, NullPointerException;
     //-RAC@ also public exceptional_behavior
-    //-RAC@   requires (o != null && typedQueries) || (o == null && nullQueryThrows);
-    //-RAC@   signals_only ClassCastException, NullPointerException;
-    //-RAC@   signals (ClassCastException) o != null;
+    //-RAC@   requires o == null && nullQueryThrows;
+    //-RAC@   signals_only NullPointerException;
     //-RAC@   signals (NullPointerException) o == null;
     /*@ pure @*/ int indexOf(/*@ nullable*/Object o);
 
+    // INCOMPLETE: the optional ClassCastException for an argument of an incompatible type is not specified,
+    // because it depends on the type arguments and the implementation; unsound for e.g. TreeMap/TreeSet (#1397)
     //-RAC@ public normal_behavior
-    //-RAC@   requires !(o != null && typedQueries) && !(o == null && nullQueryThrows);
+    //-RAC@   requires !(o == null && nullQueryThrows);
     //+RAC@ public behavior
     /*@ ensures -1 <= \result < size();
       @   ensures \result == -1 <==> !contains(o);
@@ -322,9 +325,8 @@ public interface List<E> extends SequencedCollection<E> {
       @*/
     //+RAC@   signals_only ClassCastException, NullPointerException;
     //-RAC@ also public exceptional_behavior
-    //-RAC@   requires (o != null && typedQueries) || (o == null && nullQueryThrows);
-    //-RAC@   signals_only ClassCastException, NullPointerException;
-    //-RAC@   signals (ClassCastException) o != null;
+    //-RAC@   requires o == null && nullQueryThrows;
+    //-RAC@   signals_only NullPointerException;
     //-RAC@   signals (NullPointerException) o == null;
     /*@ pure @*/ int lastIndexOf(/*@ nullable */ Object o);
 

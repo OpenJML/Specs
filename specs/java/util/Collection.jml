@@ -38,7 +38,7 @@ public interface Collection<E> extends Iterable<E> {
 
     /** Properties of the implementation, in no data group: whether a query (contains, indexOf, ...) with a null
         argument may throw NullPointerException, and whether one with an argument of an incompatible type may
-        throw ClassCastException (#1380) */
+        throw ClassCastException (#1380). typedQueries is not used in the query specs yet (#1397) */
     //-RAC@ model public instance boolean nullQueryThrows;
     //-RAC@ model public instance boolean typedQueries;
 
@@ -73,16 +73,17 @@ public interface Collection<E> extends Iterable<E> {
       @*/
     /*@ strictly_pure @*/ boolean isEmpty();
     
-    // The exceptions are optional: nullQueryThrows and typedQueries say whether the implementing class throws them
+    // The NullPointerException is optional: nullQueryThrows says whether the implementing class throws it.
+    // INCOMPLETE: the optional ClassCastException for an argument of an incompatible type is not specified,
+    // because it depends on the type arguments and the implementation; unsound for e.g. TreeMap/TreeSet (#1397)
     /*-RAC@ public normal_behavior
-      @   requires !(o == null && nullQueryThrows) && !(o != null && typedQueries);
+      @   requires !(o == null && nullQueryThrows);
       @   ensures values.length == 0 ==> !\result;
       @   ensures \result == (\exists \bigint i; 0 <= i < values.length; Collection.nullequals(o,values[i]));
       @ also public exceptional_behavior
-      @   requires (o == null && nullQueryThrows) || (o != null && typedQueries);
-      @   signals_only ClassCastException,NullPointerException;
+      @   requires o == null && nullQueryThrows;
+      @   signals_only NullPointerException;
       @   signals (NullPointerException) o == null;
-      @   signals (ClassCastException) o != null;
       @*/
     /*@ spec_pure @*/ boolean contains(/*@ nullable */ Object o);
 
