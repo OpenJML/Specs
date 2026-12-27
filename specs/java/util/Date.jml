@@ -35,12 +35,10 @@ import java.lang.ref.SoftReference;
  */
 //@ non_null_by_default immutable
 public class Date implements java.io.Serializable, Cloneable, Comparable {
-    //@ public model nullable Calendar cal;
     private /*@ spec_public */ transient long fastTime; //@ in equalityState;
     
     /*@ public normal_behavior
-       @   assignable \nothing;
-       @   ensures cal == null;
+       @   ensures true;
        @ pure
        @*/
     public Date();
@@ -135,23 +133,12 @@ public class Date implements java.io.Serializable, Cloneable, Comparable {
     public void setSeconds(int seconds);
 
     //@ public normal_behavior
-    //@    requires cal == null;
     //-RAC@    ensures \result == fastTime;
-    //@  also
-    //@  public normal_behavior
-    //@    requires cal != null;
-    //@    ensures \result == cal.getTimeInMillis();
     public /*@ spec_pure @*/ long getTime();
     
     //@ public normal_behavior
-    //@    requires cal == null;
     //-RAC@    assignable fastTime;
     //-RAC@    ensures fastTime == time;
-    //@  also
-    //@  public normal_behavior
-    //@    requires cal != null;
-    //@    assignable cal.*;
-    //@    ensures time == cal.getTimeInMillis();
     public void setTime(long time);
 
     /*@ public normal_behavior
