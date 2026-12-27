@@ -398,7 +398,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   requires a != null;
       @   requires (\forall int i; 0 <= i < a.length; 
-      @             \typeof(a[i]) <:= \type(Comparable<Object>));
+      @             a[i] instanceof Comparable);
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i;
@@ -418,7 +418,7 @@ public final class Arrays {
       @   requires a != null;
       @   requires 0 <= fromIndex <= toIndex <= a.length;
       @   requires (\forall int i; fromIndex <= i < toIndex; 
-      @              \typeof(a[i]) <:= \type(Comparable<Object>));
+      @              a[i] instanceof Comparable);
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -463,7 +463,7 @@ public final class Arrays {
       @  public normal_behavior
       @   requires a != null & c == null;
       @   requires (\forall int i; 0 <= i < a.length; 
-      @             \typeof(a[i]) <:= \type(Comparable<T>));
+      @             a[i] instanceof Comparable);
       @   assignable a[*];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i;
@@ -506,7 +506,7 @@ public final class Arrays {
       @   requires a != null & c == null;
       @   requires 0 <= fromIndex <= toIndex <= a.length;
       @   requires (\forall int i; 0 <= i < a.length; 
-      @             \typeof(a[i]) <:= \type(Comparable<T>));
+      @             a[i] instanceof Comparable);
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -557,16 +557,9 @@ public final class Arrays {
       @    also
       @     requires !hasKey;
       @     assignable \nothing;
-      @     ensures \result < 0;
-      @     ensures (\exists int j; 0 <= j < a.length; 
-      @              a[j] < key)
-      @             ==> a[(\result*-1) - 2] < key;
-      @     ensures ((\result*-1)-1 < a.length && 
-      @              a[(\result*-1)-1] > key) 
-      @              | (\result*-1)-1 == a.length; 
-      @     ensures_redundantly (\exists int j; 0 <= j < a.length;
-      @                          a[j] > key)
-      @              ==> a[(\result*-1)-1] > key;
+      @     ensures (-a.length-1) <= \result < 0;
+      @     ensures (\forall int j; 0 <= j < (-1-\result); a[j] < key);
+      @     ensures (\forall int j; (-1-\result) <= j < a.length; key < a[j]);
       @   |}
       @ also
       @  public exceptional_behavior
@@ -643,16 +636,9 @@ public final class Arrays {
       @    also
       @     requires !hasKey;
       @     assignable \nothing;
-      @     ensures \result < 0;
-      @     ensures (\exists int j; 0 <= j < a.length; 
-      @              a[j] < key)
-      @             ==> a[(\result*-1) - 2] < key;
-      @     ensures ((\result*-1)-1 < a.length && 
-      @              a[(\result*-1)-1] > key) 
-      @              | (\result*-1)-1 == a.length; 
-      @     ensures_redundantly (\exists int j; 0 <= j < a.length;
-      @                          a[j] > key)
-      @              ==> a[(\result*-1)-1] > key;
+      @     ensures (-a.length-1) <= \result < 0;
+      @     ensures (\forall int j; 0 <= j < (-1-\result); a[j] < key);
+      @     ensures (\forall int j; (-1-\result) <= j < a.length; key < a[j]);
       @   |}
       @ also
       @  public exceptional_behavior
@@ -676,16 +662,9 @@ public final class Arrays {
       @    also
       @     requires !hasKey;
       @     assignable \nothing;
-      @     ensures \result < 0;
-      @     ensures (\exists int j; 0 <= j < a.length; 
-      @              a[j] < key)
-      @             ==> a[(\result*-1) - 2] < key;
-      @     ensures ((\result*-1)-1 < a.length && 
-      @              a[(\result*-1)-1] > key) 
-      @              | (\result*-1)-1 == a.length; 
-      @     ensures_redundantly (\exists int j; 0 <= j < a.length;
-      @                          a[j] > key)
-      @              ==> a[(\result*-1)-1] > key;
+      @     ensures (-a.length-1) <= \result < 0;
+      @     ensures (\forall int j; 0 <= j < (-1-\result); a[j] < key);
+      @     ensures (\forall int j; (-1-\result) <= j < a.length; key < a[j]);
       @   |}
       @ also
       @  public exceptional_behavior
@@ -709,16 +688,9 @@ public final class Arrays {
       @    also
       @     requires !hasKey;
       @     assignable \nothing;
-      @     ensures \result < 0;
-      @     ensures (\exists int j; 0 <= j < a.length; 
-      @              a[j] < key)
-      @             ==> a[(\result*-1) - 2] < key;
-      @     ensures ((\result*-1)-1 < a.length && 
-      @              a[(\result*-1)-1] > key) 
-      @              | (\result*-1)-1 == a.length; 
-      @     ensures_redundantly (\exists int j; 0 <= j < a.length;
-      @                          a[j] > key)
-      @              ==> a[(\result*-1)-1] > key;
+      @     ensures (-a.length-1) <= \result < 0;
+      @     ensures (\forall int j; 0 <= j < (-1-\result); a[j] < key);
+      @     ensures (\forall int j; (-1-\result) <= j < a.length; key < a[j]);
       @   |}
       @ also
       @  public exceptional_behavior
@@ -781,8 +753,8 @@ public final class Arrays {
     /*@  public normal_behavior
       @   requires a != null; 
       @   requires (\forall int i; 0 <= i < a.length; 
-      @             \typeof(a[i]) <:= \type(Comparable<Object>)) && 
-      @             \typeof(key) <:= \type(Comparable<Object>);
+      @             a[i] instanceof Comparable) && 
+      @             key instanceof Comparable;
       @   requires (\forall int i;
       @             0 < i < a.length;
       @             ((Comparable<Object>)a[i-1]).compareTo(a[i]) <= 0);
@@ -850,8 +822,8 @@ public final class Arrays {
 //      @  public normal_behavior
 //      @   requires a != null && c == null;
 //      @   requires (\forall int i; 0 <= i < a.length; 
-//      @             \typeof(a[i]) <:= \type(Comparable<T>)) && 
-//      @             \typeof(key) <:= \type(Comparable<T>));
+//      @             a[i] instanceof Comparable) && 
+//      @             key instanceof Comparable);
 //      @   requires (\forall int i;
 //      @             0 < i < a.length;
 //      @             ((Comparable<T>)a[i-1]).compareTo(a[i]) <= 0);
