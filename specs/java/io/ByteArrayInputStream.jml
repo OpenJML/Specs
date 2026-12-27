@@ -88,7 +88,7 @@ public class ByteArrayInputStream extends InputStream {
       @ also public behavior
       @   requires isOpen & pos < count;
       @   assigns streamState;
-      @   ensures \result == \old(buf[pos]);
+      @   ensures \result == (\old(buf[pos]) >= 0 ? \old(buf[pos]) : \old(buf[pos]) + 256);
       @   ensures pos == \old(pos+1);
       @   ensures isOpen;
       @   ensures \not_modified(mark, offset, markPosition, markLimit);
@@ -108,7 +108,7 @@ public class ByteArrayInputStream extends InputStream {
     /*-RAC@
       @ also public normal_behavior
       @   requires _markSupported;
-      @   modifies readPosition;
+      @   modifies readPosition, availableBytes;
       @   ensures pos == mark;
       @   ensures pos == markPosition + offset;
       @   ensures readPosition == markPosition;

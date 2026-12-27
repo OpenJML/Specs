@@ -34,14 +34,14 @@ public abstract class OutputStream extends Object implements Closeable, Flushabl
     /** The output data group is used to specify things like caching,
      * and to make sure that methods that might produce some output
      * have a side effect on some datagroup. */
-    //-RAC@ model public \datagroup output; in objectState;
+    //-RAC@ model public \datagroup output; in autocloseableContent;
 
     /** The bytes that are to be (or have been) output. */
     //-RAC@ public model byte non_null [] outputBytes; in output; // FIXME - fix position of non_null
 
     
     /** Was this file closed? */
-    //-RAC@ public model boolean wasClosed; in objectState;
+    //-RAC@ public model boolean wasClosed; in autocloseableContent;
 
     // wasClosed can only change to true, not back to false
     //-RAC@ public constraint \old(wasClosed) ==> wasClosed;
@@ -107,9 +107,11 @@ public abstract class OutputStream extends Object implements Closeable, Flushabl
       @   signals (IndexOutOfBoundsException) (off < 0 | len < 0)
       @                                       || off + len > b.length;
       @   signals (NullPointerException) b == null;
-      @ also public exceptional_behavior
+      @ also public behavior // Whether writing to a closed stream throws an exception depends on the derived class
       @   requires !isOpen;
-      @   assignable \nothing;
+      @   assignable output;
+      @   ensures !isOpen;
+      @   signals (Exception) !isOpen;
       @*/
     public void write(byte[] b, int off, int len) throws IOException;
 }

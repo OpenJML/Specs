@@ -88,7 +88,7 @@ public abstract class InputStream implements Closeable {
     // Required to be idempotent
     /*-RAC@ also public behavior
       @   requires isOpen;
-      @   assignable streamState;
+      @   assignable streamState, isOpen;
       @   ensures !isOpen;
       @*/
     public void close() throws IOException;
@@ -104,7 +104,7 @@ public abstract class InputStream implements Closeable {
     @   assigns streamState;
     @   ensures \not_modified(markPosition,markLimit);
     @   ensures isOpen;
-    @   ensures \result == inputBytes[\old(readPosition)];
+    @   ensures \result == (inputBytes[\old(readPosition)] >= 0 ? inputBytes[\old(readPosition)] : inputBytes[\old(readPosition)] + 256);
     @   ensures readPosition == \old(readPosition + 1);
     @   ensures 0 <= \result <= 255;
     @ also public exceptional_behavior
@@ -166,7 +166,6 @@ public abstract class InputStream implements Closeable {
       @   requires (off >= 0 & len >= 0) && off <= b.length - len;
       @   old \bigint arraylen = len;
       @   old \bigint dataAvailable = availableBytes;
-      @   requires availableBytes > 0;
       @   assigns streamState, b[off .. off+len-1];
       @   ensures \not_modified(markPosition,markLimit);
       @   ensures isOpen;
@@ -284,7 +283,7 @@ public abstract class InputStream implements Closeable {
 
     /*-RAC@ public behavior
     @   requires _markSupported;
-    @   assigns readPosition;
+    @   assigns readPosition, availableBytes;
     @   ensures readPosition == markPosition;
     @   {|
     @     requires readPosition <= markLimit;
