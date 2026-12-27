@@ -45,8 +45,8 @@ public class Throwable extends Object implements java.io.Serializable
     //@ public normal_behavior
     //@   ensures true; // This is here to suppress warnings about private static final fields
     //@ static_initializer
-    
-    //-RAC@ public model nullable String _message;  in objectState;
+    //-RAC@ public model \string _message;          in objectState; // the characters of the message, if _hasMessage
+    //-RAC@ public model boolean _hasMessage;       in _message;    // false if the message is null
     //-RAC@ public model nullable Throwable _cause; in objectState;
     //-RAC@ public model boolean _causeSet;         in _cause;
 
@@ -60,7 +60,7 @@ public class Throwable extends Object implements java.io.Serializable
 
     //@ public normal_behavior
     //@     requires true;
-    //-RAC@   ensures \result == (_message == null & _cause == null & _causeSet == false
+    //-RAC@   ensures \result == (!_hasMessage & _cause == null & _causeSet == false
     //-RAC@                        & \nonnullelements(_stackTrace)
     //-RAC@                        & suppressedExceptions.size() == 0);
     //@ public spec_pure helper model boolean standardThrowable();
@@ -80,7 +80,7 @@ public class Throwable extends Object implements java.io.Serializable
 
     //@ public normal_behavior
     //@     requires true;
-    //-RAC@   ensures \result == (_message == s & _cause == null & _causeSet == false
+    //-RAC@   ensures \result == (messageIs(s) & _cause == null & _causeSet == false
     //-RAC@                       & \nonnullelements(_stackTrace)
     //-RAC@                       & suppressedExceptions.size() == 0);
     //@ public spec_pure helper model boolean standardThrowable(nullable String s);
@@ -94,14 +94,14 @@ public class Throwable extends Object implements java.io.Serializable
 
     //@ public normal_behavior
     //@   requires c != this;
-    //-RAC@   ensures \result == (_message == s & _cause == c & _causeSet == true
+    //-RAC@   ensures \result == (messageIs(s) & _cause == c & _causeSet == true
     //-RAC@                       & \nonnullelements(_stackTrace)
     //-RAC@                       & suppressedExceptions.size() == 0);
     //@ public spec_pure helper model boolean standardThrowable(nullable String s, nullable Throwable c);
 
       //@ public normal_behavior
       //@   requires c != this;
-  //-RAC@   ensures \result == (_message == s & _cause == c & _causeSet == true
+  //-RAC@   ensures \result == (messageIs(s) & _cause == c & _causeSet == true
   //-RAC@                       & \nonnullelements(_stackTrace)
   //-RAC@                       & suppressedExceptions.size() == 0);
       // FIXME - say more about boolean arguments
@@ -109,8 +109,8 @@ public class Throwable extends Object implements java.io.Serializable
 
       //@ public normal_behavior
       //@   requires true;
-      //-RAC@   ensures \result <==> (c == null ? _message == null : (_message != null 
-      //-RAC@                                   //-RAC@ && _message.chars == c.modelString
+      //-RAC@   ensures \result <==> (c == null ? !_hasMessage : (_hasMessage
+      //-RAC@                                   && _message == c.modelString
       //-RAC@                                   ));
        //@ public spec_pure helper model boolean initMessage(nullable Throwable c);
 
@@ -135,7 +135,7 @@ public class Throwable extends Object implements java.io.Serializable
     public Throwable(/*@ nullable*/Throwable cause);
     
     //@ protected normal_behavior
-    //-RAC@   ensures _message == message;
+    //-RAC@   ensures messageIs(message);
     //-RAC@   ensures _cause == cause;
     //-RAC@   ensures _causeSet;
     //-RAC@   ensures standardThrowable(message, cause, enableSuppression, writableStackTrace);
@@ -147,12 +147,14 @@ public class Throwable extends Object implements java.io.Serializable
     //@ public normal_behavior
     //@    requires true;
     //-RAC@   reads _message;
-    //-RAC@   ensures \result == _message;
+    //-RAC@   ensures (\result != null) == _hasMessage;
+    //-RAC@   ensures \result != null ==> \result.chars == _message;
     public /*@ pure helper nullable*/ String getMessage();
 
     //@ public code normal_behavior
     //@    requires true;
-    //-RAC@   ensures  \result == _message;
+    //-RAC@   ensures (\result != null) == _hasMessage;
+    //-RAC@   ensures \result != null ==> \result.chars == _message;
     //@ also public normal_behavior
     //@    requires true;
     public /*@ pure helper nullable*/ String getLocalizedMessage();
@@ -181,14 +183,14 @@ public class Throwable extends Object implements java.io.Serializable
     public synchronized /*@ non_null*/ Throwable initCause(/*@ nullable*/Throwable cause); // FIXME - does this change the message?
 
     /*-RAC@ also public normal_behavior
-      @   requires _message == null;
+      @   requires !_hasMessage;
       @   reads this.*, _message;
-      @   { return this.getClass().toString(); }
+      @   ensures \result.chars == this.getClass().getName().chars;
       @ also public normal_behavior
       @   requires \typeof(this) == \type(Throwable);
-      @   requires _message != null;
-      @   reads this.*, _message, _message.*;
-      @   { return this.getClass().toString() + ": " + _message; }
+      @   requires _hasMessage;
+      @   reads this.*, _message;
+      @   ensures \result.chars == this.getClass().getName().chars + ": ".chars + _message;
       @*/
     public /*@ pure */ /*@ non_null @*/ String toString();
 
@@ -255,4 +257,8 @@ public class Throwable extends Object implements java.io.Serializable
     //@ pure helper
     public final synchronized Throwable[] getSuppressed();
 
+    //@ public normal_behavior
+    //@   requires true;
+    //-RAC@   ensures \result <==> (s == null ? !_hasMessage : (_hasMessage && _message == s.chars));
+    //@ public spec_pure helper model boolean messageIs(nullable String s);
 }
