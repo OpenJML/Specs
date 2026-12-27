@@ -27,6 +27,7 @@ package java.util;
 public class Hashtable<K,V> extends Dictionary<K,V>
     implements Map<K,V>, Cloneable, java.io.Serializable
 {
+    //-RAC@ public invariant !nullKeysPermitted && !nullValuesPermitted && nullQueryThrows && !typedQueries; // a null key or value throws (#1380)
     // NOTE: A Hashtable does not allow null elements
  
     //-RAC@ public model int initialCapacity;    
@@ -93,7 +94,7 @@ public class Hashtable<K,V> extends Dictionary<K,V>
     //@ also public exceptional_behavior
     //@   requires value == null;
     //@   signals_only NullPointerException;
-    public /*@ pure @*/ synchronized boolean contains(Object value); 
+    public /*@ spec_pure @*/ synchronized boolean contains(Object value); 
 
     // specification inherited
     //@ also public exceptional_behavior
@@ -122,9 +123,12 @@ public class Hashtable<K,V> extends Dictionary<K,V>
     public /*@ pure @*/ synchronized Enumeration<V> elements(); 
 
     /*@ also
-      @   public behavior
-      @     ensures value != null;
-      @     signals (NullPointerException) value == null;
+      @   public normal_behavior
+      @     requires value != null;
+      @ also
+      @   public exceptional_behavior
+      @     requires value == null;
+      @     signals_only NullPointerException;
       @*/ //@ spec_pure
     public boolean containsValue(Object value) throws NullPointerException;
 
@@ -137,12 +141,14 @@ public class Hashtable<K,V> extends Dictionary<K,V>
     // specification inherited
     //@ also public exceptional_behavior
     //@   requires key == null | value == null;
+    //@   assignable \nothing;
     //@   signals_only NullPointerException;
     public synchronized /*@ nullable */ V put(/*@ nullable */ K key, /*@ nullable */ V value);
 
     // specification inherited
     //@ also public exceptional_behavior
     //@   requires key == null;
+    //@   assignable \nothing;
     //@   signals_only NullPointerException;
     public synchronized /*@ nullable */ V remove(/*@ nullable */ Object key);
 

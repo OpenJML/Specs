@@ -49,7 +49,22 @@ public final class Class<T> implements java.io.Serializable,
     // @ pure no_state 
     //public boolean equals(Object o);
 
-    /*@   public normal_behavior
+    // Whether a class named className has been or can be loaded by the defining loader of the calling class;
+    // forName throws ClassNotFoundException otherwise (#1380)
+    //-RAC@ public static model pure helper boolean loadable(String className);
+
+    /*-RAC@   public normal_behavior
+      @     requires className != null && loadable(className);
+      @     ensures \result != null;
+      @ also
+      @   public behavior
+      @     requires className != null;
+      @     ensures true;
+      @     signals_only ClassNotFoundException;
+            // JML does not allow Errors in specs
+      @     signals (ClassNotFoundException) !loadable(className);
+      @*/
+    /*+RAC@   public normal_behavior
       @     requires className != null
       @         && (* a class named className has been or can be loaded
       @               by the defining loader of the current class *);
@@ -59,11 +74,6 @@ public final class Class<T> implements java.io.Serializable,
       @     requires className != null;
       @     ensures true;
       @     signals_only ClassNotFoundException;
-            // JML does not allow Errors in specs
-      @     //signals (LinkageError) (* if linkage fails *);
-      @     //signals (ExceptionInInitializerError)
-      @     //          (* if the class must be loaded and its
-      @     //             initialization throws an exception *);
       @     signals (ClassNotFoundException)
       @               (* if className can't be located *);
       @*/
@@ -108,7 +118,7 @@ public final class Class<T> implements java.io.Serializable,
     //@ also public exceptional_behavior
     //@   requires !(obj == null || (obj.getClass() <:= this));
     //@   signals_only ClassCastException;
-    public /*@ pure nullable @*/ T cast(/*@ nullable */Object obj);
+    public /*@ spec_pure nullable @*/ T cast(/*@ nullable */Object obj);
 
     /*@ public normal_behavior 
       @   ensures \result == (cls <:= this);
@@ -120,7 +130,8 @@ public final class Class<T> implements java.io.Serializable,
     // @        represents _isInterface = isInterface();
 
     //@ ensures \result == _isInterface;
-    public /*@ pure helper @*/ boolean isInterface();
+    //@ signals_only \nothing;
+    public /*@ spec_pure helper @*/ boolean isInterface();
 
     /** Needed to specify that invoking isArray() on an object always
       * produces the same result: no methods include this model field
@@ -149,7 +160,7 @@ public final class Class<T> implements java.io.Serializable,
      * */
     //@ also public normal_behavior
     //@   requires true;
-    //@ pure helper
+    //@ spec_pure helper
     public boolean isArray();
 
     /*@ also public normal_behavior
@@ -174,17 +185,17 @@ public final class Class<T> implements java.io.Serializable,
     //-RAC@   ensures \result == _getName;
     public /*@ spec_pure helper @*/ /*@ non_null @*/ String getName();  // FIXME - is this really == deterministic
 
-    public /*@ pure nullable @*/ ClassLoader getClassLoader();
+    public /*@ spec_pure nullable @*/ ClassLoader getClassLoader();
 
     /*@ pure nullable @*/ ClassLoader getClassLoader0();
 
-    public /*@ pure @*/ Class<? super T> getSuperclass();
+    public /*@ spec_pure @*/ Class<? super T> getSuperclass();
 
     public /*@ pure @*/ Package getPackage();
 
     public /*@ pure @*/ Class<?>[] getInterfaces(); // CHANGED in 1.6
 
-    public /*@ pure @*/ Class<?> getComponentType();
+    public /*@ spec_pure @*/ Class<?> getComponentType();
 
     public /*@ spec_pure @*/ int getModifiers();
 
@@ -192,7 +203,7 @@ public final class Class<T> implements java.io.Serializable,
         
     void setSigners(Object[] signers);
 
-    public /*@ pure @*/ Class<?> getDeclaringClass();
+    public /*@ spec_pure @*/ Class<?> getDeclaringClass();
 
     public /*@ pure @*/ Class<?>[] getClasses(); // CHANGED in 1.6
 
@@ -213,14 +224,17 @@ public final class Class<T> implements java.io.Serializable,
 
     //@ ensures \result != null;
     //@ ensures \nonnullelements(\result);
+    //@ signals_only \nothing; // a security manager is not modeled (#1380)
     public /*@ pure @*/ Class<?>[] getDeclaredClasses() throws SecurityException; // CHANGED in 1.6
 
     //@ ensures \result != null;
     //@ ensures \nonnullelements(\result);
+    //@ signals_only \nothing; // a security manager is not modeled (#1380)
     public /*@ pure @*/ Field[] getDeclaredFields() throws SecurityException;
 
     //@ ensures \result != null;
     //@ ensures \nonnullelements(\result);
+    //@ signals_only \nothing; // a security manager is not modeled (#1380)
     public /*@ pure @*/ Method[] getDeclaredMethods() throws SecurityException;
 
     public /*@ pure @*/ Constructor<?>[] getDeclaredConstructors() throws SecurityException; // CHANGED in 1.6
@@ -243,6 +257,6 @@ public final class Class<T> implements java.io.Serializable,
 
    // native void setProtectionDomain0(java.security.ProtectionDomain pd); // FIXME - does not match, but seems to be there?
 
-    public /*@ pure @*/ boolean desiredAssertionStatus();
+    public /*@ spec_pure @*/ boolean desiredAssertionStatus();
 
 }

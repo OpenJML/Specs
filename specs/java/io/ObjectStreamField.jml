@@ -5,9 +5,14 @@ package java.io;
 //@ non_null_by_default
 public class ObjectStreamField implements Comparable<Object> {
 
+    // Whether the field has a non-null type; the methods that use the type's signature throw
+    // NullPointerException without one (#1380). In no data group: fixed at construction.
+    //-RAC@ public model boolean hasType;
+
     //@ public normal_behavior
     //@   requires name != null;
     //@   ensures getName() == name & !isUnshared();
+    //-RAC@ ensures hasType == (type != null);
     //@ also public exceptional_behavior
     //@   requires name == null;
     //@   signals_only NullPointerException;
@@ -17,6 +22,7 @@ public class ObjectStreamField implements Comparable<Object> {
     //@ public normal_behavior
     //@   requires name != null;
     //@   ensures getName() == name & isUnshared() == unshared;
+    //-RAC@ ensures hasType == (type != null);
     //@ also public exceptional_behavior
     //@   requires name == null;
     //@   signals_only NullPointerException;
@@ -28,34 +34,50 @@ public class ObjectStreamField implements Comparable<Object> {
     //@ spec_pure helper
     public String getName();
 
-    // With a security manager, a package access check may fail
-    //@ public behavior
-    //@   signals_only SecurityException;
-    //@ pure
+    // Only a security manager's package access check may fail; a security manager is not modeled: JDK 21
+    // disallows one by default (#1380)
+    //@ public normal_behavior
+    //@   requires true;
+    //@ spec_pure
     public /*@ nullable */ Class<?> getType();
 
-    //@ public behavior
-    //@   signals_only NullPointerException;
-    //@ pure
+    //-RAC@ public normal_behavior
+    //-RAC@   requires hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !hasType;
+    //-RAC@   signals_only NullPointerException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NullPointerException;
+    //@ spec_pure
     public char getTypeCode();
 
-    //@ public behavior
-    //@   signals_only NullPointerException;
+    //-RAC@ public normal_behavior
+    //-RAC@   requires hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !hasType;
+    //-RAC@   signals_only NullPointerException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NullPointerException;
     //@ pure
     public /*@ nullable */ String getTypeString();
 
     //@ public normal_behavior
     //@   requires true;
-    //@ pure
+    //@ spec_pure
     public int getOffset();
 
     //@ protected normal_behavior
     //@   ensures getOffset() == offset;
     protected void setOffset(int offset);
 
-    //@ public behavior
-    //@   signals_only NullPointerException;
-    //@ pure
+    //-RAC@ public normal_behavior
+    //-RAC@   requires hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !hasType;
+    //-RAC@   signals_only NullPointerException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NullPointerException;
+    //@ spec_pure
     public boolean isPrimitive();
 
     //@ public normal_behavior
@@ -63,13 +85,26 @@ public class ObjectStreamField implements Comparable<Object> {
     //@ spec_pure helper
     public boolean isUnshared();
 
-    //@ also public behavior
-    //@   signals_only NullPointerException, ClassCastException;
-    //@ pure
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires obj instanceof ObjectStreamField && hasType && ((ObjectStreamField)obj).hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !(obj instanceof ObjectStreamField && hasType && ((ObjectStreamField)obj).hasType);
+    //-RAC@   signals_only NullPointerException, ClassCastException;
+    //-RAC@   signals (NullPointerException) obj == null || !hasType
+    //-RAC@                   || (obj instanceof ObjectStreamField && !((ObjectStreamField)obj).hasType);
+    //-RAC@   signals (ClassCastException) obj != null && !(obj instanceof ObjectStreamField);
+    //+RAC@ also public behavior
+    //+RAC@   signals_only NullPointerException, ClassCastException;
+    //@ spec_pure
     public int compareTo(/*@ nullable */ Object obj);
 
-    //@ also public behavior
-    //@   signals_only NullPointerException;
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires hasType;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !hasType;
+    //-RAC@   signals_only NullPointerException;
+    //+RAC@ also public behavior
+    //+RAC@   signals_only NullPointerException;
     //@ pure
     public String toString();
 }

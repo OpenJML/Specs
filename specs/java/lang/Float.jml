@@ -100,7 +100,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @   ensures isNegativeZero(f) <==> \result.equals("-0.0");
       @   ensures (\result.charAt(0) == '-') <==> (f < 0 || isNegativeZero(f));
       @*/
-    public static /*@ spec_pure @*/ /*@ non_null @*/ String toString(float f);
+    public static /*@ pure @*/ /*@ non_null @*/ String toString(float f);
 
     /*-RAC@ public normal_behavior
       @   ensures \result.length() > 0;
@@ -112,7 +112,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @   ensures isNegativeZero(f) <==> \result.equals("-0x0.0p0");
       @   ensures (\result.charAt(0) == '-') <==> (f < 0 || isNegativeZero(f));
       @*/
-    public static /*@ spec_pure @*/ /*@ non_null @*/ String toHexString(float f);
+    public static /*@ pure @*/ /*@ non_null @*/ String toHexString(float f);
 
     /*@ public normal_behavior
       @   requires s != null && parseable(s);
@@ -248,7 +248,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
     /*@ public normal_behavior
       @   ensures \result == floatToIntBits(value);
       @*/
-    public static /*@ pure @*/ int hashCode(float value);
+    public static /*@ spec_pure @*/ int hashCode(float value);
 
     // The value of equals for use in specifications (#8, #1255)
     //-RAC@ also public normal_behavior
@@ -285,7 +285,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @     ensures identical(value, intBitsToFloat(\result));
       @ |}
       @*/
-    public static /*@ pure @*/ int floatToIntBits(float value);
+    public static /*@ spec_pure @*/ int floatToIntBits(float value);
 
     /*@ public normal_behavior
       @ {|
@@ -308,7 +308,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @     requires !isNaN(value);
       @     ensures intBitsToFloat(\result) == value;
       @*/
-    public static /*@ pure @*/ int floatToRawIntBits(float value);
+    public static /*@ spec_pure @*/ int floatToRawIntBits(float value);
 
     /*@ public normal_behavior
       @ {|
@@ -326,7 +326,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @              the same bit pattern as bits *);
       @ |}
       @*/
-    public static /*@ pure @*/ float intBitsToFloat(int bits);
+    public static /*@ spec_pure @*/ float intBitsToFloat(int bits);
 
     /*@ also public normal_behavior
       @   requires anotherFloat != null;
@@ -382,7 +382,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @    assignable \nothing;
       @    { return Float.valueOf(f1).compareTo(Float.valueOf(f2)); }
       @*/
-    public static /*@ pure @*/ int compare(float f1, float f2);
+    public static /*@ spec_pure @*/ int compare(float f1, float f2);
 
     /*@ public normal_behavior
       @ {|
@@ -399,7 +399,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @   |}
       @ |}
       @*/
-    public static /*@ pure @*/ float max(float a, float b);
+    public static /*@ spec_pure @*/ float max(float a, float b);
 
     /*@ public normal_behavior
       @ {|
@@ -416,11 +416,12 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @   |}
       @ |}
       @*/
-    public static /*@ pure @*/ float min(float a, float b);
+    public static /*@ spec_pure @*/ float min(float a, float b);
 
 
     //@ ensures identical(\result, a + b);
-    public static /*@ pure @*/ float sum(float a, float b);
+    //@ signals_only \nothing;
+    public static /*@ spec_pure @*/ float sum(float a, float b);
 
     /** Returns true if the argument is a negative (and not positive) zero;
         the usual == returns true for comparing positive and negative zero. 

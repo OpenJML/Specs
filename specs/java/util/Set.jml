@@ -73,7 +73,7 @@ public interface Set<E> extends Collection<E> {
     // Bulk Operations
 
     // specs are inherited
-    //@ pure
+    //@ spec_pure
     boolean containsAll(/*@ non_null*/ Collection<?> c) throws NullPointerException;
 
     // specs are inherited
@@ -101,8 +101,8 @@ public interface Set<E> extends Collection<E> {
     /*-RAC@ also public normal_behavior
       @   reads this.equalityState, obj.equalityState;
       @   ensures \result <==> (obj instanceof Set &&
-      @          ((\forall nullable Object oo; contains(oo) <==> ((Set)obj).contains(oo))
-      @             && contains(null) <==> ((Set)obj).contains(null)));
+      @          (\forall nullable Object oo; contains(oo) <==> ((Set)obj).contains(oo))
+      @             && (nullQueryThrows || ((Set)obj).nullQueryThrows || (contains(null) <==> ((Set)obj).contains(null)))); // contains(null) may throw (#1380)
       @   ensures  \result ==> (values.length == ((Set)obj).values.length);
       @ public model pure boolean isEqualTo(nullable Object obj);
       @*/

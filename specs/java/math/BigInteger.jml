@@ -357,7 +357,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@ public normal_behavior
     //-RAC@   ensures \result == (value > 0 ? 1 : value < 0 ? -1: 0);
     //@   ensures -1 <= \result <= 1;
-    //@ pure helper
+    //@ spec_pure helper
     public int signum();
 
     // Modular Arithmetic Operations
@@ -399,13 +399,21 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
 
     static int addOne(int[] a, int offset, int mlen, int carry);
 
-    // Non-invertibility is not specified, so a normal result is not promised
-    //@ public behavior
-    //@   requires m != null && m.signum() > 0;
-    //@   ensures \result != null;
+    // Throws exactly when this has no inverse modulo m (#1380)
+    //-RAC@ public normal_behavior
+    //-RAC@   requires m != null && m.signum() > 0;
+    //-RAC@   requires m.value == 1 || (\exists \bigint k; 0 <= k < m.value; (this.value * k - 1) % m.value == 0);
+    //-RAC@   ensures \result != null;
     //-RAC@   ensures 0 <= \result.value < m.value;
     //-RAC@   ensures m.value == 1 ? \result.value == 0 : (this.value * \result.value - 1) % m.value == 0;
-    //@   signals_only ArithmeticException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires m != null && m.signum() > 0;
+    //-RAC@   requires m.value != 1 && !(\exists \bigint k; 0 <= k < m.value; (this.value * k - 1) % m.value == 0);
+    //-RAC@   signals_only ArithmeticException;
+    //+RAC@ public behavior
+    //+RAC@   requires m != null && m.signum() > 0;
+    //+RAC@   ensures \result != null;
+    //+RAC@   signals_only ArithmeticException;
     //@ also public exceptional_behavior
     //@   requires m != null && m.signum() <= 0;
     //@   signals_only ArithmeticException;
@@ -428,7 +436,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@   ensures \result != null;
     //-RAC@   ensures n >= 0 ==> \result.value * pow2(n) <= this.value < (\result.value + 1) * pow2(n);
     //-RAC@   ensures n < 0 & n != Integer.MIN_VALUE ==> \result.value == this.value * pow2(-n);
-    //@ spec_pure
+    //@ pure
     public BigInteger shiftRight(int n);
 
     int[] javaIncrement(int[] val);
@@ -489,7 +497,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
 
     //@ public normal_behavior
     //@   requires n >= 0;
-    //-RAC@   ensures \result == (this.shiftRight(n).value % 2 != 0);
+    //-RAC@   ensures \result == (floorShift(this.value, n) % 2 != 0);
     //@ also public exceptional_behavior
     //@   requires n < 0;
     //@   signals_only ArithmeticException;
@@ -604,7 +612,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@ also public exceptional_behavior
     //@   requires val == null;
     //@   signals_only NullPointerException;
-    //@ pure
+    //@ spec_pure
     public BigInteger min(BigInteger val);
 
     //@ public normal_behavior
@@ -614,7 +622,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@ also public exceptional_behavior
     //@   requires val == null;
     //@   signals_only NullPointerException;
-    //@ pure
+    //@ spec_pure
     public BigInteger max(BigInteger val);
 
     // Hash Function
@@ -668,12 +676,14 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //-RAC@ also
     //-RAC@ requires Integer.MIN_VALUE <= this.value <= Integer.MAX_VALUE;
     //-RAC@ ensures \result == this.value;
+    //-RAC@ signals_only \nothing;
     //@ spec_pure helper
     public int intValue();
 
     //-RAC@ also
     //-RAC@ requires Long.MIN_VALUE <= this.value <= Long.MAX_VALUE;
     //-RAC@ ensures \result == this.value;
+    //-RAC@ signals_only \nothing;
     //@ spec_pure helper
     public long longValue();
 
@@ -730,4 +740,10 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@   signals_only ArithmeticException;
     //@ spec_pure
     public byte byteValueExact();
+
+    // v shifted right by n bits: a floor division by pow2(n), as in shiftRight
+    //@ public normal_behavior
+    //@   requires n >= 0;
+    //@   ensures \result * pow2(n) <= v < (\result + 1) * pow2(n);
+    //@ model public static no_state helper \bigint floorShift(\bigint v, int n);
 }

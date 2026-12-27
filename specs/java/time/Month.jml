@@ -35,16 +35,24 @@ public enum Month implements TemporalAccessor, java.time.temporal.TemporalAdjust
     //@ public normal_behavior
     //@   requires temporal instanceof Month;
     //@   ensures \result == temporal;
-    //@ also public behavior
-    //@   requires !(temporal instanceof Month);
-    //@   signals_only DateTimeException;
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires !(temporal instanceof Month) && convertible(temporal);
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !(temporal instanceof Month) && !convertible(temporal);
+    //-RAC@   signals_only DateTimeException;
+    //+RAC@ also public behavior
+    //+RAC@   requires !(temporal instanceof Month);
+    //+RAC@   signals_only DateTimeException;
     //@ spec_pure
     public static Month from(TemporalAccessor temporal);
+
+    // Whether temporal gives a valid ISO month-of-year, so that from does not throw (#1380)
+    //-RAC@ public static model pure helper boolean convertible(TemporalAccessor temporal);
 
     //@ public normal_behavior
     //@   ensures \result == ordinal() + 1;
     //@   ensures 1 <= \result <= 12;
-    //@ pure helper
+    //@ spec_pure helper
     public int getValue();
 
     //@ also public normal_behavior
@@ -56,13 +64,13 @@ public enum Month implements TemporalAccessor, java.time.temporal.TemporalAdjust
     //@ also public normal_behavior
     //@   requires field == null;
     //@   ensures !\result;
-    //@ pure
+    //@ spec_pure
     public boolean isSupported(/*@ nullable */ TemporalField field);
 
     //@ also public normal_behavior
     //@   requires field == ChronoField.MONTH_OF_YEAR;
     //@   ensures \result == getValue();
-    //@ pure
+    //@ spec_pure
     public int get(TemporalField field);
 
     //@ also public normal_behavior
@@ -71,7 +79,7 @@ public enum Month implements TemporalAccessor, java.time.temporal.TemporalAdjust
     //@ also public exceptional_behavior
     //@   requires field instanceof ChronoField && field != ChronoField.MONTH_OF_YEAR;
     //@   signals_only java.time.temporal.UnsupportedTemporalTypeException;
-    //@ pure
+    //@ spec_pure
     public long getLong(TemporalField field);
 
     // The result is the month 'months' months later, wrapping around the year.
@@ -89,17 +97,17 @@ public enum Month implements TemporalAccessor, java.time.temporal.TemporalAdjust
     //@ public normal_behavior
     //@   ensures \result == (this == FEBRUARY ? (leapYear ? 29 : 28)
     //@                      : this == APRIL | this == JUNE | this == SEPTEMBER | this == NOVEMBER ? 30 : 31);
-    //@ pure
+    //@ spec_pure
     public int length(boolean leapYear);
 
     //@ public normal_behavior
     //@   ensures \result == length(false);
-    //@ pure
+    //@ spec_pure
     public int minLength();
 
     //@ public normal_behavior
     //@   ensures \result == length(true);
-    //@ pure
+    //@ spec_pure
     public int maxLength();
 
     // The day of the year, 1-based, on which this month starts.
@@ -108,7 +116,7 @@ public enum Month implements TemporalAccessor, java.time.temporal.TemporalAdjust
     //@                         this == MARCH ? 60 : this == APRIL ? 91 : this == MAY ? 121 : this == JUNE ? 152
     //@                       : this == JULY ? 182 : this == AUGUST ? 213 : this == SEPTEMBER ? 244
     //@                       : this == OCTOBER ? 274 : this == NOVEMBER ? 305 : 335));
-    //@ pure
+    //@ spec_pure
     public int firstDayOfYear(boolean leapYear);
 
     //@ public normal_behavior

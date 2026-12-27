@@ -459,10 +459,10 @@ public class GregorianCalendar extends Calendar {
     // Class Method Specifications
     //------------------------------------------------------------------------
 
-    // The ensures is ESC only: RAC cannot read Calendar's private zone (and TimeZone.getDefault() returns a copy)
+    // The ensures is ESC only: RAC cannot read Calendar's private zone. The zone is the default itself; TimeZone.getDefault() returns a copy
     //@ public normal_behavior
     //-RAC@   assignable zone, locale;
-    //-RAC@ ensures this.zone == TimeZone.getDefault()
+    //-RAC@ ensures this.zone == TimeZone.defaultTZ
     //-RAC@         & this.locale == Locale.getDefault();
     public GregorianCalendar();
 
@@ -476,7 +476,7 @@ public class GregorianCalendar extends Calendar {
     //@ public normal_behavior
     //@  requires aLocale != null;
     //-RAC@  assignable zone, locale;
-    //-RAC@  ensures this.zone == TimeZone.getDefault()
+    //-RAC@  ensures this.zone == TimeZone.defaultTZ
     //-RAC@          & this.locale == aLocale;
     public GregorianCalendar(Locale aLocale);
 
@@ -507,7 +507,7 @@ public class GregorianCalendar extends Calendar {
     //@  assignable_redundantly fields[YEAR], fields[MONTH], fields[DATE],
     //@                         fields[HOUR_OF_DAY], fields[MINUTE],
     //@                         isTimeSet, areFieldsSet, isSet[*];
-    //-RAC@  ensures this.zone == TimeZone.getDefault() &
+    //-RAC@  ensures this.zone == TimeZone.defaultTZ &
     //-RAC@          this.locale == Locale.getDefault();
     //-RAC@  ensures_redundantly fields[YEAR] == year
     //-RAC@                      && fields[MONTH] == month
@@ -526,7 +526,7 @@ public class GregorianCalendar extends Calendar {
     //@                         fields[HOUR_OF_DAY], fields[MINUTE],
     //@                         fields[SECOND], isTimeSet, areFieldsSet,
     //@                         isSet[*];
-    //-RAC@  ensures this.zone == TimeZone.getDefault() &
+    //-RAC@  ensures this.zone == TimeZone.defaultTZ &
     //-RAC@          this.locale == Locale.getDefault();
     //-RAC@  ensures_redundantly fields[YEAR] == year
     //-RAC@                      && fields[MONTH] == month
@@ -585,7 +585,7 @@ public class GregorianCalendar extends Calendar {
     //-RAC@      assignable \nothing;
     //-RAC@      ensures \result == (year%4 == 0);
     //+RAC@ public behavior
-    public /*@ pure @*/ boolean isLeapYear(int year);
+    public /*@ spec_pure @*/ boolean isLeapYear(int year);
 
     //-RAC@ also public normal_behavior
     //-RAC@   reads this.equalityState, obj.equalityState;
@@ -923,7 +923,7 @@ public class GregorianCalendar extends Calendar {
     //-RAC@  assignable \nothing;
     //-RAC@  ensures \result == MIN_VALUES[field];
     //+RAC@ public behavior
-    public /*@ pure @*/ int getMinimum(int field);
+    public /*@ spec_pure @*/ int getMinimum(int field);
 
     //@ also
     //-RAC@  public normal_behavior
@@ -931,7 +931,7 @@ public class GregorianCalendar extends Calendar {
     //-RAC@  assignable \nothing;
     //-RAC@  ensures \result == MAX_VALUES[field];
     //+RAC@ public behavior
-    public /*@ pure @*/ int getMaximum(int field);
+    public /*@ spec_pure @*/ int getMaximum(int field);
 
     //@ also
     //-RAC@  public normal_behavior
@@ -939,7 +939,7 @@ public class GregorianCalendar extends Calendar {
     //-RAC@  assignable \nothing;
     //-RAC@  ensures \result == getMinimum(field);
     //+RAC@ public behavior
-    public /*@ pure @*/ int getGreatestMinimum(int field);
+    public /*@ spec_pure @*/ int getGreatestMinimum(int field);
 
     //@ also
     //-RAC@  public normal_behavior
@@ -947,7 +947,7 @@ public class GregorianCalendar extends Calendar {
     //-RAC@  assignable \nothing;
     //-RAC@  ensures \result == LEAST_MAX_VALUES[field];
     //+RAC@ public behavior
-    public /*@ pure @*/ int getLeastMaximum(int field);
+    public /*@ spec_pure @*/ int getLeastMaximum(int field);
     
     //@ also
     //-RAC@  public normal_behavior
@@ -955,7 +955,7 @@ public class GregorianCalendar extends Calendar {
     //-RAC@      assignable \nothing;
     //-RAC@      ensures \result == MIN_VALUES[field];
     //+RAC@ public behavior
-    public /*@ pure @*/ int getActualMinimum(int field);
+    public /*@ spec_pure @*/ int getActualMinimum(int field);
 
     //@ also
     //@    public normal_behavior
@@ -989,7 +989,7 @@ public class GregorianCalendar extends Calendar {
     //@               & field != YEAR;
     //@      assignable \nothing;
     //@      ensures \result == getMaximum(field);
-    public /*@ pure @*/ int getActualMaximum(int field);
+    public /*@ spec_pure @*/ int getActualMaximum(int field);
 
 //    /*@  normal_behavior
 //      @     requires !getTimeZone().useDaylightTime();
@@ -1100,7 +1100,7 @@ public class GregorianCalendar extends Calendar {
     //@           assignable \nothing;
     //-RAC@           ensures \result == MONTH_LENGTH[month];
     //@      |}
-    private /*@ spec_public pure */ int monthLength(int month);
+    private /*@ spec_public spec_pure */ int monthLength(int month);
 
 //    /*@ private normal_behavior
 //      @     requires (\forall int field; 0 <= field && field < FIELD_COUNT; 
@@ -1177,7 +1177,7 @@ public class GregorianCalendar extends Calendar {
       @     assignable \nothing;
       @     ensures \result == AD;
       @*/
-    private /*@ spec_public pure @*/ int internalGetEra();
+    private /*@ spec_public spec_pure @*/ int internalGetEra();
        
     /*@ private normal_behavior
       @     requires isLeapYear(get(YEAR));
@@ -1189,7 +1189,7 @@ public class GregorianCalendar extends Calendar {
       @     assignable \nothing;
       @     ensures \result == 365;
       @*/
-    private /*@ spec_public pure @*/ int yearLength();
+    private /*@ spec_public spec_pure @*/ int yearLength();
 
     static final long serialVersionUID;
 }

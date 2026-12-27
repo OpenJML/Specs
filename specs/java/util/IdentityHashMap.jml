@@ -3,6 +3,7 @@ package java.util;
 // IdentityHashMap permits null keys and values
 //@ nullable_by_default
 public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V>, java.io.Serializable, java.lang.Cloneable {
+    //-RAC@ public invariant nullKeysPermitted && nullValuesPermitted && !nullQueryThrows && !typedQueries; // nulls permitted; queries never throw (#1380)
   private static final int DEFAULT_CAPACITY;
   private static final int MINIMUM_CAPACITY;
   private static final int MAXIMUM_CAPACITY;
@@ -28,18 +29,18 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
 
   //@ private normal_behavior
   //@   ensures \result == (key == null ? NULL_KEY : key);
-  //@ pure non_null
+  //@ spec_pure non_null
   private static Object maskNull(/*@ nullable */ Object key);
 
   //@ normal_behavior
   //@   ensures \result == (key == NULL_KEY ? null : key);
-  //@ pure nullable
+  //@ spec_pure nullable
   static final Object unmaskNull(Object key);
 
   //@ private normal_behavior
   //@   requires expectedMaxSize >= 0;
   //@   ensures MINIMUM_CAPACITY <= \result <= MAXIMUM_CAPACITY;
-  //@ pure
+  //@ spec_pure
   private static int capacity(int expectedMaxSize);
 
   //@ private normal_behavior
@@ -53,13 +54,13 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   //@ private normal_behavior
   //@   requires length >= 2 && length % 2 == 0;
   //@   ensures 0 <= \result < length && \result % 2 == 0;
-  //@ pure code_java_math
+  //@ spec_pure code_java_math
   private static int hash(Object x, int length);
 
   //@ private normal_behavior
   //@   requires 0 <= i < len & i % 2 == 0 & len % 2 == 0;
   //@   ensures 0 <= \result < len & \result % 2 == 0;
-  //@ pure
+  //@ spec_pure
   private static int nextKeyIndex(int i, int len);
   
   //@ public normal_behavior
@@ -154,7 +155,7 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   public boolean equals(/*@ nullable */ Object o);
   
   //@ also public normal_behavior
-  //@ pure // No additional specs needed
+  //@ spec_pure // No additional specs needed
   public int hashCode();
   
   //@ also public normal_behavior

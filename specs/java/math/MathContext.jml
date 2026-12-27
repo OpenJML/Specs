@@ -39,9 +39,19 @@ public final class MathContext implements java.io.Serializable {
     //@ pure
     public MathContext(int setPrecision, /*@ nullable */ RoundingMode setRoundingMode);
 
-    //@ public behavior
-    //@   requires val != null;
-    //@   signals_only IllegalArgumentException;
+    // Whether val has the form of toString() with a valid precision and rounding mode (#1380)
+    //-RAC@ public normal_behavior
+    //-RAC@   ensures \result ==> val.startsWith("precision=");
+    //-RAC@ public static model pure helper boolean validFormat(String val);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires val != null && validFormat(val);
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires val != null && !validFormat(val);
+    //-RAC@   signals_only IllegalArgumentException;
+    //+RAC@ public behavior
+    //+RAC@   requires val != null;
+    //+RAC@   signals_only IllegalArgumentException;
     //@ also public exceptional_behavior
     //@   requires val != null && !val.startsWith("precision=");
     //@   signals_only IllegalArgumentException;
@@ -53,7 +63,7 @@ public final class MathContext implements java.io.Serializable {
 
     //@ public normal_behavior
     //@   ensures \result >= 0;
-    //@ pure helper
+    //@ spec_pure helper
     public int getPrecision();
 
     //@ public normal_behavior
@@ -64,12 +74,12 @@ public final class MathContext implements java.io.Serializable {
     //@ also public normal_behavior
     //@   ensures \result == (x instanceof MathContext && (((MathContext)x).getPrecision() == getPrecision()
     //@                                              & ((MathContext)x).getRoundingMode() == getRoundingMode()));
-    //@ pure
+    //@ spec_pure
     public boolean equals(/*@ nullable */ Object x);
 
     //@ also public normal_behavior
     //@   ensures \result == getPrecision() + getRoundingMode().hashCode() * 59;
-    //@ pure
+    //@ spec_pure
     public int hashCode();
 
     //@ also public normal_behavior

@@ -5,19 +5,36 @@ package java.time.temporal;
 //@ non_null_by_default
 public interface TemporalAccessor {
 
+    // Whether getLong, and get with the value in int range, return the field's value rather than throw (#1380)
+    //-RAC@ public model pure helper boolean obtainable(TemporalField field);
+    //-RAC@ public model pure helper boolean obtainableAsInt(TemporalField field);
+
     // For a null field the result is false or a NullPointerException.
-    //@ public behavior
+    //@ public normal_behavior
+    //@   requires field != null;
+    //@ also public behavior
+    //@   requires field == null;
     //@   signals_only NullPointerException;
-    //@ pure
+    //@ spec_pure
     boolean isSupported(/*@ nullable */ TemporalField field);
 
-    //@ public behavior
-    //@   signals_only java.time.DateTimeException, ArithmeticException;
-    //@ pure
+    //-RAC@ public normal_behavior
+    //-RAC@   requires obtainableAsInt(field);
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !obtainableAsInt(field);
+    //-RAC@   signals_only java.time.DateTimeException, ArithmeticException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only java.time.DateTimeException, ArithmeticException;
+    //@ spec_pure
     int get(TemporalField field);
 
-    //@ public behavior
-    //@   signals_only java.time.DateTimeException, ArithmeticException;
-    //@ pure
+    //-RAC@ public normal_behavior
+    //-RAC@   requires obtainable(field);
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !obtainable(field);
+    //-RAC@   signals_only java.time.DateTimeException, ArithmeticException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only java.time.DateTimeException, ArithmeticException;
+    //@ spec_pure
     long getLong(TemporalField field);
 }
