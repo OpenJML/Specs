@@ -34,17 +34,24 @@ public final class Arrays {
 // FIXME - the quantifiers in the following specs do not get triggered because
 // they do not have any functions in them (<= does not trigger expansion)
 
+// In the specs of sort, perm is a permutation: in the post-state a[i] is the pre-state a[perm[i]]. perm itself must be
+// read in the post-state, outside \old. For double and float, compare is used since == is false for NaN.
+// The clauses about perm are not for RAC, as nothing assigns perm at runtime.
+
     /*@  public normal_behavior
       @   requires a != null;
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j;
       @           0 <= i < j < a.length; a[i] <= a[j]);
+      @*/
+    /*-RAC@
       @   ensures \forall int i; 0 <= i < a.length; 
-      @            0 <= perm[i] < a.length && a[i] == \old(a[perm[i]]);
+      @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
-      @ also
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires a == null; 
       @   assignable \nothing;
@@ -64,11 +71,14 @@ public final class Arrays {
       @            0 <= i < fromIndex  
       @            | toIndex <= i < a.length; 
       @                \old(a[i]) == a[i]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
-      @ also
+      @*/
+    /*-RAC@
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires (a == null | fromIndex > toIndex 
       @            | fromIndex < 0) || toIndex > a.length;
@@ -87,11 +97,14 @@ public final class Arrays {
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
+      @*/
+    /*-RAC@
       @   ensures \forall int i; 0 <= i < a.length; 
-      @            0 <= perm[i] < a.length && a[i] == \old(a[perm[i]]);
+      @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
-      @ also
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires a == null;
       @   assignable \nothing;
@@ -105,11 +118,14 @@ public final class Arrays {
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
-      @ also
+      @*/
+    /*-RAC@
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires (a == null | fromIndex > toIndex |
       @            fromIndex < 0) || toIndex > a.length;
@@ -119,9 +135,7 @@ public final class Arrays {
       @   signals (NullPointerException) a == null;
       @   signals (IllegalArgumentException) fromIndex > toIndex;
       @   signals (ArrayIndexOutOfBoundsException) 
-      @             fromIndex < 0;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @             a != null && toIndex > a.length;
+      @             fromIndex < 0 | (a != null && toIndex > a.length);
       @*/
     public static void sort(int[] a, int fromIndex, int toIndex);
 
@@ -131,11 +145,14 @@ public final class Arrays {
       @   assignable a[*], perm[*];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
+      @*/
+    /*-RAC@
       @   ensures \forall int i; 0 <= i < a.length; 
-      @            0 <= perm[i] < a.length && a[i] == \old(a[perm[i]]);
+      @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
-      @ also
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires a == null; 
       @   assignable \nothing;
@@ -153,11 +170,14 @@ public final class Arrays {
       @            | toIndex <= i < a.length; 
       @                \old(a[i]) == a[i]);
       @   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
-      @ also
+      @*/
+    /*-RAC@
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires (a == null | fromIndex > toIndex |
       @            fromIndex < 0) || toIndex > a.length;
@@ -176,11 +196,14 @@ public final class Arrays {
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
+      @*/
+    /*-RAC@
       @   ensures \forall int i; 0 <= i < a.length; 
-      @            0 <= perm[i] < a.length && a[i] == \old(a[perm[i]]);
+      @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
-      @ also
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires a == null; 
       @   assignable \nothing;
@@ -198,11 +221,14 @@ public final class Arrays {
       @            | toIndex <= i < a.length; 
       @                \old(a[i]) == a[i]);
       @   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
-      @ also
+      @*/
+    /*-RAC@
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires (a == null | fromIndex > toIndex |
       @            fromIndex < 0) || toIndex > a.length;
@@ -221,11 +247,14 @@ public final class Arrays {
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
+      @*/
+    /*-RAC@
       @   ensures \forall int i; 0 <= i < a.length; 
-      @            0 <= perm[i] < a.length && a[i] == \old(a[perm[i]]);
+      @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
-      @ also
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires a == null; 
       @   assignable \nothing;
@@ -245,11 +274,14 @@ public final class Arrays {
       @   ensures (\forall int i;
       @            fromIndex < i < toIndex;
       @            a[i-1] <= a[i]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
-      @ also
+      @*/
+    /*-RAC@
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires (a == null | fromIndex > toIndex |
       @            fromIndex < 0) || toIndex > a.length;
@@ -272,7 +304,7 @@ public final class Arrays {
       @            0 <= i < j < a.length;
       @            Double.compare(a[i],a[j]) <= 0);
       @   ensures \forall int i; 0 <= i < a.length; 
-      @            0 <= perm[i] < a.length && a[i] == \old(a[perm[i]]);
+      @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; Double.compare(a[i], \old(a[p])) == 0);
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
       @ also
@@ -296,10 +328,10 @@ public final class Arrays {
       @   ensures (\forall int i;
       @            fromIndex < i < toIndex;
       @            Double.compare(a[i-1],a[i]) <= 0);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; Double.compare(a[i], \old(a[p])) == 0);
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
       @ also
       @  public exceptional_behavior 
       @   requires (a == null | fromIndex > toIndex |
@@ -322,7 +354,7 @@ public final class Arrays {
       @            0 <= i < j < a.length;
       @            Double.compare(a[i],a[j]) <= 0);
       @   ensures \forall int i; 0 <= i < a.length; 
-      @            0 <= perm[i] < a.length && a[i] == \old(a[perm[i]]);
+      @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; Float.compare(a[i], \old(a[p])) == 0);
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
       @ also
@@ -345,10 +377,10 @@ public final class Arrays {
       @   ensures (\forall int i;
       @            fromIndex < i < toIndex;
       @            Float.compare(a[i-1], a[i]) <= 0);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; Float.compare(a[i], \old(a[p])) == 0);
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
       @ also
       @  public exceptional_behavior
       @   requires (a == null | fromIndex > toIndex |
@@ -372,11 +404,12 @@ public final class Arrays {
       @   ensures (\forall int i;
       @            0 < i < a.length;
       @            ((Comparable<Object>)a[i-1]).compareTo(a[i]) <= 0);
+      @*/
+    /*-RAC@
       @   ensures \forall int i; 0 <= i < a.length; 
-      @            0 <= perm[i] < a.length && a[i] == \old(a[perm[i]]);
+      @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
-      @
       @*/
     @SuppressWarnings("unchecked")
     public static void sort(Object[] a);
@@ -395,11 +428,14 @@ public final class Arrays {
       @   ensures (\forall int i;
       @            fromIndex < i < toIndex;
       @            ((Comparable<Object>)a[i-1]).compareTo(a[i]) <= 0);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
-      @ also
+      @*/
+    /*-RAC@
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires (a == null | fromIndex > toIndex |
       @            fromIndex < 0) || toIndex > a.length;
@@ -458,11 +494,14 @@ public final class Arrays {
       @   ensures (\forall int i;
       @            fromIndex < i < toIndex;
       @            c.compare(a[i-1],a[i]) <= 0);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
-      @ also
+      @*/
+    /*-RAC@
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+      @*/
+    /*@ also
       @  public normal_behavior
       @   requires a != null & c == null;
       @   requires 0 <= fromIndex <= toIndex <= a.length;
@@ -477,11 +516,14 @@ public final class Arrays {
       @   ensures (\forall int i;
       @            fromIndex < i < toIndex;
       @            ((Comparable<T>)a[i-1]).compareTo(a[i]) <= 0);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            fromIndex <= perm[i] < toIndex && a[i] == \old(a[perm[i]]);
-      @   ensures \forall int i; fromIndex < i < toIndex; 
-      @            \exists int j; fromIndex < j < toIndex; i == perm[j];
-      @ also
+      @*/
+    /*-RAC@
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+      @   ensures \forall int i; fromIndex <= i < toIndex; 
+      @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+      @*/
+    /*@ also
       @  public exceptional_behavior
       @   requires (a == null | fromIndex > toIndex |
       @            fromIndex < 0) || toIndex > a.length;
@@ -559,7 +601,9 @@ public final class Arrays {
     public static int binarySearch(int[] a, int key) throws NullPointerException;
 
     /*@  public normal_behavior
-    @   requires a != null &&
+    @   requires a != null;
+    @   requires 0 <= fromIndex <= toIndex <= a.length;
+    @   requires
     @            (\forall int i; 
     @             fromIndex < i < toIndex;
     @             a[i-1] <= a[i]); 
@@ -687,7 +731,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   requires a != null &&
       @            (\forall int i; 0 < i < a.length; Double.compare(a[i-1], a[i]) <= 0);
-      @  old boolean hasKey = (\exists int i; 0 <= i < a.length; a[i] == key);
+      @  old boolean hasKey = (\exists int i; 0 <= i < a.length; Double.compare(a[i], key) == 0);
       @   {| 
       @      requires hasKey;
       @      assignable \nothing;
@@ -696,15 +740,9 @@ public final class Arrays {
       @     also
       @      requires !hasKey;
       @      assignable \nothing;
-      @      ensures \result < 0;
-      @      ensures (\exists int j; 0 <= j < a.length; 
-      @               Double.compare(a[j], key) < 0)
-      @            ==> 
-      @           Double.compare(a[(\result*-1)-2], key) < 0;
-      @      ensures ((\result*-1)-1 < a.length && Double.compare(a[(\result*-1)-1],key) > 0)
-      @              | (\result*-1)-1 == a.length; 
-      @      ensures_redundantly (\exists int j; 0 <= j < a.length; Double.compare(a[j], key) > 0)
-      @             ==> Double.compare(a[(\result*-1)-1],key) > 0;
+      @      ensures (-a.length-1) <= \result < 0;
+      @      ensures (\forall int j; 0 <= j < (-1-\result); Double.compare(a[j], key) < 0);
+      @      ensures (\forall int j; (-1-\result) <= j < a.length; Double.compare(a[j], key) > 0);
       @    |}
       @ also
       @  public exceptional_behavior
@@ -719,7 +757,7 @@ public final class Arrays {
       @            (\forall int i;
       @             0 < i < a.length;
       @             Float.compare(a[i-1],a[i]) <= 0);
-      @   old boolean hasKey = (\exists int i; 0 <= i < a.length; a[i] == key);
+      @   old boolean hasKey = (\exists int i; 0 <= i < a.length; Float.compare(a[i], key) == 0);
       @   {| 
       @      requires hasKey;
       @      assignable \nothing;
@@ -728,13 +766,9 @@ public final class Arrays {
       @     also
       @      requires !hasKey;
       @      assignable \nothing;
-      @      ensures \result < 0;
-      @      ensures (\exists int j; 0 <= j < a.length;  Float.compare(a[j],key) < 0)
-      @            ==> Float.compare(a[(\result*-1)-2],key) < 0;
-      @      ensures ((\result*-1)-1 < a.length && Float.compare(a[(\result*-1)-1],key) > 0)
-      @              | (\result*-1)-1 == a.length; 
-      @      ensures_redundantly (\exists int j; 0 <= j < a.length; Float.compare(a[j],key) > 0)
-      @             ==> Float.compare(a[(\result*-1)-1],key) > 0;
+      @      ensures (-a.length-1) <= \result < 0;
+      @      ensures (\forall int j; 0 <= j < (-1-\result); Float.compare(a[j], key) < 0);
+      @      ensures (\forall int j; (-1-\result) <= j < a.length; Float.compare(a[j], key) > 0);
       @    |}
       @ also
       @  public exceptional_behavior
@@ -1138,7 +1172,7 @@ public final class Arrays {
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null & fromIndex < toIndex;
+      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1149,7 +1183,7 @@ public final class Arrays {
       @                \old(a[i]) == a[i]);
       @ also
       @  public normal_behavior
-      @   requires a != null & fromIndex == toIndex;
+      @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @ also
@@ -1181,7 +1215,7 @@ public final class Arrays {
 
 // CHECK THIS - FIXME
     /*@  public normal_behavior
-      @   requires a != null & fromIndex < toIndex;
+      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1192,7 +1226,7 @@ public final class Arrays {
       @                \old(a[i]) == a[i]);
       @ also
       @  public normal_behavior
-      @   requires a != null & fromIndex == toIndex;
+      @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a != null && a.length == \old(a.length);
       @ also
@@ -1224,7 +1258,7 @@ public final class Arrays {
 
 // FIXME - checkthis
     /*@  public normal_behavior
-      @   requires a != null & fromIndex < toIndex;
+      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1235,7 +1269,7 @@ public final class Arrays {
       @                \old(a[i]) == a[i]);
       @ also
       @  public normal_behavior
-      @   requires a != null & fromIndex == toIndex;
+      @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
       @ also
@@ -1267,7 +1301,7 @@ public final class Arrays {
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null & fromIndex < toIndex;
+      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1278,7 +1312,7 @@ public final class Arrays {
       @                \old(a[i]) == a[i]);
       @ also
       @  public normal_behavior
-      @   requires a != null & fromIndex == toIndex;
+      @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
       @ also
@@ -1310,7 +1344,7 @@ public final class Arrays {
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null & fromIndex < toIndex;
+      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length);
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1321,7 +1355,7 @@ public final class Arrays {
       @                \old(a[i]) == a[i]);
       @ also
       @  public normal_behavior
-      @   requires a != null & fromIndex == toIndex;
+      @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
       @ also
@@ -1353,7 +1387,7 @@ public final class Arrays {
 
 // CHECK THIS = FIXME
     /*@  public normal_behavior
-      @   requires a != null & fromIndex < toIndex;
+      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length);
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1364,7 +1398,7 @@ public final class Arrays {
       @                \old(a[i]) == a[i]);
       @ also
       @  public normal_behavior
-      @   requires a != null & fromIndex == toIndex;
+      @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
       @ also
@@ -1396,13 +1430,13 @@ public final class Arrays {
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null & fromIndex < toIndex;
+      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[*];
       @   ensures_redundantly a.length == \old(a.length);
       @   ensures (\forall int i; fromIndex <= i < toIndex; Double.compare(a[i],val) == 0);
       @ also
       @  public normal_behavior
-      @   requires a != null & fromIndex == toIndex;
+      @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
       @ also
@@ -1433,13 +1467,13 @@ public final class Arrays {
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null & fromIndex < toIndex;
+      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[*];
       @   ensures_redundantly a.length == \old(a.length);
       @   ensures (\forall int i; fromIndex <= i < toIndex; Float.compare(a[i],val) == 0);
       @ also
       @  public normal_behavior
-      @   requires a != null & fromIndex == toIndex;
+      @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
       @ also
@@ -1476,14 +1510,14 @@ public final class Arrays {
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null & fromIndex < toIndex;
+      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
       @   requires ( \typeof(val) <:= \elemtype(\typeof(a)) );
       @   assignable a[*];
       @   ensures_redundantly a.length == \old(a.length);
       @   ensures (\forall int i; fromIndex <= i < toIndex; a[i] == val);
       @ also
       @  public normal_behavior
-      @   requires a != null & fromIndex == toIndex;
+      @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
       @ also public exceptional_behavior
@@ -1738,7 +1772,7 @@ public final class Arrays {
     
     //@ public normal_behavior
     //@   requires original != null;
-    //@   requires 0 <= from <= to;
+    //@   requires 0 <= from <= to && from <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
     //@   ensures \elemtype(\typeof(\result)) == \type(char);
@@ -1760,7 +1794,7 @@ public final class Arrays {
 
     //@ public normal_behavior
     //@   requires original != null;
-    //@   requires 0 <= from <= to;
+    //@   requires 0 <= from <= to && from <= original.length;
     //-RAC@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
     //@   ensures \elemtype(\typeof(\result)) == \type(T);
@@ -1782,7 +1816,7 @@ public final class Arrays {
     
     //@ public normal_behavior
     //@   requires original != null;
-    //@   requires 0 <= from <= to;
+    //@   requires 0 <= from <= to && from <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
     //@   ensures \elemtype(\typeof(\result)) == \type(T);
