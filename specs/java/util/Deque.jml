@@ -33,9 +33,12 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public boolean add(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
     
     /*-RAC@ also public behavior
-      @   ensures _get(0) == e & size() == \old(size())+1;
-      @   ensures (\forall int i; 0 < i < values.length; values[i+1] == \old(values[i]));
+      @   requires e != null | containsNull;
       @   assignable values;
+      @   ensures \not_modified(containsNull);
+      @   ensures values.length == \old(values.length)+1;
+      @   ensures values[0] == e;
+      @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i+1] == \old(values[i]));
       @ also
       @ public exceptional_behavior
       @   requires e == null & !containsNull;
@@ -44,10 +47,12 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public void addFirst(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
    
     /*-RAC@ also public behavior
-      @   requires (* capacity restrictions respected *);
-      @   ensures _get(size()-1) == e && size() == \old(size())+1;
-      @   ensures (\forall int i; 0 <= i < values.length-1; values[i] == \old(values[i]));
+      @   requires e != null | containsNull;
       @   assignable values;
+      @   ensures \not_modified(containsNull);
+      @   ensures values.length == \old(values.length)+1;
+      @   ensures values[values.length-1] == e;
+      @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
       @ also
       @ public exceptional_behavior
       @   requires e == null & !containsNull;
@@ -204,9 +209,12 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public /*@ nullable @*/ E pop() throws NoSuchElementException;
    
     /*-RAC@ public behavior
-      @   ensures _get(0) == e & size() == \old(size())+1;
-      @   ensures (\forall \bigint i; 0 < i < values.length; _get(i+1) == \old(_get(i)));
+      @   requires e != null | containsNull;
       @   assignable values;
+      @   ensures \not_modified(containsNull);
+      @   ensures values.length == \old(values.length)+1;
+      @   ensures values[0] == e;
+      @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i+1] == \old(values[i]));
       @ also
       @ public exceptional_behavior
       @   requires e == null & !containsNull;
