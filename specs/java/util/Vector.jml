@@ -241,6 +241,8 @@ public class Vector<E> extends AbstractList<E>
       @    assignable \nothing;
       @    signals_only ArrayIndexOutOfBoundsException;
       @*/
+    //+RAC@ public behavior
+    //+RAC@   signals_only ArrayIndexOutOfBoundsException;
     public synchronized /*@ spec_pure @*/ int indexOf(/*@ nullable */ Object o, int index);
 
     // inherits specification
@@ -259,6 +261,8 @@ public class Vector<E> extends AbstractList<E>
       @    assignable \nothing;
       @    signals_only IndexOutOfBoundsException;
       @*/
+    //+RAC@ public behavior
+    //+RAC@   signals_only IndexOutOfBoundsException;
     public /*@ spec_pure @*/ synchronized int lastIndexOf(/*@ nullable */ Object elem, int index);
 
     /*-RAC@  public normal_behavior
@@ -271,6 +275,9 @@ public class Vector<E> extends AbstractList<E>
       @    requires 0 <= index < elementCount;
       @    ensures !containsNull ==> \result != null;
       @*/
+    // RAC cannot evaluate elementCount here: without this case the default signals_only \nothing would apply (#1380)
+    //+RAC@ public behavior
+    //+RAC@   signals_only ArrayIndexOutOfBoundsException;
     public /*@ spec_pure @*/ synchronized E elementAt(int index);
 
     /*-RAC@  public normal_behavior
@@ -285,6 +292,8 @@ public class Vector<E> extends AbstractList<E>
       @    requires elementCount > 0;
       @*/
     //-RAC@ ensures !containsNull ==> \result != null;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NoSuchElementException;
     public /*@ spec_pure @*/ synchronized E firstElement() throws NoSuchElementException;
 
     /*-RAC@  public normal_behavior
@@ -299,6 +308,8 @@ public class Vector<E> extends AbstractList<E>
       @    requires elementCount > 0;
       @*/
     //-RAC@    ensures !containsNull ==> \result != null;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NoSuchElementException;
     public /*@ spec_pure @*/ synchronized E lastElement() throws NoSuchElementException;
 
     /*-RAC@  public normal_behavior
