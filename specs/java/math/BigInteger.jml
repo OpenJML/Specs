@@ -436,7 +436,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@   ensures \result != null;
     //-RAC@   ensures n >= 0 ==> \result.value * pow2(n) <= this.value < (\result.value + 1) * pow2(n);
     //-RAC@   ensures n < 0 & n != Integer.MIN_VALUE ==> \result.value == this.value * pow2(-n);
-    //@ spec_pure
+    //@ pure
     public BigInteger shiftRight(int n);
 
     int[] javaIncrement(int[] val);
@@ -497,7 +497,7 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
 
     //@ public normal_behavior
     //@   requires n >= 0;
-    //-RAC@   ensures \result == (this.shiftRight(n).value % 2 != 0);
+    //-RAC@   ensures \result == (floorShift(this.value, n) % 2 != 0);
     //@ also public exceptional_behavior
     //@   requires n < 0;
     //@   signals_only ArithmeticException;
@@ -740,4 +740,10 @@ public /*@ pure @*/ class BigInteger extends Number implements Comparable<BigInt
     //@   signals_only ArithmeticException;
     //@ spec_pure
     public byte byteValueExact();
+
+    // v shifted right by n bits: a floor division by pow2(n), as in shiftRight
+    //@ public normal_behavior
+    //@   requires n >= 0;
+    //@   ensures \result * pow2(n) <= v < (\result + 1) * pow2(n);
+    //@ model public static no_state helper \bigint floorShift(\bigint v, int n);
 }
