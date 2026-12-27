@@ -112,16 +112,13 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public boolean offer(/*@ nullable @*/ E e) throws ClassCastException, NullPointerException, IllegalArgumentException;;
     
     /*-RAC@ public behavior
-      @   requires false && (* capacity restrictions respected *);
-      @   ensures _get(0) == e & size() == \old(size())+1;
-      @   ensures (\forall int i; 0 < i < values.length; values[i+1] == \old(values[i]));
-      @   ensures \result;
+      @   requires e != null | containsNull;
       @   assignable values;
-      @ also
-      @ public behavior
-      @   requires false && (* capacity restrictions violated *);
-      @   ensures !\result;
-      @   assignable \nothing;
+      @   ensures \not_modified(containsNull);
+      @   ensures \result ==> values.length == \old(values.length)+1;
+      @   ensures \result ==> values[0] == e;
+      @   ensures \result ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i+1] == \old(values[i]));
+      @   ensures !\result ==> values == \old(values); // capacity restrictions violated
       @ also
       @ public exceptional_behavior
       @   requires e == null & !containsNull;
@@ -130,16 +127,13 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public boolean offerFirst(/*@ nullable @*/ E e) throws ClassCastException, NullPointerException, IllegalArgumentException;;
       
     /*-RAC@ public behavior
-      @   requires  false && (* capacity restrictions respected *);
-      @   ensures _get(size()-1) == e && size() == \old(size())+1;
-      @   ensures (\forall int i; 0 <= i < values.length-1; values[i] == \old(values[i]));
-      @   ensures \result;
+      @   requires e != null | containsNull;
       @   assignable values;
-      @ also
-      @ public behavior
-      @   requires false && (* capacity restrictions violated *);
-      @   ensures !\result;
-      @   assignable \nothing;
+      @   ensures \not_modified(containsNull);
+      @   ensures \result ==> values.length == \old(values.length)+1;
+      @   ensures \result ==> values[values.length-1] == e;
+      @   ensures \result ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+      @   ensures !\result ==> values == \old(values); // capacity restrictions violated
       @ also
       @ public exceptional_behavior
       @   requires e == null & !containsNull;
