@@ -78,7 +78,7 @@ public class Object {
     //@ public normal_behavior
     //@     assignable privateState;
     //-RAC@ ensures \result == theHashCode();
-    // Not a code case: ESC would assume a code case for every caller whose static type is Object (#1263)
+    // Equivalent, for callers, to a code case, until ESC uses code cases for subclasses that do not override (#1243, #1263)
     //@ also public normal_behavior
     //@     requires \typeof(this) == \type(Object);
     //@     assignable privateState;
@@ -89,8 +89,8 @@ public class Object {
     // (end of class) instead.
     // An override is verified against the cases below only. A class that defines isEqualTo states
     // 'ensures \result == isEqualTo(o)' on its own equals; Object does not, so overrides need not define isEqualTo.
-    // There is no code case: ESC would assume a code case for every caller whose static type is Object, whatever
-    // the receiver's dynamic type.
+    // There is no code case: the case for an exact Object below is equivalent for callers, until ESC uses code
+    // cases for subclasses that do not override the method (#1243).
     /*@   public normal_behavior
       @     requires this == obj;
       @     assignable privateState;
