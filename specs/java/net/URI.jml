@@ -37,7 +37,7 @@ import java.lang.Character;
 import java.lang.NullPointerException;
 
 /** JML's specification of java.net.URI.
- *  [[[This specification is incomplete.]]]
+ *  Not specified: the paths computed by normalize, resolve and relativize, and most of the Strings that are assembled.
  * @author Katie Becker
  * @author Gary T. Leavens
  */
@@ -46,10 +46,26 @@ public final class URI implements Comparable<URI>, Serializable {
 
     // CLASS SPECIFICATIONS
 
-    /*@  public model String _scheme, _ssp, _fragment, _userInfo, _host, _path,
+    // The components as returned by the getters. The _raw ones are the Strings the URI holds, with any escaped
+    // octets; _userInfo, _path, _query, _authority, _fragment and _ssp are decoded. Only _ssp and _rawSsp are never null.
+    /*@  public model String _ssp;
+      @  public model nullable String _scheme, _fragment, _userInfo, _host, _path,
       @                      _query, _authority;
+      @  public model nullable String _rawFragment, _rawUserInfo, _rawPath, _rawQuery, _rawAuthority;
+      @  public model String _rawSsp;
       @  public model int _port;  
       @*/
+
+    //-RAC@ public invariant (_rawAuthority == null) == (_authority == null);
+    //-RAC@ public invariant (_rawUserInfo == null) == (_userInfo == null);
+    //-RAC@ public invariant (_rawPath == null) == (_path == null);
+    //-RAC@ public invariant (_rawQuery == null) == (_query == null);
+    //-RAC@ public invariant (_rawFragment == null) == (_fragment == null);
+    //-RAC@ public invariant _port >= -1;
+    //-RAC@ public invariant _host == null ==> _rawUserInfo == null & _port == -1;
+    //-RAC@ public invariant _host != null ==> _rawAuthority != null;
+    // An opaque URI
+    //-RAC@ public invariant _rawPath == null ==> _scheme != null & _rawAuthority == null & _rawQuery == null;
       
     /* Whether the arguments of the constructor with the same parameters form a valid URI, so that it does not
        throw URISyntaxException (#1380); the server-authority form for parseServerAuthority */
@@ -57,278 +73,313 @@ public final class URI implements Comparable<URI>, Serializable {
     //@ public static model pure helper boolean validURI(nullable String scheme, nullable String authority, nullable String path, nullable String qry, nullable String fragment);
     //@ public static model pure helper boolean validURI(nullable String scheme, nullable String host, nullable String path, nullable String fragment);
     //@ public static model pure helper boolean validURI(nullable String scheme, nullable String ssp, nullable String fragment);
+    //-RAC@ public static model pure helper boolean validURI(String str);
     //-RAC@ public static model pure helper boolean validServerAuthority(nullable String authority);
 
     // METHODS AND CONSTRUCTORS
 
-    /*@
-      @ 
-      @*/
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validURI(str);
+    //-RAC@   ensures this.modelString == str.chars;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !validURI(str);
+    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(String str) throws URISyntaxException;
 
     //-RAC@ public normal_behavior
     //-RAC@   requires validURI(scheme, userInfo, host, port, path, query, fragment);
-    //+RAC@ public behavior
-    /*@    ensures this._scheme.equals(scheme)
-      @         & this._userInfo.equals(userInfo) 
-      @         & this._host.equals(host) 
-      @         & this._port==port
-      @         & this._path.equals(path)
-      @         & this._query.equals(query) 
-      @         & this._fragment.equals(fragment);
-      @    ensures this._authority==null
-      @         && this._ssp==null;
-      @    ensures (scheme==null) ==>    // FIXME - ensuring a condition on the parameters?
-      @              (host.startsWith("/") | host.equals(""));
-      @*/
+    //-RAC@   ensures fragment != null ==> this._fragment != null;
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires !validURI(scheme, userInfo, host, port, path, query, fragment);
     //-RAC@   signals_only URISyntaxException;
     //@ pure
-    public URI(String scheme, String userInfo, String host, int port,
-               String path, String query, String fragment)
+    public URI(/*@ nullable */ String scheme, /*@ nullable */ String userInfo, /*@ nullable */ String host, int port,
+               /*@ nullable */ String path, /*@ nullable */ String query, /*@ nullable */ String fragment)
         throws URISyntaxException;
 
     //-RAC@ public normal_behavior
     //-RAC@   requires validURI(scheme, authority, path, query, fragment);
-    //+RAC@ public behavior
-    /*@    ensures this._scheme.equals(scheme)
-      @         & this._authority.equals(authority) 
-      @         & this._path.equals(path)
-      @         & this._query.equals(query)
-      @         & this._fragment.equals(fragment);
-      @    ensures this._userInfo==null 
-      @         && (this._host==null 
-      @         & _port==-1)
-      @         && this._ssp==null;
-      @    ensures (scheme==null) ==>  // FIXME - ensuring a condition on the parameters?
-      @              (path.startsWith("/") | path.equals(""));
-      @*/
+    //-RAC@   ensures fragment != null ==> this._fragment != null;
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires !validURI(scheme, authority, path, query, fragment);
     //-RAC@   signals_only URISyntaxException;
     //@ pure
-    public URI(String scheme, String authority, String path, String query,
-               String fragment)
+    public URI(/*@ nullable */ String scheme, /*@ nullable */ String authority, /*@ nullable */ String path, /*@ nullable */ String query,
+               /*@ nullable */ String fragment)
         throws URISyntaxException;
 
     //-RAC@ public normal_behavior
     //-RAC@   requires validURI(scheme, host, path, fragment);
-    //+RAC@ public behavior
-    /*@    ensures this._scheme.equals(scheme)
-      @         & this._host.equals(host) 
-      @         & this._path.equals(path)
-      @         & this._fragment.equals(fragment);
-      @    ensures this._userInfo==null
-      @         && (this._authority==null
-      @         & _port==-1) 
-      @         && this._query==null
-      @         && this._ssp==null;
-      @    ensures (scheme==null) ==>   // FIXME???
-      @               (path.startsWith("/") | path.equals(""));
-      @*/
+    //-RAC@   ensures fragment != null ==> this._fragment != null;
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires !validURI(scheme, host, path, fragment);
     //-RAC@   signals_only URISyntaxException;
     //@ pure
-    public URI(String scheme, String host, String path, String fragment)
+    public URI(/*@ nullable */ String scheme, /*@ nullable */ String host, /*@ nullable */ String path, /*@ nullable */ String fragment)
         throws URISyntaxException;
 
     //-RAC@ public normal_behavior
     //-RAC@   requires validURI(scheme, ssp, fragment);
-    //+RAC@ public behavior
-    /*@    ensures this._scheme.equals(scheme)
-      @         & this._ssp.equals(ssp) 
-      @         & this._fragment.equals(fragment);
-      @    ensures this._userInfo==null
-      @         && (this._host==null
-      @         & _port==-1) 
-      @         && this._authority==null
-      @         && this._query==null
-      @         && this._ssp==null;
-      @*/
+    //-RAC@   ensures fragment != null ==> this._fragment != null;
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires !validURI(scheme, ssp, fragment);
     //-RAC@   signals_only URISyntaxException;
     //@ pure
-    public URI(String scheme, String ssp, String fragment)
+    public URI(/*@ nullable */ String scheme, /*@ nullable */ String ssp, /*@ nullable */ String fragment)
         throws URISyntaxException;
 
-    /*@
-      @ 
-      @*/
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validURI(str);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.modelString == str.chars;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !validURI(str);
+    //-RAC@   signals_only IllegalArgumentException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalArgumentException;
     //@ pure
     public static URI create(String str);
 
-    /*@  public normal_behavior
-      @    requires _authority==null;
-      @    ensures \result.equals(this);
-      @*/
+    // Not pure (#1354): if the authority was not parsed as a server-based one, a successful call parses the whole URI
+    // again and assigns its components. Usually the call throws in that case, but resolve can produce a URI for which
+    // the result differs: for URI.create("//@").resolve(URI.create("x")), getHost() is null before the call
+    // and "x" after it. Specifications cannot call this method; call it in Java and state properties of the result.
+    //@ public normal_behavior
+    //@   requires getRawAuthority() == null || getHost() != null;
+    //@   assignable \nothing;
+    //@   ensures \result == this;
     //-RAC@ also public normal_behavior
-    //-RAC@    requires _authority!=null && validServerAuthority(_authority);
-    //-RAC@    ensures \result == this;
+    //-RAC@   requires getRawAuthority() != null && getHost() == null && validServerAuthority(_authority);
+    //-RAC@   assignable _host, _port, _authority, _userInfo, _path, _query, _rawAuthority, _rawUserInfo, _rawPath, _rawQuery;
+    //-RAC@   ensures \result == this;
+    //-RAC@   ensures _host != null;
     //-RAC@ also public exceptional_behavior
-    //-RAC@    requires _authority!=null && !validServerAuthority(_authority);
-    //-RAC@    signals_only URISyntaxException;
-    /*+RAC@ also public behavior
-      @    requires (_authority!=null);
-      @    ensures \result == this;
-      @    signals_only URISyntaxException;
-      @*/
-    public /*@ pure @*/ URI parseServerAuthority() throws URISyntaxException;
+    //-RAC@   requires getRawAuthority() != null && getHost() == null && !validServerAuthority(_authority);
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only URISyntaxException;
+    //+RAC@ also public behavior
+    //+RAC@   requires getRawAuthority() != null && getHost() == null;
+    //+RAC@   ensures \result == this & getHost() != null;
+    //+RAC@   signals_only URISyntaxException;
+    public URI parseServerAuthority() throws URISyntaxException;
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   requires isOpaque() || getRawPath().length() == 0;
+    //@   ensures \result == this;
+    //@ also public normal_behavior
+    //@   ensures \result.isOpaque() == isOpaque();
+    //@   ensures \result.getScheme() == getScheme() & \result.getRawAuthority() == getRawAuthority();
+    //@   ensures \result.getRawUserInfo() == getRawUserInfo() & \result.getHost() == getHost() & \result.getPort() == getPort();
+    //@   ensures \result.getRawQuery() == getRawQuery() & \result.getRawFragment() == getRawFragment();
+    //@ pure
     public URI normalize();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   requires isOpaque() || uri.isOpaque() || uri.getScheme() != null;
+    //@   ensures \result == uri;
+    //@ also public normal_behavior // Only a fragment is given
+    //@   requires !isOpaque() && !uri.isOpaque() && uri.getScheme() == null;
+    //@   requires uri.getRawAuthority() == null && uri.getRawPath().length() == 0 && uri.getRawQuery() == null && uri.getRawFragment() != null;
+    //@   ensures \result.getScheme() == getScheme() & \result.getRawAuthority() == getRawAuthority();
+    //@   ensures \result.getRawUserInfo() == getRawUserInfo() & \result.getHost() == getHost() & \result.getPort() == getPort();
+    //@   ensures \result.getRawPath() == getRawPath() & \result.getRawQuery() == getRawQuery();
+    //@   ensures \result.getRawFragment() != null && \result.getRawFragment().equals(uri.getRawFragment());
+    //@ also public normal_behavior
+    //@   requires !isOpaque() && !uri.isOpaque() && uri.getScheme() == null;
+    //@   requires !(uri.getRawAuthority() == null && uri.getRawPath().length() == 0 && uri.getRawQuery() == null && uri.getRawFragment() != null);
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.isOpaque() & \result.getScheme() == getScheme();
+    //@   ensures \result.getRawQuery() == uri.getRawQuery() & \result.getRawFragment() == uri.getRawFragment();
+    //@   ensures uri.getRawAuthority() != null ==> \result.getRawAuthority() == uri.getRawAuthority() & \result.getRawUserInfo() == uri.getRawUserInfo()
+    //@                      & \result.getHost() == uri.getHost() & \result.getPort() == uri.getPort() & \result.getRawPath() == uri.getRawPath();
+    //@   ensures uri.getRawAuthority() == null ==> \result.getRawAuthority() == getRawAuthority() & \result.getRawUserInfo() == getRawUserInfo()
+    //@                      & \result.getHost() == getHost() & \result.getPort() == getPort();
+    //@   ensures (uri.getRawPath().length() > 0 && uri.getRawPath().charAt(0) == '/') ==> \result.getRawPath() == uri.getRawPath();
+    //@ pure
     public URI resolve(URI uri);
 
-    /*@
-      @ 
-      @*/
+    // The same as resolve(create(str))
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validURI(str);
+    //-RAC@   ensures isOpaque() ==> \result.modelString == str.chars;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !validURI(str);
+    //-RAC@   signals_only IllegalArgumentException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalArgumentException;
+    //@ pure
     public URI resolve(String str);
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   requires isOpaque() || uri.isOpaque() || (getScheme() == null) != (uri.getScheme() == null)
+    //@              || (getRawAuthority() == null) != (uri.getRawAuthority() == null);
+    //@   ensures \result == uri;
+    //@ also public normal_behavior
+    //@   requires !isOpaque() && !uri.isOpaque();
+    //-RAC@   ensures \result == uri || \fresh(\result);
+    //@   ensures !\result.isOpaque();
+    //@   ensures \result != uri ==> \result.getScheme() == null & \result.getRawAuthority() == null & \result.getHost() == null;
+    //@   ensures \result.getRawQuery() == uri.getRawQuery() & \result.getRawFragment() == uri.getRawFragment();
+    //@ pure
     public URI relativize(URI uri);
 
-    /*@
-      @ 
-      @*/
+    //@ public exceptional_behavior
+    //@   requires !isAbsolute();
+    //@   signals_only IllegalArgumentException;
+    //@ also public behavior // Whether the URL is well-formed depends on the protocol handlers
+    //@   requires isAbsolute();
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only MalformedURLException;
+    //@ pure
     public URL toURL() throws MalformedURLException;
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _scheme;
     //@ spec_pure
-    public String getScheme();
+    public /*@ nullable */ String getScheme();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   ensures \result == (getScheme() != null);
+    //-RAC@   ensures \result == (_scheme != null);
     //@ spec_pure
     public boolean isAbsolute();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   ensures \result == (getRawPath() == null);
+    //-RAC@   ensures \result == (_rawPath == null);
     //@ spec_pure
     public boolean isOpaque();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //-RAC@   ensures \result.equals(_rawSsp);
     //@ pure
     public String getRawSchemeSpecificPart();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //-RAC@   ensures \result.equals(_ssp);
     //@ pure
     public String getSchemeSpecificPart();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawAuthority;
     //@ spec_pure
-    public String getRawAuthority();
+    public /*@ nullable */ String getRawAuthority();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawAuthority() == null);
+    //-RAC@   ensures (\result == null) == (_authority == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_authority);
     //@ pure
-    public String getAuthority();
+    public /*@ nullable */ String getAuthority();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawUserInfo;
     //@ spec_pure
-    public String getRawUserInfo();
+    public /*@ nullable */ String getRawUserInfo();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawUserInfo() == null);
+    //-RAC@   ensures (\result == null) == (_userInfo == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_userInfo);
     //@ pure
-    public String getUserInfo();
+    public /*@ nullable */ String getUserInfo();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _host;
     //@ spec_pure
-    public String getHost();
+    public /*@ nullable */ String getHost();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   ensures \result >= -1;
+    //-RAC@   ensures \result == _port;
     //@ spec_pure
     public int getPort();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawPath;
     //@ spec_pure
-    public String getRawPath();
+    public /*@ nullable */ String getRawPath();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawPath() == null);
+    //-RAC@   ensures (\result == null) == (_path == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_path);
     //@ pure
-    public String getPath();
+    public /*@ nullable */ String getPath();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawQuery;
     //@ spec_pure
-    public String getRawQuery();
+    public /*@ nullable */ String getRawQuery();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawQuery() == null);
+    //-RAC@   ensures (\result == null) == (_query == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_query);
     //@ pure
-    public String getQuery();
+    public /*@ nullable */ String getQuery();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawFragment;
     //@ spec_pure
-    public String getRawFragment();
+    public /*@ nullable */ String getRawFragment();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawFragment() == null);
+    //-RAC@   ensures (\result == null) == (_fragment == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_fragment);
     //@ pure
-    public String getFragment();
+    public /*@ nullable */ String getFragment();
 
-    /*@
-      @ 
-      @*/
+    // The scheme and host are compared ignoring case, as are the digits of escaped octets, so equal URIs may
+    // have different components
+    //@ also public normal_behavior
+    //@   requires !(ob instanceof URI);
+    //@   ensures !\result;
+    //@ also public normal_behavior
+    //@   requires ob instanceof URI;
+    //@   ensures \result ==> isOpaque() == ((URI)ob).isOpaque() & getPort() == ((URI)ob).getPort();
+    //@   ensures \result ==> (getScheme() == null) == (((URI)ob).getScheme() == null);
+    //@   ensures \result ==> (getRawAuthority() == null) == (((URI)ob).getRawAuthority() == null);
+    //@   ensures \result ==> (getRawUserInfo() == null) == (((URI)ob).getRawUserInfo() == null);
+    //@   ensures \result ==> (getHost() == null) == (((URI)ob).getHost() == null);
+    //@   ensures \result ==> (getRawQuery() == null) == (((URI)ob).getRawQuery() == null);
+    //@   ensures \result ==> (getRawFragment() == null) == (((URI)ob).getRawFragment() == null);
+    //@   ensures \result ==> hashCode() == ((URI)ob).hashCode();
+    //-RAC@   ensures (!isOpaque() & _port == ((URI)ob)._port && String.equals(_scheme, ((URI)ob)._scheme) && String.equals(_rawAuthority, ((URI)ob)._rawAuthority)
+    //-RAC@              && String.equals(_rawUserInfo, ((URI)ob)._rawUserInfo) && String.equals(_host, ((URI)ob)._host) && String.equals(_rawPath, ((URI)ob)._rawPath)
+    //-RAC@              && String.equals(_rawQuery, ((URI)ob)._rawQuery) && String.equals(_rawFragment, ((URI)ob)._rawFragment)) ==> \result;
     //@ spec_pure
     public boolean equals(/*@nullable*/ Object ob);
 
-    /*@
-      @ 
-      @*/
+    //@ also public normal_behavior
+    //@   ensures true; // Object.hashCode states that the result is theHashCode(); see also equals
+    //@ spec_pure
     public int hashCode();
 
-    /*@
-      @ 
-      @*/
-    public int compareTo(URI ob);
+    //@ also public normal_behavior
+    //@   requires ob != null;
+    //@   ensures (\result == 0) == this.equals(ob);
+    //@ spec_pure
+    public int compareTo(/*@ nullable */ URI ob);
 
-    /*@
-      @ 
-      @*/
+    // Object.toString states that the characters are modelString, which the constructor and create give for a String
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
     public String toString();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
     public String toASCIIString();
 
     // INNER CLASSES
