@@ -104,28 +104,26 @@ public class Mac implements Cloneable {
       public static final Mac getInstance(java.lang.String algorithm) throws java.security.NoSuchAlgorithmException;
 
       // RAC form: the model method validAlgorithm cannot be evaluated at run time
-      //-RAC@ public normal_behavior
-      //-RAC@   requires validAlgorithm(algorithm);
-      //-RAC@   ensures \fresh(\result);
+      //@ public behavior
+      //-RAC@   requires validAlgorithm(algorithm); // but the provider might not support it
+      //@   ensures \fresh(\result);
       //-RAC@   ensures \result.algorithm == algorithm;
+      //@   signals_only java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException, IllegalArgumentException;
       //-RAC@ also public exceptional_behavior
       //-RAC@   requires !validAlgorithm(algorithm);
-      //-RAC@   signals_only java.security.NoSuchAlgorithmException;
-      //+RAC@ public behavior
-      //+RAC@   signals_only java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException;
+      //-RAC@   signals_only java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException, IllegalArgumentException;
       //@ pure helper
       public static final Mac getInstance(java.lang.String algorithm, java.lang.String provider) throws java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException;
 
       // RAC form: the model method validAlgorithm cannot be evaluated at run time
-      //-RAC@ public normal_behavior
-      //-RAC@   requires validAlgorithm(algorithm);
-      //-RAC@   ensures \fresh(\result);
+      //@ public behavior
+      //-RAC@   requires validAlgorithm(algorithm); // but the provider might not support it
+      //@   ensures \fresh(\result);
       //-RAC@   ensures \result.algorithm == algorithm;
+      //@   signals_only java.security.NoSuchAlgorithmException;
       //-RAC@ also public exceptional_behavior
       //-RAC@   requires !validAlgorithm(algorithm);
       //-RAC@   signals_only java.security.NoSuchAlgorithmException;
-      //+RAC@ public behavior
-      //+RAC@   signals_only java.security.NoSuchAlgorithmException;
       //@ pure helper
       public static final Mac getInstance(java.lang.String algorithm, java.security.Provider provider) throws java.security.NoSuchAlgorithmException;
 
@@ -139,20 +137,20 @@ public class Mac implements Cloneable {
       //@ spec_pure helper // TODO: Length depends on algorithm
       public final int getMacLength();
 
-      //@ public normal_behavior
+      //@ public behavior
       //@   assignable this.*;
       //-RAC@   ensures this.initialized == true;
-      //@   ensures this.isReset == true;
-      //@   ensures this.savedInfo == null;
-      //@// TODO: Model InvalidKeyException
+      //-RAC@   ensures this.isReset == true;
+      //-RAC@   ensures this.savedInfo == null;
+      //@   signals_only java.security.InvalidKeyException;
       public final void init(java.security.Key key) throws java.security.InvalidKeyException;
 
-      //@ public normal_behavior
+      //@ public behavior
       //@   assignable this.*;
       //-RAC@   ensures this.initialized == true;
-      //@   ensures this.isReset == true;
-      //@   ensures this.savedInfo == null;
-      //@// TODO: Model InvalidKeyException
+      //-RAC@   ensures this.isReset == true;
+      //-RAC@   ensures this.savedInfo == null;
+      //@   signals_only java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
       public final void init(java.security.Key key, java.security.spec.AlgorithmParameterSpec spec) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
 
       //-RAC@ public normal_behavior
@@ -241,8 +239,10 @@ public class Mac implements Cloneable {
       //+RAC@ public behavior
       public final void reset();
 
-      //@ also public normal_behavior
+      //@ also public behavior
       //@   ensures true;  // TODO: Javadoc is not clear on what part of state is copied
+      //@   signals_only CloneNotSupportedException; // if the provider's implementation is not cloneable;
+      //@   // but the inherited specs of Object.clone() exclude the exception, as Mac is Cloneable
       //@ pure
       public final java.lang.Object clone() throws java.lang.CloneNotSupportedException;
 

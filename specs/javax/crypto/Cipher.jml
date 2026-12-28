@@ -47,20 +47,29 @@ public class Cipher {
 //      private static java.util.List<javax.crypto.Cipher$Transform> getTransforms(java.lang.String) throws java.security.NoSuchAlgorithmException;
 //      private static javax.crypto.Cipher$Transform getTransform(java.security.Provider$Service, java.util.List<javax.crypto.Cipher$Transform>);
 
+    // The methods that need an initialized cipher can throw IllegalStateException also if isInitialized is true:
+    // isInitialized does not say whether the cipher is initialized for encryption, decryption or (un)wrapping,
+    // or must be initialized again before it is reused.
     //@ model public boolean isInitialized; in content;
     
-    //@ public normal_behavior
+    //@ public behavior
     //@   ensures \fresh(\result);
+    //-RAC@   ensures !\result.isInitialized;
+    //@   signals_only java.security.NoSuchAlgorithmException, NoSuchPaddingException;
     //@ pure
     public static final javax.crypto.Cipher getInstance(java.lang.String s) throws java.security.NoSuchAlgorithmException, javax.crypto.NoSuchPaddingException;
     
-    //@ public normal_behavior
+    //@ public behavior
     //@   ensures \fresh(\result);
+    //-RAC@   ensures !\result.isInitialized;
+    //@   signals_only java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException, NoSuchPaddingException, IllegalArgumentException;
     //@ pure
     public static final javax.crypto.Cipher getInstance(java.lang.String s, java.lang.String ss) throws java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException, javax.crypto.NoSuchPaddingException;
 
-    //@ public normal_behavior
+    //@ public behavior
     //@   ensures \fresh(\result);
+    //-RAC@   ensures !\result.isInitialized;
+    //@   signals_only java.security.NoSuchAlgorithmException, NoSuchPaddingException;
     //@ pure
     public static final javax.crypto.Cipher getInstance(java.lang.String s, java.security.Provider provider) throws java.security.NoSuchAlgorithmException, javax.crypto.NoSuchPaddingException;
 //      private void initCryptoPermission() throws java.security.NoSuchAlgorithmException;
@@ -81,128 +90,206 @@ public class Cipher {
 //      private static void checkOpmode(int);
 //      private static java.lang.String getOpmodeString(int);
     //@ public behavior
+    //@   requires 1 <= n <= 4; // ENCRYPT_MODE, DECRYPT_MODE, WRAP_MODE, UNWRAP_MODE
     //@   assignable this.content;
-    //@   ensures isInitialized;
-    //@   signals_only java.security.InvalidKeyException;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only java.security.InvalidKeyException, UnsupportedOperationException;
+    //@ also public exceptional_behavior
+    //@   requires !(1 <= n <= 4);
+    //@   assignable this.content;
+    //@   signals_only java.security.InvalidParameterException;
     public final void init(int n, java.security.Key key) throws java.security.InvalidKeyException;
     //@ public behavior
+    //@   requires 1 <= n <= 4; // ENCRYPT_MODE, DECRYPT_MODE, WRAP_MODE, UNWRAP_MODE
     //@   assignable this.content;
-    //@   ensures isInitialized;
-    //@   signals_only java.security.InvalidKeyException;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only java.security.InvalidKeyException, UnsupportedOperationException;
+    //@ also public exceptional_behavior
+    //@   requires !(1 <= n <= 4);
+    //@   assignable this.content;
+    //@   signals_only java.security.InvalidParameterException;
     public final void init(int n, java.security.Key key, java.security.SecureRandom randome) throws java.security.InvalidKeyException;
     //@ public behavior
+    //@   requires 1 <= n <= 4; // ENCRYPT_MODE, DECRYPT_MODE, WRAP_MODE, UNWRAP_MODE
     //@   assignable this.content;
-    //@   ensures isInitialized;
-    //@   signals_only java.security.InvalidKeyException;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException, UnsupportedOperationException;
+    //@ also public exceptional_behavior
+    //@   requires !(1 <= n <= 4);
+    //@   assignable this.content;
+    //@   signals_only java.security.InvalidParameterException;
     public final void init(int n, java.security.Key key, java.security.spec.AlgorithmParameterSpec spec) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
     //@ public behavior
+    //@   requires 1 <= n <= 4; // ENCRYPT_MODE, DECRYPT_MODE, WRAP_MODE, UNWRAP_MODE
     //@   assignable this.content;
-    //@   ensures isInitialized;
-    //@   signals_only java.security.InvalidKeyException;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException, UnsupportedOperationException;
+    //@ also public exceptional_behavior
+    //@   requires !(1 <= n <= 4);
+    //@   assignable this.content;
+    //@   signals_only java.security.InvalidParameterException;
     public final void init(int n, java.security.Key key, java.security.spec.AlgorithmParameterSpec spec, java.security.SecureRandom random) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
     //@ public behavior
+    //@   requires 1 <= n <= 4; // ENCRYPT_MODE, DECRYPT_MODE, WRAP_MODE, UNWRAP_MODE
     //@   assignable this.content;
-    //@   ensures isInitialized;
-    //@   signals_only java.security.InvalidKeyException;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException, UnsupportedOperationException;
+    //@ also public exceptional_behavior
+    //@   requires !(1 <= n <= 4);
+    //@   assignable this.content;
+    //@   signals_only java.security.InvalidParameterException;
     public final void init(int n, java.security.Key key, java.security.AlgorithmParameters params) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
     //@ public behavior
+    //@   requires 1 <= n <= 4; // ENCRYPT_MODE, DECRYPT_MODE, WRAP_MODE, UNWRAP_MODE
     //@   assignable this.content;
-    //@   ensures isInitialized;
-    //@   signals_only java.security.InvalidKeyException;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException, UnsupportedOperationException;
+    //@ also public exceptional_behavior
+    //@   requires !(1 <= n <= 4);
+    //@   assignable this.content;
+    //@   signals_only java.security.InvalidParameterException;
     public final void init(int n, java.security.Key key, java.security.AlgorithmParameters params, java.security.SecureRandom random) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
     //@ public behavior
+    //@   requires 1 <= n <= 4; // ENCRYPT_MODE, DECRYPT_MODE, WRAP_MODE, UNWRAP_MODE
     //@   assignable this.content;
-    //@   ensures isInitialized;
-    //@   signals_only java.security.InvalidKeyException;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only java.security.InvalidKeyException, UnsupportedOperationException;
+    //@ also public exceptional_behavior
+    //@   requires !(1 <= n <= 4);
+    //@   assignable this.content;
+    //@   signals_only java.security.InvalidParameterException;
     public final void init(int n, java.security.cert.Certificate certificate) throws java.security.InvalidKeyException;
     //@ public behavior
+    //@   requires 1 <= n <= 4; // ENCRYPT_MODE, DECRYPT_MODE, WRAP_MODE, UNWRAP_MODE
     //@   assignable this.content;
-    //@   ensures isInitialized;
-    //@   signals_only java.security.InvalidKeyException;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only java.security.InvalidKeyException, UnsupportedOperationException;
+    //@ also public exceptional_behavior
+    //@   requires !(1 <= n <= 4);
+    //@   assignable this.content;
+    //@   signals_only java.security.InvalidParameterException;
     public final void init(int n, java.security.cert.Certificate certificate, java.security.SecureRandom randome) throws java.security.InvalidKeyException;
 
     //      private void checkCipherState();
     
-    //@ public normal_behavior
-    //@   requires isInitialized;
-    //@   ensures buf.length > 0 ==> \fresh(\result);
+    //@ public behavior
+    //-RAC@   requires isInitialized;
+    //@   assignable this.content;
+    //-RAC@   ensures isInitialized;
     //@   ensures buf.length == 0 ==> \result == null;
-    //@ also public exceptional_behavior
-    //@   requires !isInitialized;
+    //@   ensures \result != null ==> \fresh(\result);
     //@   signals_only IllegalStateException;
-    //@ pure 
-    public final byte /* nullable */ [] update(byte[] buf);
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
+    public final byte /*@ nullable */ [] update(byte[] buf);
 
-    //@ public normal_behavior
-    //@   requires isInitialized;
-    //@   requires inputLen >= 0;
-    //@   requires 0 <= inputOffset <= buf.length - inputLen;
-    //@   ensures inputLen > 0 ==> \fresh(\result);
+    //@ public behavior
+    //-RAC@   requires isInitialized;
+    //@   requires (inputLen >= 0 & inputOffset >= 0) && inputOffset <= buf.length - inputLen;
+    //@   assignable this.content;
+    //-RAC@   ensures isInitialized;
     //@   ensures inputLen == 0 ==> \result == null;
-    //@ also public exceptional_behavior
-    //@   requires !isInitialized;
-    //@   assignable \nothing;
+    //@   ensures \result != null ==> \fresh(\result);
     //@   signals_only IllegalStateException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
     //@ also public exceptional_behavior
-    //@   requires !isInitialized;
-    //@   requires inputLen < 0 || !(0 <= inputOffset <= buf.length - inputLen);
-    //@   signals_only ShortBufferException;
-    //@ pure 
+    //-RAC@   requires isInitialized;
+    //@   requires !((inputLen >= 0 & inputOffset >= 0) && inputOffset <= buf.length - inputLen);
+    //@   assignable \nothing;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
     public final byte /*@ nullable */ [] update(byte[] buf, int inputOffset, int inputLen);
 
-    //@ public normal_behavior
-    //@   requires isInitialized;
-    //@   requires inputLen >= 0;
-    //@   requires 0 <= inputOffset <= buf.length - inputLen;
-    //@   assignable this.content,output[0 .. inputLen-1];
+    //@ public behavior
+    //-RAC@   requires isInitialized;
+    //@   requires (inputLen >= 0 & inputOffset >= 0) && inputOffset <= buf.length - inputLen;
+    //@   assignable this.content, output[*];
+    //-RAC@   ensures isInitialized;
+    //@   ensures 0 <= \result <= output.length;
+    //@   ensures inputLen == 0 ==> \result == 0;
+    //@   signals_only IllegalStateException, ShortBufferException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
     //@ also public exceptional_behavior
-    //@   requires !isInitialized;
+    //-RAC@   requires isInitialized;
+    //@   requires !((inputLen >= 0 & inputOffset >= 0) && inputOffset <= buf.length - inputLen);
     //@   assignable \nothing;
-    //@   signals_only IllegalStateException;
-    //@ also public exceptional_behavior
-    //@   requires !isInitialized;
-    //@   requires !(inputLen >= 0) | !(0 <= inputOffset <= buf.length - inputLen) ;
-    //@   assignable \nothing;
-    //@   signals_only ShortBufferException;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
     public final int update(byte[] buf, int inputOffset, int inputLen, byte[] output) throws javax.crypto.ShortBufferException;
 
-    //@ public normal_behavior
-    //@   requires isInitialized;
-    //@   requires inputLen >= 0;
-    //@   requires 0 <= inputOffset <= buf.length - inputLen;
-    //@   requires 0 <= outputOffset <= output.length - inputLen;
-    //@   assignable this.content,output[outputOffset .. outputOffset+inputLen-1];
+    //@ public behavior
+    //-RAC@   requires isInitialized;
+    //@   requires (inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= buf.length - inputLen;
+    //@   assignable this.content, output[outputOffset ..];
+    //-RAC@   ensures isInitialized;
+    //@   ensures 0 <= \result;
+    //@   ensures \result > 0 ==> \result <= output.length - outputOffset;
+    //@   ensures inputLen == 0 ==> \result == 0;
+    //@   signals_only IllegalStateException, ShortBufferException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
     //@ also public exceptional_behavior
-    //@   requires !isInitialized;
+    //-RAC@   requires isInitialized;
+    //@   requires !((inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= buf.length - inputLen);
     //@   assignable \nothing;
-    //@   signals_only IllegalStateException;
-    //@ also public exceptional_behavior
-    //@   requires !isInitialized;
-    //@   requires !(inputLen >= 0) | !(0 <= inputOffset <= buf.length - inputLen) & !(0 <= outputOffset <= output.length - outputOffset);
-    //@   assignable \nothing;
-    //@   signals_only ShortBufferException;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
     public final int update(byte[] buf, int inputOffset, int inputLen, byte[] output, int outputOffset) throws javax.crypto.ShortBufferException;
 
-    //@ public normal_behavior
-    //@   requires isInitialized;
-    //@   assignable this.content,output.*;
+    //@ public behavior
+    //-RAC@   requires isInitialized;
+    //@   assignable this.content, input.*, output.*;
+    //-RAC@   ensures isInitialized;
+    //@   ensures 0 <= \result;
+    //@   signals_only IllegalStateException, ShortBufferException, IllegalArgumentException, java.nio.ReadOnlyBufferException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
     public final int update(java.nio.ByteBuffer input, java.nio.ByteBuffer output) throws javax.crypto.ShortBufferException;
 
     //      public final byte[] doFinal() throws javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
     //      public final int doFinal(byte[], int) throws javax.crypto.IllegalBlockSizeException, javax.crypto.ShortBufferException, javax.crypto.BadPaddingException;
 
 
-    //@ public normal_behavior
+    //@ public behavior
+    //-RAC@   requires isInitialized;
     //@   assignable this.content;
+    //-RAC@   ensures isInitialized;
     //@   ensures \fresh(\result);
-    //@   ensures \result.length == b.length; // FIXME - is this so? perhaps just when there have been no prvious calls?
-    //@   ensures (* FIXME OPENJML - length of output? is it really fresh? *);
+    //@   signals_only IllegalStateException, IllegalBlockSizeException, BadPaddingException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
     public final byte[] doFinal(byte[] b) throws javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
 
     //      public final byte[] doFinal(byte[], int, int) throws javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
     //      public final int doFinal(byte[], int, int, byte[]) throws javax.crypto.ShortBufferException, javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
-    //@ public normal_behavior
-    //@   assignable this.content,output[*];
+    //@ public behavior
+    //-RAC@   requires isInitialized;
+    //@   requires (inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= buf.length - inputLen;
+    //@   assignable this.content, output[outputOffset ..];
+    //-RAC@   ensures isInitialized;
+    //@   ensures 0 <= \result;
+    //@   ensures \result > 0 ==> \result <= output.length - outputOffset;
+    //@   signals_only IllegalStateException, ShortBufferException, IllegalBlockSizeException, BadPaddingException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
+    //@ also public exceptional_behavior
+    //-RAC@   requires isInitialized;
+    //@   requires !((inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= buf.length - inputLen);
+    //@   assignable \nothing;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
     public final int doFinal(byte[] buf, int inputOffset, int inputLen, byte[] output, int outputOffset) throws javax.crypto.ShortBufferException, javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
     //      public final int doFinal(java.nio.ByteBuffer, java.nio.ByteBuffer) throws javax.crypto.ShortBufferException, javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
     //      public final byte[] wrap(java.security.Key) throws javax.crypto.IllegalBlockSizeException, java.security.InvalidKeyException;
@@ -211,14 +298,41 @@ public class Cipher {
     //      private static javax.crypto.CryptoPermission getConfiguredPermission(java.lang.String) throws java.lang.NullPointerException, java.security.NoSuchAlgorithmException;
     //      public static final int getMaxAllowedKeyLength(java.lang.String) throws java.security.NoSuchAlgorithmException;
     //      public static final java.security.spec.AlgorithmParameterSpec getMaxAllowedParameterSpec(java.lang.String) throws java.security.NoSuchAlgorithmException;
-    //@ public normal_behavior
+    //@ public behavior
+    //-RAC@   requires isInitialized;
     //@   assignable this.content;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only IllegalStateException, UnsupportedOperationException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
     public final void updateAAD(byte[] buf);
-    //@ public normal_behavior
+    //@ public behavior
+    //-RAC@   requires isInitialized;
+    //@   requires (i >= 0 & j >= 0) && i <= buf.length - j;
     //@   assignable this.content;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only IllegalStateException, UnsupportedOperationException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
+    //@ also public exceptional_behavior
+    //-RAC@   requires isInitialized;
+    //@   requires !((i >= 0 & j >= 0) && i <= buf.length - j);
+    //@   assignable \nothing;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
     public final void updateAAD(byte[] buf, int i, int j);
-    //@ public normal_behavior
-    //@   assignable this.content;
+    //@ public behavior
+    //-RAC@   requires isInitialized;
+    //@   assignable this.content, buffer.*;
+    //-RAC@   ensures isInitialized;
+    //@   signals_only IllegalStateException, UnsupportedOperationException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !isInitialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only IllegalStateException;
     public final void updateAAD(java.nio.ByteBuffer buffer);
       
 }

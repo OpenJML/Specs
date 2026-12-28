@@ -21,12 +21,16 @@ public class KeyAgreement {
       //@ public normal_behavior
       //@ model public static final spec_pure boolean validAlgorithm(java.lang.String algorithm);
 
-      //@ public normal_behavior
-      //@   requires validAlgorithm(s);
-      //@   ensures \fresh(\result);
-      //@ also public exceptional_behavior
-      //@   requires !validAlgorithm(s);
-      //@   signals_only java.security.NoSuchAlgorithmException;
+      // RAC form: the model method validAlgorithm cannot be evaluated at run time
+      //-RAC@ public normal_behavior
+      //-RAC@   requires validAlgorithm(s);
+      //-RAC@   ensures \fresh(\result);
+      //-RAC@ also public exceptional_behavior
+      //-RAC@   requires !validAlgorithm(s);
+      //-RAC@   signals_only java.security.NoSuchAlgorithmException;
+      //+RAC@ public behavior
+      //+RAC@   ensures \fresh(\result);
+      //+RAC@   signals_only java.security.NoSuchAlgorithmException;
       //@ pure
       public static final KeyAgreement getInstance(java.lang.String s) throws java.security.NoSuchAlgorithmException;
       public static final KeyAgreement getInstance(java.lang.String s, java.lang.String ss) throws java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException;
@@ -36,37 +40,40 @@ public class KeyAgreement {
       private void chooseProvider(int n, java.security.Key key, java.security.spec.AlgorithmParameterSpec spec, java.security.SecureRandom random) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
       public final java.security.Provider getProvider();
 
-      //@ public normal_behavior
+      //@ public behavior
       //@   assignable this.*;
-      //@   ensures true; // FIXME - ignoring exception
+      //@   signals_only java.security.InvalidKeyException;
       public final void init(java.security.Key key) throws java.security.InvalidKeyException;
 
       //@ public behavior
       //@   assignable this.*;
-      //@   ensures true; // FIXME - fresh?
+      //@   signals_only java.security.InvalidKeyException;
       public final void init(java.security.Key key, java.security.SecureRandom random) throws java.security.InvalidKeyException;
 
       //@ public behavior
       //@   assignable this.*;
-      //@   ensures true; // FIXME - fresh?
+      //@   signals_only java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
       public final void init(java.security.Key key, java.security.spec.AlgorithmParameterSpec spec) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
 
       //@ public behavior
       //@   assignable this.*;
-      //@   ensures true;
+      //@   signals_only java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
       public final void init(java.security.Key key, java.security.spec.AlgorithmParameterSpec spec, java.security.SecureRandom random) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
 
-      //@ public normal_behavior
+      // The result is null if this phase does not produce a key
+      //@ public behavior
       //@   assignable this.*;
-      //@   ensures \fresh(\result); // FIXME - ignoring exception
-      public final java.security.Key doPhase(java.security.Key key, boolean b) throws java.security.InvalidKeyException, java.lang.IllegalStateException;
+      //@   ensures \result != null ==> \fresh(\result);
+      //@   signals_only java.security.InvalidKeyException, IllegalStateException;
+      public final /*@ nullable */ java.security.Key doPhase(java.security.Key key, boolean b) throws java.security.InvalidKeyException, java.lang.IllegalStateException;
       
       //@ model public byte[] _secret;
-      //@ public invariant _secret.length <= Integer.MAX_VALUE/2;
+      //-RAC@ public invariant _secret.length <= Integer.MAX_VALUE/2;
       
-      //@ public normal_behavior
+      //@ public behavior
       //@   ensures \fresh(\result);
-      //@   ensures \result.length == _secret.length; // FIXME - ignoring exception
+      //-RAC@   ensures \result.length == _secret.length;
+      //@   signals_only IllegalStateException;
       //@ pure
       public final byte[] generateSecret() throws java.lang.IllegalStateException;
       public final int generateSecret(byte[] bytes, int n) throws java.lang.IllegalStateException, ShortBufferException;
