@@ -18,19 +18,25 @@
 
 package java.util;
 
-import java.io.Serializable;
-import java.text.DateFormat;
-
-// This file has changes from 1.4 to 1.5 to 1.6 that are no accurately captured - FIXME
-
 /** JML's specification of java.util.Calendar.
- * Some of this specification is taken from ESC/Java.
+ *
+ * A Calendar computes lazily: set, clear, setTimeZone, etc. record changes, and the first getter after them computes the
+ * time value and the fields. These specifications hide that behind (ESC only) model state:
+ *   _millis       the time value, which getTimeInMillis returns
+ *   _computable   whether the recorded field values denote a time; if not, the getters throw IllegalArgumentException
+ *   _pending      whether field changes may have been recorded since the time value was last known
+ *   _field(f)     the value get(f) returns
+ *   _known(f)     whether isSet(f) is certainly true (computing the fields sets more of them, at an unspecified point)
+ * Getters may assign the concrete fields below, which are therefore in privateState and not otherwise specified.
+ *
+ * The date and time-of-day fields that result from set(...) are not specified: they depend on the time zone's
+ * transitions (a local time or even a whole day may not exist), and on the other fields set.
  * @version $Revision: 1599 $
  * @author Kristina Boysen
  * @author Gary T. Leavens
  */
 //@ non_null_by_default
-public abstract class Calendar implements Serializable, Cloneable, Comparable<Calendar> {
+public abstract class Calendar implements java.io.Serializable, Cloneable, Comparable<Calendar> {
 
     public final static int ERA;
     public final static int YEAR;
@@ -75,20 +81,36 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     public static final int UNDECIMBER;
     public static final int AM;
     public static final int PM;
-    
-    protected /*@ spec_public @*/ int []        fields; 
-    protected /*@ spec_public @*/ boolean []    isSet; 
-    transient /*@ spec_public @*/ private int []        stamp;
-    protected /*@ spec_public @*/ long          time; //@ in equalityState;
-    protected /*@ spec_public @*/ boolean       isTimeSet; 
-    protected /*@ spec_public @*/ boolean       areFieldsSet; 
-    transient /*@ spec_public @*/ boolean       areAllFieldsSet;
+
+    public static final int ALL_STYLES;
+    public static final int SHORT;
+    public static final int LONG;
+    public static final int NARROW_FORMAT;
+    public static final int NARROW_STANDALONE;
+    public static final int SHORT_FORMAT;
+    public static final int LONG_FORMAT;
+    public static final int SHORT_STANDALONE;
+    public static final int LONG_STANDALONE;
+
+    // The state changed by set, add, setTimeInMillis, ...
+    //-RAC@ model public \datagroup timeState; in equalityState;
+    //-RAC@ model public long _millis; in timeState;
+    //-RAC@ model public boolean _computable; in timeState;
+    //-RAC@ model public boolean _pending; in timeState;
+
+    protected /*@ spec_public @*/ int []        fields; //@ in privateState; maps fields[*] \into privateState;
+    protected /*@ spec_public @*/ boolean []    isSet; //@ in privateState; maps isSet[*] \into privateState;
+    transient /*@ spec_public @*/ private int []        stamp; //@ in privateState; maps stamp[*] \into privateState;
+    protected /*@ spec_public @*/ long          time; //@ in privateState;
+    protected /*@ spec_public @*/ boolean       isTimeSet; //@ in privateState;
+    protected /*@ spec_public @*/ boolean       areFieldsSet; //@ in privateState;
+    transient /*@ spec_public @*/ boolean       areAllFieldsSet; //@ in privateState;
     private   /*@ spec_public @*/ boolean       lenient; //@ in equalityState;
     private   /*@ spec_public @*/ TimeZone      zone; //@ in equalityState; maps zone.equalityState \into equalityState; // (#1255)
     private   /*@ spec_public @*/ int           firstDayOfWeek; //@ in equalityState;
     private   /*@ spec_public @*/ int           minimalDaysInFirstWeek; //@ in equalityState;
     private   /*@ spec_public @*/ static final  java.util.concurrent.ConcurrentMap<Locale,int[]> cachedLocaleData;
-    
+
     private /*@ spec_public @*/ static final int UNSET;
     private /*@ spec_public @*/ static final int COMPUTED;
     private /*@ spec_public @*/ static final int MINIMUM_USER_STAMP;
@@ -96,226 +118,281 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     static final int currentSerialVersion;
     static final long serialVersionUID;
 
-    /*@ public model Locale locale; 
-       @*/
-    
-    /** For use with computeTime() and computeFields(), which are opposite methods
-      * of each other.  Each method ensures that the boolean below is true.
-      */
-    //@ public normal_behavior
-    //@  ensures (* fields[*] is now a representation of time and vice versa *);
-    //@  public pure model boolean correspondsTimeAndFields();
-        
-    /** For use with getMinimum(), getGreatestMinimum(), and getActualMinimum(),
-      * since these all ensure basically the same thing.
-      */
-    /*@ public normal_behavior 
-       @ ensures (* \result is the minimum for this field *);
-       @ public pure model boolean resultIsMinimum(); 
-       @*/
-       
-    /** For use with getMaximum(), getGreatestMaximum(), and getActualMaximum(),
-      * since these all ensure basically the same thing.
-      */   
-    /*@ public normal_behavior 
-       @ ensures (* \result is the maximum for this field *);
-       @ public pure model boolean resultIsMaximum(); 
-       @*/
-
-    // ESC only: RAC cannot read the private field
+    // ESC only: RAC cannot read the private fields
     /*-RAC@ public invariant zone != null;
        @ public invariant fields != null && fields.length == FIELD_COUNT &&
        @                  isSet != null && isSet.length == FIELD_COUNT &&
        @                  stamp != null && stamp.length == FIELD_COUNT;
+       @ public invariant !_pending ==> _computable;
        @*/
 
+    //-RAC@ public normal_behavior
+    //-RAC@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   reads equalityState;
+    //-RAC@ model public spec_pure helper int _field(int field);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   reads equalityState;
+    //-RAC@ model public spec_pure helper boolean _known(int field);
+
+    // Whether setting the field to the value leaves the time computable, in lenient mode.
+    // Subclasses say which values (e.g. of ERA) are accepted
+    //-RAC@ public normal_behavior
+    //-RAC@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   reads \nothing;
+    //-RAC@ model public spec_pure helper boolean _lenientValue(int field, int value);
+
     //@ protected normal_behavior
-    //@         //ensures_redundantly zone.equals(TimeZone.getDefault()) && // FIXME
-    //@         //                    locale.equals(Locale.getDefault());
-    //@  pure
+    //-RAC@   ensures this.zone == TimeZone.defaultTZ;
+    //@ pure
     protected Calendar();
 
-    /** firstDayOfWeek and minimalDaysInFirstWeek are both set in private
-      * void setWeekCountData(Locale desiredLocale), which I did not write
-      * specifications for since it is private.  The first line calls on
-      * the Hashtable cachedLocaleData, and this data is needed to check
-      * correct assignment to firstDayOfWeek and minimalDaysInFirstWeek.
-      */
-    //-RAC@ protected normal_behavior
-    //-RAC@         old int[] data = (int[]) cachedLocaleData.get(aLocale);
-    //-RAC@         requires zone != null & aLocale != null;
-    //-RAC@         ensures (this.zone.isEqualTo(zone)
-    //-RAC@              & this.locale.equals(aLocale)
-    //-RAC@              & firstDayOfWeek == data[0])
-    //-RAC@              && minimalDaysInFirstWeek == data[1];
-    //+RAC@ protected behavior
-    //+RAC@         requires zone != null & aLocale != null;
-    //@  pure
+    //@ protected normal_behavior
+    //-RAC@   ensures this.zone == zone;
+    //@ pure
     protected Calendar(TimeZone zone, Locale aLocale);
 
-    /*@ public normal_behavior
-       @        assignable \nothing;
-       @        ensures \result != null;
-       @*/
-    public /*@ pure @*/ static Calendar getInstance();
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.lenient && !\result._pending;
+    //@ pure
+    public static Calendar getInstance();
 
     //@ public normal_behavior
-    //@         requires zone != null;
-    //@         assignable \nothing;
-    //-RAC@         ensures \result != null && \result.zone == zone;
-    public /*@ pure @*/ static Calendar getInstance(TimeZone zone);
-
-    /*@ public normal_behavior
-       @        requires aLocale != null;
-       @        assignable \nothing;
-       @        ensures \result != null && \result.locale == aLocale;
-       @*/
-    public /*@ pure @*/ static Calendar getInstance(Locale aLocale);
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.lenient && !\result._pending && \result.zone == zone;
+    //@ pure
+    public static Calendar getInstance(TimeZone zone);
 
     //@ public normal_behavior
-    //@         requires zone != null & aLocale != null;
-    //@         assignable \nothing;
-    //-RAC@         ensures \result != null
-    //-RAC@              && (\result.zone == zone
-    //-RAC@              & \result.locale == aLocale);
-    public /*@ pure @*/ static Calendar getInstance(TimeZone zone,
-                                       Locale aLocale);
-                                           
-    /*@ public normal_behavior
-       @        assignable \nothing;
-       @        { return DateFormat.getAvailableLocales(); }
-       @        ensures \nonnullelements(\result);
-       @*/
-    public static /*@ pure @*/ synchronized Locale[] getAvailableLocales();
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.lenient && !\result._pending;
+    //@ pure
+    public static Calendar getInstance(Locale aLocale);
 
-    //@ protected normal_behavior
-    //-RAC@      assignable time;
-    //@      ensures correspondsTimeAndFields();
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.lenient && !\result._pending && \result.zone == zone;
+    //@ pure
+    public static Calendar getInstance(TimeZone zone, Locale aLocale);
+
+    //@ public normal_behavior
+    //@   ensures \nonnullelements(\result);
+    //@ pure
+    public static synchronized Locale[] getAvailableLocales();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static Set<String> getAvailableCalendarTypes();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String getCalendarType();
+
+    //@ protected behavior
+    //@   assignable privateState;
+    //@   signals_only IllegalArgumentException;
     protected abstract void computeTime();
 
     //@ protected normal_behavior
-    //-RAC@       assignable fields[*];
-    //@       ensures correspondsTimeAndFields();
+    //@   assignable privateState;
     protected abstract void computeFields();
 
-    /*@ public normal_behavior
-       @        assignable \nothing;
-       @        ensures \result != null &&
-       @                \result.getTime() == this.getTimeInMillis();
-       @*/
-    public /*@ pure @*/ final Date getTime();
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.getTime() == getTimeInMillis();
+    //+RAC@   signals_only IllegalArgumentException;
+    //-RAC@ public normal_behavior
+    //-RAC@   requires _computable;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.getTime() == _millis;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !_computable;
+    //-RAC@   signals_only IllegalArgumentException;
+    //@ pure
+    public final Date getTime();
 
-    /*@ public normal_behavior
-       @        requires date != null;
-       @        assignable \nothing;
-       @        ensures date.getTime() == this.getTimeInMillis();
-       @*/
+    //@ public normal_behavior
+    //@   old long t = date.getTime();
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures _millis == t && !_pending;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    //+RAC@   ensures getTimeInMillis() == t;
     public final void setTime(Date date);
 
-    //@ public normal_behavior
-    //@         assignable \nothing;
-    //-RAC@         ensures \result == time;
-    public /*@ spec_pure @*/ long getTimeInMillis();
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalArgumentException;
+    //-RAC@ public normal_behavior
+    //-RAC@   requires _computable;
+    //-RAC@   reads equalityState;
+    //-RAC@   ensures \result == _millis;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !_computable;
+    //-RAC@   reads equalityState;
+    //-RAC@   signals_only IllegalArgumentException;
+    //@ spec_pure
+    public long getTimeInMillis();
 
-    /* This method has an error in its implementation.  areFieldsSet is set
-     * to false, and then an if statement executes some extra code if allFieldsSet
-     * is false.  The if statement is true all the time, so either the condition
-     * for the if statement is wrong or it does not need to be there.  In the 
-     * specification for this method, I assumed the latter and assumed the code in
-     * the if statement would always execute.
-     */
     //@ public normal_behavior
-    //-RAC@         assignable isTimeSet, areFieldsSet, areAllFieldsSet;
-    //-RAC@         ensures time == millis & isTimeSet &
-    //-RAC@                 areFieldsSet & areAllFieldsSet;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures _millis == millis && !_pending;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    //+RAC@   ensures getTimeInMillis() == millis;
     public void setTimeInMillis(long millis);
 
-    //@ public normal_behavior
-    //@         requires 0 <= field < FIELD_COUNT;
-    //@         assignable \nothing;
-    //-RAC@         ensures \result == fields[field];
-    public /*@ spec_pure @*/ int get(int field);
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalArgumentException, ArrayIndexOutOfBoundsException;
+    //+RAC@   signals (ArrayIndexOutOfBoundsException) !(0 <= field < FIELD_COUNT);
+    //-RAC@ public normal_behavior
+    //-RAC@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   requires _computable;
+    //-RAC@   reads equalityState;
+    //-RAC@   ensures \result == _field(field);
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !_computable;
+    //-RAC@   reads equalityState;
+    //-RAC@   signals_only IllegalArgumentException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires _computable && !(0 <= field < FIELD_COUNT);
+    //-RAC@   reads equalityState;
+    //-RAC@   signals_only ArrayIndexOutOfBoundsException;
+    //@ spec_pure
+    public int get(int field);
 
     //@ protected normal_behavior
-    //@         requires_redundantly 0 <= field < FIELD_COUNT;
-    //@         assignable \nothing;
-    //-RAC@         ensures \result == fields[field];
-    protected /*@ spec_pure @*/ final int internalGet(int field);
+    //@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   ensures \result == fields[field];
+    //@ spec_pure
+    protected final int internalGet(int field);
 
     //@ normal_behavior
-    //@         requires_redundantly 0 <= field < FIELD_COUNT;
-    //-RAC@         assignable fields[field];
-    //-RAC@         ensures fields[field] == value;
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   assignable fields[field];
+    //-RAC@   ensures fields[field] == value;
     final void internalSet(int field, int value);
 
     //@ public normal_behavior
-    //@         requires 0 <= field < FIELD_COUNT;
-    //-RAC@         assignable isTimeSet, areFieldsSet, stamp[*], isSet[*];
-    //-RAC@         ensures (!isTimeSet & !areFieldsSet) && isSet[field];
+    //@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures _pending;
+    //-RAC@   ensures lenient && \old(_computable) && _lenientValue(field, value) ==> _computable;
+    //-RAC@   ensures _known(field);
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; \old(_known(f)) ==> _known(f));
+    //+RAC@   ensures isSet(field);
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < FIELD_COUNT);
+    //@   assignable privateState;
+    //@   signals_only ArrayIndexOutOfBoundsException;
     public void set(int field, int value);
 
     //@ public normal_behavior
-    //@         requires 0 <= year & 0 <= month & 1 <= date;
-    //-RAC@         ensures_redundantly fields[YEAR] == year &&
-    //-RAC@                             fields[MONTH] == month &&
-    //-RAC@                             fields[DATE] == date;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures _pending;
+    //-RAC@   ensures lenient && \old(_computable) && _lenientValue(YEAR, year) && _lenientValue(MONTH, month) && _lenientValue(DATE, date) ==> _computable;
+    //-RAC@   ensures _known(YEAR);
+    //-RAC@   ensures _known(MONTH);
+    //-RAC@   ensures _known(DATE);
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; \old(_known(f)) ==> _known(f));
     public final void set(int year, int month, int date);
 
-   //@ public normal_behavior
-   //@          requires 0 <= year & 0 <= month & 1 <= date &
-   //@                   0 <= hourOfDay & 0 <= minute;
-   //-RAC@          ensures_redundantly fields[YEAR] == year &&
-   //-RAC@                  fields[MONTH] == month &&
-   //-RAC@                  fields[DATE] == date &&
-   //-RAC@                  fields[HOUR_OF_DAY] == hourOfDay &&
-   //-RAC@                  fields[MINUTE] == minute;
+    //@ public normal_behavior
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures _pending;
+    //-RAC@   ensures lenient && \old(_computable) && _lenientValue(YEAR, year) && _lenientValue(MONTH, month) && _lenientValue(DATE, date) && _lenientValue(HOUR_OF_DAY, hourOfDay) && _lenientValue(MINUTE, minute) ==> _computable;
+    //-RAC@   ensures _known(YEAR);
+    //-RAC@   ensures _known(MONTH);
+    //-RAC@   ensures _known(DATE);
+    //-RAC@   ensures _known(HOUR_OF_DAY);
+    //-RAC@   ensures _known(MINUTE);
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; \old(_known(f)) ==> _known(f));
     public final void set(int year, int month, int date, int hourOfDay, int minute);
 
-   //@ public normal_behavior
-   //@          requires 0 <= year & 0 <= month & 1 <= date &
-   //@                   0 <= hourOfDay & 0 <= minute & 0 <= second;
-   //-RAC@          ensures_redundantly fields[YEAR] == year &&
-   //-RAC@                  fields[MONTH] == month &&
-   //-RAC@                  fields[DATE] == date &&
-   //-RAC@                  fields[HOUR_OF_DAY] == hourOfDay &&
-   //-RAC@                  fields[MINUTE] == minute &&
-   //-RAC@                  fields[SECOND] == second;
+    //@ public normal_behavior
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures _pending;
+    //-RAC@   ensures lenient && \old(_computable) && _lenientValue(YEAR, year) && _lenientValue(MONTH, month) && _lenientValue(DATE, date) && _lenientValue(HOUR_OF_DAY, hourOfDay) && _lenientValue(MINUTE, minute) && _lenientValue(SECOND, second) ==> _computable;
+    //-RAC@   ensures _known(YEAR);
+    //-RAC@   ensures _known(MONTH);
+    //-RAC@   ensures _known(DATE);
+    //-RAC@   ensures _known(HOUR_OF_DAY);
+    //-RAC@   ensures _known(MINUTE);
+    //-RAC@   ensures _known(SECOND);
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; \old(_known(f)) ==> _known(f));
     public final void set(int year, int month, int date, int hourOfDay, int minute,
                           int second);
 
     //@ public normal_behavior
-    //-RAC@         assignable fields[*], stamp[*], areFieldsSet,
-    //-RAC@                    areAllFieldsSet, isSet[*], isTimeSet;
-    //-RAC@         ensures !areFieldsSet & !areAllFieldsSet & !isTimeSet &
-    //-RAC@                 fields != null & stamp != null & isSet != null;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures _pending && _computable;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; !_known(f));
+    //+RAC@   ensures !isSet(YEAR) && !isSet(MONTH) && !isSet(DATE);
     public final void clear();
 
     //@ public normal_behavior
-    //@         requires 0 <= field < FIELD_COUNT;
-    //-RAC@         assignable fields[*], stamp[*], areFieldsSet,
-    //-RAC@                    areAllFieldsSet, isSet[*], isTimeSet;
-    //-RAC@         ensures (fields[field] == 0 &
-    //-RAC@                 stamp[field] == UNSET &
-    //-RAC@                 !areFieldsSet & !areAllFieldsSet) &&
-    //-RAC@                 (!isSet[field] & !isTimeSet);
+    //@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures _pending;
+    //-RAC@   ensures lenient && \old(_computable) ==> _computable;
+    //-RAC@   ensures !_known(field);
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT && f != field; \old(_known(f)) ==> _known(f));
+    //+RAC@   ensures !isSet(field);
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < FIELD_COUNT);
+    //@   assignable \nothing;
+    //@   signals_only ArrayIndexOutOfBoundsException;
     public final void clear(int field);
 
+    // not spec_pure: the result is not a function of the public state, since getters may set more fields (#1392)
     //@ public normal_behavior
-    //@         requires 0 <= field < FIELD_COUNT;
-    //@         assignable \nothing;
-    //-RAC@         ensures \result == (stamp[field] != UNSET);
-    public /*@ spec_pure @*/ final boolean isSet(int field);
+    //@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   ensures _known(field) ==> \result;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < FIELD_COUNT);
+    //@   signals_only ArrayIndexOutOfBoundsException;
+    //@ pure
+    public final boolean isSet(int field);
+
+    //@ public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   requires style == SHORT || style == LONG || style == NARROW_FORMAT
+    //@         || style == SHORT_STANDALONE || style == LONG_STANDALONE || style == NARROW_STANDALONE;
+    //-RAC@   requires _computable;
+    //@   ensures field != ERA && field != MONTH && field != DAY_OF_WEEK && field != AM_PM ==> \result == null;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < FIELD_COUNT);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public /*@ nullable */ String getDisplayName(int field, int style, Locale locale);
+
+    //@ public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   requires style == ALL_STYLES || style == SHORT || style == LONG || style == NARROW_FORMAT
+    //@         || style == SHORT_STANDALONE || style == LONG_STANDALONE || style == NARROW_STANDALONE;
+    //@   ensures field != ERA && field != MONTH && field != DAY_OF_WEEK && field != AM_PM ==> \result == null;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < FIELD_COUNT);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public /*@ nullable */ Map<String, Integer> getDisplayNames(int field, int style, Locale locale);
 
     //@ protected normal_behavior
-    //-RAC@         assignable areFieldsSet, areAllFieldsSet;
-    //-RAC@         ensures areFieldsSet & areAllFieldsSet;
+    //-RAC@   requires _computable;
+    //@   assignable privateState;
+    //-RAC@   ensures areFieldsSet && areAllFieldsSet;
+    //-RAC@ also protected exceptional_behavior
+    //-RAC@   requires !_computable;
+    //-RAC@   assignable privateState;
+    //-RAC@   signals_only IllegalArgumentException;
     protected void complete();
 
     // Only ==>, since GregorianCalendar.equals also compares the cutover
     //-RAC@ also public normal_behavior
     //-RAC@   reads this.equalityState, obj.equalityState;
-    //-RAC@   ensures \result ==> obj instanceof Calendar &&
-    //-RAC@                 (this.getTimeInMillis() == ((Calendar)obj).getTimeInMillis() &
+    //-RAC@   ensures \result && this != obj ==> obj instanceof Calendar &&
+    //-RAC@                 (_computable & ((Calendar)obj)._computable &
+    //-RAC@                 this._millis == ((Calendar)obj)._millis &
     //-RAC@                 this.lenient == ((Calendar)obj).lenient &
     //-RAC@                 this.firstDayOfWeek == ((Calendar)obj).firstDayOfWeek &
     //-RAC@                 this.minimalDaysInFirstWeek == ((Calendar)obj).minimalDaysInFirstWeek) &&
@@ -331,140 +408,195 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
     // Specification is inherited
     public int hashCode();
 
-    /*@ public normal_behavior
-       @        requires when != null;
-       @        assignable \nothing;
-       @        ensures when instanceof Calendar &&
-       @                \result == (this.getTimeInMillis() < ((Calendar)when).getTimeInMillis());
-       @*/
-    public /*@ spec_pure @*/ boolean before(Object when);
-    
-    /*@ public normal_behavior
-       @        requires when != null;
-       @        assignable \nothing;
-       @        ensures when instanceof Calendar &&
-       @                \result == (this.getTimeInMillis() > ((Calendar)when).getTimeInMillis());
-       @*/
-    public /*@ spec_pure @*/ boolean after(Object when);
+    //@ public normal_behavior
+    //-RAC@   requires when instanceof Calendar ==> _computable && ((Calendar)when)._computable;
+    //-RAC@   reads equalityState, when.equalityState;
+    //-RAC@   ensures \result == (when instanceof Calendar && _millis < ((Calendar)when)._millis);
+    //+RAC@   ensures \result == (when instanceof Calendar && getTimeInMillis() < ((Calendar)when).getTimeInMillis());
+    //@ spec_pure
+    public boolean before(/*@ nullable */ Object when);
 
     //@ public normal_behavior
-    //-RAC@         assignable fields[*];
-    //@         ensures (* fields[field] has been increased by amount and all appropriate corresponding fields have been updated *);
+    //-RAC@   requires when instanceof Calendar ==> _computable && ((Calendar)when)._computable;
+    //-RAC@   reads equalityState, when.equalityState;
+    //-RAC@   ensures \result == (when instanceof Calendar && _millis > ((Calendar)when)._millis);
+    //+RAC@   ensures \result == (when instanceof Calendar && getTimeInMillis() > ((Calendar)when).getTimeInMillis());
+    //@ spec_pure
+    public boolean after(/*@ nullable */ Object when);
+
+    //@ also public normal_behavior
+    //@   requires anotherCalendar != null;
+    //-RAC@   requires _computable && anotherCalendar._computable;
+    //-RAC@   ensures \result == (_millis > anotherCalendar._millis ? 1 : _millis == anotherCalendar._millis ? 0 : -1);
+    //@ pure
+    @Override
+    public int compareTo(/*@ nullable */ Calendar anotherCalendar);
+
+    // Which fields and values are accepted, and the effect, depend on the kind of calendar
+    //@ public behavior
+    //-RAC@   assignable privateState, timeState;
+    //@   signals_only IllegalArgumentException;
     abstract public void add(int field, int amount);
 
-    //@ public normal_behavior
-    //@         requires up;
-    //-RAC@         assignable fields[*];
-    //@         ensures (* fields[field] has been increased by one based on its restraints without changing larger fields *);
-    //@  also
-    //@  public normal_behavior
-    //@         requires !up;
-    //-RAC@         assignable fields[*];
-    //@         ensures (* fields[field] has been decreased by one based on its restraints without changing larger fields *);
+    //@ public behavior
+    //-RAC@   assignable privateState, timeState;
+    //@   signals_only IllegalArgumentException;
     abstract public void roll(int field, boolean up);
 
-    //@ public normal_behavior
-    //-RAC@         assignable fields[*];
-    //@         ensures (* fields[field] has been incremented by amount based on its restraints without changing larger fields *);
+    //@ public behavior
+    //-RAC@   assignable privateState, timeState;
+    //@   signals_only IllegalArgumentException;
     public void roll(int field, int amount);
 
+    // If there are pending changes, they are later interpreted in the new time zone
     //@ public normal_behavior
-    //@         requires value != null;
-    //-RAC@         assignable this.zone, areFieldsSet;
-    //-RAC@         ensures this.zone.isEqualTo(value) & !areFieldsSet;
+    //-RAC@   assignable privateState, timeState, this.zone;
+    //-RAC@   ensures this.zone == value;
+    //-RAC@   ensures _pending == \old(_pending);
+    //-RAC@   ensures !_pending ==> _millis == \old(_millis);
+    //-RAC@   ensures lenient && \old(_computable) ==> _computable;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; \old(_known(f)) ==> _known(f));
     public void setTimeZone(TimeZone value);
 
+    // May be a copy, if the calendar uses the default time zone
     //@ public normal_behavior
-    //@         assignable \nothing;
-    //-RAC@         ensures \result.isEqualTo(this.zone);
-    public /*@ pure @*/ TimeZone getTimeZone();
+    //-RAC@   ensures \result.isEqualTo(this.zone);
+    //@ pure
+    public TimeZone getTimeZone();
 
     //@ public normal_behavior
-    //-RAC@         assignable this.lenient;
-    //-RAC@         ensures this.lenient == lenient;
-    //+RAC@         ensures this.isLenient() == lenient;
+    //-RAC@   assignable privateState, timeState, this.lenient;
+    //-RAC@   ensures this.lenient == lenient;
+    //-RAC@   ensures _pending == \old(_pending);
+    //-RAC@   ensures !_pending ==> _millis == \old(_millis);
+    //-RAC@   ensures lenient && \old(_computable) ==> _computable && _millis == \old(_millis);
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; \old(_known(f)) ==> _known(f));
+    //+RAC@   ensures this.isLenient() == lenient;
     public void setLenient(boolean lenient);
 
     //@ public normal_behavior
-    //@         assignable \nothing;
-    //-RAC@         ensures \result == lenient;
-    public /*@ spec_pure @*/ boolean isLenient();
+    //-RAC@   reads lenient;
+    //-RAC@   ensures \result == lenient;
+    //@ spec_pure
+    public boolean isLenient();
 
     //@ public normal_behavior
-    //-RAC@         assignable firstDayOfWeek;
-    //-RAC@         ensures firstDayOfWeek == value;
-    //+RAC@         ensures getFirstDayOfWeek() == value;
+    //-RAC@   assignable privateState, timeState, firstDayOfWeek;
+    //-RAC@   ensures firstDayOfWeek == value;
+    //-RAC@   ensures _pending == \old(_pending);
+    //-RAC@   ensures !_pending ==> _millis == \old(_millis);
+    //-RAC@   ensures lenient && \old(_computable) ==> _computable;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; \old(_known(f)) ==> _known(f));
+    //+RAC@   ensures getFirstDayOfWeek() == value;
     public void setFirstDayOfWeek(int value);
 
     //@ public normal_behavior
-    //@         assignable \nothing;
-    //-RAC@         ensures \result == firstDayOfWeek;
-    public /*@ spec_pure @*/ int getFirstDayOfWeek();
+    //-RAC@   reads firstDayOfWeek;
+    //-RAC@   ensures \result == firstDayOfWeek;
+    //@ spec_pure
+    public int getFirstDayOfWeek();
 
     //@ public normal_behavior
-    //-RAC@         assignable minimalDaysInFirstWeek;
-    //-RAC@         ensures minimalDaysInFirstWeek == value;
-    //+RAC@         ensures getMinimalDaysInFirstWeek() == value;
+    //-RAC@   assignable privateState, timeState, minimalDaysInFirstWeek;
+    //-RAC@   ensures minimalDaysInFirstWeek == value;
+    //-RAC@   ensures _pending == \old(_pending);
+    //-RAC@   ensures !_pending ==> _millis == \old(_millis);
+    //-RAC@   ensures lenient && \old(_computable) ==> _computable;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; \old(_known(f)) ==> _known(f));
+    //+RAC@   ensures getMinimalDaysInFirstWeek() == value;
     public void setMinimalDaysInFirstWeek(int value);
 
     //@ public normal_behavior
-    //@         assignable \nothing;
-    //-RAC@         ensures \result == minimalDaysInFirstWeek;
-    public /*@ spec_pure @*/ int getMinimalDaysInFirstWeek();
+    //-RAC@   reads minimalDaysInFirstWeek;
+    //-RAC@   ensures \result == minimalDaysInFirstWeek;
+    //@ spec_pure
+    public int getMinimalDaysInFirstWeek();
 
-    /*@ public normal_behavior
-       @        requires 0 <= field < FIELD_COUNT;
-       @        assignable \nothing;
-       @        ensures resultIsMinimum();
-       @*/
-    abstract /*@ spec_pure @*/ public int getMinimum(int field);
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isWeekDateSupported();
 
-    /*@ public normal_behavior
-       @        requires 0 <= field < FIELD_COUNT;
-       @        assignable \nothing;
-       @        ensures resultIsMaximum();
-       @*/
-    abstract /*@ spec_pure @*/ public int getMaximum(int field);
+    // Unsupported unless a subclass overrides these three methods
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException, IllegalArgumentException;
+    //@ spec_pure
+    public int getWeekYear();
 
-    /*@ public normal_behavior
-       @        requires 0 <= field < FIELD_COUNT;
-       @        assignable \nothing;
-       @        ensures resultIsMinimum();
-       @*/
-    abstract /*@ spec_pure @*/ public int getGreatestMinimum(int field);
+    //@ public behavior
+    //-RAC@   assignable privateState, timeState;
+    //@   signals_only UnsupportedOperationException, IllegalArgumentException;
+    public void setWeekDate(int weekYear, int weekOfYear, int dayOfWeek);
 
-     /*@ public normal_behavior
-       @        requires 0 <= field < FIELD_COUNT;
-       @        assignable \nothing;
-       @        ensures resultIsMaximum();
-       @*/
-    abstract /*@ spec_pure @*/ public int getLeastMaximum(int field);
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException, IllegalArgumentException;
+    //@ spec_pure
+    public int getWeeksInWeekYear();
 
-    /*@ public normal_behavior
-       @        requires 0 <= field < FIELD_COUNT;
-       @        assignable \nothing;
-       @        ensures resultIsMinimum();
-       @*/
-    public /*@ spec_pure @*/ int getActualMinimum(int field);
+    // The limits for a field depend on the kind of calendar
+    //@ public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   ensures true;
+    //@ spec_pure
+    abstract public int getMinimum(int field);
 
-   /*@ public normal_behavior
-       @        requires 0 <= field < FIELD_COUNT;
-       @        assignable \nothing;
-       @        ensures resultIsMaximum();
-       @*/
-    public /*@ spec_pure @*/ int getActualMaximum(int field);
+    //@ public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   ensures true;
+    //@ spec_pure
+    abstract public int getMaximum(int field);
 
-    /*@ also
-       @ public normal_behavior
-       @        assignable \nothing; ensures \fresh(\result);
-       @        //-RAC@ ensures ((Calendar)\result).isEqualTo(this);
-       @*/
+    //@ public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   ensures true;
+    //@ spec_pure
+    abstract public int getGreatestMinimum(int field);
+
+    //@ public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   ensures true;
+    //@ spec_pure
+    abstract public int getLeastMaximum(int field);
+
+    //@ public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   requires _computable;
+    //@   ensures true;
+    //@ spec_pure
+    public int getActualMinimum(int field);
+
+    //@ public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   requires _computable;
+    //@   ensures true;
+    //@ spec_pure
+    public int getActualMaximum(int field);
+
+    //@ also public normal_behavior
+    //@   ensures \fresh(\result);
+    //@   ensures \result instanceof Calendar;
+    //-RAC@   ensures this.isEqualTo(\result);
+    //-RAC@   ensures ((Calendar)\result)._millis == _millis && ((Calendar)\result)._computable == _computable
+    //-RAC@        && ((Calendar)\result)._pending == _pending && ((Calendar)\result).lenient == lenient
+    //-RAC@        && ((Calendar)\result).firstDayOfWeek == firstDayOfWeek
+    //-RAC@        && ((Calendar)\result).minimalDaysInFirstWeek == minimalDaysInFirstWeek;
+    //@ pure
     public Object clone();
 
-    /*@ also
-       @ public normal_behavior
-       @        assignable \nothing;
-       @        ensures (* \result is the String representation of Calendar *);
-       @*/
-    public /*@ pure @*/ String toString();
+    // The String is not modeled
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    //@ public normal_behavior
+    //-RAC@   requires _computable;
+    //@   ensures true;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !_computable;
+    //-RAC@   signals_only IllegalArgumentException;
+    //@ pure
+    public final java.time.Instant toInstant();
 }
