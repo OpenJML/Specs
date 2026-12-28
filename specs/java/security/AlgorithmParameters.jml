@@ -14,18 +14,21 @@ public class AlgorithmParameters {
 //      protected AlgorithmParameters(java.security.AlgorithmParametersSpi, java.security.Provider, java.lang.String);
 //      public final java.lang.String getAlgorithm();
 
-      //@ public normal_behavior
+      //@ public behavior
       //@   ensures \fresh(\result);
+      //@   signals_only NoSuchAlgorithmException;
       //@ pure
-      public static java.security.AlgorithmParameters getInstance(java.lang.String n) throws java.security.NoSuchAlgorithmException;
-      //@ public normal_behavior
+      public static java.security.AlgorithmParameters getInstance(java.lang.String algorithm) throws java.security.NoSuchAlgorithmException;
+      //@ public behavior
       //@   ensures \fresh(\result);
+      //@   signals_only NoSuchAlgorithmException, NoSuchProviderException, IllegalArgumentException;
       //@ pure
-      public static java.security.AlgorithmParameters getInstance(java.lang.String n, java.lang.String ss) throws java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException;
-      //@ public normal_behavior
+      public static java.security.AlgorithmParameters getInstance(java.lang.String algorithm, java.lang.String provider) throws java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException;
+      //@ public behavior
       //@   ensures \fresh(\result);
+      //@   signals_only NoSuchAlgorithmException;
       //@ pure
-      public static java.security.AlgorithmParameters getInstance(java.lang.String n, java.security.Provider provider) throws java.security.NoSuchAlgorithmException;
+      public static java.security.AlgorithmParameters getInstance(java.lang.String algorithm, java.security.Provider provider) throws java.security.NoSuchAlgorithmException;
 
       //      public final java.security.Provider getProvider();
 //      public final void init(java.security.spec.AlgorithmParameterSpec) throws java.security.spec.InvalidParameterSpecException;
@@ -35,16 +38,16 @@ public class AlgorithmParameters {
       //@ model public final pure <T extends java.security.spec.AlgorithmParameterSpec> boolean supportedParameterSpec(java.lang.Class<T> clazz);
 
       //@ public normal_behavior
-      //@   requires supportedParameterSpec(clazz);
+      //@   requires supportedParameterSpec(paramSpec);
       //@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getP().signum() >= 0;
       //@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getG().signum() >= 0;
       //-RAC@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getP().value < java.math.BigInteger.pow256(N/8);
       //-RAC@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getG().value < java.math.BigInteger.pow256(N/8);
       //@ also public exceptional_behavior
-      //@   requires !supportedParameterSpec(clazz);
+      //@   requires !supportedParameterSpec(paramSpec);
       //@   signals_only java.security.spec.InvalidParameterSpecException;
       //@ pure
-      public final <T extends java.security.spec.AlgorithmParameterSpec> T getParameterSpec(java.lang.Class<T> clazz) throws java.security.spec.InvalidParameterSpecException;
+      public final <T extends java.security.spec.AlgorithmParameterSpec> T getParameterSpec(java.lang.Class<T> paramSpec) throws java.security.spec.InvalidParameterSpecException;
 
 //      public final byte[] getEncoded() throws java.io.IOException;
 //      public final byte[] getEncoded(java.lang.String) throws java.io.IOException;
