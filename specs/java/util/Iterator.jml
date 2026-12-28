@@ -36,6 +36,9 @@ public interface Iterator<E> {
     //@ model public instance \bigint count;
     //@ model public instance \seq<E> values;
 
+    /** The collection this iterator removes elements from; null if there is none or remove is not supported (#1352) */
+    //-RAC@ model public instance nullable Iterable<E> source;
+
     /** Do we have more elements?
      **/
     /*+ESC@ public ghost instance boolean moreElements; // FIXME - only lghost elements are handled in assignable lists
@@ -101,7 +104,7 @@ public interface Iterator<E> {
      //@ model public spec_pure E nthNextElement(int n);
 
     /*-RAC@ public behavior
-      @   assignable objectState, remove_called_since;
+      @   assignable objectState, remove_called_since, source.values;
       @   ensures !\old(remove_called_since) & remove_called_since;
       @   signals_only RuntimeException;
       @   signals (UnsupportedOperationException);
