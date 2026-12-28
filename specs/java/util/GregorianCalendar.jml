@@ -18,9 +18,10 @@
 
 package java.util;
 
-// THIS NEEDS A COMPLETE EDIT - CHANGES FROM 1.4 to 1.5 to 1.6 FIXME
-
-/** JML's specification of java.util.Calendar.
+/** JML's specification of java.util.GregorianCalendar. See Calendar for the model state used here.
+ *
+ * Not specified (see also Calendar): the year, month, day and week fields for a given time value; the effect of add for
+ * a field larger than HOUR, and of roll, which depend on those fields and on the time zone.
  * @version $Revision: 1613 $
  * @author Kristina Boysen
  * @author Gary T. Leavens
@@ -32,1164 +33,468 @@ public class GregorianCalendar extends Calendar {
     public static final int BC;
     public static final int AD;
 
-    //@ public static model int  JAN_1_1_JULIAN_DAY;
-    //@ public static represents JAN_1_1_JULIAN_DAY = 1721426;
-//    private /*@ spec_public*/ final static  int  EPOCH_JULIAN_DAY;
-//    // FIXME static represents EPOCH_JULIAN_DAY = 2440588;
-    private /*@ spec_public*/ final static  int  EPOCH_YEAR;
-    // FIXME public static represents EPOCH_YEAR = 1970;
+    /*@ spec_public*/ static final long DEFAULT_GREGORIAN_CUTOVER;
 
-    //@ public static final ghost int NUM_DAYS[] = {0,31,59,90,120,151,181,212,243,273,304,334};
-    //@ public static final ghost int LEAP_NUM_DAYS[] = {0,31,60,91,121,152,182,213,244,274,305,335};
-    /*@ spec_public*/ static final int MONTH_LENGTH[] ;//= {31,28,31,30,31,30,31,31,30,31,30,31};
-    /*@ spec_public*/ static final int LEAP_MONTH_LENGTH[] ;//= {31,29,31,30,31,30,31,31,30,31,30,31};
+    // The change from the Julian to the Gregorian calendar; the two years differ if the cutover skips a new year
+    private /*@ spec_public*/ long gregorianCutover; //@ in equalityState;
+    private transient /*@ spec_public*/ int gregorianCutoverYear; //@ in equalityState;
+    private transient /*@ spec_public*/ int gregorianCutoverYearJulian; //@ in equalityState;
 
-    //-RAC@ public constraint
-    //-RAC@         \old(NUM_DAYS) == NUM_DAYS &
-    //-RAC@         \old(LEAP_NUM_DAYS) == LEAP_NUM_DAYS &
-    //-RAC@         \old(MONTH_LENGTH) == MONTH_LENGTH &
-    //-RAC@         \old(LEAP_MONTH_LENGTH) == LEAP_MONTH_LENGTH;
+    private transient /*@ nullable */ sun.util.calendar.BaseCalendar.Date cdate; //@ in privateState;
+    private transient /*@ nullable */ sun.util.calendar.BaseCalendar calsys; //@ in privateState;
+    private transient int /*@ nullable */ [] zoneOffsets; //@ in privateState; maps zoneOffsets[*] \into privateState;
+    private transient int /*@ nullable */ [] originalFields; //@ in privateState; maps originalFields[*] \into privateState;
 
-    private /*@ spec_public */ final static int  ONE_SECOND; //public static represents ONE_SECOND = 1000;
-    private /*@ spec_public */ final static int  ONE_MINUTE; //public static represents ONE_MINUTE = 60*ONE_SECOND;
-    private /*@ spec_public */ final static int  ONE_HOUR;   //public static represents ONE_HOUR   = 60*ONE_MINUTE;
-    private /*@ spec_public */ final static long ONE_DAY;    //public static represents ONE_DAY    = 24*ONE_HOUR;
-    private /*@ spec_public */ final static long ONE_WEEK;   //public static represents ONE_WEEK   = 7*ONE_DAY;
+    static final int MIN_VALUES[];
+    static final int LEAST_MAX_VALUES[];
+    static final int MAX_VALUES[];
 
-    /*
-     * <pre>
-     *                            Greatest       Least 
-     * Field name        Minimum   Minimum     Maximum     Maximum
-     * ----------        -------   -------     -------     -------
-     * ERA                     0         0           1           1
-     * YEAR                    1         1   292269054   292278994
-     * MONTH                   0         0          11          11
-     * WEEK_OF_YEAR            1         1          52          53
-     * WEEK_OF_MONTH           0         0           4           6
-     * DAY_OF_MONTH            1         1          28          31
-     * DAY_OF_YEAR             1         1         365         366
-     * DAY_OF_WEEK             1         1           7           7
-     * DAY_OF_WEEK_IN_MONTH   -1        -1           4           6
-     * AM_PM                   0         0           1           1
-     * HOUR                    0         0          11          11
-     * HOUR_OF_DAY             0         0          23          23
-     * MINUTE                  0         0          59          59
-     * SECOND                  0         0          59          59
-     * MILLISECOND             0         0         999         999
-     * ZONE_OFFSET           -12*      -12*         12*         12*
-     * DST_OFFSET              0         0           1*          1*
-     * </pre>
-     * (*) In units of one-hour
-     */
-
-    /*@ spec_public*/ static final int MIN_VALUES[];
-    /*@ spec_public*/ static final int MAX_VALUES[];
-    /*@ spec_public*/ static final int LEAST_MAX_VALUES[];
-    
-    /* FIXME @ public static final ghost int MIN_VALUES[] = {
-      @   0,1,0,1,0,1,1,1,-1,0,0,0,0,0,0,-12*ONE_HOUR,0
-      @ };
-      @
-      @ public static final ghost int LEAST_MAX_VALUES[] = {
-      @   1,292269054,11,52,4,28,365,7,4,1,11,23,59,59,999,12*ONE_HOUR,1*ONE_HOUR
-      @ };
-      @
-      @ public static final ghost int MAX_VALUES[] = {
-      @   1,292278994,11,53,6,31,366,7,6,1,11,23,59,59,999,12*ONE_HOUR,1*ONE_HOUR
-      @ };
-      @
-      @ constraint
-      @        \old(MIN_VALUES).equals(MIN_VALUES) &&
-      @        \old(MAX_VALUES).equals(MAX_VALUES) &&
-      @        \old(LEAST_MAX_VALUES).equals(LEAST_MAX_VALUES);
+    // ESC only: RAC cannot read the private fields
+    /*-RAC@ public invariant gregorianCutover == DEFAULT_GREGORIAN_CUTOVER ==>
+      @                      gregorianCutoverYear == 1582 && gregorianCutoverYearJulian == 1582;
       @*/
 
-    private /*@ spec_public*/ long gregorianCutover; //@ in normalizedGregorianCutover, equalityState;
-    // FIXME //@ public represents gregorianCutover = -12219292800000L;
-    //@ public model long normalizedGregorianCutover;
-    //-RAC@ public represents normalizedGregorianCutover = gregorianCutover;
-    private transient /*@ spec_public*/ int gregorianCutoverYear;
-    // FIXME //@ public represents gregorianCutoverYear = 1582;
-    
-    // ESC only: RAC cannot read Calendar's private zone and protected fields
-    /*-RAC@ public invariant zone != null;
-      @ public invariant locale != null;
-      @ public invariant boundsCheck(fields[ERA], ERA);
-      @ public invariant boundsCheck(fields[YEAR], YEAR);
-      @ public invariant boundsCheck(fields[MONTH], MONTH);
-      @ public invariant boundsCheck(fields[WEEK_OF_YEAR], WEEK_OF_YEAR);
-      @ public invariant boundsCheck(fields[WEEK_OF_MONTH], WEEK_OF_MONTH);
-      @ public invariant boundsCheck(fields[DAY_OF_MONTH], DAY_OF_MONTH);
-      @ public invariant boundsCheck(fields[DATE], DATE);
-      @ public invariant boundsCheck(fields[DAY_OF_YEAR], DAY_OF_YEAR);
-      @ public invariant boundsCheck(fields[DAY_OF_WEEK], DAY_OF_WEEK);
-      @ public invariant boundsCheck(fields[DAY_OF_WEEK_IN_MONTH], 
-      @                              DAY_OF_WEEK_IN_MONTH);
-      @ public invariant boundsCheck(fields[AM_PM], AM_PM);
-      @ public invariant boundsCheck(fields[HOUR], HOUR);
-      @ public invariant boundsCheck(fields[HOUR_OF_DAY], HOUR_OF_DAY);
-      @ public invariant boundsCheck(fields[MINUTE], MINUTE);
-      @ public invariant boundsCheck(fields[SECOND], SECOND);
-      @ public invariant boundsCheck(fields[MILLISECOND], MILLISECOND);
-      @ public invariant boundsCheck(fields[ZONE_OFFSET], ZONE_OFFSET);
-      @ public invariant boundsCheck(fields[DST_OFFSET], DST_OFFSET);
-      @ public invariant boundsCheck(fields[FIELD_COUNT], FIELD_COUNT);
-      @*/
-       
-    //------------------------------------------------------------------------
-    // Model Methods
-    //------------------------------------------------------------------------
-       
-    /* Model methods used in several class methods.
-     */
-    
-    /** This should return true if time is less than or equal to the current
-     * time in milliseconds and if isTimeSet, areFieldsSet, and 
-     * areAllFieldsSet are all true.
-     * @return true if time <= System.currentTimeMillis() and if isTimeSet,
-     *         areFieldsSet, and areAllFields set are true; false otherwise.
-     */
-    //-RAC@ public pure model boolean milliFieldsAreSet();
-    /*+RAC@ public pure model boolean milliFieldsAreSet() {
-      @    return time <= System.currentTimeMillis()
-      @        & isTimeSet & areFieldsSet & areAllFieldsSet;
-      @ }
-      @*/
-    
-    /** This should return true if isTimeSet and areFieldsSet are false and
-     * false if both are true.
-     * @return true if isTimeSet and areFieldsSet are false; false otherwise.
-     */
-    /*@ public pure model boolean calendarFieldsAreSet() {
-      @     return !isTimeSet & !areFieldsSet;
-      @ }
-      @*/
-    
-    /** This should return true if areFieldsSet and areAllFieldsSet are true,
-     * and false if both are false.
-     * @return true if areFieldsSet and areAllFieldsSet are true; 
-     *         false otherwise.
-     */
-    /*@ public pure model boolean isComplete() {
-      @    return areFieldsSet & areAllFieldsSet;
-      @ }
-      @*/
-       
-    /* Model methods used for add(int field, int amount)
-     */
+    //-RAC@ public normal_behavior
+    //-RAC@   reads equalityState;
+    //-RAC@   ensures 0 <= \result <= 23;
+    //-RAC@ model public spec_pure helper int _hourOfDay();
 
-    /** This should return true if month value is set correctly after
-     * adjustments to higher fields.  This means that if we add 1 month 
-     * to January 31st, the resulting month is set to February 28th instead 
-     * of March 3rd (example from JavaDoc).
-     * @return true if month value is set correctly after adjustments to higher
-     *         fields; false otherwise.
-     */
-    /*@ public normal_behavior
-      @     old int monthLen = monthLength(get(MONTH));
-      @          {|
-      @               requires oldDayOfMonth > monthLen;
-      @               assignable \nothing;
-      @               ensures \result == (dayOfMonth == monthLen);
-      @          also
-      @               requires oldDayOfMonth <= monthLen;
-      @               assignable \nothing;
-      @               ensures \result == (dayOfMonth == oldDayOfMonth);
-      @          |}
-      @ public pure model boolean pinDayOfMonthIsSet(int oldDayOfMonth,
-      @                                               int dayOfMonth);
-      @*/
-    
-    /** This should return whether the y_amount calculated in the method
-     * is zero.  This y_amount determines whether the current month plus
-     * amount is a valid value for month.
-     * @return true if the current month + amount is valid; false otherwise
-     */
-    /*@ public normal_behavior
-      @     old int y_amount = 0;
-      @          {|
-      @               requires y_amount != 0;
-      @               assignable \nothing;
-      @               ensures \result == true;
-      @          also
-      @               requires y_amount == 0;
-      @               assignable \nothing;
-      @               ensures \result == false;
-      @          |}
-      @ public pure model boolean isYAmountNotZero(int month);
-      @*/
-    
-    /** This should compute the daylight savings time (DST) for any field that
-     * sets its adjustDST variable to true.
-     * @return the dst value for the given DST offsets
-     */
-    /* @ //public normal_behavior  // FIXME - is old not implemented?
-      @ //    old int dst = 0;
-      @ //    requires adjustDST;
-      @ //    assignable \nothing;
-      @ //    ensures dst == oldDSTOffset - newDSTOffset; 
-      */
-    /*@ public pure model int computeDST(boolean adjustDST, int oldDSTOffset, int newDSTOffset);
-      @ */
-       
-    /** This should compute the number of milliseconds in the entered field
-     * and multiply the entered amount by that delta value.
-     * @return the delta value for the entered field and amount
-     */
-    /* FIXME @ public normal_behavior
-      @     old int delta = amount;
-      @          {|
-      @               requires field == WEEK_OF_YEAR || field == WEEK_OF_MONTH
-      @                        || field == DAY_OF_WEEK_IN_MONTH;
-      @               assignable \nothing;
-      @               ensures delta == delta * 7 * 24 * 60 * 60 * 1000;
-      @          also
-      @               requires field == AM_PM;
-      @               assignable \nothing;
-      @               ensures delta == delta * 12 * 60 * 60 * 1000;
-      @          also
-      @               requires field == DATE || field == DAY_OF_YEAR
-      @                        || field == DAY_OF_WEEK;
-      @               assignable \nothing;
-      @               ensures delta == delta * 24 * 60 * 60 * 1000;
-      @          also
-      @               requires field == HOUR_OF_DAY || field == HOUR;
-      @               assignable \nothing;
-      @               ensures delta == delta * 60 * 60 * 1000;
-      @          also
-      @               requires field == MINUTE;
-      @               assignable \nothing;
-      @               ensures delta == delta * 60 * 1000;
-      @          also
-      @               requires field == SECOND;
-      @               assignable \nothing;
-      @               ensures delta == delta * 1000;
-      @     |}
-      */
-    //@ public pure model long computeDelta(int field, int amount);
-    
-    /* Model methods used in getActualMaximum(int field)
-     */
-    
-    /** This should return the maximum possible value for the YEAR field,
-     * depending on the type of calendar.
-     * @return the maximum possible value for YEAR, depending on the calendar
-     */
-    /* @ public normal_behavior  // FIXME
-      @     old int lowGood = LEAST_MAX_VALUES[YEAR];
-      @     assignable \nothing;
-      @     ensures \result == lowGood && LEAST_MAX_VALUES[YEAR] <= lowGood
-      @             && lowGood <= MAX_VALUES[YEAR] + 1;
-      @*/
-    //@ public pure model int computeLowGood();
-       
-    /* Model methods used for roll(int field, int amount)
-     */
-    
-    /** This should return the value by which oldHour changes once amount
-     * is added to it.  It is done in this way to avoid the problem with 
-     * rolling the hour over the onset or cease of daylight savings time.
-     * @return the value by which oldHour changes after amount is added
-     */
-    /* @ public normal_behavior  // FIXME
-      @     old int newHour = (int)((oldHour + amount) % (getMaximum(field) + 1));
-      @     assignable \nothing;
-      @     ensures \result == newHour && getMinimum(HOUR) <= newHour
-      @             && newHour <= getMaximum(HOUR); */
-    /*@ public pure model int computeNewHour(int field, int amount,
-      @                                       Date start, int oldHour);
-      @*/
-    
-    /** This should compute the new month value after amount is added to it.
-     * @return the new month value after amount is added
-     */
-    /* @ public normal_behavior // FIXME
-      @     old int mon = (int)(get(MONTH) + amount) % 12;
-      @     assignable \nothing;
-      @     ensures \result == mon && getMinimum(MONTH) <= mon
-      @             && mon <= getMaximum(MONTH); */
-    //@ public pure model int computeMonth(int amount);
-    
-    /** This should compute the new week of year value after amount is added 
-     * to it.  The rolling of this value depends on how many days per week, as
-     * this value can be changed.  Steps should be taken to make sure the
-     * function rolls correctly to account for all of the aspects of the
-     * calendar.
-     * @return the new week of year value after amount is added
-     */
-    /* @ public normal_behavior // FIXME
-      @     old int woy = get(WEEK_OF_YEAR);
-      @     assignable \nothing;
-      @     ensures \result == woy && 1 <= woy && woy <= 52;
-      @*/
-    //@ public pure model int computeWoy(int amount);
-    
-    /** This should return the ISO year depending on the conditions of
-     * WEEK_OF_YEAR and MONTH.  These values, in turn, depend on the calendar
-     * restrictions on these values.
-     * @return the ISO year
-     */
-    /* @ public normal_behavior  // FIXME
-      @     old int isoYear = get(YEAR);
-      @     assignable \nothing;
-      @     ensures \result == isoYear && getMinimum(YEAR) <= isoYear
-      @             && isoYear <= getMaximum(YEAR);
-      @*/
-    //@ public pure model int computeIsoYear();
-    
-    /** This should compute the new day of week after amount is added to it.
-     * The day of week holds the value of the current day in the week (Sunday,
-     * Monday, etc.).  This is changed when rolling occurs.
-     * @return the day of week after amount is added
-     */
-    /* @ public normal_behavior  // FIXME
-      @     old int day_of_month = 0;
-      @     assignable \nothing;
-      @     ensures \result == day_of_month 
-      @             && getMinimum(DAY_OF_MONTH) <= day_of_month
-      @             && day_of_month <= getMaximum(DAY_OF_MONTH);
-      @*/
-    //@ public pure model int computeDayOfMonth(int amount);
-    
-    /** This should compute min2 value used for computing the roll amount
-     * for DAY_OF_WEEK.  Min2 is the number of days before the current
-     * day in the week in question.
-     * @return min2 for use in computing the DAY_OF_WEEK roll amount
-     */
-    /* @ public normal_behavior // FIXME
-      @     old int leadDays = (int)(get(DAY_OF_WEEK) - getFirstDayOfWeek());
-      @     old long min2 = 0;
-      @     ensures \result == min2 && min2 == time - leadDays * ONE_DAY;
-      @*/
-    //@ public pure model long computeMin2();
-    
-    /** This should compute the new value for which to roll field after amount 
-     * is added to it.  This is computed for the standard roll instructions
-     * used for the default field.
-     * @return the new value for which to roll field after amount is added
-     */
-    /* @ public normal_behavior // FIXME
-      @     old int fieldAmount = get(field);
-      @     old int value = 0;
-      @     assignable \nothing;
-      @     ensures \result == value && getMinimum(field) <= fieldAmount + value
-      @             && fieldAmount + value <+ getMaximum(field);
-      @*/
-    //@ public pure model int computeValue(int field, int amount);
-       
-    /* Model methods used for computeFields()
-     */
-      
-    /** This should return the number of milliseconds past midnight for
-     * for the date specified by millis.  This should take into account
-     * the correct time zone.
-     * @return the number of milliseconds past midnight for the given date
-     */
-    /* FIXME @ public normal_behavior
-      @         ensures 0 <= \result && \result < ONE_DAY;
-      @*/
-    //@ public pure model long computeMillisInDay(long millis);
-       
-    /** This should return the number of milliseconds past midnight for
-     * for the date specified by millis.  This should take into account
-     * the correct time zone.
-     * @return the number of milliseconds past midnight for the given date
-     */
-    /* FIXME @ public normal_behavior
-      @     ensures -ONE_DAY <= \result[0] && \result[0] <= ONE_DAY
-      @             && -ONE_DAY <= \result[1] && \result[1] <= ONE_DAY;
-      @*/
-    //@ public pure model int[] getOffsetsForComputeFields();
+    // Properties of all computed fields
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   reads equalityState;
+    //-RAC@   ensures field == ERA ==> 0 <= \result <= 1;
+    //-RAC@   ensures field == MONTH ==> 0 <= \result <= 11;
+    //-RAC@   ensures field == DAY_OF_MONTH ==> 1 <= \result <= 31;
+    //-RAC@   ensures field == DAY_OF_WEEK ==> 1 <= \result <= 7;
+    //-RAC@   ensures field == AM_PM ==> 0 <= \result <= 1;
+    //-RAC@   ensures field == HOUR ==> 0 <= \result <= 11;
+    //-RAC@   ensures field == HOUR_OF_DAY ==> 0 <= \result <= 23;
+    //-RAC@   ensures field == MINUTE ==> 0 <= \result <= 59;
+    //-RAC@   ensures field == SECOND ==> 0 <= \result <= 59;
+    //-RAC@   ensures field == MILLISECOND ==> 0 <= \result <= 999;
+    //-RAC@   ensures field == YEAR ==> \result >= 1;
+    //-RAC@   ensures field == HOUR_OF_DAY ==> \result == _hourOfDay();
+    //-RAC@   ensures field == AM_PM ==> \result == _hourOfDay()/12;
+    //-RAC@   ensures field == HOUR ==> \result == _hourOfDay()%12;
+    //-RAC@ model public spec_pure helper int _field(int field);
 
-    /** This should return true if the isSet[field] methods all are true
-     * and if calendarFieldsAreSet() also returns true.
-     * @return true if all isSet[field] return true and if 
-     *  calendarFieldsAreSet(); false otherwise.
-     */
-    /* FIXME @ public normal_behavior
-      @    ensures isSet[ERA] && isSet[YEAR] && isSet[MONTH] && isSet[DATE] 
-      @            && isSet[DAY_OF_WEEK] && isSet[DAY_OF_YEAR] 
-      @            && isSet[WEEK_OF_YEAR] && isSet[WEEK_OF_MONTH] 
-      @            && isSet[DAY_OF_WEEK_IN_MONTH] && calendarFieldsAreSet();
-      @*/
-    //@ public pure model boolean timeToFieldsVarsAreSet();
-    
-    /** Model methods used for computeTime()
-     */
-    
-    /** This should report whether the input millis value is before the current
-     * time reported by the system.  This is used in the specification of
-     * computeMillis() because the method System.currentTimeMillis() is not 
-     * specified as pure at this time and therefore cannot be used in a 
-     * pure public normal_behavior statement.
-     * @return true if millis is less than or equal to the current system time
-     *         in millis; false otherwise
-     */
-    // FIXME +@ public pure model boolean millisAreBeforeCurrent(long millis);
-    /* FIXME -@ public pure model boolean millisAreBeforeCurrent(long millis) {
-      @     return millis <= System.currentTimeMillis();
-      @ }
-      @*/
-      
-    /** This should compute the number of milliseconds from the current values
-     * of the fields without DST or time zone adjustments
-     * @return the number of milliseconds from current values of the fields 
-     *  without DST or time zone adjustments.
-     */
-    /* FIXME @ public normal_behavior
-      @     old long millis = 0;
-      @     assignable \nothing;
-      @     ensures \result == millis && 0 <= millis
-      @             && millisAreBeforeCurrent(millis);
-      @*/
-    //@ public spec_pure model long computeMillis();
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   reads \nothing;
+    //-RAC@   ensures \result == (field != ERA || value == BC || value == AD);
+    //-RAC@ model public spec_pure helper boolean _lenientValue(int field, int value);
 
-    /** This should return the correct time zone offset for the current
-     * time zone and the given time, specified by the argument millis.
-     * This must work in all circumstances, no matter what the internal
-     * data structures contain.
-     * @return the number of milliseconds for the time zone offset from GMT
-     */
-    /* FIXME @ public normal_behavior
-      @     ensures -ONE_DAY <= \result && \result <= ONE_DAY;
-      @*/
-    //@ public spec_pure model int computeZoneOffset(long millis);
-       
-    //------------------------------------------------------------------------
-    // Class Method Specifications
-    //------------------------------------------------------------------------
-
-    // The ensures is ESC only: RAC cannot read Calendar's private zone. The zone is the default itself; TimeZone.getDefault() returns a copy
     //@ public normal_behavior
-    //-RAC@   assignable zone, locale;
-    //-RAC@ ensures this.zone == TimeZone.defaultTZ
-    //-RAC@         & this.locale == Locale.getDefault();
+    //-RAC@   ensures this.zone == TimeZone.defaultTZ;
+    //-RAC@   ensures lenient && !_pending;
+    //-RAC@   ensures gregorianCutover == DEFAULT_GREGORIAN_CUTOVER;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    //@ pure
     public GregorianCalendar();
 
     //@ public normal_behavior
-    //@  requires zone != null;
-    //-RAC@  ensures this.zone == zone
-    //-RAC@          & this.locale == Locale.getDefault();
-    //@  pure
+    //-RAC@   ensures this.zone == zone;
+    //-RAC@   ensures lenient && !_pending;
+    //-RAC@   ensures gregorianCutover == DEFAULT_GREGORIAN_CUTOVER;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    //@ pure
     public GregorianCalendar(TimeZone zone);
 
     //@ public normal_behavior
-    //@  requires aLocale != null;
-    //-RAC@  assignable zone, locale;
-    //-RAC@  ensures this.zone == TimeZone.defaultTZ
-    //-RAC@          & this.locale == aLocale;
+    //-RAC@   ensures this.zone == TimeZone.defaultTZ;
+    //-RAC@   ensures lenient && !_pending;
+    //-RAC@   ensures gregorianCutover == DEFAULT_GREGORIAN_CUTOVER;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    //@ pure
     public GregorianCalendar(Locale aLocale);
 
     //@ public normal_behavior
-    //@  requires zone != null & aLocale != null;
-    //-RAC@  ensures this.zone == zone
-    //-RAC@          & this.locale == aLocale;
-    //@  ensures_redundantly milliFieldsAreSet();
-    //@  pure
+    //-RAC@   ensures this.zone == zone;
+    //-RAC@   ensures lenient && !_pending;
+    //-RAC@   ensures gregorianCutover == DEFAULT_GREGORIAN_CUTOVER;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    //@ pure
     public GregorianCalendar(TimeZone zone, Locale aLocale);
 
-    /* FIXME @ public normal_behavior
-      @ assignable zone, locale;
-      @ assignable_redundantly fields[YEAR], fields[MONTH], fields[DATE],
-      @                        isTimeSet, areFieldsSet, isSet[*];
-      @ ensures zone.equals(TimeZone.getDefault())
-      @         && locale.equals(Locale.getDefault());
-      @ ensures_redundantly fields[YEAR] == year 
-      @                     && fields[MONTH] == month
-      @                     && fields[DATE] == dayOfMonth
-      @                     && isSet[YEAR] && isSet[MONTH]
-      @                     && isSet[DATE] && calendarFieldsAreSet();
-      @*/
+    // The arguments may be out of range, since the calendar is lenient
+    //@ public normal_behavior
+    //-RAC@   ensures this.zone == TimeZone.defaultTZ;
+    //-RAC@   ensures lenient && _pending && _computable;
+    //-RAC@   ensures gregorianCutover == DEFAULT_GREGORIAN_CUTOVER;
+    //-RAC@   ensures _known(YEAR) && _known(MONTH) && _known(DAY_OF_MONTH);
+    //@ pure
     public GregorianCalendar(int year, int month, int dayOfMonth);
 
     //@ public normal_behavior
-    //-RAC@  assignable zone, locale;
-    //@  assignable_redundantly fields[YEAR], fields[MONTH], fields[DATE],
-    //@                         fields[HOUR_OF_DAY], fields[MINUTE],
-    //@                         isTimeSet, areFieldsSet, isSet[*];
-    //-RAC@  ensures this.zone == TimeZone.defaultTZ &
-    //-RAC@          this.locale == Locale.getDefault();
-    //-RAC@  ensures_redundantly fields[YEAR] == year
-    //-RAC@                      && fields[MONTH] == month
-    //-RAC@                      && fields[DATE] == dayOfMonth
-    //-RAC@                      && fields[HOUR_OF_DAY] == hourOfDay
-    //-RAC@                      && (fields[MINUTE] == minute
-    //-RAC@                      & isSet[YEAR]) && isSet[MONTH]
-    //-RAC@                      && isSet[DATE] && isSet[HOUR_OF_DAY]
-    //-RAC@                      && isSet[MINUTE] && calendarFieldsAreSet();
-    public GregorianCalendar(int year, int month, int dayOfMonth, int hourOfDay,
-                             int minute);
+    //-RAC@   ensures this.zone == TimeZone.defaultTZ;
+    //-RAC@   ensures lenient && _pending && _computable;
+    //-RAC@   ensures gregorianCutover == DEFAULT_GREGORIAN_CUTOVER;
+    //-RAC@   ensures _known(YEAR) && _known(MONTH) && _known(DAY_OF_MONTH) && _known(HOUR_OF_DAY) && _known(MINUTE);
+    //@ pure
+    public GregorianCalendar(int year, int month, int dayOfMonth, int hourOfDay, int minute);
 
     //@ public normal_behavior
-    //-RAC@  assignable zone, locale;
-    //@  assignable_redundantly fields[YEAR], fields[MONTH], fields[DATE],
-    //@                         fields[HOUR_OF_DAY], fields[MINUTE],
-    //@                         fields[SECOND], isTimeSet, areFieldsSet,
-    //@                         isSet[*];
-    //-RAC@  ensures this.zone == TimeZone.defaultTZ &
-    //-RAC@          this.locale == Locale.getDefault();
-    //-RAC@  ensures_redundantly fields[YEAR] == year
-    //-RAC@                      && fields[MONTH] == month
-    //-RAC@                      && fields[DATE] == dayOfMonth
-    //-RAC@                      && fields[HOUR_OF_DAY] == hourOfDay
-    //-RAC@                      && fields[MINUTE] == minute
-    //-RAC@                      && (fields[SECOND] == second
-    //-RAC@                      & isSet[YEAR]) && isSet[MONTH]
-    //-RAC@                      && isSet[DATE] && isSet[HOUR_OF_DAY]
-    //-RAC@                      && isSet[MINUTE] && isSet[SECOND]
-    //-RAC@                      && calendarFieldsAreSet();
-    public GregorianCalendar(int year, int month, int dayOfMonth, int hourOfDay,
-                             int minute, int second);
+    //-RAC@   ensures this.zone == TimeZone.defaultTZ;
+    //-RAC@   ensures lenient && _pending && _computable;
+    //-RAC@   ensures gregorianCutover == DEFAULT_GREGORIAN_CUTOVER;
+    //-RAC@   ensures _known(YEAR) && _known(MONTH) && _known(DAY_OF_MONTH) && _known(HOUR_OF_DAY) && _known(MINUTE) && _known(SECOND);
+    //@ pure
+    public GregorianCalendar(int year, int month, int dayOfMonth, int hourOfDay, int minute, int second);
 
-    /* FIXME @ public normal_behavior
-      @ old long cutoverDay = floorDivide(gregorianCutover, ONE_DAY);
-      @ old GregorianCalendar cal = new GregorianCalendar(getTimeZone());
-      @ {|
-      @     requires date != null;
-      @     assignable gregorianCutover;
-      @     ensures gregorianCutover == date.getTime();
-      @ also
-      @     requires cutoverDay < 0 && normalizedGregorianCutover > 0;
-      @     assignable normalizedGregorianCutover, gregorianCutoverYear;
-      @     ensures normalizedGregorianCutover == (cutoverDay + 1) * ONE_DAY;
-      @ also
-      @     requires cutoverDay >= 0 || normalizedGregorianCutover <= 0;
-      @     assignable normalizedGregorianCutover, gregorianCutoverYear;
-      @     ensures normalizedGregorianCutover == cutoverDay * ONE_DAY;
-      @ also
-      @     requires cal.get(ERA) == BC;
-      @     assignable normalizedGregorianCutover, gregorianCutoverYear;
-      @     ensures gregorianCutoverYear == 1 - \old(gregorianCutoverYear);
-      @ also
-      @     requires cal.get(ERA) != BC;
-      @     assignable normalizedGregorianCutover, gregorianCutoverYear;
-      @     ensures gregorianCutoverYear == cal.get(YEAR);
-      @ |}
-      @*/
+    //@ public normal_behavior
+    //-RAC@   requires _computable || date.getTime() == gregorianCutover;
+    //@   old long t = date.getTime();
+    //-RAC@   assignable privateState, timeState, gregorianCutover, gregorianCutoverYear, gregorianCutoverYearJulian;
+    //-RAC@   ensures gregorianCutover == t;
+    //-RAC@   ensures _millis == \old(_millis) && _computable == \old(_computable);
+    //-RAC@   ensures !\old(_pending) ==> !_pending;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; \old(_known(f)) ==> _known(f));
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !_computable && date.getTime() != gregorianCutover;
+    //-RAC@   assignable privateState;
+    //-RAC@   signals_only IllegalArgumentException;
     public void setGregorianChange(Date date);
 
     //@ public normal_behavior
-    //@      assignable \nothing;
-    //-RAC@      ensures \result.getTime() == gregorianCutover;
-    public /*@ pure @*/ final Date getGregorianChange();
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.getTime() == gregorianCutover;
+    //@ pure
+    public final Date getGregorianChange();
 
-    //-RAC@ public normal_behavior
-    //-RAC@      requires year >= gregorianCutoverYear;
-    //-RAC@      assignable \nothing;
-    //-RAC@      ensures \result == ((year%4 == 0) & ((year%100 != 0)
-    //-RAC@                         | (year%400 == 0)));
-    //+RAC@ public behavior
-    //@  also
-    //-RAC@    public normal_behavior
-    //-RAC@      requires year < gregorianCutoverYear;
-    //-RAC@      assignable \nothing;
-    //-RAC@      ensures \result == (year%4 == 0);
-    //+RAC@ public behavior
-    public /*@ spec_pure @*/ boolean isLeapYear(int year);
+    // Years before the cutover are Julian
+    //@ public normal_behavior
+    //@   ensures year % 4 != 0 ==> !\result;
+    //-RAC@   ensures year > gregorianCutoverYear ==> \result == (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
+    //-RAC@   ensures year <= gregorianCutoverYear && year < gregorianCutoverYearJulian ==> \result == (year % 4 == 0);
+    //@ spec_pure
+    public boolean isLeapYear(int year);
+
+    //@ also public normal_behavior
+    //@   ensures \result.equals("gregory");
+    //@ pure
+    @Override
+    public String getCalendarType();
 
     //-RAC@ also public normal_behavior
     //-RAC@   reads this.equalityState, obj.equalityState;
-    //-RAC@   ensures \result ==> obj instanceof GregorianCalendar
-    //-RAC@              && gregorianCutover == ((GregorianCalendar)obj).gregorianCutover;
+    //-RAC@   ensures \result == (this == obj || (obj instanceof GregorianCalendar &&
+    //-RAC@                 (_computable & ((GregorianCalendar)obj)._computable &
+    //-RAC@                 this._millis == ((GregorianCalendar)obj)._millis &
+    //-RAC@                 this.lenient == ((GregorianCalendar)obj).lenient &
+    //-RAC@                 this.firstDayOfWeek == ((GregorianCalendar)obj).firstDayOfWeek &
+    //-RAC@                 this.minimalDaysInFirstWeek == ((GregorianCalendar)obj).minimalDaysInFirstWeek &
+    //-RAC@                 this.gregorianCutover == ((GregorianCalendar)obj).gregorianCutover) &&
+    //-RAC@                 zone.isEqualTo(((GregorianCalendar)obj).zone)));
     //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
 
     //@ also public normal_behavior
     //@   assignable privateState;
     //@   ensures !(obj instanceof GregorianCalendar) ==> !\result;
     //-RAC@ ensures \result == isEqualTo(obj);
+    @Override
     public boolean equals(/*@ nullable */ Object obj);
-    
+
     // Specification is inherited
+    @Override
     public int hashCode();
 
-    //@ also
-    //@    public normal_behavior
-    //@      requires amount == 0;
-    //@      assignable \nothing;
-    //@  also
-    //@    public normal_behavior
-    //@      old int year = get(YEAR);
-    //@      {|
-    //@          ensures isComplete();
-    //@      also
-    //@        {|
-    //@          requires field == YEAR;
-    //@          assignable_redundantly fields[YEAR], fields[ERA], isTimeSet,
-    //@                                 areFieldsSet, isSet[*];
-    //-RAC@          ensures pinDayOfMonthIsSet(\old(fields[DAY_OF_MONTH]),
-    //-RAC@                                     fields[DAY_OF_MONTH]);
-    //-RAC@          ensures_redundantly isSet[YEAR] && isSet[ERA]
-    //-RAC@                              && calendarFieldsAreSet();
-    //@        also
-    //@          requires year > 0;
-    //@          assignable_redundantly fields[YEAR], isTimeSet, areFieldsSet,
-    //@                                 isSet[YEAR];
-    //-RAC@          ensures_redundantly (fields[YEAR] == \old(fields[YEAR]) + amount
-    //-RAC@                              & isSet[YEAR]) && calendarFieldsAreSet();
-    //@        also
-    //@          {|
-    //@                  requires year <= 0;
-    //@                  assignable_redundantly fields[YEAR], fields[ERA],
-    //@                                         isTimeSet, areFieldsSet,
-    //@                                         isSet[*];
-    //-RAC@                  ensures_redundantly (fields[YEAR]
-    //-RAC@                                      == 1 - \old(fields[YEAR])
-    //-RAC@                                      & isSet[YEAR]) && isSet[ERA]
-    //-RAC@                                      && calendarFieldsAreSet();
-    //@          also
-    //-RAC@                  requires this.internalGetEra() == AD;
-    //@                  assignable_redundantly fields[ERA], isTimeSet,
-    //@                                         areFieldsSet, isSet[ERA];
-    //-RAC@                  ensures_redundantly (fields[ERA] == BC & isSet[ERA])
-    //-RAC@                                      && calendarFieldsAreSet();
-    //@          also
-    //-RAC@                  requires this.internalGetEra() == BC;
-    //@                  assignable_redundantly fields[ERA], isTimeSet,
-    //@                                         areFieldsSet, isSet[ERA];
-    //-RAC@                  ensures_redundantly (fields[ERA] == AD & isSet[ERA])
-    //-RAC@                                      && calendarFieldsAreSet();
-    //@          |}
-    //@       |}
-    //@     also
-    //@       old int month = (int)(get(MONTH) + amount);
-    //@       {|
-    //@          requires field == MONTH;
-    //@          assignable_redundantly fields[YEAR], fields[ERA], fields[MONTH],
-    //@                                 isTimeSet, areFieldsSet, isSet[*];
-    //-RAC@          ensures pinDayOfMonthIsSet(\old(fields[DAY_OF_MONTH]),
-    //-RAC@                                     fields[DAY_OF_MONTH]);
-    //-RAC@          ensures_redundantly isSet[YEAR] && isSet[ERA] && isSet[MONTH]
-    //-RAC@                              && calendarFieldsAreSet();
-    //@       also
-    //@          {|
-    //@                  requires isYAmountNotZero((int)(get(MONTH) + amount));
-    //@          also
-    //@                  requires year > 0;
-    //@                  assignable_redundantly fields[YEAR], isTimeSet,
-    //@                                         areFieldsSet, isSet[YEAR];
-    //-RAC@                  ensures_redundantly (fields[YEAR]
-    //-RAC@                                      == \old(fields[YEAR]) + amount
-    //-RAC@                                      & isSet[YEAR])
-    //-RAC@                                      && calendarFieldsAreSet();
-    //@          also
-    //@              {|
-    //@                  requires year <= 0;
-    //@                  assignable_redundantly fields[YEAR], fields[ERA],
-    //@                                         isTimeSet, areFieldsSet,
-    //@                                         isSet[*];
-    //-RAC@                  ensures_redundantly (fields[YEAR]
-    //-RAC@                                      == 1 - \old(fields[YEAR])
-    //-RAC@                                      & isSet[YEAR]) && isSet[ERA]
-    //-RAC@                                      && calendarFieldsAreSet();
-    //@              also
-    //-RAC@                  requires this.internalGetEra() == AD;
-    //@                  assignable_redundantly fields[ERA], isTimeSet,
-    //@                                         areFieldsSet, isSet[ERA];
-    //-RAC@                  ensures_redundantly (fields[ERA] == BC & isSet[ERA])
-    //-RAC@                                      && calendarFieldsAreSet();
-    //@              also
-    //-RAC@                  requires this.internalGetEra() == BC;
-    //@                  assignable_redundantly fields[ERA], isTimeSet,
-    //@                                         areFieldsSet, isSet[ERA];
-    //-RAC@                  ensures_redundantly (fields[ERA] == AD & isSet[ERA])
-    //-RAC@                                      && calendarFieldsAreSet();
-    //@              |}
-    //@          also
-    //@              requires month >= 0;
-    //@              assignable_redundantly fields[MONTH], isTimeSet,
-    //@                                     areFieldsSet, isSet[MONTH];
-    //-RAC@              ensures_redundantly (fields[MONTH] == (int) (month % 12)
-    //-RAC@                                  & isSet[MONTH])
-    //-RAC@                                  && calendarFieldsAreSet();
-    //@          also
-    //@                  requires month < 0;
-    //@                  assignable_redundantly fields[MONTH], isTimeSet,
-    //@                                         areFieldsSet, isSet[MONTH];
-    //-RAC@                  ensures_redundantly (fields[MONTH] == JANUARY + month
-    //-RAC@                                      & isSet[MONTH])
-    //-RAC@                                      && calendarFieldsAreSet();
-    //@          |}
-    //@      |}
-    //@      also
-    //@          old int era = get(ERA);
-    //@          requires field == ERA;
-    //@          assignable_redundantly fields[ERA], isTimeSet, areFieldsSet,
-    //@                                 isSet[ERA];
-    //-RAC@          ensures_redundantly (fields[ERA] == era & isSet[ERA])
-    //-RAC@                              && calendarFieldsAreSet();
-    //@      also
-    //@          requires field == WEEK_OF_YEAR | field == WEEK_OF_MONTH
-    //@                   | field == DAY_OF_WEEK_IN_MONTH | field == AM_PM
-    //@                   | field == DATE | field == DAY_OF_YEAR
-    //@                   | field== DAY_OF_WEEK | field == HOUR_OF_DAY
-    //@                   | field == HOUR | field == MINUTE
-    //@                   | field == SECOND | field == MILLISECOND;
-    //@          assignable \nothing;
-    //@      also
-    //@          {|
-    //@              assignable_redundantly time, isTimeSet, areFieldsSet,
-    //@                                     areAllFieldsSet;
-    //-RAC@              ensures getTimeInMillis()
-    //-RAC@                      == time + computeDelta(field, amount);
-    //@              ensures_redundantly milliFieldsAreSet();
-    //@          also
-    //@              old boolean adjustDST = (field == WEEK_OF_YEAR
-    //@                                       | field == WEEK_OF_MONTH
-    //@                                       | field == DAY_OF_WEEK_IN_MONTH
-    //@                                       | field == AM_PM
-    //@                                       | field == DATE
-    //@                                       | field == DAY_OF_YEAR
-    //@                                       | field == DAY_OF_WEEK);
-    //@              old int oldDSTOffset = get(DST_OFFSET);
-    //@              requires adjustDST && computeDST(adjustDST, oldDSTOffset,
-    //@                                               get(DST_OFFSET)) != 0;
-    //@              assignable_redundantly time, isTimeSet,
-    //@                                     areFieldsSet, areAllFieldsSet;
-    //-RAC@              ensures getTimeInMillis() == time
-    //-RAC@                                           + computeDST(adjustDST,
-    //-RAC@                                                        oldDSTOffset,
-    //-RAC@                                                        get(DST_OFFSET));
-    //@              ensures_redundantly milliFieldsAreSet();
-    //@      |}
-    //@  |}
-    //@  also
-    //@    public exceptional_behavior
-    //@      requires amount != 0 & (field < 0 | field >= ZONE_OFFSET);
-    //@     assignable \nothing;
-    //@     signals_only IllegalArgumentException;
-    public void add(int field, int amount)
-    throws IllegalArgumentException;
+    //@ also public normal_behavior
+    //@   requires amount == 0;
+    //@   assignable \nothing;
+    //@ also public exceptional_behavior
+    //@   requires amount != 0 && !(0 <= field < ZONE_OFFSET);
+    //@   assignable \nothing;
+    //@   signals_only IllegalArgumentException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires amount != 0 && 0 <= field < ZONE_OFFSET && !_computable;
+    //-RAC@   assignable privateState;
+    //-RAC@   signals_only IllegalArgumentException;
+    //@ also public normal_behavior
+    //@   requires amount != 0 && HOUR <= field <= MILLISECOND;
+    //-RAC@   requires _computable;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures (field == HOUR || field == HOUR_OF_DAY) && Long.MIN_VALUE <= \old(_millis) + (\bigint)3600000*amount <= Long.MAX_VALUE ==> _millis == \old(_millis) + (\bigint)3600000*amount;
+    //-RAC@   ensures field == MINUTE && Long.MIN_VALUE <= \old(_millis) + (\bigint)60000*amount <= Long.MAX_VALUE ==> _millis == \old(_millis) + (\bigint)60000*amount;
+    //-RAC@   ensures field == SECOND && Long.MIN_VALUE <= \old(_millis) + (\bigint)1000*amount <= Long.MAX_VALUE ==> _millis == \old(_millis) + (\bigint)1000*amount;
+    //-RAC@   ensures field == MILLISECOND && Long.MIN_VALUE <= \old(_millis) + (\bigint)1*amount <= Long.MAX_VALUE ==> _millis == \old(_millis) + (\bigint)1*amount;
+    //-RAC@   ensures !_pending;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    //@ also public normal_behavior
+    //@   requires amount != 0 && 0 <= field < HOUR;
+    //-RAC@   requires _computable;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures field != ERA && field != YEAR && field != MONTH ==> !_pending;
+    //-RAC@   ensures lenient ==> _computable;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    @Override
+    public void add(int field, int amount);
 
-    //@ also
-    //@    public normal_behavior
-    //@     requires up;
-    //-RAC@     assignable fields[*];
-    //@  also
-    //@    public normal_behavior
-    //@     requires !up;
-    //-RAC@     assignable fields[*];
-    //@  also
-    //@   public model_program {
-    //@       if (up) { roll(field, 1); }
-    //@       else { roll(field, -1); }
-    //@   }
+    //@ also public normal_behavior
+    //@   requires 0 <= field < ZONE_OFFSET;
+    //-RAC@   requires _computable;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures lenient ==> _computable;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < ZONE_OFFSET);
+    //@   assignable \nothing;
+    //@   signals_only IllegalArgumentException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires 0 <= field < ZONE_OFFSET && !_computable;
+    //-RAC@   assignable privateState;
+    //-RAC@   signals_only IllegalArgumentException;
+    @Override
     public void roll(int field, boolean up);
 
-    // ESC only: RAC cannot evaluate this specification (internal state, model methods without bodies)
-    //-RAC@ also
-    //-RAC@    public normal_behavior
-    //-RAC@      requires amount == 0;
-    //-RAC@      assignable \nothing;
-    //-RAC@  also
-    //-RAC@    public normal_behavior
-    //-RAC@      requires field == ERA | field == YEAR | field == AM_PM
-    //-RAC@               | field == MINUTE | field == SECOND
-    //-RAC@               | field == MILLISECOND | field == DAY_OF_MONTH;
-    //-RAC@      assignable \nothing;
-    //-RAC@      ensures isComplete();
-    //-RAC@  also
-    //-RAC@    public normal_behavior  // FIXME
-    //-RAC@      requires field == HOUR | field == HOUR_OF_DAY;
-    //-RAC@      assignable time, isTimeSet, areFieldsSet, areAllFieldsSet;
-    //-RAC@      {  ghost Date start = getTime();
-    //-RAC@         ghost int oldHour = get(field);
-    //-RAC@         ghost int newHour = computeNewHour(field, amount, start, oldHour);
-    //-RAC@         assume getTimeInMillis() == start.getTime()
-    //-RAC@                                   + ONE_HOUR * (newHour - oldHour);
-    //-RAC@      }
-    //-RAC@      ensures_redundantly milliFieldsAreSet();
-    //-RAC@  also
-    //-RAC@    public normal_behavior
-    //-RAC@      old int mon = computeMonth(amount);
-    //-RAC@      old int monthLen = monthLength(mon);
-    //-RAC@      old int dom = get(DAY_OF_MONTH);
-    //-RAC@      {|
-    //-RAC@          requires field == MONTH;
-    //-RAC@          assignable fields[MONTH], fields[DAY_OF_MONTH],
-    //-RAC@                     isTimeSet, areFieldsSet, isSet[*];
-    //-RAC@          ensures (fields[MONTH] == mon & isSet[MONTH])
-    //-RAC@                  && isSet[DAY_OF_MONTH] && calendarFieldsAreSet();
-    //-RAC@      also
-    //-RAC@          requires dom > monthLen;
-    //-RAC@          assignable fields[DAY_OF_MONTH], isTimeSet,
-    //-RAC@                     areFieldsSet, isSet[DAY_OF_MONTH];
-    //-RAC@          ensures (fields[DAY_OF_MONTH] == monthLen
-    //-RAC@                  & isSet[DAY_OF_MONTH]) && calendarFieldsAreSet();
-    //-RAC@      |}
-    //-RAC@  also
-    //-RAC@    public normal_behavior
-    //-RAC@      old int woy = computeWoy(amount);
-    //-RAC@      old int isoYear = computeIsoYear();
-    //-RAC@      requires field == WEEK_OF_YEAR;
-    //-RAC@      assignable fields[WEEK_OF_YEAR], fields[YEAR], isTimeSet,
-    //-RAC@                 areFieldsSet, isSet[*];
-    //-RAC@      ensures fields[WEEK_OF_YEAR] == woy
-    //-RAC@              && (fields[YEAR] == isoYear & isSet[WEEK_OF_YEAR])
-    //-RAC@              && isSet[YEAR] && calendarFieldsAreSet();
-    //-RAC@  also
-    //-RAC@    public normal_behavior
-    //-RAC@      old int day_of_month = computeDayOfMonth(amount);
-    //-RAC@      requires field == WEEK_OF_MONTH;
-    //-RAC@      assignable fields[DAY_OF_MONTH], isTimeSet, areFieldsSet,
-    //-RAC@                 isSet[DAY_OF_MONTH];
-    //-RAC@      ensures (fields[DAY_OF_MONTH] == day_of_month
-    //-RAC@              & isSet[DAY_OF_MONTH]) && calendarFieldsAreSet();
-    //-RAC@  also
-    //-RAC@    public normal_behavior
-    //-RAC@      old long oldTime = time;
-    //-RAC@      old long delta = (long)(amount * ONE_DAY);
-    //-RAC@      old long min2 = (long)(oldTime - (get(DAY_OF_YEAR) - 1) * ONE_DAY);
-    //-RAC@      old int yearLength = yearLength();
-    //-RAC@      {|
-    //-RAC@          requires field == DAY_OF_YEAR;
-    //-RAC@          assignable time, isTimeSet, areFieldsSet, areAllFieldsSet;
-    //-RAC@          ensures getTimeInMillis() <= time + min2;
-    //-RAC@          ensures_redundantly milliFieldsAreSet();
-    //-RAC@      also
-    //-RAC@          {|
-    //-RAC@                  requires oldTime >= 0;
-    //-RAC@                  assignable time;
-    //-RAC@                  ensures time == (oldTime + delta - min2)
-    //-RAC@                                   % (yearLength*ONE_DAY);
-    //-RAC@          also
-    //-RAC@                  requires oldTime < 0;
-    //-RAC@                  assignable time;
-    //-RAC@                  ensures time == ((oldTime + delta - min2)
-    //-RAC@                                    % (yearLength*ONE_DAY))
-    //-RAC@                                   + yearLength*ONE_DAY;
-    //-RAC@          |}
-    //-RAC@      |}
-    //-RAC@  also
-    //-RAC@    public normal_behavior
-    //-RAC@      old long min2 = computeMin2();
-    //-RAC@      old long delta = (long)(amount * ONE_DAY);
-    //-RAC@      {|
-    //-RAC@          requires field == DAY_OF_WEEK;
-    //-RAC@          assignable time, isTimeSet, areFieldsSet, areAllFieldsSet;
-    //-RAC@          ensures getTimeInMillis() == time + min2;
-    //-RAC@          ensures_redundantly milliFieldsAreSet();
-    //-RAC@      also
-    //-RAC@          requires time >= 0;
-    //-RAC@          assignable time;
-    //-RAC@          ensures time == (time + delta - min2) % ONE_WEEK;
-    //-RAC@      also
-    //-RAC@          requires time < 0;
-    //-RAC@          assignable time;
-    //-RAC@          ensures time == ((time + delta - min2) % ONE_WEEK) + ONE_WEEK;
-    //-RAC@      |}
-    //-RAC@  also
-    //-RAC@    public normal_behavior
-    //-RAC@      old long oldTime = time;
-    //-RAC@      old long delta = (long)(amount * ONE_WEEK);
-    //-RAC@      old int preWeeks = (int)((get(DAY_OF_MONTH) - 1) / 7);
-    //-RAC@      old int postWeeks = (int)((monthLength(get(MONTH)) -
-    //-RAC@                          get(DAY_OF_MONTH)) / 7);
-    //-RAC@      old long min2 = (long)(oldTime - preWeeks * ONE_WEEK);
-    //-RAC@      old long gap2 = (long)(ONE_WEEK * (preWeeks + postWeeks + 1));
-    //-RAC@      {|
-    //-RAC@          requires field == DAY_OF_WEEK_IN_MONTH;
-    //-RAC@          assignable time, isTimeSet, areFieldsSet, areAllFieldsSet;
-    //-RAC@          ensures getTimeInMillis() <= time + min2;
-    //-RAC@          ensures_redundantly milliFieldsAreSet();
-    //-RAC@      also
-    //-RAC@          {|
-    //-RAC@                  requires time >= 0;
-    //-RAC@                  assignable time;
-    //-RAC@                  ensures time == (oldTime + delta - min2) % gap2;
-    //-RAC@          also
-    //-RAC@                  requires time < 0;
-    //-RAC@                  assignable time;
-    //-RAC@                  ensures time == ((oldTime + delta - min2) % gap2)
-    //-RAC@                                  + gap2;
-    //-RAC@          |}
-    //-RAC@      |}
-    //-RAC@  also
-    //-RAC@    public exceptional_behavior
-    //-RAC@      requires amount != 0 & (field < 0 | field >= ZONE_OFFSET);
-    //-RAC@      assignable \nothing;
-    //-RAC@      signals_only IllegalArgumentException;
-    //-RAC@  also
-    //-RAC@    public normal_behavior
-    //-RAC@      old int value = computeValue(field, amount);
-    //-RAC@      assignable fields[field], isTimeSet, areFieldsSet, isSet[field];
-    //-RAC@      ensures (fields[field] == value & isSet[field])
-    //-RAC@              && calendarFieldsAreSet();
-    public void roll(int field, int amount)
-    throws IllegalArgumentException;
+    //@ also public normal_behavior
+    //@   requires amount == 0;
+    //@   assignable \nothing;
+    //@ also public exceptional_behavior
+    //@   requires amount != 0 && !(0 <= field < ZONE_OFFSET);
+    //@   assignable \nothing;
+    //@   signals_only IllegalArgumentException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires amount != 0 && 0 <= field < ZONE_OFFSET && !_computable;
+    //-RAC@   assignable privateState;
+    //-RAC@   signals_only IllegalArgumentException;
+    //@ also public normal_behavior
+    //@   requires amount != 0 && 0 <= field < ZONE_OFFSET;
+    //-RAC@   requires _computable;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures lenient ==> _computable;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    @Override
+    public void roll(int field, int amount);
 
-    //@ also
-    //-RAC@  public normal_behavior
-    //-RAC@  requires 0 <= field <= MIN_VALUES.length;
-    //-RAC@  assignable \nothing;
-    //-RAC@  ensures \result == MIN_VALUES[field];
-    //+RAC@ public behavior
-    public /*@ spec_pure @*/ int getMinimum(int field);
+    //@ also public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   ensures field == ERA ==> \result == 0;
+    //@   ensures field == YEAR ==> \result == 1;
+    //@   ensures field == MONTH ==> \result == 0;
+    //@   ensures field == WEEK_OF_YEAR ==> \result == 1;
+    //@   ensures field == WEEK_OF_MONTH ==> \result == 0;
+    //@   ensures field == DAY_OF_MONTH ==> \result == 1;
+    //@   ensures field == DAY_OF_YEAR ==> \result == 1;
+    //@   ensures field == DAY_OF_WEEK ==> \result == 1;
+    //@   ensures field == DAY_OF_WEEK_IN_MONTH ==> \result == 1;
+    //@   ensures field == AM_PM ==> \result == 0;
+    //@   ensures field == HOUR ==> \result == 0;
+    //@   ensures field == HOUR_OF_DAY ==> \result == 0;
+    //@   ensures field == MINUTE ==> \result == 0;
+    //@   ensures field == SECOND ==> \result == 0;
+    //@   ensures field == MILLISECOND ==> \result == 0;
+    //@   ensures field == ZONE_OFFSET ==> \result == -46800000;
+    //@   ensures field == DST_OFFSET ==> \result == 0;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < FIELD_COUNT);
+    //@   signals_only ArrayIndexOutOfBoundsException;
+    //@ spec_pure
+    @Override
+    public int getMinimum(int field);
 
-    //@ also
-    //-RAC@  public normal_behavior
-    //-RAC@  requires 0 <= field <= MAX_VALUES.length;
-    //-RAC@  assignable \nothing;
-    //-RAC@  ensures \result == MAX_VALUES[field];
-    //+RAC@ public behavior
-    public /*@ spec_pure @*/ int getMaximum(int field);
+    // Around a cutover in the first two centuries, larger values can occur
+    //@ also public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   ensures field == ERA ==> \result == 1;
+    //@   ensures field == DAY_OF_WEEK ==> \result == 7;
+    //@   ensures field == AM_PM ==> \result == 1;
+    //@   ensures field == HOUR ==> \result == 11;
+    //@   ensures field == HOUR_OF_DAY ==> \result == 23;
+    //@   ensures field == MINUTE ==> \result == 59;
+    //@   ensures field == SECOND ==> \result == 59;
+    //@   ensures field == MILLISECOND ==> \result == 999;
+    //@   ensures field == ZONE_OFFSET ==> \result == 50400000;
+    //@   ensures field == DST_OFFSET ==> \result == 7200000;
+    //@   ensures field == YEAR ==> \result >= 292278994;
+    //@   ensures field == MONTH ==> \result >= 11;
+    //@   ensures field == WEEK_OF_YEAR ==> \result >= 53;
+    //@   ensures field == WEEK_OF_MONTH ==> \result >= 6;
+    //@   ensures field == DAY_OF_MONTH ==> \result >= 31;
+    //@   ensures field == DAY_OF_YEAR ==> \result >= 366;
+    //@   ensures field == DAY_OF_WEEK_IN_MONTH ==> \result >= 6;
+    //-RAC@   ensures gregorianCutoverYear > 200 ==> ((field == YEAR ==> \result == 292278994) && (field == MONTH ==> \result == 11) && (field == WEEK_OF_YEAR ==> \result == 53) && (field == WEEK_OF_MONTH ==> \result == 6) && (field == DAY_OF_MONTH ==> \result == 31) && (field == DAY_OF_YEAR ==> \result == 366) && (field == DAY_OF_WEEK_IN_MONTH ==> \result == 6));
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < FIELD_COUNT);
+    //@   signals_only ArrayIndexOutOfBoundsException;
+    //@ spec_pure
+    @Override
+    public int getMaximum(int field);
 
-    //@ also
-    //-RAC@  public normal_behavior
-    //-RAC@  requires 0 <= field <= MIN_VALUES.length;
-    //-RAC@  assignable \nothing;
-    //-RAC@  ensures \result == getMinimum(field);
-    //+RAC@ public behavior
-    public /*@ spec_pure @*/ int getGreatestMinimum(int field);
+    //@ also public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   ensures field == ERA ==> \result == 0;
+    //@   ensures field == YEAR ==> \result == 1;
+    //@   ensures field == MONTH ==> \result == 0;
+    //@   ensures field == WEEK_OF_YEAR ==> \result == 1;
+    //@   ensures field == WEEK_OF_MONTH ==> \result == 0;
+    //@   ensures field == DAY_OF_YEAR ==> \result == 1;
+    //@   ensures field == DAY_OF_WEEK ==> \result == 1;
+    //@   ensures field == DAY_OF_WEEK_IN_MONTH ==> \result == 1;
+    //@   ensures field == AM_PM ==> \result == 0;
+    //@   ensures field == HOUR ==> \result == 0;
+    //@   ensures field == HOUR_OF_DAY ==> \result == 0;
+    //@   ensures field == MINUTE ==> \result == 0;
+    //@   ensures field == SECOND ==> \result == 0;
+    //@   ensures field == MILLISECOND ==> \result == 0;
+    //@   ensures field == ZONE_OFFSET ==> \result == -46800000;
+    //@   ensures field == DST_OFFSET ==> \result == 0;
+    //@   ensures field == DAY_OF_MONTH ==> 1 <= \result <= 31;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < FIELD_COUNT);
+    //@   signals_only ArrayIndexOutOfBoundsException;
+    //@ spec_pure
+    @Override
+    public int getGreatestMinimum(int field);
 
-    //@ also
-    //-RAC@  public normal_behavior
-    //-RAC@  requires 0 <= field <= LEAST_MAX_VALUES.length;
-    //-RAC@  assignable \nothing;
-    //-RAC@  ensures \result == LEAST_MAX_VALUES[field];
-    //+RAC@ public behavior
-    public /*@ spec_pure @*/ int getLeastMaximum(int field);
-    
-    //@ also
-    //-RAC@  public normal_behavior
-    //-RAC@      requires 0 <= field <= MIN_VALUES.length;
-    //-RAC@      assignable \nothing;
-    //-RAC@      ensures \result == MIN_VALUES[field];
-    //+RAC@ public behavior
-    public /*@ spec_pure @*/ int getActualMinimum(int field);
+    //@ also public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //@   ensures field == ERA ==> \result == 1;
+    //@   ensures field == DAY_OF_WEEK ==> \result == 7;
+    //@   ensures field == AM_PM ==> \result == 1;
+    //@   ensures field == HOUR ==> \result == 11;
+    //@   ensures field == HOUR_OF_DAY ==> \result == 23;
+    //@   ensures field == MINUTE ==> \result == 59;
+    //@   ensures field == SECOND ==> \result == 59;
+    //@   ensures field == MILLISECOND ==> \result == 999;
+    //@   ensures field == ZONE_OFFSET ==> \result == 50400000;
+    //@   ensures field == DST_OFFSET ==> \result == 1200000;
+    //@   ensures field == YEAR ==> \result <= 292269054;
+    //@   ensures field == MONTH ==> \result <= 11;
+    //@   ensures field == WEEK_OF_YEAR ==> \result <= 52;
+    //@   ensures field == WEEK_OF_MONTH ==> \result <= 4;
+    //@   ensures field == DAY_OF_MONTH ==> \result <= 28;
+    //@   ensures field == DAY_OF_YEAR ==> \result <= 365;
+    //@   ensures field == DAY_OF_WEEK_IN_MONTH ==> \result <= 4;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= field < FIELD_COUNT);
+    //@   signals_only ArrayIndexOutOfBoundsException;
+    //@ spec_pure
+    @Override
+    public int getLeastMaximum(int field);
 
-    //@ also
-    //@    public normal_behavior
-    //@     requires field == DAY_OF_MONTH;
-    //@     assignable \nothing;
-    //-RAC@     ensures \result == monthLength(get(MONTH));
-    //@  also
-    //@    public normal_behavior
-    //@      requires field == DAY_OF_YEAR;
-    //@      assignable \nothing;
-    //-RAC@      ensures \result == yearLength();
-    //@  also
-    //@    public normal_behavior
-    //@      requires field == WEEK_OF_YEAR
-    //@               | field == WEEK_OF_MONTH
-    //@               | field == DAY_OF_WEEK_IN_MONTH;
-    //@      assignable \nothing;
-    //@      ensures \result == super.getActualMaximum(field);
-    //@  also
-    //@    public normal_behavior
-    //@      requires field == YEAR;
-    //@      assignable \nothing;
-    //@      ensures \result == computeLowGood();
-    //@  also
-    //@    public normal_behavior
-    //@      requires field != DAY_OF_MONTH
-    //@               & field != DAY_OF_YEAR
-    //@               & field != WEEK_OF_YEAR
-    //@               & field != WEEK_OF_MONTH
-    //@               & field != DAY_OF_WEEK_IN_MONTH
-    //@               & field != YEAR;
-    //@      assignable \nothing;
-    //@      ensures \result == getMaximum(field);
-    public /*@ spec_pure @*/ int getActualMaximum(int field);
+    //@ also public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   requires _computable;
+    //@   ensures field == ERA ==> \result == 0;
+    //@   ensures field == YEAR ==> \result == 1;
+    //@   ensures field == MONTH ==> \result == 0;
+    //@   ensures field == WEEK_OF_YEAR ==> \result == 1;
+    //@   ensures field == WEEK_OF_MONTH ==> \result == 0;
+    //@   ensures field == DAY_OF_YEAR ==> \result == 1;
+    //@   ensures field == DAY_OF_WEEK ==> \result == 1;
+    //@   ensures field == DAY_OF_WEEK_IN_MONTH ==> \result == 1;
+    //@   ensures field == AM_PM ==> \result == 0;
+    //@   ensures field == HOUR ==> \result == 0;
+    //@   ensures field == HOUR_OF_DAY ==> \result == 0;
+    //@   ensures field == MINUTE ==> \result == 0;
+    //@   ensures field == SECOND ==> \result == 0;
+    //@   ensures field == MILLISECOND ==> \result == 0;
+    //@   ensures field == ZONE_OFFSET ==> \result == -46800000;
+    //@   ensures field == DST_OFFSET ==> \result == 0;
+    //@   ensures field == DAY_OF_MONTH ==> 1 <= \result <= 31;
+    //@ spec_pure
+    @Override
+    public int getActualMinimum(int field);
 
-//    /*@  normal_behavior
-//      @     requires !getTimeZone().useDaylightTime();
-//      @     assignable \nothing;
-//      @     ensures \result == false;
-//      @ also
-//      @   normal_behavior
-//      @     requires getTimeZone().useDaylightTime();
-//      @     assignable \nothing;
-//      @     ensures \result == (get(DST_OFFSET) != 0);
-//      @     ensures_redundantly isComplete();
-//      @*/
-//    boolean inDaylightTime();
+    //@ also public normal_behavior
+    //@   requires 0 <= field < FIELD_COUNT;
+    //-RAC@   requires _computable;
+    //@   ensures field == ERA ==> \result == 1;
+    //@   ensures field == DAY_OF_WEEK ==> \result == 7;
+    //@   ensures field == AM_PM ==> \result == 1;
+    //@   ensures field == HOUR ==> \result == 11;
+    //@   ensures field == HOUR_OF_DAY ==> \result == 23;
+    //@   ensures field == MINUTE ==> \result == 59;
+    //@   ensures field == SECOND ==> \result == 59;
+    //@   ensures field == MILLISECOND ==> \result == 999;
+    //@   ensures field == ZONE_OFFSET ==> \result == 50400000;
+    //@   ensures field == DST_OFFSET ==> \result == 7200000;
+    //@   ensures field == MONTH ==> 0 <= \result <= 11;
+    //@   ensures field == DAY_OF_MONTH ==> 1 <= \result <= 31;
+    //@ spec_pure
+    @Override
+    public int getActualMaximum(int field);
 
-//    /*@ normal_behavior
-//      @     old int isoYear = get(YEAR);
-//      @     assignable \nothing;
-//      @     ensures \result == isoYear;
-//      @     ensures_redundantly isComplete();
-//      @*/
-//    /*@ pure @*/ int getISOYear();
+    //@ also public normal_behavior
+    //@   ensures \result instanceof GregorianCalendar;
+    //-RAC@   ensures \invariant_for((GregorianCalendar)\result);
+    //-RAC@   ensures ((GregorianCalendar)\result).gregorianCutover == gregorianCutover;
+    //-RAC@   ensures ((GregorianCalendar)\result).gregorianCutoverYear == gregorianCutoverYear;
+    //-RAC@   ensures ((GregorianCalendar)\result).gregorianCutoverYearJulian == gregorianCutoverYearJulian;
+    //@ pure
+    @Override
+    public Object clone();
 
-    /* FIXME @ also
-      @   protected normal_behavior
-      @     old long valueForMillis = computeMillisInDay(time);
-      @     old long valueForSecond = (long)(valueForMillis / 1000);
-      @     old long valueForMinute = (long)(valueForSecond / 60);
-      @     old int[] offsets = getOffsetsForComputeFields();
-      @     assignable fields[MILLISECOND], fields[SECOND],
-      @                fields[MINUTE], fields[HOUR_OF_DAY],
-      @                fields[AM_PM], fields[HOUR],
-      @                fields[ZONE_OFFSET], fields[DST_OFFSET], 
-      @                isTimeSet, areFieldsSet, isSet[*];
-      @     ensures timeToFieldsVarsAreSet()
-      @             && fields[MILLISECOND] == valueForMillis % 1000
-      @             && fields[SECOND] == valueForSecond % 60
-      @             && fields[MINUTE] == valueForMinute % 60
-      @             && fields[HOUR_OF_DAY] == valueForMillis
-      @             && fields[AM_PM] == valueForMillis / 12
-      @             && fields[HOUR] == valueForMillis % 12
-      @             && fields[ZONE_OFFSET] == offsets[0]
-      @             && fields[DST_OFFSET] == offsets[1]
-      @             && (\forall int i; 0 <= i && i < FIELD_COUNT;
-      @                     stamp[i] == INTERNALLY_SET && isSet[i])
-      @             && isSet[MILLISECOND] && isSet[SECOND]
-      @             && isSet[MINUTE] && isSet[HOUR_OF_DAY]
-      @             && isSet[AM_PM] && isSet[HOUR]
-      @             && isSet[ZONE_OFFSET] && isSet[DST_OFFSET]
-      @             && calendarFieldsAreSet();
-      @*/
-    protected void computeFields() ;
+    // Specification is inherited
+    //@ pure
+    @Override
+    public TimeZone getTimeZone();
 
-    //@ also
-    //@    protected exceptional_behavior
-    //@      requires !isLenient() && !validateFields();
-    //@      assignable \nothing;
-    //@      signals_only IllegalArgumentException;
-    //@  also
-    //@    protected exceptional_behavior
-    //@      requires !isLenient() && (get(ERA) != BC & get(ERA) != AD);
-    //@      assignable \nothing;
-    //@      signals_only IllegalArgumentException;
-    //@  also
-    //-RAC@    protected normal_behavior
-    //-RAC@      old long millis = computeMillis();
-    //-RAC@      old int zoneOffset = computeZoneOffset(millis);
-    //-RAC@      {|
-    //-RAC@          requires stamp[DST_OFFSET] < MINIMUM_USER_STAMP;
-    //-RAC@          assignable time;
-    //-RAC@          ensures time == millis - zoneOffset;
-    //-RAC@      also
-    //-RAC@          requires stamp[DST_OFFSET] >= MINIMUM_USER_STAMP;
-    //-RAC@          assignable time;
-    //-RAC@          ensures time == millis - zoneOffset - get(DST_OFFSET);
-    //-RAC@      |}
-    //+RAC@ protected behavior
-    protected void computeTime()
-    throws IllegalArgumentException;
-    
-    //------------------------------------------------------------------------
-    // Private Methods from Source Code
-    //------------------------------------------------------------------------
-    
-    /* These are private methods from the source code that need specifications
-     * so they can be accessed by multiple specifications above.
-     */
+    // Specification is inherited
+    @Override
+    public void setTimeZone(TimeZone zone);
 
-    /*@ private normal_behavior
-      @     requires numerator >= 0;
-      @     assignable \nothing;
-      @     ensures \result == numerator / denominator;
-      @ also
-      @  private normal_behavior
-      @     requires numerator < 0;
-      @     assignable \nothing;
-      @     ensures \result == ((numerator + 1) / denominator) - 1;
-      @*/  
-    //@ public model pure static final long floorDivide(long numerator, long denominator);
+    //@ also public normal_behavior
+    //@   ensures \result;
+    //@ spec_pure
+    @Override
+    public final boolean isWeekDateSupported();
 
-    //@ private normal_behavior
-    //@      old int year = internalGet(YEAR);
-    //@      {|
-    //@           requires isLeapYear(year);
-    //@           assignable \nothing;
-    //-RAC@           ensures \result == LEAP_MONTH_LENGTH[month];
-    //@      also
-    //@           requires !isLeapYear(year);
-    //@           assignable \nothing;
-    //-RAC@           ensures \result == MONTH_LENGTH[month];
-    //@      |}
-    private /*@ spec_public spec_pure */ int monthLength(int month);
+    //@ also public normal_behavior
+    //-RAC@   requires _computable;
+    //@   ensures true;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !_computable;
+    //-RAC@   signals_only IllegalArgumentException;
+    //@ spec_pure
+    @Override
+    public int getWeekYear();
 
-//    /*@ private normal_behavior
-//      @     requires (\forall int field; 0 <= field && field < FIELD_COUNT; 
-//      @                field != DATE && field != DAY_OF_YEAR
-//      @                && isSet(field)
-//      @                && !boundsCheck(internalGet(field), field));
-//      @     assignable \nothing;
-//      @     ensures \result == false;
-//      @ also
-//      @  private normal_behavior
-//      @     requires (\forall int field; 0 <= field && field < FIELD_COUNT; 
-//      @                field == DATE || field == DAY_OF_YEAR
-//      @                || !isSet(field)
-//      @                || boundsCheck(internalGet(field), field));
-//      @     assignable \nothing;
-//      @     ensures \result == true;
-//      @ also
-//      @  private normal_behavior
-//      @     requires stamp[DATE] >= MINIMUM_USER_STAMP
-//      @              && (get(DATE) < getMinimum(DATE) 
-//      @                  || get(DATE) > monthLength(get(MONTH)));
-//      @     assignable \nothing;
-//      @     ensures \result == false;
-//      @ also
-//      @  private normal_behavior
-//      @     requires stamp[DATE] < MINIMUM_USER_STAMP
-//      @              || (get(DATE) >= getMinimum(DATE) 
-//      @                  && get(DATE) <= monthLength(get(MONTH)));
-//      @     assignable \nothing;
-//      @     ensures \result == true;
-//      @ also
-//      @  private normal_behavior
-//      @     requires stamp[DAY_OF_YEAR] >= MINIMUM_USER_STAMP
-//      @              && (get(DAY_OF_YEAR) < 1 
-//      @                  || get(DAY_OF_YEAR) > yearLength());
-//      @     assignable \nothing;
-//      @     ensures \result == false;
-//      @ also
-//      @  private normal_behavior
-//      @     requires stamp[DAY_OF_YEAR] < MINIMUM_USER_STAMP
-//      @              || (get(DAY_OF_YEAR) >= 1 
-//      @                  && get(DAY_OF_YEAR) <= yearLength());
-//      @     assignable \nothing;
-//      @     ensures \result == true;
-//      @ also
-//      @  private normal_behavior
-//      @     requires isSet(DAY_OF_WEEK_IN_MONTH)
-//      @              && 0 == internalGet(DAY_OF_WEEK_IN_MONTH);
-//      @     assignable \nothing;
-//      @     ensures \result == false;
-//      @ also
-//      @  private normal_behavior
-//      @     requires !isSet(DAY_OF_WEEK_IN_MONTH)
-//      @              || 0 != internalGet(DAY_OF_WEEK_IN_MONTH);
-//      @     assignable \nothing;
-//      @     ensures \result == true;
-//      @*/
-     //@ model public pure boolean validateFields();
-    
-//    /*@ private normal_behavior
-//      @     assignable \nothing;
-//      @     ensures \result == (getMinimum(field) <= value
-//      @                         && value <= getMaximum(field));
-//      @*/
-    //@ model public pure helper final boolean boundsCheck(int value, int field);
-    
-    /*@ private normal_behavior
-      @     requires isSet(ERA);
-      @     assignable \nothing;
-      @     ensures \result == internalGet(ERA);
-      @ also
-      @  private normal_behavior
-      @     requires !isSet(ERA);
-      @     assignable \nothing;
-      @     ensures \result == AD;
-      @*/
-    private /*@ spec_public spec_pure @*/ int internalGetEra();
-       
-    /*@ private normal_behavior
-      @     requires isLeapYear(get(YEAR));
-      @     assignable \nothing;
-      @     ensures \result == 366;
-      @ also
-      @  private normal_behavior
-      @     requires !isLeapYear(get(YEAR));
-      @     assignable \nothing;
-      @     ensures \result == 365;
-      @*/
-    private /*@ spec_public spec_pure @*/ int yearLength();
+    // In non-lenient mode, a week or year that does not exist is rejected
+    //@ also public normal_behavior
+    //@   requires SUNDAY <= dayOfWeek <= SATURDAY && isLenient();
+    //-RAC@   requires _computable;
+    //-RAC@   assignable privateState, timeState;
+    //-RAC@   ensures !_pending;
+    //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
+    //@ also public exceptional_behavior
+    //@   requires !(SUNDAY <= dayOfWeek <= SATURDAY);
+    //@   assignable \nothing;
+    //@   signals_only IllegalArgumentException;
+    @Override
+    public void setWeekDate(int weekYear, int weekOfYear, int dayOfWeek);
 
-    static final long serialVersionUID;
+    //@ also public normal_behavior
+    //-RAC@   requires _computable;
+    //@   ensures true;
+    //@ spec_pure
+    @Override
+    public int getWeeksInWeekYear();
+
+    //@ public normal_behavior
+    //-RAC@   requires _computable;
+    //@   ensures true;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !_computable;
+    //-RAC@   signals_only IllegalArgumentException;
+    //@ pure
+    public java.time.ZonedDateTime toZonedDateTime();
+
+    // A purely Gregorian calendar with ISO weeks; throws if the time does not fit in a long count of milliseconds
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.lenient && !\result._pending && \result.gregorianCutover == Long.MIN_VALUE;
+    //@   ensures \result.getFirstDayOfWeek() == MONDAY && \result.getMinimalDaysInFirstWeek() == 4;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static GregorianCalendar from(java.time.ZonedDateTime zdt);
+
+    // Specification is inherited
+    @Override
+    protected void computeFields();
+
+    // Specification is inherited
+    @Override
+    protected void computeTime();
 }
