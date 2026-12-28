@@ -112,6 +112,15 @@ public interface Map<K,V> {
     //-RAC@ model public instance boolean typedQueries;
     //-RAC@ model public instance \bigint _size; in objectState;
 
+    /** The views that keySet(), values() and entrySet() return: a change to the map changes them (#1352) */
+    //-RAC@ model public instance Set<K> keySetView;
+    //-RAC@ maps keySetView.values \into objectState;
+    //-RAC@ model public instance Collection<V> valuesView;
+    //-RAC@ maps valuesView.values \into objectState;
+    //-RAC@ model public instance Set<Entry<K,V>> entrySetView;
+    //-RAC@ maps entrySetView.values \into objectState;
+    //-RAC@ public instance invariant keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
+
     //@ public normal_behavior
     //-RAC@   ensures \result == _size;
     /*@ spec_pure helper @*/
@@ -282,12 +291,14 @@ public interface Map<K,V> {
     //@    ensures \result != null;
     //@    ensures \result.size() == this.size();
     //-RAC@    ensures \result == this._keySet();
+    //-RAC@    ensures \result == keySetView && \result.viewedMap == this && \result.viewed == null;
     //-RAC@    ensures \forall K k;; \result.contains(k) <==> this.containsKey(k) ;
     /*@ pure @*/ Set<K> keySet(); // Calls of keySet return the same back-by view of the Map's keys
 
     /*-RAC@ public normal_behavior 
       @    ensures \result != null;
       @    ensures \result.size() == _size;
+      @    ensures \result == valuesView && \result.viewedMap == this && \result.viewed == null;
            // FIXME
       @*/
     /*@ pure @*/ Collection<V> values();
@@ -295,6 +306,7 @@ public interface Map<K,V> {
     /*-RAC@ public normal_behavior
       @    ensures \result != null; 
       @    ensures \result.size() == _size;
+      @    ensures \result == entrySetView && \result.viewedMap == this && \result.viewed == null;
            // FIXME
       @*/
     /*@ pure @*/ Set<Entry<K,V>> entrySet();
