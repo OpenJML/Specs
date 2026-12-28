@@ -2,44 +2,175 @@
 
 package java.io;
 
+/** The characters read are not modeled. It is legal to call the methods of a closed Reader; whether they then throw an
+ * IOException is given by throwsIfClosed, which is true for all the Reader classes of the JDK.
+ */
 //@ non_null_by_default
 public abstract class Reader extends Object implements Readable, Closeable {
+
+    // The position in the input, the mark, and any buffer
+    //-RAC@ model public \datagroup readerState; in autocloseableContent;
+
+    //-RAC@ model public boolean _markSupported; // Not in readerState, because it is never modified
 
     //private static final int maxSkipBufferSize;
     /*@ spec_public */ protected Object lock;
     //private char[] skipBuffer;
 
-    //@ signals_only ArrayStoreException, IOException;
+    /*-RAC@ protected normal_behavior
+      @   ensures isOpen;
+      @*/
+    //@ pure
+    protected Reader();
+
+    /*-RAC@ protected normal_behavior
+      @   ensures isOpen;
+      @   ensures this.lock == lock;
+      @*/
+    //@ pure
+    protected Reader(/*@non_null*/ Object lock);
+
+    /*-RAC@ public normal_behavior
+      @   ensures \fresh(\result) && \result.isOpen && \result.throwsIfClosed && !\result._markSupported;
+      @*/
+    //@ pure
+    public static Reader nullReader();
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns readerState, target.*;
+      @   ensures \result >= -1;
+      @   signals_only IOException, java.nio.ReadOnlyBufferException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException, java.nio.ReadOnlyBufferException;
+      @*/
+    public int read(java.nio.CharBuffer target)
+        throws IOException;
+
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns readerState;
+      @   ensures -1 <= \result <= Character.MAX_VALUE;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
     public int read()
         throws IOException;
 
-    protected Reader();
-
-    //@ also public normal_behavior
-    //@   assignable autocloseableContent;
-    public abstract void close()
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed | cbuf.length == 0;
+      @   assigns readerState, cbuf[*];
+      @   ensures -1 <= \result <= cbuf.length;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & cbuf.length > 0;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public int read(char /*@non_null*/ [] cbuf)
         throws IOException;
 
-    public void reset()
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed | len == 0;
+      @   requires off >= 0 & len >= 0 & len <= cbuf.length - off;
+      @   assigns readerState, cbuf[off .. off+len-1];
+      @   ensures -1 <= \result <= len;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & len > 0;
+      @   requires off >= 0 & len <= cbuf.length - off;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires off < 0 | len < 0 | len > cbuf.length - off;
+      @   assigns \nothing;
+      @   signals_only IOException, IndexOutOfBoundsException;
+      @*/
+    public abstract int read(char /*@non_null*/ [] cbuf, int off, int len)
         throws IOException;
 
-    public boolean markSupported();
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed | n <= 0;
+      @   assigns readerState;
+      @   ensures n >= 0 ==> 0 <= \result <= n;
+      @   signals_only IOException, IllegalArgumentException;
+      @   signals (IllegalArgumentException) n < 0;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & n > 0;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public long skip(long n)
+        throws IOException;
 
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns readerState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
     public boolean ready()
         throws IOException;
 
-    public void mark(int Param0)
+    /*-RAC@ public normal_behavior
+      @   ensures \result == _markSupported;
+      @*/
+    //@ pure
+    public boolean markSupported();
+
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns readerState;
+      @   signals_only IOException, IllegalArgumentException;
+      @   signals (IllegalArgumentException) readAheadLimit < 0;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException, IllegalArgumentException;
+      @   signals (IllegalArgumentException) readAheadLimit < 0;
+      @*/
+    public void mark(int readAheadLimit)
         throws IOException;
 
-    public long skip(long Param0)
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns readerState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void reset()
         throws IOException;
 
-    public int read(char /*@non_null*/ [] Param0)
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns readerState, isOpen;
+      @   ensures !isOpen;
+      @   signals_only IOException;
+      @*/
+    public abstract void close()
         throws IOException;
 
-    //@ signals_only ArrayStoreException, IOException;
-    public abstract int read(char /*@non_null*/ [] Param0, int Param1, int Param2)
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns readerState, out.output;
+      @   ensures \result >= 0;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public long transferTo(Writer out)
         throws IOException;
-
-    protected Reader(/*@non_null*/ Object Param0);
 }
