@@ -155,17 +155,19 @@ public /*@ pure @*/ final
       @    requires !parseable(s, radix);
       @    signals_only NumberFormatException;
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ long parseLong(String s, int radix)
         throws NumberFormatException;
 
-    /*0-RAC@    public normal_behavior
+    /*-RAC@    public normal_behavior
       @      requires parseable(s,10);
       @      ensures \result == parseLong(s, 10);
       @ also
       @    public exceptional_behavior
-      @      requires !parseable(s);
+      @      requires !parseable(s,10);
       @      signals_only NumberFormatException;
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ long parseLong(String s)
         throws NumberFormatException;
 
@@ -193,11 +195,11 @@ public /*@ pure @*/ final
         throws NumberFormatException;
 
     /*-RAC@ public normal_behavior
-      @   requires decodable(nm, 10);
+      @   requires decodable(nm);
       @   ensures (* \result is a Long representation of nm *);
       @ also
       @ public exceptional_behavior
-      @   requires !decodable(nm, 10);
+      @   requires !decodable(nm);
       @   signals_only NumberFormatException;
       @*/
     public static /*@ pure @*/ /*@ non_null @*/
@@ -226,23 +228,23 @@ public /*@ pure @*/ final
       @*/
     /*@ pure */ public Long(String s) throws NumberFormatException;
 
-    /*@ also // FIXME - I thought this ttruncated to max and min
+    /*@ also
       @   public normal_behavior
-      @     ensures \result == (byte) longValue();
+      @     ensures \result == \java_math((byte) longValue());
       @*/
     //@ spec_pure helper
     public byte byteValue();
 
-    /*@ also // FIXME - I thought this ttruncated to max and min
+    /*@ also
       @   public normal_behavior
-      @     ensures \result == (short) longValue();
+      @     ensures \result == \java_math((short) longValue());
       @*/
     //@ spec_pure helper
     public short shortValue();
 
-    /*@ also  // FIXME - I thought this ttruncated to max and min
+    /*@ also
       @   public normal_behavior
-      @     ensures \result == (int) longValue();
+      @     ensures \result == \java_math((int) longValue());
       @*/
     //@ spec_pure helper
     public int intValue();
@@ -278,7 +280,7 @@ public /*@ pure @*/ final
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == (int)(this.longValue()^(this.longValue()>>>32)) ;
+      @     ensures \result == \java_math((int)(this.longValue()^(this.longValue()>>>32)));
       @*/
     public int hashCode();
 
@@ -372,7 +374,7 @@ public /*@ pure @*/ final
     //@// Equivalent to a (int) cast for a long value in range, but with safe, no-bit-vector arithmetic
     //@ public normal_behavior
     //@   requires 0 <= i <= 0xffff_ffffL;
-    //@   ensures \result == (i <= Integer.MAX_VALUE ? (int)i : (int)(i - Integer.MAX_VALUE - Integer.MAX_VALUE));
+    //@   ensures \result == (i <= Integer.MAX_VALUE ? (int)i : (int)(i - 0x1_0000_0000L));
     //@ no_state helper
     //@ model public static int asSignedInt(long i);
     

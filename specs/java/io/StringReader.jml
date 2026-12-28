@@ -1,0 +1,55 @@
+package java.io;
+
+//@ non_null_by_default
+public class StringReader extends Reader {
+
+    //-RAC@ public invariant throwsIfClosed;
+    //-RAC@ public invariant _markSupported;
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen;
+      @*/
+    //@ pure
+    public StringReader(String s);
+
+    // inherits specs
+    public int read() throws IOException;
+
+    // inherits specs
+    public int read(char[] cbuf, int off, int len) throws IOException;
+
+    // inherits specs. When n is negative, skips backwards
+    public long skip(long n) throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns \nothing;
+      @   ensures \result;
+      @*/
+    public boolean ready() throws IOException;
+
+    // inherits specs
+    public boolean markSupported();
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen & readAheadLimit >= 0;
+      @   assigns readerState;
+      @ also public exceptional_behavior
+      @   requires readAheadLimit < 0;
+      @   assigns \nothing;
+      @   signals_only IllegalArgumentException;
+      @*/
+    public void mark(int readAheadLimit) throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns readerState;
+      @*/
+    public void reset() throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   assigns readerState, isOpen;
+      @   ensures !isOpen;
+      @*/
+    public void close();
+}

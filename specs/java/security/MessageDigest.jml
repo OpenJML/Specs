@@ -22,16 +22,19 @@ public abstract class MessageDigest extends MessageDigestSpi {
   
   //@ model public Object content;
   
-  //@ public normal_behavior
+  //@ public behavior
   //@   ensures \fresh(\result);
+  //@   signals_only NoSuchAlgorithmException;
   //@ pure
   public static MessageDigest getInstance(java.lang.String s) throws NoSuchAlgorithmException;
-  //@ public normal_behavior
+  //@ public behavior
   //@   ensures \fresh(\result);
+  //@   signals_only NoSuchAlgorithmException, NoSuchProviderException, IllegalArgumentException;
   //@ pure
   public static MessageDigest getInstance(java.lang.String s, java.lang.String ss) throws NoSuchAlgorithmException, NoSuchProviderException;
-  //@ public normal_behavior
+  //@ public behavior
   //@   ensures \fresh(\result);
+  //@   signals_only NoSuchAlgorithmException;
   //@ pure
   public static MessageDigest getInstance(java.lang.String s, Provider p) throws NoSuchAlgorithmException;
   //@ public normal_behavior
@@ -60,9 +63,11 @@ public abstract class MessageDigest extends MessageDigestSpi {
   //@   ensures \fresh(\result);
   public byte[] digest();
 
-  //@ public normal_behavior
+  // The exception is thrown if length is less than the length of the digest
+  //@ public behavior
   //@   requires (offset >= 0 & length >= 0) && offset <= bb.length - length;
   //@   assignable this.content, bb[offset .. (offset+length-1)];
+  //@   signals_only DigestException;
   public int digest(byte[] bb, int offset, int length) throws DigestException;
   
   //@ public normal_behavior

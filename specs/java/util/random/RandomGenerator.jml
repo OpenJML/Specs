@@ -55,14 +55,14 @@ public interface RandomGenerator {
   public default float nextFloat();
 
   //@ public normal_behavior
-  //@   requires hi > 0 else IllegalArgumentException; // FIXME - also must be finite
+  //@   requires 0 < hi && hi < Float.POSITIVE_INFINITY else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures 0 <= \result < hi;
   public default float nextFloat(float hi);
 
   //@ public normal_behavior
-  //@   requires lo < hi else IllegalArgumentException; // FIXM -- also must be finite
+  //@   requires Float.NEGATIVE_INFINITY < lo && lo < hi && hi < Float.POSITIVE_INFINITY else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures lo <= \result < hi;
@@ -75,17 +75,17 @@ public interface RandomGenerator {
   public default double nextDouble();
 
   //@ public normal_behavior
-  //@   requires hi > 0 else IllegalArgumentException; // FIXME - also must be finite
+  //@   requires 0 < hi && hi < Double.POSITIVE_INFINITY else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures 0 <= \result < hi;
   public default double nextDouble(double hi);
 
   //@ public normal_behavior
-  //@   requires hi > 0 else IllegalArgumentException; // FIXME - also must be finite
+  //@   requires Double.NEGATIVE_INFINITY < lo && lo < hi && hi < Double.POSITIVE_INFINITY else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
-  //@   ensures 0 <= \result < hi;
+  //@   ensures lo <= \result < hi;
   public default double nextDouble(double lo, double hi);
 
   //@ public normal_behavior
@@ -132,9 +132,10 @@ public interface RandomGenerator {
   public default double nextGaussian();
 
   //@ public normal_behavior
+  //@   requires !(stddev < 0) else IllegalArgumentException; // permits NaN, as the implementation does
   //@   assignable this.content;
   //@   reads this.content;
-  public default double nextGaussian(double lo, double hi);
+  public default double nextGaussian(double mean, double stddev);
 
   //@ public normal_behavior
   //@   assignable this.content;
