@@ -226,8 +226,13 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
     //+RAC@ public normal_behavior assigns objectState; 
     public void println(boolean b);
     
-    /*-RAC@ public normal_behavior
-    @   requires isOpen;
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+    @   requires isOpen & !String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   signals_only java.util.IllegalFormatException;
+    @   signals (java.util.IllegalFormatException) isOpen && outputText.startsWith(\old(outputText)) && (\old(error) ==> error);
+    @ also public normal_behavior
+    @   requires isOpen & String.validFormat(format.chars);
     @   modifies outputText, endsInNewLine;
     @   ensures \result == this;
     @   ensures isOpen;
@@ -243,8 +248,13 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
     //+RAC@ public normal_behavior assigns objectState; 
     public PrintStream printf(Locale locale, String format, Object ... args);
 
-    /*-RAC@ public normal_behavior
-    @   requires isOpen;
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+    @   requires isOpen & !String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   signals_only java.util.IllegalFormatException;
+    @   signals (java.util.IllegalFormatException) isOpen && outputText.startsWith(\old(outputText)) && (\old(error) ==> error);
+    @ also public normal_behavior
+    @   requires isOpen & String.validFormat(format.chars);
     @   modifies outputText, endsInNewLine;
     @   ensures \result == this;
     @   ensures isOpen;
