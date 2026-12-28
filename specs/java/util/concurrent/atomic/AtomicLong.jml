@@ -63,41 +63,45 @@ public class AtomicLong extends Number implements java.io.Serializable {
   // use compareAndSet or weakCompareAndSetPlain
 
   //-RAC@ public normal_behavior
+  //-RAC@   requires value < Long.MAX_VALUE;
   //-RAC@   assignable value;
   //-RAC@   ensures value == \old(value) + 1;
   //-RAC@   ensures \result == \old(value);
   public final long getAndIncrement();
 
   //-RAC@ public normal_behavior
+  //-RAC@   requires value > Long.MIN_VALUE;
   //-RAC@   assignable value;
   //-RAC@   ensures value == \old(value) - 1;
   //-RAC@   ensures \result == \old(value);
   public final long getAndDecrement();
 
   //-RAC@ public normal_behavior
+  //-RAC@   requires Long.MIN_VALUE <= value + v <= Long.MAX_VALUE;
   //-RAC@   assignable value;
   //-RAC@   ensures value == \old(value) + v;
   //-RAC@   ensures \result == \old(value);
   public final long getAndAdd(long v);
 
   //-RAC@ public normal_behavior
+  //-RAC@   requires value < Long.MAX_VALUE;
   //-RAC@   assignable value;
   //-RAC@   ensures value == 1 + \old(value);
   //-RAC@   ensures \result == value;
   public final long incrementAndGet();
 
   //-RAC@ public normal_behavior
+  //-RAC@   requires value > Long.MIN_VALUE;
   //-RAC@   assignable value;
   //-RAC@   ensures value == -1 + \old(value);
   //-RAC@   ensures \result == value;
   public final long decrementAndGet();
 
   //-RAC@ public normal_behavior
-  //-RAC@   requires v <= Long.MAX_VALUE - value;
+  //-RAC@   requires Long.MIN_VALUE <= value + v <= Long.MAX_VALUE;
   //-RAC@   assignable value;
   //-RAC@   ensures value == v + \old(value);
   //-RAC@   ensures \result == value;
-  //@ spec_safe_math
   public final long addAndGet(long v);
   
   //-RAC@ public normal_behavior
@@ -131,7 +135,7 @@ public class AtomicLong extends Number implements java.io.Serializable {
   public java.lang.String toString();
 
   //@ also public normal_behavior
-  //@   ensures \result == (int)get();
+  //@   ensures \result == \java_math((int)get());
   //@ spec_pure helper
   public int intValue();
 
