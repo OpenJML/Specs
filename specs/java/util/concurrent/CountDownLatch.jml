@@ -5,28 +5,30 @@ public class CountDownLatch {
     //@ model public int count;
     
     //@ public normal_behavior
-    //@   requires n >= 0;
-    //@   ensures count == n;
+    //@   requires count >= 0;
+    //-RAC@   ensures this.count == count;
     //@ pure
-    public CountDownLatch(int n);
+    public CountDownLatch(int count);
     
-    //@ public normal_behavior
-    //@   ensures count == 0;
+    //@ public behavior
+    //-RAC@   ensures count == 0;
+    //@   signals_only InterruptedException;
     public void await() throws java.lang.InterruptedException;
 
     //    public boolean await(long, java.util.concurrent.TimeUnit) throws java.lang.InterruptedException;
     
-    //@ public normal_behavior
-    //@   requires count > 0;
-    //@   assignable count;
-    //@   ensures count == \old(count) - 1;
-    //@ also public normal_behavior
-    //@   requires count == 0;
-    //@   assignable \nothing;
+    //-RAC@ public normal_behavior
+    //-RAC@   requires count > 0;
+    //-RAC@   assignable count;
+    //-RAC@   ensures count == \old(count) - 1;
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires count == 0;
+    //-RAC@   assignable \nothing;
+    //+RAC@ public normal_behavior
     public void countDown();
     
     //@ public normal_behavior
-    //@   ensures \result == count;
+    //-RAC@   ensures \result == count;
     //@ pure // not spec_pure: other threads change the count (#1392)
     public long getCount();
 
