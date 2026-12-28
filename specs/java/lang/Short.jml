@@ -33,42 +33,20 @@ public /*@ pure @*/ final
     //@ public model final short theShort;
     //+RAC@ represents theShort = shortValue();
 
-    /*@
-      @
+    /*@ // True iff parseShort(s, r) does not throw. Up to four decimal digits are always in range; otherwise the range is not specified.
       @    public normal_behavior
       @      requires Character.MIN_RADIX <= r <= Character.MAX_RADIX;
-      @      ensures \result <==>
-      @         ( s != null && s.length()>0 &&
-      @       (s.charAt(0) == '-' || Character.digit(s.charAt(0), r) != -1) &&
-      @          (\forall int i; 1 <= i < s.length(); 
-      @               Character.digit(s.charAt(i), r) != -1));
+      @      ensures \result ==> Number.parseable(s, r);
+      @      ensures (r <= 10 & s.length() <= 4) ==> \result == Number.parseable(s, r);
       @   model public static spec_pure boolean parseable( String s, int r ){
         try { short ss = Short.parseShort(s,r); return true; }
         catch (Exception e) { return false; }
           @   }
 
+      @    // True iff decode(nm) does not throw. Up to four characters are always in range; otherwise the range is not specified.
       @    public normal_behavior
-      @     {|
-      @       requires (nm.charAt(0) == 'O' & nm.charAt(1) == 'x');  // posititve hex
-      @       { return parseable(nm.substring(2), 16); }
-      @      also
-      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == 'O' & nm.charAt(2) == 'x');  // negative hex
-      @       { return parseable(nm.substring(3), 16); }
-      @      also
-      @       requires (nm.charAt(0) == '#');              // positive hex
-      @      { return parseable(nm.substring(1), 16); }
-      @      also
-      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == '#');  // negetive hex
-      @       { return parseable(nm.substring(2), 16); }
-      @      also
-      @       requires (nm.charAt(0) == 'O');              //positive octal
-      @       { return parseable(nm.substring(1), 8); }
-      @      also
-      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == 'O');  // negetive octal
-      @       { return parseable(nm.substring(2), 8); }
-      @      also
-      @       { return parseable(nm, 10); } // positive or negetive short, radix 10
-      @     |}
+      @      ensures \result ==> Number.decodable(nm);
+      @      ensures nm.length() <= 4 ==> \result == Number.decodable(nm);
       @   model public static pure boolean decodeable( String nm ) {
         try { decode(nm); return true; }
         catch (Exception e) { return false; }

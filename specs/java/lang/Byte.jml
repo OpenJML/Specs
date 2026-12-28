@@ -33,52 +33,24 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
     //@ public model final byte theByte;
     //+RAC@ represents theByte = byteValue();
 
-    /*-RAC@   
-      @     public normal_behavior
-      @       assignable \nothing;
-      @      ensures \result == parseable( s, 0, 10 );
-      @   model public static spec_pure boolean parseable( String s ); 
-
-      @    public normal_behavior
-      @      requires Character.MIN_RADIX <= r <= Character.MAX_RADIX;
-      @       assignable \nothing;
-      @      ensures \result <==>
-      @          s != null && !s.chars.isEmpty() &&
-      @          (\forall int i; index <= i < s.length(); 
-      @               Character.digit(s.charAt(i), r) != -1);
-      @     also
-      @    public normal_behavior
-      @       requires Character.MIN_RADIX <= r <= Character.MAX_RADIX;
-      @       assignable \nothing;
-      @       ensures \result <==>
-      @               s != null && !s.chars.isEmpty() && s.charAt(index) == '-' &&
-      @               (\forall int i; index < i < s.length();
-      @                        Character.digit(s.charAt(i), r) != -1);
+    // True iff parseByte(s) does not throw
+    /*-RAC@ public normal_behavior
+      @   ensures \result == parseable(s, 10);
       @*/
-    //@ model public static spec_pure boolean parseable( String s, int index, int r );
+    //@ model public static spec_pure boolean parseable( String s );
 
-    /*-RAC@    public normal_behavior
-      @     {|
-      @       requires (nm.charAt(0) == 'O' & nm.charAt(1) == 'x'); // posititve hex
-      @       { return parseable(nm, 2, 16); }
-      @      also
-      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == 'O' & nm.charAt(2) == 'x'); // negative hex
-      @       { return parseable(nm, 3, 16); }
-      @      also
-      @       requires (nm.charAt(0) == '#');              // positive hex
-      @       { return parseable(nm, 1, 16); }
-      @      also
-      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == '#');  // negative hex
-      @       { return parseable(nm, 2, 16); }
-      @      also
-      @       requires (nm.charAt(0) == 'O');              //positive octal
-      @       { return parseable(nm, 1, 8); }
-      @      also
-      @       requires (nm.charAt(0) == '-' & nm.charAt(1) == 'O');  // negative octal
-      @       { return parseable(nm, 2, 8); }
-      @      also
-      @       { return parseable(nm, 0, 10); }  // positive or negative byte, radix 10
-      @     |}
+    // True iff parseByte(s, r) does not throw. Up to two decimal digits are always in range; otherwise the range is not specified.
+    /*-RAC@ public normal_behavior
+      @   requires Character.MIN_RADIX <= r <= Character.MAX_RADIX;
+      @   ensures \result ==> Number.parseable(s, r);
+      @   ensures (r <= 10 & s.length() <= 2) ==> \result == Number.parseable(s, r);
+      @*/
+    //@ model public static spec_pure boolean parseable( String s, int r );
+
+    // True iff decode(nm) does not throw. Up to two characters are always in range; otherwise the range is not specified.
+    /*-RAC@ public normal_behavior
+      @   ensures \result ==> Number.decodable(nm);
+      @   ensures nm.length() <= 2 ==> \result == Number.decodable(nm);
       @*/
     //@ model public static spec_pure boolean decodeable( String nm );
 
@@ -98,14 +70,15 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
       @   {|
       @    requires b < 0;
       @    ensures \result != null && \result.length() >= 2 &&  (\result.charAt(0) == '-' & \result.charAt(1) != '0')
-      @        && parseable(\result,0,10) && b == parseByte(\result);
+      @        && parseable(\result, 10) && b == parseByte(\result);
       @   also
       @    requires b > 0;
       @    ensures \result != null && \result.length() >= 1 && \result.charAt(0) != '0'
-      @        && parseable(\result,0,10) && b == parseByte(\result);
+      @        && parseable(\result, 10) && b == parseByte(\result);
       @   also
       @    requires b == 0;
-      @    ensures \result != null && \result.length() == 1 && \result.charAt(0) == '0';
+      @    ensures \result != null && \result.length() == 1 && \result.charAt(0) == '0'
+      @        && parseable(\result, 10) && b == parseByte(\result);
       @   |}
       @ implies_that
       @   public normal_behavior
@@ -118,12 +91,12 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
     public static /*@ pure @*/ /*@ non_null @*/ String toString(byte b);
 
     /*@    public normal_behavior
-      @      requires parseable(s, 0, 10);
+      @      requires parseable(s, 10);
       @      assignable \nothing;
       @      ensures \result == parseByte(s, 10);
       @ also
       @    public exceptional_behavior
-      @      requires !parseable(s, 0, 10);
+      @      requires !parseable(s, 10);
       @      assignable \nothing;
       @      signals_only NumberFormatException;
       @*/
@@ -131,12 +104,12 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
         throws NumberFormatException;
 
     /*@ public normal_behavior
-      @   requires parseable(s, 0, radix);
+      @   requires parseable(s, radix);
       @   assignable \nothing;
       @   ensures (* the byte represented by string s with specified radix *);
       @ also 
       @ public exceptional_behavior
-      @   requires !parseable(s, 0, radix);
+      @   requires !parseable(s, radix);
       @   assignable \nothing;
       @   signals_only NumberFormatException;
       @ for_example
@@ -148,12 +121,12 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
         throws NumberFormatException;
 
     /*@ public normal_behavior
-      @   requires parseable(s, 0, radix);
+      @   requires parseable(s, radix);
       @   assignable \nothing;
       @   ensures \result.byteValue() == parseByte(s, radix);
       @ also 
       @ public exceptional_behavior
-      @   requires !parseable(s, 0, radix);
+      @   requires !parseable(s, radix);
       @   assignable \nothing;
       @   signals_only NumberFormatException;
       @*/
@@ -162,12 +135,12 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
         throws NumberFormatException;
 
     /*@ public normal_behavior
-      @   requires parseable(s, 0, 10);
+      @   requires parseable(s, 10);
       @   assignable \nothing;
       @   ensures \result.byteValue() == parseByte(s);
       @ also
       @ public exceptional_behavior
-      @   requires !parseable(s, 0, 10);
+      @   requires !parseable(s, 10);
       @   assignable \nothing;
       @   signals_only NumberFormatException;
       @*/
@@ -193,11 +166,11 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
     public Byte(byte value);
 
     /*@ public normal_behavior
-      @   requires parseable(s, 0, 10);
+      @   requires parseable(s, 10);
       @   ensures theByte == parseByte(s);
       @ also
       @ public exceptional_behavior
-      @   requires !parseable(s, 0, 10);
+      @   requires !parseable(s, 10);
       @   assignable \nothing;
       @   signals_only NumberFormatException;
       @*/
