@@ -16,12 +16,14 @@ public abstract class Buffer {
     //@ spec_public
     private final int capacity;
 
+    // ESC only: these model fields have no representation under RAC
     //@ model public boolean _isReadOnly;
     //@ model public boolean _hasBackingArray;
     //@ model public int _offset;
 
     // RAC cannot read the private fields, so it uses the public getters
-    //-RAC@ public invariant 0 <= mark;
+    //-RAC@ public invariant -1 <= mark; // -1 means undefined
+    //-RAC@ public invariant 0 <= position;
     //-RAC@ public invariant mark <= position;
     //-RAC@ public invariant position <= limit;
     //-RAC@ public invariant limit <= capacity;
@@ -45,8 +47,9 @@ public abstract class Buffer {
     //@ public normal_behavior
     //-RAC@   requires 0 <= i <= limit;
     //+RAC@   requires 0 <= i <= limit();
-    //-RAC@   assignable position;
+    //-RAC@   assignable position, mark;
     //-RAC@   ensures position == i;
+    //-RAC@   ensures mark == (\old(mark) > i ? -1 : \old(mark));
     public Buffer position(int i);
 
     //@ public normal_behavior
@@ -55,10 +58,12 @@ public abstract class Buffer {
     public final int limit();
 
     //@ public normal_behavior
-    //-RAC@   requires this.position <= i <= this.capacity;
-    //+RAC@   requires this.position() <= i <= this.capacity();
-    //-RAC@   assignable this.limit;
+    //-RAC@   requires 0 <= i <= this.capacity;
+    //+RAC@   requires 0 <= i <= this.capacity();
+    //-RAC@   assignable this.limit, this.position, this.mark;
     //-RAC@   ensures this.limit == i;
+    //-RAC@   ensures this.position == (\old(this.position) > i ? i : \old(this.position));
+    //-RAC@   ensures this.mark == (\old(this.mark) > i ? -1 : \old(this.mark));
     public Buffer limit(int i);
 
     //@ public normal_behavior
@@ -66,14 +71,19 @@ public abstract class Buffer {
     //-RAC@   ensures this.mark == this.position;
     public Buffer mark();
 
-    //@ public normal_behavior
+    //-RAC@ public normal_behavior
+    //-RAC@   requires this.mark >= 0;
     //-RAC@   assignable this.position;
     //-RAC@   ensures this.position == this.mark;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires this.mark < 0;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only InvalidMarkException;
     public Buffer reset();
 
     //@ public normal_behavior
     //-RAC@   assignable this.position, this.mark, this.limit;
-    //-RAC@   ensures this.mark == 0;
+    //-RAC@   ensures this.mark == -1;
     //-RAC@   ensures this.position == 0;
     //+RAC@   ensures this.position() == 0;
     //-RAC@   ensures this.limit == this.capacity;
@@ -82,6 +92,7 @@ public abstract class Buffer {
 
     //@ public normal_behavior
     //-RAC@   assignable this.position, this.limit, this.mark;
+    //-RAC@   ensures this.mark == -1;
     //-RAC@   ensures this.limit == \old(this.position);
     //+RAC@   ensures this.limit() == \old(this.position());
     //-RAC@   ensures this.position == 0;
@@ -91,7 +102,7 @@ public abstract class Buffer {
 
     //@ public normal_behavior
     //-RAC@   assignable this.mark, this.position;
-    //-RAC@   ensures this.mark == 0;
+    //-RAC@   ensures this.mark == -1;
     //-RAC@   ensures this.position == 0;
     //+RAC@   ensures this.position() == 0;
     public Buffer rewind();
@@ -109,12 +120,12 @@ public abstract class Buffer {
     public final boolean hasRemaining();
 
     //@ public normal_behavior
-    //@   ensures \result == _isReadOnly;
+    //-RAC@   ensures \result == _isReadOnly;
     //@ spec_pure helper
     public abstract boolean isReadOnly();
 
     //@ public normal_behavior
-    //@   ensures \result == (_hasBackingArray & !_isReadOnly);
+    //-RAC@   ensures \result == (_hasBackingArray & !_isReadOnly);
     //@ spec_pure helper
     public abstract boolean hasArray();
 
@@ -124,20 +135,20 @@ public abstract class Buffer {
     //@ public exceptional_behavior
     //@   requires !hasArray();
     //@   assignable \nothing;
-    //@   signals (ReadOnlyBufferException) _isReadOnly & _hasBackingArray;
-    //@   signals (UnsupportedOperationException) !_hasBackingArray;
+    //-RAC@   signals (ReadOnlyBufferException) _isReadOnly & _hasBackingArray;
+    //-RAC@   signals (UnsupportedOperationException) !_hasBackingArray;
     public abstract java.lang.Object array();
 
     //@ public normal_behavior
     //@   requires hasArray();
     //@   assignable \nothing;
-    //@   ensures \result == _offset;
+    //-RAC@   ensures \result == _offset;
     //@ also
     //@ public exceptional_behavior
     //@   requires !hasArray();
     //@   assignable \nothing;
-    //@   signals (ReadOnlyBufferException) _isReadOnly & _hasBackingArray;
-    //@   signals (UnsupportedOperationException) !_hasBackingArray;
+    //-RAC@   signals (ReadOnlyBufferException) _isReadOnly & _hasBackingArray;
+    //-RAC@   signals (UnsupportedOperationException) !_hasBackingArray;
     //@ spec_pure helper
     public abstract int arrayOffset();
     
