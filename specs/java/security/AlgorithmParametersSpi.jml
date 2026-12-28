@@ -1,0 +1,51 @@
+package java.security;
+
+import java.security.spec.AlgorithmParameterSpec;
+import java.security.spec.InvalidParameterSpecException;
+
+//@ non_null_by_default
+public abstract class AlgorithmParametersSpi {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public AlgorithmParametersSpi();
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only InvalidParameterSpecException;
+    protected abstract void engineInit(AlgorithmParameterSpec paramSpec) throws InvalidParameterSpecException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only java.io.IOException;
+    protected abstract void engineInit(byte[] params) throws java.io.IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only java.io.IOException;
+    protected abstract void engineInit(byte[] params, /*@ nullable */ String format) throws java.io.IOException;
+
+    //@ protected behavior
+    //@   ensures paramSpec.isInstance(\result);
+    //@   signals_only InvalidParameterSpecException;
+    //@ pure
+    protected abstract <T extends AlgorithmParameterSpec> T engineGetParameterSpec(Class<T> paramSpec) throws InvalidParameterSpecException;
+
+    //@ protected behavior
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException;
+    //@ pure
+    protected abstract byte[] engineGetEncoded() throws java.io.IOException;
+
+    //@ protected behavior
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException;
+    //@ pure
+    protected abstract byte[] engineGetEncoded(/*@ nullable */ String format) throws java.io.IOException;
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected abstract String engineToString();
+}
