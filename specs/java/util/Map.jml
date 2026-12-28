@@ -119,7 +119,8 @@ public interface Map<K,V> {
     //-RAC@ maps valuesView.values \into objectState;
     //-RAC@ model public instance Set<Entry<K,V>> entrySetView;
     //-RAC@ maps entrySetView.values \into objectState;
-    //-RAC@ public instance constraint keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this; // not an invariant: storing a map would need a proof of it (gitbug651)
+    // That each view is a view of this map is a postcondition of the methods that change the map, where callers need it: as an
+    // invariant, storing a map would need a proof of it (gitbug651); as a constraint, every method of an implementing class
 
     //@ public normal_behavior
     //-RAC@   ensures \result == _size;
@@ -182,6 +183,7 @@ public interface Map<K,V> {
       @    requires key != null;
       @    requires value != null || nullValuesPermitted;
       @    assignable objectState;
+      @    ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
       @    ensures keys[key.uniqueHash];
       @    ensures modelMap[key.uniqueHash] == value;
       @    ensures (\forall \bigint i; i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
@@ -193,6 +195,7 @@ public interface Map<K,V> {
       @    requires key == null && nullKeysPermitted;
       @    requires value != null || nullValuesPermitted;
       @    assignable objectState;
+      @    ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
       @    ensures nullValue == value;
       @    ensures nullPresent;
       @    ensures keys == \old(keys) & modelMap == \old(modelMap);
@@ -220,6 +223,7 @@ public interface Map<K,V> {
       @  public normal_behavior
       @    requires key != null;
       @    assignable objectState;
+      @    ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
       @    ensures !keys[key.uniqueHash];
       @    ensures (\forall \bigint i; i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
       @    ensures nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
@@ -228,6 +232,7 @@ public interface Map<K,V> {
       @  also public normal_behavior
       @    requires key == null && !(!nullKeysPermitted && nullQueryThrows);
       @    assignable objectState;
+      @    ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
       @    ensures nullPresent == false;
       @    ensures keys == \old(keys) & modelMap == \old(modelMap);
       @    ensures \result == (\old(nullPresent) ? \old(nullValue) : null);
@@ -253,6 +258,7 @@ public interface Map<K,V> {
     /*-RAC@ public behavior
            requires t != null;
            assignable objectState;
+           ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
            //ensures \old(isEmpty() && t.isEmpty()) <==> isEmpty();
            //ensures (\forall Object k; \old(t.containsKey(k) || containsKey(k)) 
            //                            <==> containsKey(k));
@@ -281,6 +287,7 @@ public interface Map<K,V> {
 
     /*-RAC@ public normal_behavior
       @    assignable objectState;
+      @    ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
       @    ensures (_size == 0 & !nullPresent) && (\forall \bigint i;; !keys[i]);
       @*/
     void clear();
