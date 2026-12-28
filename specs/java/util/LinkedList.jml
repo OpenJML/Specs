@@ -41,34 +41,22 @@ public class LinkedList<E> extends AbstractSequentialList<E>
     /*@ pure @*/ public LinkedList();
           
     /*-RAC@ public normal_behavior
-      @   requires c != null;
+      @   recommends c != null else NullPointerException;
       @   ensures containsNull == c.containsNull;
-      @ also
-      @   public exceptional_behavior
-      @     requires c == null;
-      @     signals_only NullPointerException;
       @*/
-    /*@ pure @*/ public LinkedList(Collection<? extends E> c);
+    /*@ pure @*/ public LinkedList(/*@ nullable */ Collection<? extends E> c);
     
     /*-RAC@ also public normal_behavior
-      @    requires !isEmpty();
+      @    recommends !isEmpty() else NoSuchElementException;
       @    ensures !containsNull ==> \result != null;
       @    ensures \result == get(0);
-      @ also
-      @  public exceptional_behavior
-      @    requires isEmpty();
-      @    signals_only NoSuchElementException;
       @*/
     public /*@ spec_pure @*/ E getFirst();
     
     /*-RAC@ also public normal_behavior
-      @    requires !isEmpty();
+      @    recommends !isEmpty() else NoSuchElementException;
       @    ensures !containsNull ==> \result != null;
       @    ensures \result == get(size()-1);
-      @ also
-      @  public exceptional_behavior
-      @    requires isEmpty();
-      @    signals_only NoSuchElementException; 
       @*/
     public /*@ spec_pure @*/ E getLast();
 

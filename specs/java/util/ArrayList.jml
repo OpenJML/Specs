@@ -48,14 +48,8 @@ public class ArrayList<E> extends AbstractList<E>
 
     // METHODS AND CONSTRUCTORS
     //@ public normal_behavior
-    //@   requires 0 <= initialCapacity;
+    //@   recommends 0 <= initialCapacity else IllegalArgumentException;
     //-RAC@   ensures initialArrayList(initialCapacity);
-    //@ also
-    /*@  public exceptional_behavior
-      @   requires initialCapacity < 0;
-      @   assignable \nothing;
-      @   signals_only IllegalArgumentException;
-      @*/
     /*@ pure @*/ public ArrayList(int initialCapacity) throws IllegalArgumentException;
 
     /*-RAC@ public normal_behavior
@@ -64,7 +58,7 @@ public class ArrayList<E> extends AbstractList<E>
     /*@ pure @*/ public ArrayList();
 
     /*-RAC@  public normal_behavior
-      @   requires c != null;
+      @   recommends c != null else NullPointerException;
       @   ensures this.size() == c.size();
       @   // FIXME ensures (\forall int i; 0 <= i && i < c.size();
       @   // FIXME                  this.get(i) == (c.iterator().nthNextElement(i)));
@@ -74,13 +68,8 @@ public class ArrayList<E> extends AbstractList<E>
       @                     this.contains(e) <==> c.contains(e));
       @   ensures c.size() <= capacity;
       @   ensures containsNull == c.containsNull;
-      @ also
-      @  public exceptional_behavior
-      @   requires c == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    /*@ pure @*/ public ArrayList(Collection<? extends E> c) throws NullPointerException;
+    /*@ pure @*/ public ArrayList(/*@ nullable */ Collection<? extends E> c) throws NullPointerException;
 
     /*-RAC@  public normal_behavior
       @   assignable values;

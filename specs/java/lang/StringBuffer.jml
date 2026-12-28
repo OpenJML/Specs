@@ -36,32 +36,23 @@ final public class StringBuffer extends AbstractStringBuilder implements java.io
     public StringBuffer();
 
     //@ public normal_behavior
-    //@   requires i >= 0;
+    //@   recommends i >= 0 else NegativeArraySizeException;
     //-RAC@   ensures chars == \string.empty;
     //-RAC@   ensures capacity >= i;
-    //@ also public exceptional_behavior
-    //@   requires i < 0;
-    //@   signals_only NegativeArraySizeException;
     //@ pure
     public StringBuffer(int i);
 
     //@ public normal_behavior
-    //@   requires str != null;
+    //@   recommends str != null else NullPointerException;
     //-RAC@   ensures chars == str.chars;
     //-RAC@   ensures capacity >= str.chars.length;
-    //@ also public exceptional_behavior
-    //@   requires str == null;
-    //@   signals_only NullPointerException;
     //@ pure
     public StringBuffer(/*@ nullable */ String str);
 
     //@ public normal_behavior
-    //@   requires cs != null;
+    //@   recommends cs != null else NullPointerException;
     //-RAC@   ensures chars == cs.chars;
     //-RAC@   ensures capacity >= cs.chars.length;
-    //@ also public exceptional_behavior
-    //@   requires cs == null;
-    //@   signals_only NullPointerException;
     //@ pure
     public StringBuffer(/*@ nullable */ CharSequence cs);
 
@@ -245,12 +236,9 @@ final public class StringBuffer extends AbstractStringBuilder implements java.io
     public synchronized StringBuffer repeat(/*@ nullable */ CharSequence cs, int count);
 
     /*@ also public normal_behavior
-      @   requires another != null;
+      @   recommends another != null else NullPointerException;
       @   //-RAC@ ensures \result == 0 <==> this.chars == another.chars;
       @   //-RAC@ ensures \result < 0 <==> this.chars < another.chars;
-      @ also public exceptional_behavior
-      @   requires another == null;
-      @   signals_only NullPointerException;
       @*/
     //@ spec_pure
     public synchronized int compareTo(/*@ nullable */ StringBuffer another);

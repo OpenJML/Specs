@@ -52,29 +52,20 @@ public final class LocalDate implements java.time.temporal.Temporal, java.time.t
     int compareTo0(LocalDate otherDate);
 
     //@ public normal_behavior
-    //@   requires (Year.MIN_VALUE <= year <= Year.MAX_VALUE & 1 <= month <= 12) && 1 <= dayOfMonth <= (month == 2 ? (Year.isLeap(year) ? 29 : 28) : (month == 4 | month == 6 | month == 9 | month == 11) ? 30 : 31);
+    //@   recommends (Year.MIN_VALUE <= year <= Year.MAX_VALUE & 1 <= month <= 12) && 1 <= dayOfMonth <= (month == 2 ? (Year.isLeap(year) ? 29 : 28) : (month == 4 | month == 6 | month == 9 | month == 11) ? 30 : 31) else DateTimeException;
     //@   ensures \result.getYear() == year & \result.getMonthValue() == month & \result.getDayOfMonth() == dayOfMonth;
-    //@ also public exceptional_behavior
-    //@   requires !((Year.MIN_VALUE <= year <= Year.MAX_VALUE & 1 <= month <= 12) && 1 <= dayOfMonth <= (month == 2 ? (Year.isLeap(year) ? 29 : 28) : (month == 4 | month == 6 | month == 9 | month == 11) ? 30 : 31));
-    //@   signals_only DateTimeException;
     //@ pure
     public static LocalDate of(int year, int month, int dayOfMonth);
 
     //@ public normal_behavior
-    //@   requires (Year.MIN_VALUE <= year <= Year.MAX_VALUE & 1 <= month.getValue() <= 12) && 1 <= dayOfMonth <= (month.getValue() == 2 ? (Year.isLeap(year) ? 29 : 28) : (month.getValue() == 4 | month.getValue() == 6 | month.getValue() == 9 | month.getValue() == 11) ? 30 : 31);
+    //@   recommends (Year.MIN_VALUE <= year <= Year.MAX_VALUE & 1 <= month.getValue() <= 12) && 1 <= dayOfMonth <= (month.getValue() == 2 ? (Year.isLeap(year) ? 29 : 28) : (month.getValue() == 4 | month.getValue() == 6 | month.getValue() == 9 | month.getValue() == 11) ? 30 : 31) else DateTimeException;
     //@   ensures \result.getYear() == year & \result.getMonthValue() == month.getValue() & \result.getDayOfMonth() == dayOfMonth;
-    //@ also public exceptional_behavior
-    //@   requires !((Year.MIN_VALUE <= year <= Year.MAX_VALUE & 1 <= month.getValue() <= 12) && 1 <= dayOfMonth <= (month.getValue() == 2 ? (Year.isLeap(year) ? 29 : 28) : (month.getValue() == 4 | month.getValue() == 6 | month.getValue() == 9 | month.getValue() == 11) ? 30 : 31));
-    //@   signals_only DateTimeException;
     //@ pure
     public static LocalDate of(int year, Month month, int dayOfMonth);
 
     //@ public normal_behavior
-    //@   requires -365243219162L <= epochDay <= 365241780471L;
+    //@   recommends -365243219162L <= epochDay <= 365241780471L else DateTimeException;
     //@   ensures \result.toEpochDay() == epochDay;
-    //@ also public exceptional_behavior
-    //@   requires !(-365243219162L <= epochDay <= 365241780471L);
-    //@   signals_only DateTimeException;
     //@ pure
     public static LocalDate ofEpochDay(long epochDay);
 
@@ -137,67 +128,46 @@ public final class LocalDate implements java.time.temporal.Temporal, java.time.t
     public int lengthOfYear();
 
     //@ public normal_behavior
-    //@   requires Year.MIN_VALUE <= year <= Year.MAX_VALUE;
+    //@   recommends Year.MIN_VALUE <= year <= Year.MAX_VALUE else DateTimeException;
     //@   ensures (\result.getYear() == year & \result.getMonthValue() == getMonthValue()) && \result.getDayOfMonth() == (getDayOfMonth() < (getMonthValue() == 2 ? (Year.isLeap(year) ? 29 : 28) : (getMonthValue() == 4 | getMonthValue() == 6 | getMonthValue() == 9 | getMonthValue() == 11) ? 30 : 31) ? getDayOfMonth() : (getMonthValue() == 2 ? (Year.isLeap(year) ? 29 : 28) : (getMonthValue() == 4 | getMonthValue() == 6 | getMonthValue() == 9 | getMonthValue() == 11) ? 30 : 31));
-    //@ also public exceptional_behavior
-    //@   requires !(Year.MIN_VALUE <= year <= Year.MAX_VALUE);
-    //@   signals_only DateTimeException;
     //@ pure helper
     public LocalDate withYear(int year);
 
     //@ public normal_behavior
-    //@   requires 1 <= month <= 12;
+    //@   recommends 1 <= month <= 12 else DateTimeException;
     //@   ensures (\result.getYear() == getYear() & \result.getMonthValue() == month) && \result.getDayOfMonth() == (getDayOfMonth() < (month == 2 ? (Year.isLeap(getYear()) ? 29 : 28) : (month == 4 | month == 6 | month == 9 | month == 11) ? 30 : 31) ? getDayOfMonth() : (month == 2 ? (Year.isLeap(getYear()) ? 29 : 28) : (month == 4 | month == 6 | month == 9 | month == 11) ? 30 : 31));
-    //@ also public exceptional_behavior
-    //@   requires !(1 <= month <= 12);
-    //@   signals_only DateTimeException;
     //@ pure
     public LocalDate withMonth(int month);
 
     //@ public normal_behavior
-    //@   requires 1 <= dayOfMonth <= (getMonthValue() == 2 ? (Year.isLeap(getYear()) ? 29 : 28) : (getMonthValue() == 4 | getMonthValue() == 6 | getMonthValue() == 9 | getMonthValue() == 11) ? 30 : 31);
+    //@   recommends 1 <= dayOfMonth <= (getMonthValue() == 2 ? (Year.isLeap(getYear()) ? 29 : 28) : (getMonthValue() == 4 | getMonthValue() == 6 | getMonthValue() == 9 | getMonthValue() == 11) ? 30 : 31) else DateTimeException;
     //@   ensures \result.getYear() == getYear() & \result.getMonthValue() == getMonthValue() & \result.getDayOfMonth() == dayOfMonth;
-    //@ also public exceptional_behavior
-    //@   requires !(1 <= dayOfMonth <= (getMonthValue() == 2 ? (Year.isLeap(getYear()) ? 29 : 28) : (getMonthValue() == 4 | getMonthValue() == 6 | getMonthValue() == 9 | getMonthValue() == 11) ? 30 : 31));
-    //@   signals_only DateTimeException;
     //@ pure
     public LocalDate withDayOfMonth(int dayOfMonth);
 
     //@ public normal_behavior
-    //@   requires Year.MIN_VALUE <= (\bigint)getYear() + yearsToAdd <= Year.MAX_VALUE;
+    //@   requires Year.MIN_VALUE <= (\bigint)getYear() + yearsToAdd <= Year.MAX_VALUE else DateTimeException;
     //@   ensures (\result.getYear() == getYear() + yearsToAdd & \result.getMonthValue() == getMonthValue()) && \result.getDayOfMonth() == (getDayOfMonth() < (getMonthValue() == 2 ? (Year.isLeap(\result.getYear()) ? 29 : 28) : (getMonthValue() == 4 | getMonthValue() == 6 | getMonthValue() == 9 | getMonthValue() == 11) ? 30 : 31) ? getDayOfMonth() : (getMonthValue() == 2 ? (Year.isLeap(\result.getYear()) ? 29 : 28) : (getMonthValue() == 4 | getMonthValue() == 6 | getMonthValue() == 9 | getMonthValue() == 11) ? 30 : 31));
-    //@ also public exceptional_behavior
-    //@   requires !(Year.MIN_VALUE <= (\bigint)getYear() + yearsToAdd <= Year.MAX_VALUE);
-    //@   signals_only DateTimeException;
     //@ pure
     public LocalDate plusYears(long yearsToAdd);
 
     //@ public normal_behavior
-    //@   requires Year.MIN_VALUE <= (\bigint)getYear() - yearsToSubtract <= Year.MAX_VALUE;
+    //@   requires Year.MIN_VALUE <= (\bigint)getYear() - yearsToSubtract <= Year.MAX_VALUE else DateTimeException;
     //@   ensures (\result.getYear() == getYear() - yearsToSubtract & \result.getMonthValue() == getMonthValue()) && \result.getDayOfMonth() == (getDayOfMonth() < (getMonthValue() == 2 ? (Year.isLeap(\result.getYear()) ? 29 : 28) : (getMonthValue() == 4 | getMonthValue() == 6 | getMonthValue() == 9 | getMonthValue() == 11) ? 30 : 31) ? getDayOfMonth() : (getMonthValue() == 2 ? (Year.isLeap(\result.getYear()) ? 29 : 28) : (getMonthValue() == 4 | getMonthValue() == 6 | getMonthValue() == 9 | getMonthValue() == 11) ? 30 : 31));
-    //@ also public exceptional_behavior
-    //@   requires !(Year.MIN_VALUE <= (\bigint)getYear() - yearsToSubtract <= Year.MAX_VALUE);
-    //@   signals_only DateTimeException;
     //@ pure
     public LocalDate minusYears(long yearsToSubtract);
 
     // The year and month are those of the month number getYear() * 12 + getMonthValue() - 1 + monthsToAdd; the day is clamped to the month's length
     //@ public normal_behavior
-    //@   requires (\bigint)Year.MIN_VALUE * 12 <= ((\bigint)getYear() * 12 + getMonthValue() - 1 + monthsToAdd) <= (\bigint)Year.MAX_VALUE * 12 + 11;
+    //@   requires (\bigint)Year.MIN_VALUE * 12 <= ((\bigint)getYear() * 12 + getMonthValue() - 1 + monthsToAdd) <= (\bigint)Year.MAX_VALUE * 12 + 11 else DateTimeException;
     //@   ensures (\bigint)\result.getYear() * 12 + \result.getMonthValue() - 1 == ((\bigint)getYear() * 12 + getMonthValue() - 1 + monthsToAdd) && \result.getDayOfMonth() == (getDayOfMonth() < (\result.getMonthValue() == 2 ? (Year.isLeap(\result.getYear()) ? 29 : 28) : (\result.getMonthValue() == 4 | \result.getMonthValue() == 6 | \result.getMonthValue() == 9 | \result.getMonthValue() == 11) ? 30 : 31) ? getDayOfMonth() : (\result.getMonthValue() == 2 ? (Year.isLeap(\result.getYear()) ? 29 : 28) : (\result.getMonthValue() == 4 | \result.getMonthValue() == 6 | \result.getMonthValue() == 9 | \result.getMonthValue() == 11) ? 30 : 31));
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Year.MIN_VALUE * 12 <= ((\bigint)getYear() * 12 + getMonthValue() - 1 + monthsToAdd) <= (\bigint)Year.MAX_VALUE * 12 + 11);
-    //@   signals_only DateTimeException;
     //@ pure
     public LocalDate plusMonths(long monthsToAdd);
 
     // The year and month are those of the month number getYear() * 12 + getMonthValue() - 1 - monthsToSubtract; the day is clamped to the month's length
     //@ public normal_behavior
-    //@   requires (\bigint)Year.MIN_VALUE * 12 <= ((\bigint)getYear() * 12 + getMonthValue() - 1 - monthsToSubtract) <= (\bigint)Year.MAX_VALUE * 12 + 11;
+    //@   requires (\bigint)Year.MIN_VALUE * 12 <= ((\bigint)getYear() * 12 + getMonthValue() - 1 - monthsToSubtract) <= (\bigint)Year.MAX_VALUE * 12 + 11 else DateTimeException;
     //@   ensures (\bigint)\result.getYear() * 12 + \result.getMonthValue() - 1 == ((\bigint)getYear() * 12 + getMonthValue() - 1 - monthsToSubtract) && \result.getDayOfMonth() == (getDayOfMonth() < (\result.getMonthValue() == 2 ? (Year.isLeap(\result.getYear()) ? 29 : 28) : (\result.getMonthValue() == 4 | \result.getMonthValue() == 6 | \result.getMonthValue() == 9 | \result.getMonthValue() == 11) ? 30 : 31) ? getDayOfMonth() : (\result.getMonthValue() == 2 ? (Year.isLeap(\result.getYear()) ? 29 : 28) : (\result.getMonthValue() == 4 | \result.getMonthValue() == 6 | \result.getMonthValue() == 9 | \result.getMonthValue() == 11) ? 30 : 31));
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Year.MIN_VALUE * 12 <= ((\bigint)getYear() * 12 + getMonthValue() - 1 - monthsToSubtract) <= (\bigint)Year.MAX_VALUE * 12 + 11);
-    //@   signals_only DateTimeException;
     //@ pure
     public LocalDate minusMonths(long monthsToSubtract);
 

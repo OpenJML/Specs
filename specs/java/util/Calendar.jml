@@ -205,12 +205,9 @@ public abstract class Calendar implements java.io.Serializable, Cloneable, Compa
     //+RAC@   ensures \result.getTime() == getTimeInMillis();
     //+RAC@   signals_only IllegalArgumentException;
     //-RAC@ public normal_behavior
-    //-RAC@   requires _computable;
+    //-RAC@   requires _computable else IllegalArgumentException;
     //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.getTime() == _millis;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !_computable;
-    //-RAC@   signals_only IllegalArgumentException;
     //@ pure
     public final Date getTime();
 
@@ -225,13 +222,9 @@ public abstract class Calendar implements java.io.Serializable, Cloneable, Compa
     //+RAC@ public behavior
     //+RAC@   signals_only IllegalArgumentException;
     //-RAC@ public normal_behavior
-    //-RAC@   requires _computable;
+    //-RAC@   requires _computable else IllegalArgumentException;
     //-RAC@   reads equalityState;
     //-RAC@   ensures \result == _millis;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !_computable;
-    //-RAC@   reads equalityState;
-    //-RAC@   signals_only IllegalArgumentException;
     //@ spec_pure
     public long getTimeInMillis();
 
@@ -246,18 +239,11 @@ public abstract class Calendar implements java.io.Serializable, Cloneable, Compa
     //+RAC@   signals_only IllegalArgumentException, ArrayIndexOutOfBoundsException;
     //+RAC@   signals (ArrayIndexOutOfBoundsException) !(0 <= field < FIELD_COUNT);
     //-RAC@ public normal_behavior
+    //-RAC@   recommends (!_computable || (0 <= field && field < FIELD_COUNT)) else ArrayIndexOutOfBoundsException;
+    //-RAC@   requires _computable else IllegalArgumentException;
     //-RAC@   requires 0 <= field < FIELD_COUNT;
-    //-RAC@   requires _computable;
     //-RAC@   reads equalityState;
     //-RAC@   ensures \result == _field(field);
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !_computable;
-    //-RAC@   reads equalityState;
-    //-RAC@   signals_only IllegalArgumentException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires _computable && !(0 <= field < FIELD_COUNT);
-    //-RAC@   reads equalityState;
-    //-RAC@   signals_only ArrayIndexOutOfBoundsException;
     //@ spec_pure
     public int get(int field);
 
@@ -331,49 +317,36 @@ public abstract class Calendar implements java.io.Serializable, Cloneable, Compa
     public final void clear();
 
     //@ public normal_behavior
-    //@   requires 0 <= field < FIELD_COUNT;
+    //@   recommends 0 <= field < FIELD_COUNT else ArrayIndexOutOfBoundsException;
     //-RAC@   assignable privateState, timeState;
     //-RAC@   ensures _pending;
     //-RAC@   ensures lenient && \old(_computable) ==> _computable;
     //-RAC@   ensures !_known(field);
     //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT && f != field; \old(_known(f)) ==> _known(f));
     //+RAC@   ensures !isSet(field);
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= field < FIELD_COUNT);
-    //@   assignable \nothing;
-    //@   signals_only ArrayIndexOutOfBoundsException;
     public final void clear(int field);
 
     // not spec_pure: the result is not a function of the public state, since getters may set more fields (#1392)
     //@ public normal_behavior
-    //@   requires 0 <= field < FIELD_COUNT;
+    //@   recommends 0 <= field < FIELD_COUNT else ArrayIndexOutOfBoundsException;
     //-RAC@   ensures _known(field) ==> \result;
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= field < FIELD_COUNT);
-    //@   signals_only ArrayIndexOutOfBoundsException;
     //@ pure
     public final boolean isSet(int field);
 
     //@ public normal_behavior
-    //@   requires 0 <= field < FIELD_COUNT;
+    //@   recommends 0 <= field < FIELD_COUNT else IllegalArgumentException;
     //@   requires style == SHORT || style == LONG || style == NARROW_FORMAT
     //@         || style == SHORT_STANDALONE || style == LONG_STANDALONE || style == NARROW_STANDALONE;
     //-RAC@   requires _computable;
     //@   ensures field != ERA && field != MONTH && field != DAY_OF_WEEK && field != AM_PM ==> \result == null;
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= field < FIELD_COUNT);
-    //@   signals_only IllegalArgumentException;
     //@ pure
     public /*@ nullable */ String getDisplayName(int field, int style, Locale locale);
 
     //@ public normal_behavior
-    //@   requires 0 <= field < FIELD_COUNT;
+    //@   recommends 0 <= field < FIELD_COUNT else IllegalArgumentException;
     //@   requires style == ALL_STYLES || style == SHORT || style == LONG || style == NARROW_FORMAT
     //@         || style == SHORT_STANDALONE || style == LONG_STANDALONE || style == NARROW_STANDALONE;
     //@   ensures field != ERA && field != MONTH && field != DAY_OF_WEEK && field != AM_PM ==> \result == null;
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= field < FIELD_COUNT);
-    //@   signals_only IllegalArgumentException;
     //@ pure
     public /*@ nullable */ Map<String, Integer> getDisplayNames(int field, int style, Locale locale);
 
@@ -592,11 +565,8 @@ public abstract class Calendar implements java.io.Serializable, Cloneable, Compa
     public String toString();
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires _computable;
+    //-RAC@   requires _computable else IllegalArgumentException;
     //-RAC@   ensures true;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !_computable;
-    //-RAC@   signals_only IllegalArgumentException;
     //+RAC@ public behavior signals_only IllegalArgumentException;
     //@ pure
     public final java.time.Instant toInstant();

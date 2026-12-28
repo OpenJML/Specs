@@ -10,22 +10,16 @@ public class ObjectStreamField implements Comparable<Object> {
     //-RAC@ public model boolean hasType;
 
     //@ public normal_behavior
-    //@   requires name != null;
+    //@   recommends name != null else NullPointerException;
     //@   ensures getName() == name & !isUnshared();
     //-RAC@ ensures hasType == (type != null);
-    //@ also public exceptional_behavior
-    //@   requires name == null;
-    //@   signals_only NullPointerException;
     //@ pure
     public ObjectStreamField(/*@ nullable */ String name, /*@ nullable */ Class<?> type);
 
     //@ public normal_behavior
-    //@   requires name != null;
+    //@   recommends name != null else NullPointerException;
     //@   ensures getName() == name & isUnshared() == unshared;
     //-RAC@ ensures hasType == (type != null);
-    //@ also public exceptional_behavior
-    //@   requires name == null;
-    //@   signals_only NullPointerException;
     //@ pure
     public ObjectStreamField(/*@ nullable */ String name, /*@ nullable */ Class<?> type, boolean unshared);
 
@@ -86,13 +80,11 @@ public class ObjectStreamField implements Comparable<Object> {
     public boolean isUnshared();
 
     //-RAC@ also public normal_behavior
-    //-RAC@   requires obj instanceof ObjectStreamField && hasType && ((ObjectStreamField)obj).hasType;
+    //-RAC@   recommends obj == null || obj instanceof ObjectStreamField else ClassCastException;
+    //-RAC@   requires obj != null && hasType && ((ObjectStreamField)obj).hasType;
     //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(obj instanceof ObjectStreamField && hasType && ((ObjectStreamField)obj).hasType);
-    //-RAC@   signals_only NullPointerException, ClassCastException;
-    //-RAC@   signals (NullPointerException) obj == null || !hasType
-    //-RAC@                   || (obj instanceof ObjectStreamField && !((ObjectStreamField)obj).hasType);
-    //-RAC@   signals (ClassCastException) obj != null && !(obj instanceof ObjectStreamField);
+    //-RAC@   requires obj == null || (obj instanceof ObjectStreamField && !(hasType && ((ObjectStreamField)obj).hasType));
+    //-RAC@   signals_only NullPointerException;
     //+RAC@ also public behavior
     //+RAC@   signals_only NullPointerException, ClassCastException;
     //@ spec_pure

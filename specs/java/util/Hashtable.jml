@@ -69,17 +69,13 @@ public class Hashtable<K,V> extends Dictionary<K,V>
     public Hashtable(); 
 
     /*-RAC@ public normal_behavior
-      @   requires t != null;
+      @   recommends t != null else NullPointerException;
       @     ensures mLoadFactor == 0.75;
       @     ensures isEqualTo(t);
       @     ensures initialCapacity >= t.size();
-      @ also public exceptional_behavior
-      @   requires t == null;
-      @   signals_only NullPointerException;
-// FIXME - what if argument has a null key or value?
       @*/     
     //@ pure
-    public Hashtable(Map<? extends K,? extends V> t);
+    public Hashtable(/*@ nullable */ Map<? extends K,? extends V> t);
 
     //@ helper // specification inherited 
     public synchronized int size();
@@ -89,24 +85,21 @@ public class Hashtable<K,V> extends Dictionary<K,V>
 
     // specification inherited
     //@ public normal_behavior
-    //@   requires value != null;
+    //@   recommends value != null else NullPointerException;
     //@   ensures \result == containsValue(value);
-    //@ also public exceptional_behavior
-    //@   requires value == null;
-    //@   signals_only NullPointerException;
-    public /*@ spec_pure @*/ synchronized boolean contains(Object value); 
+    public /*@ spec_pure @*/ synchronized boolean contains(/*@ nullable */ Object value); 
 
     // specification inherited
-    //@ also public exceptional_behavior
-    //@   requires key == null;
-    //@   signals_only NullPointerException;
+    // A null argument violates a recommends clause of Map
+    //+RAC@ also public behavior
+    //+RAC@   recommends key != null else NullPointerException;
     //@ spec_pure
     public synchronized boolean containsKey(/*@ nullable */ Object key) throws RuntimeException;
 
     // specification inherited
-    //@ also public exceptional_behavior
-    //@   requires key == null;
-    //@   signals_only NullPointerException;
+    // A null argument violates a recommends clause of Map
+    //+RAC@ also public behavior
+    //+RAC@   recommends key != null else NullPointerException;
     public /*@ spec_pure */ synchronized /*@ nullable */ V get(/*@ nullable */ Object key);
 
     // FIXME - need specs for these enumerators
@@ -124,13 +117,9 @@ public class Hashtable<K,V> extends Dictionary<K,V>
 
     /*@ also
       @   public normal_behavior
-      @     requires value != null;
-      @ also
-      @   public exceptional_behavior
-      @     requires value == null;
-      @     signals_only NullPointerException;
+      @     recommends value != null else NullPointerException;
       @*/ //@ spec_pure
-    public boolean containsValue(Object value) throws NullPointerException;
+    public boolean containsValue(/*@ nullable */ Object value) throws NullPointerException;
 
     /*@ protected normal_behavior
       @    assignable objectState;
@@ -139,17 +128,15 @@ public class Hashtable<K,V> extends Dictionary<K,V>
     protected void rehash();
 
     // specification inherited
-    //@ also public exceptional_behavior
-    //@   requires key == null | value == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
+    // A null argument violates a recommends clause of Map
+    //+RAC@ also public behavior
+    //+RAC@   recommends key != null & value != null else NullPointerException;
     public synchronized /*@ nullable */ V put(/*@ nullable */ K key, /*@ nullable */ V value);
 
     // specification inherited
-    //@ also public exceptional_behavior
-    //@   requires key == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
+    // A null argument violates a recommends clause of Map
+    //+RAC@ also public behavior
+    //+RAC@   recommends key != null else NullPointerException;
     public synchronized /*@ nullable */ V remove(/*@ nullable */ Object key);
 
     // specification inherited

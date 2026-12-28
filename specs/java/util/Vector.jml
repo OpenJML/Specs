@@ -73,25 +73,19 @@ public class Vector<E> extends AbstractList<E>
     // Public Constructors
 
     //@  public normal_behavior
-    //@    requires initialCapacity >= 0;
+    //@    recommends initialCapacity >= 0 else IllegalArgumentException;
     //-RAC@ ensures maxCapacity == initialCapacity & this.capacityIncrement == capacityIncrement;
     //-RAC@ ensures containsNull;
     //@    ensures isEmpty();
     //-RAC@    ensures elementCount == 0;
-    //@  also public exceptional_behavior
-    //@    requires initialCapacity < 0;
-    //@    signals_only IllegalArgumentException;
     public /*@ pure @*/ Vector (int initialCapacity, int capacityIncrement);
 
     //@  public normal_behavior
-    //@    requires initialCapacity >= 0;
+    //@    recommends initialCapacity >= 0 else IllegalArgumentException;
     //-RAC@ ensures maxCapacity == initialCapacity & capacityIncrement == 0;
     //-RAC@ ensures containsNull;
     //@    ensures isEmpty();
     //-RAC@    ensures elementCount == 0;
-    //@  also public exceptional_behavior
-    //@    requires initialCapacity < 0;
-    //@    signals_only IllegalArgumentException;
     public /*@ pure @*/ Vector(int initialCapacity);
 
     //@  public normal_behavior
@@ -103,33 +97,22 @@ public class Vector<E> extends AbstractList<E>
     public /*@ pure @*/ Vector();
 
     //@ public normal_behavior
-    //@    requires c != null;
+    //@    recommends c != null else NullPointerException;
     //-RAC@    ensures elementCount == c.size();
     //-RAC@    ensures this.containsNull == c.containsNull;
     //-RAC@    ensures this.values.length == c.values.length;
     //@    ensures (\forall nullable Object o; c.contains(o) <==> this.contains(o));
                // FIXME - what about duplicate entries?
-    //@ also public exceptional_behavior
-    //@    requires c == null;
-    //@    signals_only NullPointerException;
     public /*@ pure @*/ Vector(/*@ nullable */ Collection<? extends E> c);
 
 
     //@ public normal_behavior
-    //@    requires anArray != null;
-    //@    requires size() <= anArray.length;
+    //@    recommends anArray != null else NullPointerException;
+    //@    recommends anArray == null || size() <= anArray.length else IndexOutOfBoundsException;
     //-RAC@    requires (\forall int i; 0 <= i < elementCount; values[i] == null || \typeof(values[i]) <:= \elemtype(\typeof(anArray)));
     //+RAC@    requires (\forall int i; 0 <= i < size(); get(i) == null || \typeof((Object)get(i)) <:= \elemtype(\typeof(anArray)));
     //-RAC@    assignable anArray[0 .. elementCount - 1];
     //-RAC@    ensures (\forall int i; 0 <= i < elementCount; values[i] == anArray[i]);
-    //@ also public exceptional_behavior
-    //@    requires anArray == null;
-    //@    assignable \nothing;
-    //@    signals_only NullPointerException;
-    //@ also public exceptional_behavior
-    //@    requires anArray != null && anArray.length < size();
-    //@    assignable \nothing;
-    //@    signals_only IndexOutOfBoundsException;
     //@ also public exceptional_behavior
     //@    requires anArray != null && size() <= anArray.length;
     //-RAC@    requires (\exists int i; 0 <= i < elementCount; values[i] != null && !(\typeof(values[i]) <:= \elemtype(\typeof(anArray))));
@@ -175,8 +158,8 @@ public class Vector<E> extends AbstractList<E>
     public synchronized void ensureCapacity(int minCapacity);
 
     /*-RAC@  public normal_behavior
+      @    recommends 0 <= newSize else ArrayIndexOutOfBoundsException;
       @  {|
-      @    requires 0 <= newSize;
       @    requires newSize <= elementCount;
       @    assignable values; 
       @    ensures elementCount == newSize; */
@@ -193,10 +176,6 @@ public class Vector<E> extends AbstractList<E>
     //-RAC@    ensures (\forall int i; 0<=i<oldSize; values[i] == \old(values[i]));
     /*-RAC@    ensures (\forall int i; oldSize<=i < newSize; values[i] == null);
       @  |}
-      @  also public exceptional_behavior
-      @    requires newSize < 0;
-      @    assignable \nothing;
-      @    signals_only ArrayIndexOutOfBoundsException;
       @*/
     public synchronized void setSize(int newSize) throws ArrayIndexOutOfBoundsException;
 
@@ -231,16 +210,12 @@ public class Vector<E> extends AbstractList<E>
     public synchronized /*@ spec_pure @*/ int indexOf(/*@ nullable */ Object o);
 
     /*-RAC@  public normal_behavior
-      @    requires 0 <= index;
+      @    recommends 0 <= index else ArrayIndexOutOfBoundsException;
       @    ensures \result == -1 | ( index <= \result < elementCount);
       @    ensures !\key("RAC") ==> \result == -1 <==> (\forall int i; index<=i<size(); 
                                                 !Collection.nullequals(o,values[i]));
       @    ensures !\key("RAC") ==> \result != -1 ==> Collection.nullequals(o,values[\result]);
       @    ensures !\key("RAC") ==> (\forall int i; index<=i<\result; !Collection.nullequals(o,values[i]));
-      @  also public exceptional_behavior
-      @    requires index < 0;
-      @    assignable \nothing;
-      @    signals_only ArrayIndexOutOfBoundsException;
       @*/
     //+RAC@ public behavior
     //+RAC@   signals_only ArrayIndexOutOfBoundsException;
@@ -250,28 +225,21 @@ public class Vector<E> extends AbstractList<E>
     public /*@ spec_pure @*/ synchronized int lastIndexOf (/*@ nullable */ Object elem);
 
     /*-RAC@ public normal_behavior
-      @    requires index < elementCount;
+      @    recommends index < elementCount else IndexOutOfBoundsException;
       @    ensures \result == -1 | (0 <= \result <= index);
       @    ensures !\key("RAC") ==> \result == -1 <==> (\forall int i; 0<=i<=index; 
                                                 !Collection.nullequals(elem,values[i]));
       @    ensures !\key("RAC") ==> \result != -1 ==> Collection.nullequals(elem,values[\result]);
       @    ensures !\key("RAC") ==> (\forall int i; \result<i<=index; 
                                                 !Collection.nullequals(elem,values[i]));
-      @  also public exceptional_behavior
-      @    requires index >= elementCount;
-      @    assignable \nothing;
-      @    signals_only IndexOutOfBoundsException;
       @*/
     //+RAC@ public behavior
     //+RAC@   signals_only IndexOutOfBoundsException;
     public /*@ spec_pure @*/ synchronized int lastIndexOf(/*@ nullable */ Object elem, int index);
 
     /*-RAC@  public normal_behavior
-      @    requires 0 <= index < elementCount;
+      @    recommends 0 <= index < elementCount else ArrayIndexOutOfBoundsException;
       @    ensures \result == values[index];
-      @ also public exceptional_behavior
-      @    requires !(0 <= index < elementCount);
-      @    signals_only ArrayIndexOutOfBoundsException;
       @ implies_that
       @    requires 0 <= index < elementCount;
       @    ensures !containsNull ==> \result != null;
@@ -282,12 +250,8 @@ public class Vector<E> extends AbstractList<E>
     public /*@ spec_pure @*/ synchronized E elementAt(int index);
 
     /*-RAC@  public normal_behavior
-      @    requires 0 < elementCount;
+      @    recommends 0 < elementCount else NoSuchElementException;
       @    ensures \result == values[0];
-      @ also
-      @  public exceptional_behavior
-      @    requires 0 == elementCount;
-      @    signals_only NoSuchElementException;
       @
       @ implies_that public normal_behavior
       @    requires elementCount > 0;
@@ -298,12 +262,8 @@ public class Vector<E> extends AbstractList<E>
     public /*@ spec_pure @*/ synchronized E firstElement() throws NoSuchElementException;
 
     /*-RAC@  public normal_behavior
-      @    requires 0 < elementCount;
+      @    recommends 0 < elementCount else NoSuchElementException;
       @    ensures \result == values[(int)(elementCount-1)];
-      @ also
-      @  public exceptional_behavior
-      @    requires 0 == elementCount;
-      @    signals_only NoSuchElementException;
       @ implies_that 
       @  public normal_behavior
       @    requires elementCount > 0;
@@ -314,40 +274,30 @@ public class Vector<E> extends AbstractList<E>
     public /*@ spec_pure @*/ synchronized E lastElement() throws NoSuchElementException;
 
     /*-RAC@  public normal_behavior
-      @    requires 0 <= index < elementCount;
+      @    recommends 0 <= index < elementCount else ArrayIndexOutOfBoundsException;
       @    requires containsNull | obj != null;
       @    assignable values;
       @    ensures elementCount == \old(elementCount);
       @    ensures values[index] == obj;
       @    ensures (\forall int i; 0<=i<elementCount & i != index;
                            values[i] == \old(values[i]));
-      @ also
-      @  public exceptional_behavior
-      @    requires !(0 <= index < elementCount);
-      @    assignable \nothing;
-      @    signals_only ArrayIndexOutOfBoundsException;
       @*/
     public synchronized void setElementAt(E obj, int index);
 
     /*-RAC@  public normal_behavior
-      @    requires 0 <= index < elementCount;
+      @    recommends 0 <= index < elementCount else ArrayIndexOutOfBoundsException;
       @    assignable values;
       @    ensures  elementCount == \old(elementCount)-1;
       @    ensures (\forall int i; 0<=i<index;
                            values[i] == \old(values[i]));
       @    ensures (\forall int i; index<i<\old(elementCount);
                            values[i-1] == \old(values[i]));
-      @ also
-      @  public exceptional_behavior
-      @    requires !(0 <= index < elementCount);
-      @    assignable \nothing;
-      @    signals_only ArrayIndexOutOfBoundsException;
       @*/
     public synchronized void removeElementAt(int index);
 
     /*-RAC@  public normal_behavior
+      @    recommends 0 <= index <= elementCount else ArrayIndexOutOfBoundsException;
       @    requires !containsNull ==> obj != null;
-      @    requires 0 <= index <= elementCount;
       @    assignable values;
       @    ensures \not_modified(containsNull);
       @    ensures elementCount == \old(elementCount)+1;
@@ -356,11 +306,6 @@ public class Vector<E> extends AbstractList<E>
                            values[i] == \old(values[i]));
       @    ensures (\forall int i; index<=i<\old(elementCount);
                            values[i+1] == \old(values[i]));
-      @ also
-      @   public exceptional_behavior
-      @    requires !(0 <= index <= elementCount);
-      @    assignable \nothing;
-      @    signals_only ArrayIndexOutOfBoundsException;
       @*/
     public synchronized void insertElementAt(E obj, int index);
 
@@ -415,29 +360,23 @@ public class Vector<E> extends AbstractList<E>
     public /*@ pure @*/ synchronized Object[] toArray();
 
     // specification inherited, with the argument nullable
-    //@ also public exceptional_behavior
-    //@    requires a == null;
-    //@    assignable \nothing;
-    //@    signals_only NullPointerException;
+    //+RAC@ also public behavior
+    //+RAC@    recommends a != null else NullPointerException;
     public synchronized <T> T[] toArray(T /*@ nullable */ [] a);
 
      // FIXME - all inherited?
     /*@ also
       @  public normal_behavior
-      @    requires 0 <= index < size();
+      @    recommends 0 <= index < size() else ArrayIndexOutOfBoundsException;
       @    //-RAC@ ensures !containsNull ==> \result != null;
-      @ also
-      @  public exceptional_behavior
-      @    requires !(0 <= index < size());
-      @    signals_only ArrayIndexOutOfBoundsException;
       @*/
     public /*@ spec_pure @*/ synchronized E get(int index);
 
     // specification inherited from List, with a more precise exception
-    /*-RAC@ also public exceptional_behavior
-      @    requires !(0 <= index < size());
-      @    assignable \nothing;
-      @    signals_only ArrayIndexOutOfBoundsException;
+    /*-RAC@ also public behavior
+      @    recommends 0 <= index < size() else ArrayIndexOutOfBoundsException;
+      @    assignable objectState;
+      @    signals_only \nothing;
       @*/
     public synchronized E set(int index, E element);
 
@@ -474,24 +413,19 @@ public class Vector<E> extends AbstractList<E>
       @    assignable \nothing;
       @    signals_only ArrayIndexOutOfBoundsException;
       @*/
-    /*-RAC@ also public exceptional_behavior
-      @    requires !(0 <= index <= size());
-      @    assignable \nothing;
-      @    signals_only ArrayIndexOutOfBoundsException;
+    /*-RAC@ also public behavior
+      @    recommends 0 <= index <= size() else ArrayIndexOutOfBoundsException;
+      @    assignable objectState;
+      @    signals_only \nothing;
       @*/
     public void add(int index, E element);
 
      // FIXME - all inherited?
     /*-RAC@ also
       @  public normal_behavior
-      @    requires 0 <= index < size();
+      @    recommends 0 <= index < size() else ArrayIndexOutOfBoundsException;
       @    assignable values;
       @    ensures elementCount == \old(elementCount)-1;
-      @ also
-      @  public exceptional_behavior
-      @    requires !(0 <= index < size());
-      @    assignable \nothing;
-      @    signals_only ArrayIndexOutOfBoundsException;
       @*/
     public synchronized E remove(int index);
 
@@ -504,31 +438,23 @@ public class Vector<E> extends AbstractList<E>
     public void clear();
 
     // specification inherited from List, with the argument nullable
-    //@ also public exceptional_behavior
-    //@    requires c == null;
-    //@    assignable \nothing;
-    //@    signals_only NullPointerException;
+    //+RAC@ also public behavior
+    //+RAC@    recommends c != null else NullPointerException;
     public /*@ spec_pure @*/ synchronized boolean containsAll(/*@ nullable */ Collection<?> c);
 
     // specification inherited from List, with the argument nullable
-    //@ also public exceptional_behavior
-    //@    requires c == null;
-    //@    assignable \nothing;
-    //@    signals_only NullPointerException;
+    //+RAC@ also public behavior
+    //+RAC@    recommends c != null else NullPointerException;
     public synchronized boolean addAll(/*@ nullable */ Collection<? extends E> c);
 
     // specification inherited from List, with the argument nullable
-    //@ also public exceptional_behavior
-    //@    requires c == null;
-    //@    assignable \nothing;
-    //@    signals_only NullPointerException;
+    //+RAC@ also public behavior
+    //+RAC@    recommends c != null else NullPointerException;
     public synchronized boolean removeAll(/*@ nullable */ Collection<?> c);
 
     // specification inherited from List, with the argument nullable
-    //@ also public exceptional_behavior
-    //@    requires c == null;
-    //@    assignable \nothing;
-    //@    signals_only NullPointerException;
+    //+RAC@ also public behavior
+    //+RAC@    recommends c != null else NullPointerException;
     public synchronized boolean retainAll(/*@ nullable */ Collection<?> c);
 
     // specification inherited from List, with the argument nullable

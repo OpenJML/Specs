@@ -200,12 +200,9 @@ public class GregorianCalendar extends Calendar {
     public int hashCode();
 
     //@ also public normal_behavior
+    //@   recommends amount == 0 || 0 <= field < ZONE_OFFSET else IllegalArgumentException;
     //@   requires amount == 0;
     //@   assignable \nothing;
-    //@ also public exceptional_behavior
-    //@   requires amount != 0 && !(0 <= field < ZONE_OFFSET);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException;
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires amount != 0 && 0 <= field < ZONE_OFFSET && !_computable;
     //-RAC@   assignable privateState;
@@ -231,15 +228,11 @@ public class GregorianCalendar extends Calendar {
     public void add(int field, int amount);
 
     //@ also public normal_behavior
-    //@   requires 0 <= field < ZONE_OFFSET;
+    //@   recommends 0 <= field < ZONE_OFFSET else IllegalArgumentException;
     //-RAC@   requires _computable;
     //-RAC@   assignable privateState, timeState;
     //-RAC@   ensures lenient ==> _computable;
     //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= field < ZONE_OFFSET);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException;
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires 0 <= field < ZONE_OFFSET && !_computable;
     //-RAC@   assignable privateState;
@@ -248,12 +241,9 @@ public class GregorianCalendar extends Calendar {
     public void roll(int field, boolean up);
 
     //@ also public normal_behavior
+    //@   recommends amount == 0 || 0 <= field < ZONE_OFFSET else IllegalArgumentException;
     //@   requires amount == 0;
     //@   assignable \nothing;
-    //@ also public exceptional_behavior
-    //@   requires amount != 0 && !(0 <= field < ZONE_OFFSET);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException;
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires amount != 0 && 0 <= field < ZONE_OFFSET && !_computable;
     //-RAC@   assignable privateState;
@@ -268,7 +258,7 @@ public class GregorianCalendar extends Calendar {
     public void roll(int field, int amount);
 
     //@ also public normal_behavior
-    //@   requires 0 <= field < FIELD_COUNT;
+    //@   recommends 0 <= field < FIELD_COUNT else ArrayIndexOutOfBoundsException;
     //@   ensures field == ERA ==> \result == 0;
     //@   ensures field == YEAR ==> \result == 1;
     //@   ensures field == MONTH ==> \result == 0;
@@ -286,16 +276,13 @@ public class GregorianCalendar extends Calendar {
     //@   ensures field == MILLISECOND ==> \result == 0;
     //@   ensures field == ZONE_OFFSET ==> \result == -46800000;
     //@   ensures field == DST_OFFSET ==> \result == 0;
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= field < FIELD_COUNT);
-    //@   signals_only ArrayIndexOutOfBoundsException;
     //@ spec_pure
     @Override
     public int getMinimum(int field);
 
     // Around a cutover in the first two centuries, larger values can occur
     //@ also public normal_behavior
-    //@   requires 0 <= field < FIELD_COUNT;
+    //@   recommends 0 <= field < FIELD_COUNT else ArrayIndexOutOfBoundsException;
     //@   ensures field == ERA ==> \result == 1;
     //@   ensures field == DAY_OF_WEEK ==> \result == 7;
     //@   ensures field == AM_PM ==> \result == 1;
@@ -314,15 +301,12 @@ public class GregorianCalendar extends Calendar {
     //@   ensures field == DAY_OF_YEAR ==> \result >= 366;
     //@   ensures field == DAY_OF_WEEK_IN_MONTH ==> \result >= 6;
     //-RAC@   ensures gregorianCutoverYear > 200 ==> ((field == YEAR ==> \result == 292278994) && (field == MONTH ==> \result == 11) && (field == WEEK_OF_YEAR ==> \result == 53) && (field == WEEK_OF_MONTH ==> \result == 6) && (field == DAY_OF_MONTH ==> \result == 31) && (field == DAY_OF_YEAR ==> \result == 366) && (field == DAY_OF_WEEK_IN_MONTH ==> \result == 6));
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= field < FIELD_COUNT);
-    //@   signals_only ArrayIndexOutOfBoundsException;
     //@ spec_pure
     @Override
     public int getMaximum(int field);
 
     //@ also public normal_behavior
-    //@   requires 0 <= field < FIELD_COUNT;
+    //@   recommends 0 <= field < FIELD_COUNT else ArrayIndexOutOfBoundsException;
     //@   ensures field == ERA ==> \result == 0;
     //@   ensures field == YEAR ==> \result == 1;
     //@   ensures field == MONTH ==> \result == 0;
@@ -340,15 +324,12 @@ public class GregorianCalendar extends Calendar {
     //@   ensures field == ZONE_OFFSET ==> \result == -46800000;
     //@   ensures field == DST_OFFSET ==> \result == 0;
     //@   ensures field == DAY_OF_MONTH ==> 1 <= \result <= 31;
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= field < FIELD_COUNT);
-    //@   signals_only ArrayIndexOutOfBoundsException;
     //@ spec_pure
     @Override
     public int getGreatestMinimum(int field);
 
     //@ also public normal_behavior
-    //@   requires 0 <= field < FIELD_COUNT;
+    //@   recommends 0 <= field < FIELD_COUNT else ArrayIndexOutOfBoundsException;
     //@   ensures field == ERA ==> \result == 1;
     //@   ensures field == DAY_OF_WEEK ==> \result == 7;
     //@   ensures field == AM_PM ==> \result == 1;
@@ -366,9 +347,6 @@ public class GregorianCalendar extends Calendar {
     //@   ensures field == DAY_OF_MONTH ==> \result <= 28;
     //@   ensures field == DAY_OF_YEAR ==> \result <= 365;
     //@   ensures field == DAY_OF_WEEK_IN_MONTH ==> \result <= 4;
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= field < FIELD_COUNT);
-    //@   signals_only ArrayIndexOutOfBoundsException;
     //@ spec_pure
     @Override
     public int getLeastMaximum(int field);
@@ -442,11 +420,8 @@ public class GregorianCalendar extends Calendar {
     public final boolean isWeekDateSupported();
 
     //-RAC@ also public normal_behavior
-    //-RAC@   requires _computable;
+    //-RAC@   requires _computable else IllegalArgumentException;
     //-RAC@   ensures true;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !_computable;
-    //-RAC@   signals_only IllegalArgumentException;
     //+RAC@ also public behavior signals_only IllegalArgumentException;
     //@ spec_pure
     @Override
@@ -454,15 +429,12 @@ public class GregorianCalendar extends Calendar {
 
     // In non-lenient mode, a week or year that does not exist is rejected
     //@ also public normal_behavior
-    //@   requires SUNDAY <= dayOfWeek <= SATURDAY && isLenient();
+    //@   recommends SUNDAY <= dayOfWeek <= SATURDAY else IllegalArgumentException;
+    //@   requires isLenient();
     //-RAC@   requires _computable;
     //-RAC@   assignable privateState, timeState;
     //-RAC@   ensures !_pending;
     //-RAC@   ensures (\forall int f; 0 <= f < FIELD_COUNT; _known(f));
-    //@ also public exceptional_behavior
-    //@   requires !(SUNDAY <= dayOfWeek <= SATURDAY);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException;
     @Override
     public void setWeekDate(int weekYear, int weekOfYear, int dayOfWeek);
 
@@ -474,11 +446,8 @@ public class GregorianCalendar extends Calendar {
     public int getWeeksInWeekYear();
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires _computable;
+    //-RAC@   requires _computable else IllegalArgumentException;
     //-RAC@   ensures true;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !_computable;
-    //-RAC@   signals_only IllegalArgumentException;
     //+RAC@ public behavior signals_only IllegalArgumentException;
     //@ pure
     public java.time.ZonedDateTime toZonedDateTime();

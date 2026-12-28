@@ -34,7 +34,7 @@ public class BitSet implements Cloneable, java.io.Serializable{
     public BitSet();
 
     //@ public normal_behavior
-    //@   requires nbits >= 0 else NegativeArraySizeException;
+    //@   recommends nbits >= 0 else NegativeArraySizeException;
     //-RAC@   ensures size(content) >= nbits;
     //-RAC@   ensures cardinality(content) == 0;
     //-RAC@   ensures (\forall int i; 0 <= i; !isSet(content,i));
@@ -180,11 +180,8 @@ public class BitSet implements Cloneable, java.io.Serializable{
     public void set(int bitIndex);
 
     /*-RAC@ public normal_behavior
-      @   requires 0 <= bitIndex;
+      @   recommends 0 <= bitIndex else IndexOutOfBoundsException;
       @   ensures \result == isSet(content,bitIndex);
-      @ also public exceptional_behavior
-      @   requires bitIndex < 0;
-      @   signals_only IndexOutOfBoundsException;
       @*/
     /*+RAC@ public behavior signals_only IndexOutOfBoundsException; */
     //@ spec_pure
@@ -363,21 +360,18 @@ public class BitSet implements Cloneable, java.io.Serializable{
     public void and(BitSet set);
 
     /*@ public normal_behavior
-      @   requires set != null;
+      @   recommends set != null else NullPointerException;
       @   assignable content;
       @   ensures size(content) >= \old(size(content));
       @   ensures (\forall int i; 0<=i;
       @              isSet(content,i) <==>
       @                \old(isSet(content,i) && !isSet(set.content,i)));
       @   ensures cardinality() <= \old(cardinality());
-      @ also public exceptional_behavior
-      @   requires set == null;
-      @   signals_only NullPointerException;
       @*/
-    public void andNot(BitSet set);
+    public void andNot(/*@ nullable */ BitSet set);
 
     /*@ public normal_behavior
-      @   requires set != null;
+      @   recommends set != null else NullPointerException;
       @   old int sz = size(content);
       @   old int ssz = size(set.content);
       @   assignable content;
@@ -387,34 +381,25 @@ public class BitSet implements Cloneable, java.io.Serializable{
       @                \old(isSet(content,i) || isSet(set.content,i)));
       @   ensures cardinality() >= \old(cardinality());
       @   ensures cardinality() >= \old(set.cardinality());
-      @ also public exceptional_behavior
-      @   requires set == null;
-      @   signals_only NullPointerException;
       @*/
-    public void or(BitSet set);
+    public void or(/*@ nullable */ BitSet set);
 
     /*@ public normal_behavior
-      @   requires set != null;
+      @   recommends set != null else NullPointerException;
       @   assignable content;
       @   ensures (\forall int i; 0<=i;
       @              isSet(content,i) <==>
       @                \old(isSet(content,i) != isSet(set.content,i)));
-      @ also public exceptional_behavior
-      @   requires set == null;
-      @   signals_only NullPointerException;
       @*/
-    public void xor(BitSet set);
+    public void xor(/*@ nullable */ BitSet set);
 
     // FIXME - for all of these specs, if there is to be a exceptional_behavior clause, then the argumente cannot be by default NonNull
     /*@ public normal_behavior
-      @   requires set != null;
+      @   recommends set != null else NullPointerException;
       @   ensures \result <==> (\exists int i; 0<=i ;
       @                isSet(content,i) && isSet(set.content,i));
-      @ also public exceptional_behavior
-      @   requires set == null;
-      @   signals_only NullPointerException;
       @*/
     //@ spec_pure
-    public boolean intersects(BitSet set);
+    public boolean intersects(/*@ nullable */ BitSet set);
 }
 

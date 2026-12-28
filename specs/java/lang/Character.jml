@@ -802,151 +802,99 @@ public /*@ pure @*/ final
 
     // Conversions between code points and chars
     /*@ public normal_behavior
-      @   requires isValidCodePoint(codePoint);
+      @   recommends isValidCodePoint(codePoint) else IllegalArgumentException;
       @   ensures \result.length() == charCount(codePoint);
-      @ also public exceptional_behavior
-      @   requires !isValidCodePoint(codePoint);
-      @   signals_only IllegalArgumentException;
       @*/
     public static /*@ pure @*/ String toString(int codePoint);
 
     //@ public normal_behavior
-    //@   requires isValidCodePoint(codePoint);
+    //@   recommends isValidCodePoint(codePoint) else IllegalArgumentException;
     //-RAC@ ensures \fresh(\result); // separate clause: RAC skips a clause containing \fresh, so the other ensures stay checked
     //@   ensures \result.length == charCount(codePoint);
     //@   ensures isBmpCodePoint(codePoint) ==> \result[0] == (char)codePoint;
     //@   ensures !isBmpCodePoint(codePoint) ==> \result[0] == highSurrogate(codePoint) && \result[1] == lowSurrogate(codePoint);
-    //@ also public exceptional_behavior
-    //@   requires !isValidCodePoint(codePoint);
-    //@   signals_only IllegalArgumentException;
     public static /*@ pure @*/ char[] toChars(int codePoint);
 
     // toChars(int,char[],int) writes dst, which a pure class cannot specify; left unspecified (#1222)
 
     /*@ public normal_behavior
-      @   requires 0 <= index < a.length;
+      @   recommends 0 <= index < a.length else ArrayIndexOutOfBoundsException;
       @   ensures (isHighSurrogate(a[index]) && index + 1 < a.length && isLowSurrogate(a[index+1]))
       @               ? \result == toCodePoint(a[index], a[index+1]) : \result == a[index];
-      @ also public exceptional_behavior
-      @   requires !(0 <= index < a.length);
-      @   signals_only ArrayIndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int codePointAt(char[] a, int index);
 
     /*@ public normal_behavior
-      @   requires 0 <= index < limit <= a.length;
+      @   recommends 0 <= index < limit <= a.length else IndexOutOfBoundsException;
       @   ensures (isHighSurrogate(a[index]) && index + 1 < limit && isLowSurrogate(a[index+1]))
       @               ? \result == toCodePoint(a[index], a[index+1]) : \result == a[index];
-      @ also public exceptional_behavior
-      @   requires !(0 <= index < limit <= a.length);
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int codePointAt(char[] a, int index, int limit);
 
     /*@ public normal_behavior
-      @   requires 0 <= index < seq.length();
+      @   recommends 0 <= index < seq.length() else IndexOutOfBoundsException;
       @   ensures (isHighSurrogate(seq.charAt(index)) && index + 1 < seq.length() && isLowSurrogate(seq.charAt(index+1)))
       @               ? \result == toCodePoint(seq.charAt(index), seq.charAt(index+1)) : \result == seq.charAt(index);
-      @ also public exceptional_behavior
-      @   requires !(0 <= index < seq.length());
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int codePointAt(CharSequence seq, int index);
 
     /*@ public normal_behavior
-      @   requires 0 < index <= a.length;
+      @   recommends 0 < index <= a.length else ArrayIndexOutOfBoundsException;
       @   ensures (isLowSurrogate(a[index-1]) && index - 1 > 0 && isHighSurrogate(a[index-2]))
       @               ? \result == toCodePoint(a[index-2], a[index-1]) : \result == a[index-1];
-      @ also public exceptional_behavior
-      @   requires !(0 < index <= a.length);
-      @   signals_only ArrayIndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int codePointBefore(char[] a, int index);
 
     /*@ public normal_behavior
-      @   requires 0 <= start < index <= a.length;
+      @   recommends 0 <= start < index <= a.length else IndexOutOfBoundsException;
       @   ensures (isLowSurrogate(a[index-1]) && index - 1 > start && isHighSurrogate(a[index-2]))
       @               ? \result == toCodePoint(a[index-2], a[index-1]) : \result == a[index-1];
-      @ also public exceptional_behavior
-      @   requires !(0 <= start < index <= a.length);
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int codePointBefore(char[] a, int index, int start);
 
     /*@ public normal_behavior
-      @   requires 0 < index <= seq.length();
+      @   recommends 0 < index <= seq.length() else IndexOutOfBoundsException;
       @   ensures (isLowSurrogate(seq.charAt(index-1)) && index - 1 > 0 && isHighSurrogate(seq.charAt(index-2)))
       @               ? \result == toCodePoint(seq.charAt(index-2), seq.charAt(index-1)) : \result == seq.charAt(index-1);
-      @ also public exceptional_behavior
-      @   requires !(0 < index <= seq.length());
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int codePointBefore(CharSequence seq, int index);
 
     // Each code point takes one or two chars
     /*@ public normal_behavior
-      @   requires 0 <= offset && 0 <= count && offset + count <= a.length;
+      @   recommends 0 <= offset && 0 <= count && offset + count <= a.length else IndexOutOfBoundsException;
       @   ensures (count + 1) / 2 <= \result <= count;
-      @ also public exceptional_behavior
-      @   requires !(0 <= offset && 0 <= count && offset + count <= a.length);
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int codePointCount(char[] a, int offset, int count);
 
     /*@ public normal_behavior
-      @   requires 0 <= beginIndex <= endIndex <= seq.length();
+      @   recommends 0 <= beginIndex <= endIndex <= seq.length() else IndexOutOfBoundsException;
       @   ensures (endIndex - beginIndex + 1) / 2 <= \result <= endIndex - beginIndex;
-      @ also public exceptional_behavior
-      @   requires !(0 <= beginIndex <= endIndex <= seq.length());
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int codePointCount(CharSequence seq, int beginIndex, int endIndex);
 
     /*@ public normal_behavior
-      @   requires !(index < 0 || index > seq.length()
-      @         || (codePointOffset > 0 && codePointCount(seq, index, seq.length()) < codePointOffset)
-      @         || (codePointOffset < 0 && codePointCount(seq, 0, index) < -codePointOffset));
+      @   recommends !(index < 0 || index > seq.length() || (codePointOffset > 0 && codePointCount(seq, index, seq.length()) < codePointOffset) || (codePointOffset < 0 && codePointCount(seq, 0, index) < -codePointOffset)) else IndexOutOfBoundsException;
       @   ensures 0 <= \result <= seq.length();
-      @ also public exceptional_behavior
-      @   requires index < 0 || index > seq.length()
-      @       || (codePointOffset > 0 && codePointCount(seq, index, seq.length()) < codePointOffset)
-      @       || (codePointOffset < 0 && codePointCount(seq, 0, index) < -codePointOffset);
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int offsetByCodePoints(CharSequence seq, int index, int codePointOffset);
 
     /*@ public normal_behavior
-      @   requires !(start < 0 || count < 0 || start > a.length - count
-      @         || index < start || index > start + count
-      @         || (codePointOffset > 0 && codePointCount(a, index, start + count - index) < codePointOffset)
-      @         || (codePointOffset < 0 && codePointCount(a, start, index - start) < -codePointOffset));
+      @   recommends !(start < 0 || count < 0 || start > a.length - count || index < start || index > start + count || (codePointOffset > 0 && codePointCount(a, index, start + count - index) < codePointOffset) || (codePointOffset < 0 && codePointCount(a, start, index - start) < -codePointOffset)) else IndexOutOfBoundsException;
       @   ensures start <= \result <= start + count;
-      @ also public exceptional_behavior
-      @   requires start < 0 || count < 0 || start > a.length - count
-      @       || index < start || index > start + count
-      @       || (codePointOffset > 0 && codePointCount(a, index, start + count - index) < codePointOffset)
-      @       || (codePointOffset < 0 && codePointCount(a, start, index - start) < -codePointOffset);
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public static /*@ helper spec_pure @*/ int offsetByCodePoints(char[] a, int start, int count, int index, int codePointOffset);
 
     // Unicode character names
     /*@ public normal_behavior
-      @   requires isValidCodePoint(codePoint);
-      @ also public exceptional_behavior
-      @   requires !isValidCodePoint(codePoint);
-      @   signals_only IllegalArgumentException;
+      @   recommends isValidCodePoint(codePoint) else IllegalArgumentException;
       @*/
     public static /*@ pure nullable @*/ String getName(int codePoint);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires isCharacterName(name);
+    //-RAC@   requires isCharacterName(name) else IllegalArgumentException;
     //+RAC@ public behavior
     //@   ensures isValidCodePoint(\result);
     //+RAC@   signals_only IllegalArgumentException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isCharacterName(name);
-    //-RAC@   signals_only IllegalArgumentException;
     public static /*@ spec_pure @*/ int codePointOf(String name);
 
     // Whether name is a Unicode character name or alias (case-insensitive), as codePointOf accepts (#1380)

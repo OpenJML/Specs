@@ -41,12 +41,13 @@ public class ArrayDeque<E> extends AbstractCollection<E> implements Deque<E>, Cl
     //@ signals_only \nothing;
     public /*@ pure @*/ ArrayDeque(int numElements);
     
-    /*@ public exceptional_behavior
-      @   requires c == null || c.contains(null);
-      @   signals_only NullPointerException;
-    *//*-RAC@ also
-      @ public normal_behavior
-      @   requires c != null && !c.contains(null);
+    /*+RAC@ public normal_behavior
+      @   recommends c != null else NullPointerException;
+      @   recommends c == null || !c.contains(null) else NullPointerException;
+      @*/
+    /*-RAC@ public normal_behavior
+      @   recommends c != null else NullPointerException;
+      @   recommends c == null || !c.contains(null) else NullPointerException;
       @   ensures (\forall int i; 0 <= i & i < c.values.length;
       @               c.nthNextElement(i) == _get(i));
       @   ensures_redundantly (\forall nullable Object o; true; c.contains(o) <==> contains(o));

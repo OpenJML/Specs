@@ -24,22 +24,17 @@ public enum Month implements TemporalAccessor, java.time.temporal.TemporalAdjust
     //-RAC@ private static invariant ENUMS.length == 12 && (\forall int i; 0 <= i < 12; ENUMS[i] != null && ENUMS[i].ordinal() == i);
 
     //@ public normal_behavior
-    //@   requires 1 <= month <= 12;
+    //@   recommends 1 <= month <= 12 else DateTimeException;
     //@   ensures \result.getValue() == month;
-    //@ also public exceptional_behavior
-    //@   requires month < 1 | month > 12;
-    //@   signals_only DateTimeException;
     //@ spec_pure
     public static Month of(int month);
 
     //@ public normal_behavior
+    //-RAC@   requires temporal instanceof Month || convertible(temporal) else DateTimeException;
     //@   requires temporal instanceof Month;
     //@   ensures \result == temporal;
     //-RAC@ also public normal_behavior
     //-RAC@   requires !(temporal instanceof Month) && convertible(temporal);
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(temporal instanceof Month) && !convertible(temporal);
-    //-RAC@   signals_only DateTimeException;
     //+RAC@ also public behavior
     //+RAC@   requires !(temporal instanceof Month);
     //+RAC@   signals_only DateTimeException;

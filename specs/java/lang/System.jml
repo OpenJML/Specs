@@ -365,14 +365,9 @@ t *);
     // The checks are made in this order: key null, key empty, permission. A security manager, and so a
     // SecurityException, is not modeled: JDK 21 disallows one by default (#1380).
     //@ public normal_behavior
-    //@   requires key != null && !key.isEmpty();
+    //@   recommends key != null else NullPointerException;
+    //@   recommends key == null || !key.isEmpty() else IllegalArgumentException;
     //@   ensures \result == getProperties().getProperty(key);
-    //@ also public exceptional_behavior
-    //@   requires key == null;
-    //@   signals_only NullPointerException;
-    //@ also public exceptional_behavior
-    //@   requires key != null && key.isEmpty();
-    //@   signals_only IllegalArgumentException;
     //@ helper // TODO - reads?
     public /*@ spec_pure @*/ static /*@nullable*/ String getProperty(/*@nullable*/ String key) throws RuntimeException;
 
@@ -380,38 +375,23 @@ t *);
     // The checks are made in this order: key null, key empty, permission. A security manager, and so a
     // SecurityException, is not modeled: JDK 21 disallows one by default (#1380).
     //@ public normal_behavior
-    //@   requires key != null && !key.isEmpty();
+    //@   recommends key != null else NullPointerException;
+    //@   recommends key == null || !key.isEmpty() else IllegalArgumentException;
     //@   ensures \result == getProperties().getProperty(key,def);
-    //@ also public exceptional_behavior
-    //@   requires key == null;
-    //@   signals_only NullPointerException;
-    //@ also public exceptional_behavior
-    //@   requires key != null && key.isEmpty();
-    //@   signals_only IllegalArgumentException;
     //@ helper // TODO - reads?
     public /*@ spec_pure @*/ static /*@nullable*/ String getProperty(/*@nullable*/ String key, /*@nullable*/ String def) throws RuntimeException;
 
 
     // The checks are made in this order: key null, key empty, permission, value null.
     //@ public behavior
-    //@    requires key != null && !key.isEmpty() & value != null;
+    //@    recommends key != null else NullPointerException;
+    //@    recommends key == null || !key.isEmpty() else IllegalArgumentException;
+    //@    recommends value != null else NullPointerException;
     //-RAC@    assignable systemProperties;
     //@    ensures getProperty(key) == value;
     //@    ensures \result == \old(getProperty(key));
     //@   signals_only SecurityException;
     //-RAC@   signals (SecurityException) (* if access is not permitted *) & \not_modified(systemProperties);
-    //@ also public exceptional_behavior
-    //@    requires key == null;
-    //@    assignable \nothing;
-    //@   signals_only NullPointerException;
-    //@ also public exceptional_behavior
-    //@    requires key != null && key.isEmpty();
-    //@    assignable \nothing;
-    //@   signals_only IllegalArgumentException;
-    //@ also public exceptional_behavior
-    //@    requires key != null && !key.isEmpty() & value == null;
-    //@    assignable \nothing;
-    //@   signals_only NullPointerException, SecurityException;
     //@ helper // TODO - reads?
     public static /*@nullable*/ String setProperty(/*@nullable*/ String key, /*@nullable*/ String value) throws RuntimeException;
 

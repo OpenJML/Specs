@@ -64,12 +64,8 @@ public interface CharSequence {
 
     /*-RAC@   
       @    public normal_behavior
-      @      requires 0 <= index < chars.length;
+      @      recommends 0 <= index < chars.length else IndexOutOfBoundsException;
       @      ensures  \result == chars[index];
-      @  also
-      @    public exceptional_behavior
-      @      requires !(0 <= index < chars.length);
-      @      signals_only IndexOutOfBoundsException;
       @*/
     /*+RAC@ public behavior signals_only IndexOutOfBoundsException; */
     //@ spec_pure helper
@@ -77,16 +73,12 @@ public interface CharSequence {
 
     /*-RAC@
       @    public normal_behavior
-      @      requires 0 <= start <= end <= chars.length;
+      @      recommends 0 <= start <= end <= chars.length else IndexOutOfBoundsException;
       @      ensures \result != null;
       @      ensures \result.chars.length == end-start;
       @      ensures \forall \bigint i;; \result.chars[i] == (i < 0 ? \string.empty[i] : i < end-start ? this.chars[start+i] : \string.empty[i]);
       @      ensures start==0 & end == length() ==>
       @                          \result.chars == this.chars;
-      @  also
-      @    public exceptional_behavior
-      @      requires start < 0 | end < start | end > chars.length;
-      @      signals_only IndexOutOfBoundsException;
       @*/
     //@ pure
     CharSequence subSequence(int start, int end)

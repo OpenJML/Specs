@@ -24,11 +24,8 @@ public class ByteArrayOutputStream extends java.io.OutputStream {
     public ByteArrayOutputStream();
 
     /*-RAC@ public normal_behavior
-      @   requires size >= 0;
+      @   recommends size >= 0 else IllegalArgumentException;
       @   ensures isOpen & !wasClosed;
-      @ also public exceptional_behavior
-      @   requires size < 0;
-      @   signals_only IllegalArgumentException;
       @*/
     //@ pure
     public ByteArrayOutputStream(int size);
@@ -63,12 +60,9 @@ public class ByteArrayOutputStream extends java.io.OutputStream {
     public synchronized void write(int Param0);
 
     /*-RAC@ also public normal_behavior
-      @   requires (Param0 != null & Param1 >= 0 & Param2 >= 0) && Param1 + Param2 <= Param0.length;
+      @   recommends 0 <= Param1 && 0 <= Param2 && Param2 <= Param0.length-Param1 else IndexOutOfBoundsException;
+      @   requires Param0 != null && Param1 + Param2 <= Param0.length;
       @   assignable outputBytes;
-      @ also public exceptional_behavior
-      @   requires Param0 != null & (Param1 < 0 | Param2 < 0 | Param2 > Param0.length - Param1);
-      @   assignable \nothing;
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public synchronized void write(byte[] Param0, int Param1, int Param2);
 

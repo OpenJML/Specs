@@ -28,28 +28,20 @@ public final /*@ immutable */ class UUID implements java.io.Serializable, Compar
     public static /*@ non_null */ UUID randomUUID();
 
     //@ public normal_behavior
-    //@   requires name != null;
+    //@   recommends name != null else NullPointerException;
     //-RAC@   ensures \fresh(\result);
     //@   ensures \result.version() == 3 & \result.variant() == 2;
-    //@ also public exceptional_behavior
-    //@   requires name == null;
-    //@   signals_only NullPointerException;
     public static /*@ non_null */ UUID nameUUIDFromBytes(byte[] name);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires name != null && isUUIDString(name);
+    //-RAC@   recommends name != null else NullPointerException;
+    //-RAC@   requires name == null || isUUIDString(name) else IllegalArgumentException;
     //-RAC@   ensures \result != null;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires name != null && !isUUIDString(name);
-    //-RAC@   signals_only IllegalArgumentException;
     //+RAC@ public behavior
-    //+RAC@   requires name != null;
+    //+RAC@   recommends name != null else NullPointerException;
     //+RAC@   ensures \result != null;
     //+RAC@   signals_only IllegalArgumentException, NumberFormatException;
     //+RAC@   signals (IllegalArgumentException) name.length() > 36;
-    //@ also public exceptional_behavior
-    //@   requires name == null;
-    //@   signals_only NullPointerException;
     //@ pure
     public static UUID fromString(String name);
 
@@ -78,31 +70,22 @@ public final /*@ immutable */ class UUID implements java.io.Serializable, Compar
     public /*@ spec_pure helper */ int variant();
 
     //@ public normal_behavior
-    //@   requires version() == 1;
+    //@   recommends version() == 1 else UnsupportedOperationException;
     //-RAC@   ensures \result == ((_msb & 0x0FFFL) << 48 | ((_msb >> 16) & 0x0FFFFL) << 32 | _msb >>> 32);
-    //@ also public exceptional_behavior
-    //@   requires version() != 1;
-    //@   signals_only UnsupportedOperationException;
     //@ spec_pure
     public long timestamp();
 
     //@ public normal_behavior
-    //@   requires version() == 1;
+    //@   recommends version() == 1 else UnsupportedOperationException;
     //-RAC@   ensures \result == (int)((_lsb & 0x3FFF000000000000L) >>> 48);
     //@   ensures 0 <= \result < 0x4000;
-    //@ also public exceptional_behavior
-    //@   requires version() != 1;
-    //@   signals_only UnsupportedOperationException;
     //@ spec_pure
     public int clockSequence();
 
     //@ public normal_behavior
-    //@   requires version() == 1;
+    //@   recommends version() == 1 else UnsupportedOperationException;
     //-RAC@   ensures \result == (_lsb & 0x0000FFFFFFFFFFFFL);
     //@   ensures 0 <= \result;
-    //@ also public exceptional_behavior
-    //@   requires version() != 1;
-    //@   signals_only UnsupportedOperationException;
     //@ spec_pure
     public long node();
 
@@ -128,11 +111,8 @@ public final /*@ immutable */ class UUID implements java.io.Serializable, Compar
     public boolean equals(Object obj);
 
     //@ also public normal_behavior
-    //@   requires val != null;
+    //@   recommends val != null else NullPointerException;
     //-RAC@   ensures \result == (_msb < val._msb ? -1 : _msb > val._msb ? 1 : _lsb < val._lsb ? -1 : _lsb > val._lsb ? 1 : 0);
-    //@ also public exceptional_behavior
-    //@   requires val == null;
-    //@   signals_only NullPointerException;
     //@ spec_pure
     public int compareTo(UUID val);
 }

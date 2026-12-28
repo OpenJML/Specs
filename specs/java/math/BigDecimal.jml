@@ -75,11 +75,8 @@ public class BigDecimal extends Number implements Comparable<BigDecimal> {
 
     // The exact value of the double; NaN and infinities throw
     //@ public normal_behavior
-    //@   requires Double.isFinite(val);
+    //@   recommends Double.isFinite(val) else NumberFormatException;
     //-RAC@   ensures this.value == val;
-    //@ also public exceptional_behavior
-    //@   requires !Double.isFinite(val);
-    //@   signals_only NumberFormatException;
     public BigDecimal(double val);
 
     //@ public normal_behavior
@@ -110,10 +107,7 @@ public class BigDecimal extends Number implements Comparable<BigDecimal> {
 
     // The value of Double.toString(val), which need not be the exact value of the double
     //@ public normal_behavior
-    //@   requires Double.isFinite(val);
-    //@ also public exceptional_behavior
-    //@   requires !Double.isFinite(val);
-    //@   signals_only NumberFormatException;
+    //@   recommends Double.isFinite(val) else NumberFormatException;
     public static BigDecimal valueOf(double val);
 
     // Exact arithmetic
@@ -143,80 +137,59 @@ public class BigDecimal extends Number implements Comparable<BigDecimal> {
     // Throws if the divisor is zero or the exact quotient has a nonterminating decimal expansion;
     // the second condition is not stated, so a normal result is not promised
     //@ public behavior
-    //@   requires divisor.signum() != 0;
+    //@   recommends divisor.signum() != 0 else ArithmeticException;
     //-RAC@   ensures \result.value * divisor.value == this.value;
-    //@   signals_only ArithmeticException;
-    //@ also public exceptional_behavior
-    //@   requires divisor.signum() == 0;
     //@   signals_only ArithmeticException;
     public BigDecimal divide(BigDecimal divisor);
 
     // The quotient rounded to the given scale: within one unit in the last place of the exact quotient
     //@ public behavior
-    //@   requires divisor.signum() != 0;
+    //@   recommends divisor.signum() != 0 else ArithmeticException;
     //-RAC@   ensures \result._scale == scale;
     //-RAC@   ensures scale >= 0 ==> -1 < (\result.value - this.value / divisor.value) * pow10(scale) && (\result.value - this.value / divisor.value) * pow10(scale) < 1;
     //@   signals_only ArithmeticException;
     //@   signals (ArithmeticException) roundingMode == RoundingMode.UNNECESSARY;
-    //@ also public exceptional_behavior
-    //@   requires divisor.signum() == 0;
-    //@   signals_only ArithmeticException;
     public BigDecimal divide(BigDecimal divisor, int scale, RoundingMode roundingMode);
 
     //@ public behavior
-    //@   requires divisor.signum() != 0;
+    //@   recommends divisor.signum() != 0 else ArithmeticException;
     //-RAC@   ensures \result._scale == this._scale;
     //-RAC@   ensures this._scale >= 0 ==> -1 < (\result.value - this.value / divisor.value) * pow10(this._scale) && (\result.value - this.value / divisor.value) * pow10(this._scale) < 1;
     //@   signals_only ArithmeticException;
     //@   signals (ArithmeticException) roundingMode == RoundingMode.UNNECESSARY;
-    //@ also public exceptional_behavior
-    //@   requires divisor.signum() == 0;
-    //@   signals_only ArithmeticException;
     public BigDecimal divide(BigDecimal divisor, RoundingMode roundingMode);
 
     // The integer part of the exact quotient, truncated toward zero
     //@ public normal_behavior
-    //@   requires divisor.signum() != 0;
+    //@   recommends divisor.signum() != 0 else ArithmeticException;
     //-RAC@   ensures this._scale >= divisor._scale ==> \result._scale == this._scale - divisor._scale;
     //-RAC@   ensures \result._scale <= 0 || \result._unscaled % pow10(\result._scale) == 0;
     //-RAC@   ensures this.value >= 0 & divisor.value > 0 ==> \result.value * divisor.value <= this.value < (\result.value + 1) * divisor.value;
     //-RAC@   ensures this.value >= 0 & divisor.value < 0 ==> \result.value * divisor.value <= this.value < (\result.value - 1) * divisor.value;
     //-RAC@   ensures this.value < 0 & divisor.value > 0 ==> (\result.value - 1) * divisor.value < this.value <= \result.value * divisor.value;
     //-RAC@   ensures this.value < 0 & divisor.value < 0 ==> (\result.value + 1) * divisor.value < this.value <= \result.value * divisor.value;
-    //@ also public exceptional_behavior
-    //@   requires divisor.signum() == 0;
-    //@   signals_only ArithmeticException;
     //@ spec_pure
     public BigDecimal divideToIntegralValue(BigDecimal divisor);
 
     //@ public normal_behavior
-    //@   requires divisor.signum() != 0;
+    //@   recommends divisor.signum() != 0 else ArithmeticException;
     //-RAC@   ensures this._scale >= divisor._scale ==> \result._scale == this._scale;
     //-RAC@   ensures \result.value == this.value - this.divideToIntegralValue(divisor).value * divisor.value;
-    //@ also public exceptional_behavior
-    //@   requires divisor.signum() == 0;
-    //@   signals_only ArithmeticException;
     //@ spec_pure
     public BigDecimal remainder(BigDecimal divisor);
 
     //@ public normal_behavior
-    //@   requires divisor.signum() != 0;
+    //@   recommends divisor.signum() != 0 else ArithmeticException;
     //@   ensures \result.length == 2;
     //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result[0].value == this.divideToIntegralValue(divisor).value;
     //-RAC@   ensures \result[1].value == this.remainder(divisor).value;
-    //@ also public exceptional_behavior
-    //@   requires divisor.signum() == 0;
-    //@   signals_only ArithmeticException;
     public BigDecimal[] divideAndRemainder(BigDecimal divisor);
 
     //@ public normal_behavior
-    //@   requires 0 <= n <= 999999999;
+    //@   recommends 0 <= n <= 999999999 else ArithmeticException;
     //-RAC@   ensures \result._unscaled == BigInteger.ipow(this._unscaled, n);
     //-RAC@   ensures \result._scale == this._scale * n;
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= n <= 999999999);
-    //@   signals_only ArithmeticException;
     public BigDecimal pow(int n);
 
     //@ public normal_behavior
@@ -385,44 +358,32 @@ public class BigDecimal extends Number implements Comparable<BigDecimal> {
     public int intValue();
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires this.toBigInteger().value == this.value & Long.MIN_VALUE <= this.value <= Long.MAX_VALUE;
+    //-RAC@   requires this.toBigInteger().value == this.value & Long.MIN_VALUE <= this.value <= Long.MAX_VALUE else ArithmeticException;
     //-RAC@   ensures \result == this.value;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires this.toBigInteger().value != this.value | !(Long.MIN_VALUE <= this.value <= Long.MAX_VALUE);
-    //-RAC@   signals_only ArithmeticException;
     //+RAC@ public behavior
     //+RAC@   signals_only ArithmeticException;
     //@ spec_pure
     public long longValueExact();
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires this.toBigInteger().value == this.value & Integer.MIN_VALUE <= this.value <= Integer.MAX_VALUE;
+    //-RAC@   requires this.toBigInteger().value == this.value & Integer.MIN_VALUE <= this.value <= Integer.MAX_VALUE else ArithmeticException;
     //-RAC@   ensures \result == this.value;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires this.toBigInteger().value != this.value | !(Integer.MIN_VALUE <= this.value <= Integer.MAX_VALUE);
-    //-RAC@   signals_only ArithmeticException;
     //+RAC@ public behavior
     //+RAC@   signals_only ArithmeticException;
     //@ spec_pure
     public int intValueExact();
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires this.toBigInteger().value == this.value & Short.MIN_VALUE <= this.value <= Short.MAX_VALUE;
+    //-RAC@   requires this.toBigInteger().value == this.value & Short.MIN_VALUE <= this.value <= Short.MAX_VALUE else ArithmeticException;
     //-RAC@   ensures \result == this.value;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires this.toBigInteger().value != this.value | !(Short.MIN_VALUE <= this.value <= Short.MAX_VALUE);
-    //-RAC@   signals_only ArithmeticException;
     //+RAC@ public behavior
     //+RAC@   signals_only ArithmeticException;
     //@ spec_pure
     public short shortValueExact();
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires this.toBigInteger().value == this.value & Byte.MIN_VALUE <= this.value <= Byte.MAX_VALUE;
+    //-RAC@   requires this.toBigInteger().value == this.value & Byte.MIN_VALUE <= this.value <= Byte.MAX_VALUE else ArithmeticException;
     //-RAC@   ensures \result == this.value;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires this.toBigInteger().value != this.value | !(Byte.MIN_VALUE <= this.value <= Byte.MAX_VALUE);
-    //-RAC@   signals_only ArithmeticException;
     //+RAC@ public behavior
     //+RAC@   signals_only ArithmeticException;
     //@ spec_pure
