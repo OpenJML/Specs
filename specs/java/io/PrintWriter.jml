@@ -1,43 +1,544 @@
-// FIXME
 package java.io;
 
+/** No output operation of a PrintWriter throws an IOException: the exception is caught and recorded in error. So output to a
+ * closed PrintWriter is legal; it writes nothing and sets error.
+ */
 //@ non_null_by_default
 public class PrintWriter extends Writer{
 
-    //-RAC@ model public non_null String outputText; in outputBytes;
+    //@ spec_public
+    private boolean trouble; //-RAC@ in error;
+    // error is in outputText because any output operation may set it, when the underlying writer reports an IOException
+    //-RAC@ public model boolean error; in outputText;
+    //-RAC@ represents error = trouble;
 
-    protected Writer out;
-    public PrintWriter(Writer w);
-    public PrintWriter(Writer w,boolean b);
+    // Writing, flushing and closing this writer do the same to the underlying writer, or stream
+    /*@ spec_public nullable */ protected Writer out; //-RAC@ in isOpen; // close() sets it to null
+    //-RAC@ maps out.output \into output;
+    //-RAC@ maps out.outputText \into outputText;
+    //-RAC@ maps out.isOpen \into isOpen;
+
+    // The stream given to the constructor, or opened by it; null if constructed from a Writer
+    //-RAC@ ghost public final nullable OutputStream underlyingStream;
+    //-RAC@ maps underlyingStream.output \into output;
+    //-RAC@ maps underlyingStream.outputBytes \into outputText;
+    //-RAC@ maps underlyingStream.isOpen \into isOpen;
+    //-RAC@ maps underlyingStream.wasClosed \into isOpen;
+
+    //-RAC@ public invariant !throwsIfClosed;
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & !error & underlyingStream == null & this.out == out;
+      @*/
+    //@ pure
+    public PrintWriter(Writer out);
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & !error & underlyingStream == null & this.out == out;
+      @*/
+    //@ pure
+    public PrintWriter(Writer out, boolean autoFlush);
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & !error & underlyingStream == o;
+      @*/
+    //@ pure
     public PrintWriter(OutputStream o);
-    public PrintWriter(OutputStream o,boolean b);
-    public void flush();
-    public void close();
-    public boolean checkError();
-    protected void setError();
-    public void write(int i);
-    public void write(char[] ca,int i,int j);
-    public void write(char[] ca);
-    public void write(java.lang.String s,int i,int j);
-    public void write(java.lang.String s);
-    public void print(boolean b);
-    public void print(char c);
-    public void print(int i);
-    public void print(long i);
-    public void print(float f);
-    public void print(double d);
-    public void print(char[] ca);
-    public void print(java.lang.String s);
-    public void print(java.lang.Object o);
-    public void println();
-    public void println(boolean b);
-    public void println(char c);
-    public void println(int i);
-    public void println(long i);
-    public void println(float f);
-    public void println(double d);
-    public void println(char[] ca);
-    public void println(java.lang.String s);
-    public void println(java.lang.Object o);
-}
 
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & !error & underlyingStream == o;
+      @*/
+    //@ pure
+    public PrintWriter(OutputStream o, boolean autoFlush);
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & !error & underlyingStream == o;
+      @*/
+    //@ pure
+    public PrintWriter(OutputStream o, boolean autoFlush, java.nio.charset.Charset charset);
+
+    /*-RAC@ public behavior
+      @   ensures isOpen & !error & \fresh(underlyingStream);
+      @   signals_only FileNotFoundException;
+      @*/
+    //@ pure
+    public PrintWriter(String fileName) throws FileNotFoundException;
+
+    /*-RAC@ public behavior
+      @   ensures isOpen & !error & \fresh(underlyingStream);
+      @   signals_only FileNotFoundException, UnsupportedEncodingException;
+      @*/
+    //@ pure
+    public PrintWriter(String fileName, String csn) throws FileNotFoundException, UnsupportedEncodingException;
+
+    /*-RAC@ public behavior
+      @   ensures isOpen & !error & \fresh(underlyingStream);
+      @   signals_only IOException;
+      @*/
+    //@ pure
+    public PrintWriter(String fileName, java.nio.charset.Charset charset) throws IOException;
+
+    /*-RAC@ public behavior
+      @   ensures isOpen & !error & \fresh(underlyingStream);
+      @   signals_only FileNotFoundException;
+      @*/
+    //@ pure
+    public PrintWriter(File file) throws FileNotFoundException;
+
+    /*-RAC@ public behavior
+      @   ensures isOpen & !error & \fresh(underlyingStream);
+      @   signals_only FileNotFoundException, UnsupportedEncodingException;
+      @*/
+    //@ pure
+    public PrintWriter(File file, String csn) throws FileNotFoundException, UnsupportedEncodingException;
+
+    /*-RAC@ public behavior
+      @   ensures isOpen & !error & \fresh(underlyingStream);
+      @   signals_only IOException;
+      @*/
+    //@ pure
+    public PrintWriter(File file, java.nio.charset.Charset charset) throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns output;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void flush();
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   old nullable Writer u = out;
+      @   assigns output, isOpen;
+      @   ensures !isOpen;
+      @   ensures u != null ==> !u.isOpen;
+      @   ensures underlyingStream != null ==> !underlyingStream.isOpen;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns \nothing;
+      @*/
+    public void close();
+
+    /*-RAC@ public normal_behavior // Flushes the writer
+      @   requires isOpen;
+      @   assigns output;
+      @   ensures \old(error) ==> error;
+      @   ensures !(out instanceof PrintWriter) & !(underlyingStream instanceof PrintStream) ==> \result == error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns \nothing;
+      @   ensures !(underlyingStream instanceof PrintStream) ==> \result == error; // else the result is that of the stream
+      @*/
+    public boolean checkError();
+
+    /*-RAC@ protected normal_behavior
+      @   assigns error;
+      @   ensures error;
+      @*/
+    protected void setError();
+
+    /*-RAC@ protected normal_behavior
+      @   assigns error;
+      @   ensures !error;
+      @*/
+    protected void clearError();
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void write(int c);
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void write(char[] buf);
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void write(String s);
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   requires off >= 0 & len >= 0 & len <= buf.length - off;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public behavior
+      @   requires isOpen;
+      @   requires off < 0 | len < 0 | len > buf.length - off;
+      @   assigns outputText;
+      @   signals_only IndexOutOfBoundsException;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void write(char[] buf, int off, int len);
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   requires off >= 0 & len >= 0 & len <= s.length() - off;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public behavior
+      @   requires isOpen;
+      @   requires off < 0 | len < 0 | len > s.length() - off;
+      @   assigns outputText;
+      @   signals_only IndexOutOfBoundsException;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void write(String s, int off, int len);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void print(boolean b);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void print(char c);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void print(int i);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void print(long l);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void print(float f);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void print(double d);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void print(char[] s);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void print(/*@ nullable */ String s);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void print(/*@ nullable */ Object obj);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println();
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println(boolean b);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println(char c);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println(int i);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println(long l);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println(float f);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println(double d);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println(char[] s);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println(/*@ nullable */ String s);
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @*/
+    public void println(/*@ nullable */ Object obj);
+
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+      @   requires isOpen & !String.validFormat(format.chars);
+      @   assigns outputText;
+      @   signals_only java.util.IllegalFormatException;
+      @   signals (java.util.IllegalFormatException) \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires isOpen & String.validFormat(format.chars);
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior // the format is not looked at
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @   ensures \result == this;
+      @*/
+    public PrintWriter printf(String format, /*@ nullable */ Object ... args);
+
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+      @   requires isOpen & !String.validFormat(format.chars);
+      @   assigns outputText;
+      @   signals_only java.util.IllegalFormatException;
+      @   signals (java.util.IllegalFormatException) \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires isOpen & String.validFormat(format.chars);
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior // the format is not looked at
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @   ensures \result == this;
+      @*/
+    public PrintWriter printf(/*@ nullable */ java.util.Locale l, String format, /*@ nullable */ Object ... args);
+
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+      @   requires isOpen & !String.validFormat(format.chars);
+      @   assigns outputText;
+      @   signals_only java.util.IllegalFormatException;
+      @   signals (java.util.IllegalFormatException) \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires isOpen & String.validFormat(format.chars);
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior // the format is not looked at
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @   ensures \result == this;
+      @*/
+    public PrintWriter format(String format, /*@ nullable */ Object ... args);
+
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+      @   requires isOpen & !String.validFormat(format.chars);
+      @   assigns outputText;
+      @   signals_only java.util.IllegalFormatException;
+      @   signals (java.util.IllegalFormatException) \old(error) ==> error;
+      @ also public normal_behavior
+      @   requires isOpen & String.validFormat(format.chars);
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior // the format is not looked at
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @   ensures \result == this;
+      @*/
+    public PrintWriter format(/*@ nullable */ java.util.Locale l, String format, /*@ nullable */ Object ... args);
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @   ensures \result == this;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @   ensures \result == this;
+      @*/
+    public PrintWriter append(/*@ nullable */ CharSequence csq);
+
+    /*-RAC@ also public normal_behavior // uses "null" if csq is null
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires isOpen & 0 <= start <= end <= n;
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !isOpen & 0 <= start <= end <= n;
+      @   assigns error;
+      @   ensures \result == this;
+      @   ensures error;
+      @ also public exceptional_behavior // even if closed
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !(0 <= start <= end <= n);
+      @   assigns \nothing;
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public PrintWriter append(/*@ nullable */ CharSequence csq, int start, int end);
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   ensures \old(error) ==> error;
+      @   ensures \result == this;
+      @ also public normal_behavior
+      @   requires !isOpen;
+      @   assigns error;
+      @   ensures error;
+      @   ensures \result == this;
+      @*/
+    public PrintWriter append(char c);
+}
