@@ -10,8 +10,8 @@ public class KeyFactory {
       private final java.lang.Object lock;
       private java.util.Iterator<Provider.Service> serviceIterator;
       
-      protected KeyFactory(KeyFactorySpi factory, Provider provider, java.lang.String s);
-      private KeyFactory(java.lang.String s) throws NoSuchAlgorithmException;
+      protected KeyFactory(KeyFactorySpi keyFacSpi, Provider provider, java.lang.String algorithm);
+      private KeyFactory(java.lang.String algorithm) throws NoSuchAlgorithmException;
       
       //@ public normal_behavior
       //@ pure
@@ -19,31 +19,31 @@ public class KeyFactory {
       
       // RAC form: the model method validAlgorithm cannot be evaluated at run time
       //-RAC@ public normal_behavior
-      //-RAC@   requires validAlgorithm(s);
-      //-RAC@   ensures \result.algorithm == s;
+      //-RAC@   requires validAlgorithm(algorithm);
+      //-RAC@   ensures \result.algorithm == algorithm;
       //-RAC@ also public exceptional_behavior
-      //-RAC@   requires !validAlgorithm(s);
+      //-RAC@   requires !validAlgorithm(algorithm);
       //-RAC@   signals_only NoSuchAlgorithmException;
       //+RAC@ public behavior
       //+RAC@   signals_only NoSuchAlgorithmException;
       //@ pure
-      public static KeyFactory getInstance(java.lang.String s) throws NoSuchAlgorithmException;
-      public static KeyFactory getInstance(java.lang.String s, java.lang.String ss) throws NoSuchAlgorithmException, NoSuchProviderException;
-      public static KeyFactory getInstance(java.lang.String s, Provider provider) throws NoSuchAlgorithmException;
+      public static KeyFactory getInstance(java.lang.String algorithm) throws NoSuchAlgorithmException;
+      public static KeyFactory getInstance(java.lang.String algorithm, java.lang.String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
+      public static KeyFactory getInstance(java.lang.String algorithm, Provider provider) throws NoSuchAlgorithmException;
       public final Provider getProvider();
       
       //@ public normal_behavior
       //-RAC@   ensures \result == algorithm;
       //@ pure
       public final java.lang.String getAlgorithm();
-      private KeyFactorySpi nextSpi(KeyFactorySpi spi);
+      private KeyFactorySpi nextSpi(KeyFactorySpi oldSpi);
       
       //@ public behavior
-      //@   ensures (spec instanceof javax.crypto.spec.DHPublicKeySpec) ==> (\result instanceof javax.crypto.interfaces.DHPublicKey);
+      //@   ensures (keySpec instanceof javax.crypto.spec.DHPublicKeySpec) ==> (\result instanceof javax.crypto.interfaces.DHPublicKey);
       //@   signals_only java.security.spec.InvalidKeySpecException;
       //@ pure
-      public final PublicKey generatePublic(java.security.spec.KeySpec spec) throws java.security.spec.InvalidKeySpecException;
-      public final PrivateKey generatePrivate(java.security.spec.KeySpec spec) throws java.security.spec.InvalidKeySpecException;
-      public final <T extends java.security.spec.KeySpec> T getKeySpec(Key key, java.lang.Class<T> clazz) throws java.security.spec.InvalidKeySpecException;
+      public final PublicKey generatePublic(java.security.spec.KeySpec keySpec) throws java.security.spec.InvalidKeySpecException;
+      public final PrivateKey generatePrivate(java.security.spec.KeySpec keySpec) throws java.security.spec.InvalidKeySpecException;
+      public final <T extends java.security.spec.KeySpec> T getKeySpec(Key key, java.lang.Class<T> keySpec) throws java.security.spec.InvalidKeySpecException;
       public final Key translateKey(Key key) throws InvalidKeyException;
 }
