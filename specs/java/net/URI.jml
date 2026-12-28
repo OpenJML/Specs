@@ -130,22 +130,28 @@ public final class URI implements Comparable<URI>, Serializable {
     //@ pure
     public static URI create(String str);
 
-    /*@  public normal_behavior
-      @    requires _authority==null;
-      @    ensures \result.equals(this);
-      @*/
+    // Not pure (#1354): if the authority was not parsed as a server-based one, a successful call parses the whole URI
+    // again and assigns its components. Usually the call throws in that case, but resolve can produce a URI for which
+    // the result differs: for URI.create("//@").resolve(URI.create("x")), getHost() is null before the call
+    // and "x" after it. Specifications cannot call this method; call it in Java and state properties of the result.
+    //@ public normal_behavior
+    //@   requires getRawAuthority() == null || getHost() != null;
+    //@   assignable \nothing;
+    //@   ensures \result == this;
     //-RAC@ also public normal_behavior
-    //-RAC@    requires _authority!=null && validServerAuthority(_authority);
-    //-RAC@    ensures \result == this;
+    //-RAC@   requires getRawAuthority() != null && getHost() == null && validServerAuthority(_authority);
+    //-RAC@   assignable _host, _port, _authority, _userInfo, _path, _query, _ssp, _rawAuthority, _rawUserInfo, _rawPath, _rawQuery;
+    //-RAC@   ensures \result == this;
+    //-RAC@   ensures _host != null;
     //-RAC@ also public exceptional_behavior
-    //-RAC@    requires _authority!=null && !validServerAuthority(_authority);
-    //-RAC@    signals_only URISyntaxException;
-    /*+RAC@ also public behavior
-      @    requires (_authority!=null);
-      @    ensures \result == this;
-      @    signals_only URISyntaxException;
-      @*/
-    public /*@ pure @*/ URI parseServerAuthority() throws URISyntaxException;
+    //-RAC@   requires getRawAuthority() != null && getHost() == null && !validServerAuthority(_authority);
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only URISyntaxException;
+    //+RAC@ also public behavior
+    //+RAC@   requires getRawAuthority() != null && getHost() == null;
+    //+RAC@   ensures \result == this & getHost() != null;
+    //+RAC@   signals_only URISyntaxException;
+    public URI parseServerAuthority() throws URISyntaxException;
 
     /*@
       @ 
