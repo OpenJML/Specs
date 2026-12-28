@@ -6,9 +6,7 @@ package java.io;
 public class BufferedInputStream extends java.io.FilterInputStream {
 
     // CLASS SPECIFICATIONS
-    /*@
-      @ 
-      @*/
+    //-RAC@ public invariant throwsIfClosed; // whatever the underlying stream does
 
     // FIELDS
     protected int markpos;
@@ -65,13 +63,21 @@ public class BufferedInputStream extends java.io.FilterInputStream {
     public synchronized int read(byte[] Param0, int Param1, int Param2)
         throws java.io.IOException;
 
-    /*@
-      @ 
+    /*-RAC@ public normal_behavior
+      @   ensures initialInputStream();
+      @   ensures in == Param0;
       @*/
+    //@ pure
     public BufferedInputStream(java.io.InputStream Param0);
 
-    /*@
-      @ 
+    /*-RAC@ public normal_behavior
+      @   requires Param1 > 0;
+      @   ensures initialInputStream();
+      @   ensures in == Param0;
+      @ also public exceptional_behavior
+      @   requires Param1 <= 0;
+      @   signals_only IllegalArgumentException;
       @*/
+    //@ pure
     public BufferedInputStream(java.io.InputStream Param0, int Param1);
 }

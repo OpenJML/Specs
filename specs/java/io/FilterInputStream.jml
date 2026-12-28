@@ -21,7 +21,11 @@ public class FilterInputStream extends java.io.InputStream {
     // after construction.
 
     // FIELDS
-    protected volatile java.io.InputStream in;
+    /*@ spec_public nullable */ protected volatile java.io.InputStream in; //-RAC@ in isOpen; // close() may set it to null
+
+    // Reading, repositioning and closing this stream do the same to the underlying stream
+    //-RAC@ maps in.streamState \into streamState;
+    //-RAC@ maps in.isOpen \into isOpen;
 
     // METHODS AND CONSTRUCTORS
 
@@ -37,8 +41,12 @@ public class FilterInputStream extends java.io.InputStream {
     public int read()
         throws java.io.IOException;
 
-    /*@
-      @ 
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   old nullable InputStream u = in;
+      @   assignable streamState, isOpen;
+      @   ensures u != null ==> !u.isOpen;
+      @   signals_only IOException;
       @*/
     public void close()
         throws java.io.IOException;
@@ -77,9 +85,12 @@ public class FilterInputStream extends java.io.InputStream {
     public int read(byte[] bytes, int off, int len)
         throws java.io.IOException;
 
-    /*-RAC@
-      @ requires in != null ==> in.isOpen;
-      @ ensures initialInputStream();
+    /*-RAC@ protected normal_behavior
+      @   requires in != null ==> in.isOpen;
+      @   ensures initialInputStream();
+      @   ensures this.in == in;
+      @   ensures in != null ==> throwsIfClosed == in.throwsIfClosed; // a derived class may differ, if it overrides read
       @*/
+    //@ pure
     protected FilterInputStream(InputStream in);
 }

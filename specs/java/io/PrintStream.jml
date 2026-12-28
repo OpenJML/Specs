@@ -45,6 +45,7 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
     
     // No output operation on a PrintStream throws an IOException: the exception is caught internally and recorded in
     // error. So output to a closed PrintStream is legal; it writes nothing and sets error.
+    //-RAC@ public invariant !throwsIfClosed;
 
     //@ static_initializer
 
@@ -410,7 +411,9 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
     /*-RAC@ also
       @ public normal_behavior
       @   requires isOpen;
-      @   modifies output, isOpen, wasClosed;
+      @   old OutputStream u = underlyingStream;
+      @   modifies output, isOpen, wasClosed, underlyingStream;
+      @   ensures u != null ==> !u.isOpen;
       @   ensures \not_modified(outputText, endsInNewLine);
       @   ensures \old(error) ==> error;
       @ also

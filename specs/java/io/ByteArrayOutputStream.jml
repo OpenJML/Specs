@@ -12,46 +12,53 @@ public class ByteArrayOutputStream extends java.io.OutputStream {
     protected byte[] buf;
     protected int count;
 
+    // close() has no effect on the operations of the stream
+    //-RAC@ public invariant !throwsIfClosed;
+
     // METHODS AND CONSTRUCTORS
 
     /*-RAC@
-      @ ensures isOpen;
+      @ ensures isOpen & !wasClosed;
       @*/
     public ByteArrayOutputStream();
 
     /*-RAC@
-      @ ensures isOpen;
+      @ ensures isOpen & !wasClosed;
       @*/
     public ByteArrayOutputStream(int Param0);
 
-    /*@
-      @ 
+    /*-RAC@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result >= 0;
       @*/
     public synchronized int size();  // CHANGED IN 1.5
 
-    /*@
-      @ 
+    /*-RAC@ also public normal_behavior
+      @   assignable isOpen, wasClosed;
+      @   ensures !isOpen & wasClosed;
       @*/
     public void close()
         throws java.io.IOException;
 
-    /*@
-      @ 
+    /*-RAC@ public normal_behavior
+      @   assignable outputBytes;
       @*/
     public synchronized void reset();
 
-    /*@
-      @ 
+    /*-RAC@ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \fresh(\result);
       @*/
     public synchronized byte[] toByteArray();
 
-    /*@
-      @ 
+    /*-RAC@ also public normal_behavior
+      @   assignable outputBytes;
       @*/
     public synchronized void write(int Param0);
 
-    /*@
-      @ 
+    /*-RAC@ also public normal_behavior
+      @   requires (Param0 != null & Param1 >= 0 & Param2 >= 0) && Param1 + Param2 <= Param0.length;
+      @   assignable outputBytes;
       @*/
     public synchronized void write(byte[] Param0, int Param1, int Param2);
 

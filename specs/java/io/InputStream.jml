@@ -25,7 +25,8 @@ package java.io;
  * @author David Cok
  * This differs from the actual JDK implementation in a few ways
  * -- in InputStream and at least some derived classes, close() has no effect, whereas in the specs
- * calling close() sets isOpen false and then many other methods will fail their preconditions
+ * calling close() sets isOpen false. It is legal to call the methods of a closed stream; whether they then throw
+ * an IOException is given by throwsIfClosed
  * -- For the corner case of a read into a byte array where the stream is at EOF and the array (or the length of the portion of the array to be written) has zero-length,
  * the implementation in InputStream returns 0, but the implementation in ByteArrayInputStream returns -1. So the spec says the return value is <= 0.
  */
@@ -80,7 +81,7 @@ public abstract class InputStream implements Closeable {
     public InputStream();
     
     /*-RAC@ public normal_behavior
-    @   ensures \fresh(\result) && \result.initialInputStream() && \result.inputBytes.length == 0;
+    @   ensures \fresh(\result) && \result.initialInputStream() && \result.inputBytes.length == 0 && \result.throwsIfClosed;
     @ pure
     @*/
     public static InputStream nullInputStream();
@@ -95,11 +96,12 @@ public abstract class InputStream implements Closeable {
 
     // FIXME - blocks until availableBytes > 0, if not at end of input
     /*-RAC@ 
-    @ public normal_behavior // at EOF
+    @ public behavior // at EOF
     @   requires isOpen & (readPosition == inputBytes.length);
     @   assigns \nothing;
     @   ensures \result == -1;
-    @ also public normal_behavior
+    @   signals_only IOException; // e.g. an underlying stream has been closed
+    @ also public behavior
     @   requires isOpen & (readPosition < inputBytes.length);
     @   assigns streamState;
     @   ensures \not_modified(markPosition,markLimit);
@@ -107,9 +109,15 @@ public abstract class InputStream implements Closeable {
     @   ensures \result == (inputBytes[\old(readPosition)] >= 0 ? inputBytes[\old(readPosition)] : inputBytes[\old(readPosition)] + 256);
     @   ensures readPosition == \old(readPosition + 1);
     @   ensures 0 <= \result <= 255;
+    @   signals_only IOException;
     @ also public exceptional_behavior
-    @   requires !isOpen;
+    @   requires !isOpen & throwsIfClosed;
     @   assigns \nothing;
+    @   signals_only IOException;
+    @ also public behavior
+    @   requires !isOpen & !throwsIfClosed;
+    @   assigns streamState;
+    @   ensures -1 <= \result <= 255;
     @   signals_only IOException;
     @*/
     public abstract int read() throws IOException;
@@ -117,10 +125,11 @@ public abstract class InputStream implements Closeable {
     /*+RAC@ public behavior
       @   recommends b != null else NullPointerException;
       @*/
-    /*-RAC@ public normal_behavior // End of File
+    /*-RAC@ public behavior // End of File
     @   requires isOpen & (readPosition == inputBytes.length) & (b != null && b.length > 0);
     @   assigns \nothing; // TODO - actually might modify the internal state in the process of reading to determine whether the stream is at EOF
     @   ensures \result == -1;
+    @   signals_only IOException;
     @ also public behavior // Special case when b.length == 0 and at EOF
     @   requires isOpen & readPosition == inputBytes.length & (b != null && b.length == 0);
     @   assigns \nothing;
@@ -139,11 +148,18 @@ public abstract class InputStream implements Closeable {
     @   ensures (\forall int i; \result <= i < b.length; b[i] == \old(b[i]));
     @   signals_only IOException; // Something happened during the read
     @ also public exceptional_behavior
-    @   requires b == null || (b.length>0 & !isOpen);
+    @   requires b == null;
     @   assigns \nothing;
     @   signals_only IOException, NullPointerException;
-    @   signals (IOException) true; // Could be any reason, including !isOpen
-    @   signals (NullPointerException) b == null;
+    @ also public exceptional_behavior
+    @   requires !isOpen & throwsIfClosed & (b != null && b.length > 0);
+    @   assigns \nothing;
+    @   signals_only IOException;
+    @ also public behavior
+    @   requires !isOpen & b != null && (!throwsIfClosed | b.length == 0);
+    @   assigns streamState, b[*];
+    @   ensures -1 <= \result <= b.length;
+    @   signals_only IOException;
     @*/
     public int read(byte[] b) throws IOException;
 
@@ -152,12 +168,15 @@ public abstract class InputStream implements Closeable {
     @   recommends (b != null & off >= 0 & len >= 0) && off <= b.length - len else IndexOutOfBoundsException;
     @   signals_only IOException, NullPointerException, IndexOutOfBoundsException;
     @*/
-    /*-RAC@ public normal_behavior
-      @   requires isOpen & (readPosition == inputBytes.length) & (len > 0);
+    /*-RAC@ public behavior
+      @   requires isOpen & (readPosition == inputBytes.length) & b != null;
+      @   requires (off >= 0 & len > 0) && off <= b.length - len;
       @   modifies \nothing; // TODO - actually might modify the internal state in the process of reading to determine whether the stream is at EOF
       @   ensures \result == -1;
+      @   signals_only IOException;
       @ also public behavior // Special case when len == 0 and at EOF
-      @   requires isOpen & readPosition == inputBytes.length & (b != null && b.length == 0);
+      @   requires isOpen & readPosition == inputBytes.length & b != null;
+      @   requires (off >= 0 & len == 0) && off <= b.length;
       @   assigns \nothing;
       @   ensures \result <= 0; // is 0 for InputStream but -1 for ByteArrayInputStream
       @   signals_only \nothing;
@@ -177,14 +196,24 @@ public abstract class InputStream implements Closeable {
                      b[i] == \old(b[i]));
           signals_only IOException; // Something happened during the read
       @ also public exceptional_behavior
-      @   requires ((len > 0 & !isOpen) | b == null | off < 0 | 
-                              len < 0) || off+len > b.length;
+      @   requires (b == null | off < 0 | len < 0) || off+len > b.length;
       @   assigns \nothing;
       @   signals_only IOException, NullPointerException, IndexOutOfBoundsException;
       @   signals (IOException) true; // Could be any reason, including !isOpen
       @   signals (NullPointerException) b == null;
       @   signals (IndexOutOfBoundsException) (b == null | off < 0 | len < 0) || 
                                      off+len > b.length;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & b != null;
+      @   requires (off >= 0 & len > 0) && off <= b.length - len;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @ also public behavior
+      @   requires !isOpen & (!throwsIfClosed | len == 0) & b != null;
+      @   requires (off >= 0 & len >= 0) && off <= b.length - len;
+      @   assigns streamState, b[off .. off+len-1];
+      @   ensures -1 <= \result <= len;
+      @   signals_only IOException;
       @*/
     public int read(byte[] b, int off, int len) throws IOException;
 
@@ -205,12 +234,20 @@ public abstract class InputStream implements Closeable {
      @   requires isOpen & inputBytes.length - readPosition > Integer.MAX_VALUE;
      @   assigns streamState;
      @   signals_only OutOfMemoryError;
-     @ // Nothing specified if !isOpen
+     @ also public exceptional_behavior
+     @   requires !isOpen & throwsIfClosed;
+     @   assigns \nothing;
+     @   signals_only IOException;
+     @ also public behavior
+     @   requires !isOpen & !throwsIfClosed;
+     @   assigns streamState;
+     @   ensures \fresh(\result);
+     @   signals_only IOException, OutOfMemoryError;
      @*/
     public byte[] readAllBytes() throws IOException;
         
     /*-RAC@ public behavior
-    @   requires isOpen;
+    @   requires isOpen & len >= 0;
     @   old \bigint oldPosition = readPosition;
     @   old \bigint amountToRead = inputBytes.length - readPosition;
     @   assigns streamState;
@@ -222,7 +259,19 @@ public abstract class InputStream implements Closeable {
     @   ensures \forall int i; 0 <= i < \result.length; \result[i] == inputBytes[oldPosition+i];
     @   signals (IOException e) isOpen; // Stream stays open but may be inconsistent
     @   signals_only IOException, OutOfMemoryError;  // For any reason, and may leave the state inconsistent
-    @ // Nothing specified if !isOpen
+    @ also public exceptional_behavior
+    @   requires len < 0;
+    @   assigns \nothing;
+    @   signals_only IllegalArgumentException;
+    @ also public exceptional_behavior
+    @   requires !isOpen & throwsIfClosed & len > 0;
+    @   assigns \nothing;
+    @   signals_only IOException;
+    @ also public behavior
+    @   requires !isOpen & ((!throwsIfClosed & len > 0) | len == 0);
+    @   assigns streamState;
+    @   ensures \fresh(\result) && \result.length <= len;
+    @   signals_only IOException, OutOfMemoryError;
     @*/
     public byte[] readNBytes(int len) throws IOException;
     
@@ -245,12 +294,29 @@ public abstract class InputStream implements Closeable {
     @   ensures isOpen;
     @   ensures 0 <= \result <= n & \result <= dataAvailable & \result <= amountToRead;
     @   ensures readPosition == \old(readPosition) + \result;
+    @ also public exceptional_behavior
+    @   requires !isOpen & throwsIfClosed;
+    @   assigns \nothing;
+    @   signals_only IOException;
+    @ also public behavior
+    @   requires !isOpen & !throwsIfClosed;
+    @   assigns streamState;
+    @   signals_only IOException;
     @*/
     public long skip(long n) throws IOException;
     
+    //+RAC@ public behavior
+    //+RAC@   signals_only IOException;
     /*-RAC@ public behavior
     @   requires isOpen; 
     @   ensures \result == availableBytes; // FIXME - it is possible for availableBytes to increase volatilely
+    @   ensures \result >= 0;
+    @   signals_only IOException;
+    @ also public exceptional_behavior
+    @   requires !isOpen & throwsIfClosed;
+    @   signals_only IOException;
+    @ also public behavior
+    @   requires !isOpen & !throwsIfClosed;
     @   ensures \result >= 0;
     @   signals_only IOException;
     @ also public code normal_behavior
@@ -269,8 +335,11 @@ public abstract class InputStream implements Closeable {
     @   ensures markPosition == \old(readPosition);
     @   ensures markLimit == markPosition + readlimit;
     @ also public normal_behavior
-    @   requires !_markSupported | !isOpen;
+    @   requires !_markSupported;
     @   assigns \nothing;
+    @ also public normal_behavior
+    @   requires _markSupported & !isOpen;
+    @   assigns markPosition, markLimit;
     @*/
     public synchronized void mark(int readlimit);
 
@@ -282,7 +351,7 @@ public abstract class InputStream implements Closeable {
     public boolean markSupported();
 
     /*-RAC@ public behavior
-    @   requires _markSupported;
+    @   requires _markSupported & isOpen;
     @   assigns readPosition, availableBytes;
     @   ensures readPosition == markPosition;
     @   {|
@@ -292,6 +361,14 @@ public abstract class InputStream implements Closeable {
     @     requires readPosition > markLimit;
     @     signals_only IOException;
     @   |}
+    @ also public exceptional_behavior
+    @   requires !isOpen & throwsIfClosed;
+    @   assigns \nothing;
+    @   signals_only IOException;
+    @ also public behavior
+    @   requires _markSupported & !isOpen & !throwsIfClosed;
+    @   assigns readPosition, availableBytes;
+    @   signals_only IOException;
     @ also public behavior
     @   requires !_markSupported;
     @   assigns streamState;

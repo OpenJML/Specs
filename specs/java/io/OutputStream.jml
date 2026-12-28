@@ -49,12 +49,18 @@ public abstract class OutputStream extends Object implements Closeable, Flushabl
     // METHODS AND CONSTRUCTORS
 
     /*-RAC@ public normal_behavior
-      @   ensures !isOpen;
+      @   ensures isOpen;
       @   ensures !wasClosed;
       @   ensures outputBytes.length == 0;
       @*/
     //@ pure
     public OutputStream();
+
+    /*-RAC@ public normal_behavior
+      @   ensures \fresh(\result) && \result.isOpen && !\result.wasClosed && \result.outputBytes.length == 0 && \result.throwsIfClosed;
+      @*/
+    //@ pure
+    public static OutputStream nullOutputStream();
 
     /*-RAC@ also public behavior
       @   requires isOpen;
@@ -70,9 +76,16 @@ public abstract class OutputStream extends Object implements Closeable, Flushabl
     /*-RAC@ also public behavior
       @   requires isOpen;
       @   assignable output;
+      @   ensures isOpen;  // stated because the inherited Flushable.flush has no specs
       @   ensures \not_modified(outputBytes);
       @   ensures (* the output is written to the device *);
       @   signals (IOException) (* an IO error occured *);
+      @ also public behavior // depends on the derived class
+      @   requires !isOpen;
+      @   assignable output;
+      @   signals_only IOException;
+      @ also public code normal_behavior // the implementation in this class does nothing
+      @   assignable \nothing;
       @*/
     public void flush() throws IOException;
 
@@ -80,6 +93,10 @@ public abstract class OutputStream extends Object implements Closeable, Flushabl
     /*-RAC@ public behavior
       @   assignable outputBytes;
       @   signals (IOException) (* an IO error occured *);
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assignable \nothing;
+      @   signals_only IOException;
       @*/
     public abstract void write(int i) throws IOException;
 
@@ -89,7 +106,12 @@ public abstract class OutputStream extends Object implements Closeable, Flushabl
       @   assignable outputBytes;
       @   signals (IOException) (* an IO error occured *);
       @   signals (NullPointerException) b == null;
-      @   signals_only IOException, NullPointerException; */
+      @   signals_only IOException, NullPointerException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & (b != null && b.length > 0);
+      @   assignable \nothing;
+      @   signals_only IOException;
+      @*/
     public void write(byte[] b) throws IOException;
 
 // FIXME - record what was written
@@ -112,6 +134,11 @@ public abstract class OutputStream extends Object implements Closeable, Flushabl
       @   assignable output;
       @   ensures !isOpen;
       @   signals (Exception) !isOpen;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & b != null;
+      @   requires (off >= 0 & len > 0) && off + len <= b.length;
+      @   assignable \nothing;
+      @   signals_only IOException;
       @*/
     public void write(byte[] b, int off, int len) throws IOException;
 }

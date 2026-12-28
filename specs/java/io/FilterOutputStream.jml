@@ -9,30 +9,47 @@ public class FilterOutputStream extends java.io.OutputStream {
 
     // FIELDS
 
+    // Writing, flushing and closing this stream do the same to the underlying stream
     protected /*@ non_null */ OutputStream out; //@ in underlyingStream;
+    //-RAC@ maps out.outputBytes \into outputBytes;
+    //-RAC@ maps out.output \into output;
+    //-RAC@ maps out.isOpen \into isOpen;
+    //-RAC@ maps out.wasClosed \into wasClosed;
     //@ public model OutputStream underlyingStream;
     //@ protected represents underlyingStream = out;
 
     // METHODS AND CONSTRUCTORS
 
-    //@ ensures underlyingStream == out;
+    /*-RAC@ public normal_behavior
+      @   ensures underlyingStream == out;
+      @   ensures isOpen & !wasClosed & outputBytes.length == 0;
+      @   ensures out != null ==> throwsIfClosed == out.throwsIfClosed; // a derived class may differ, if it overrides write
+      @*/
+    //@ pure
     public FilterOutputStream(OutputStream out);
 
-    /*@
-      @ 
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   old OutputStream u = underlyingStream;
+      @   assignable output, isOpen, wasClosed;
+      @   ensures u != null ==> !u.isOpen;
+      @   signals_only IOException;
       @*/
     public void close()
         throws IOException;
 
-    /*@
-      @ 
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assignable output;
+      @   ensures \not_modified(underlyingStream); // stated because the inherited Flushable.flush has no specs
+      @   signals_only IOException;
       @*/
     public void flush()
         throws IOException;
 
     // Inherits specs
     // Writes a byte verbatim
-    public void write(int b);
+    public void write(int b) throws IOException;
 
     // Inherits specs
     // Writes bytes verbatim
@@ -41,5 +58,5 @@ public class FilterOutputStream extends java.io.OutputStream {
 
     // Inherits specs
     // Writes bytes verbatim
-    public void write(byte[] b, int off, int len);
+    public void write(byte[] b, int off, int len) throws IOException;
 }
