@@ -29,6 +29,8 @@ package java.util;
 //@ non_null_by_default
 public interface List<E> extends SequencedCollection<E> {
 
+    //-RAC@ public instance invariant viewedMap == null; // the views of a map are not lists (#1352)
+
     /*@ public normal_behavior
       @   ensures \result;
       @ public pure model boolean initialList();
@@ -369,11 +371,11 @@ public interface List<E> extends SequencedCollection<E> {
       @*/
     /*@ pure @*/ /*@ non_null @*/ ListIterator<E> listIterator(int index);
 
-    // FIXME - changes to a sublist affect the list it is a sublist of!!!
     //@ public normal_behavior
     //@   requires 0 <= fromIndex <= size() && (0 <= toIndex <= size() & fromIndex <= toIndex);
     //@   ensures \result.size() == toIndex - fromIndex;
     //-RAC@   ensures (\forall int i; fromIndex <=i < toIndex; values[i] == \result.values[i-fromIndex]);
+    //-RAC@   ensures \result.viewed == this;
     //@ also
     /*@ public exceptional_behavior
       @   requires !(0 <= fromIndex <= size())
