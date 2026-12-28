@@ -46,11 +46,25 @@ public final class URI implements Comparable<URI>, Serializable {
 
     // CLASS SPECIFICATIONS
 
-    /*@  public model String _ssp;      // decoded components; only _ssp is never null
+    // The components as returned by the getters. The _raw ones are the Strings the URI holds, with any escaped
+    // octets; _userInfo, _path, _query, _authority, _fragment and _ssp are decoded. Only _ssp is never null.
+    /*@  public model String _ssp;
       @  public model nullable String _scheme, _fragment, _userInfo, _host, _path,
       @                      _query, _authority;
+      @  public model nullable String _rawFragment, _rawUserInfo, _rawPath, _rawQuery, _rawAuthority;
       @  public model int _port;  
       @*/
+
+    //-RAC@ public invariant (_rawAuthority == null) == (_authority == null);
+    //-RAC@ public invariant (_rawUserInfo == null) == (_userInfo == null);
+    //-RAC@ public invariant (_rawPath == null) == (_path == null);
+    //-RAC@ public invariant (_rawQuery == null) == (_query == null);
+    //-RAC@ public invariant (_rawFragment == null) == (_fragment == null);
+    //-RAC@ public invariant _port >= -1;
+    //-RAC@ public invariant _host == null ==> _rawUserInfo == null & _port == -1;
+    //-RAC@ public invariant _host != null ==> _rawAuthority != null;
+    // An opaque URI
+    //-RAC@ public invariant _rawPath == null ==> _scheme != null & _rawAuthority == null & _rawQuery == null;
       
     /* Whether the arguments of the constructor with the same parameters form a valid URI, so that it does not
        throw URISyntaxException (#1380); the server-authority form for parseServerAuthority */
@@ -158,21 +172,20 @@ public final class URI implements Comparable<URI>, Serializable {
       @*/
     public URL toURL() throws MalformedURLException;
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _scheme;
     //@ spec_pure
     public /*@ nullable */ String getScheme();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   ensures \result == (getScheme() != null);
+    //-RAC@   ensures \result == (_scheme != null);
     //@ spec_pure
     public boolean isAbsolute();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   ensures \result == (getRawPath() == null);
+    //-RAC@   ensures \result == (_rawPath == null);
     //@ spec_pure
     public boolean isOpaque();
 
@@ -188,75 +201,79 @@ public final class URI implements Comparable<URI>, Serializable {
     //@ pure
     public String getSchemeSpecificPart();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawAuthority;
     //@ spec_pure
     public /*@ nullable */ String getRawAuthority();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawAuthority() == null);
+    //-RAC@   ensures (\result == null) == (_authority == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_authority);
     //@ pure
     public /*@ nullable */ String getAuthority();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawUserInfo;
     //@ spec_pure
     public /*@ nullable */ String getRawUserInfo();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawUserInfo() == null);
+    //-RAC@   ensures (\result == null) == (_userInfo == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_userInfo);
     //@ pure
     public /*@ nullable */ String getUserInfo();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _host;
     //@ spec_pure
     public /*@ nullable */ String getHost();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //@   ensures \result >= -1;
+    //-RAC@   ensures \result == _port;
     //@ spec_pure
     public int getPort();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawPath;
     //@ spec_pure
     public /*@ nullable */ String getRawPath();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawPath() == null);
+    //-RAC@   ensures (\result == null) == (_path == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_path);
     //@ pure
     public /*@ nullable */ String getPath();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawQuery;
     //@ spec_pure
     public /*@ nullable */ String getRawQuery();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawQuery() == null);
+    //-RAC@   ensures (\result == null) == (_query == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_query);
     //@ pure
     public /*@ nullable */ String getQuery();
 
-    /*@
-      @ 
-      @*/
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _rawFragment;
     //@ spec_pure
     public /*@ nullable */ String getRawFragment();
 
-    /*@
-      @ 
-      @*/
+    // The String may be created by this call, so only its value is specified
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getRawFragment() == null);
+    //-RAC@   ensures (\result == null) == (_fragment == null);
+    //-RAC@   ensures \result != null ==> \result.equals(_fragment);
     //@ pure
     public /*@ nullable */ String getFragment();
 
