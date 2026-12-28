@@ -29,7 +29,7 @@ import java.util.Locale;
 //@ non_null_by_default
 public class PrintStream extends FilterOutputStream implements Closeable, Appendable {
 
-    //-RAC@ model public \string outputText; in outputBytes, chars;  // FIXME - unify outputText and chars; and outputBytes?
+    //-RAC@ model public \string outputText; in outputBytes;  // FIXME - unify outputText and chars; and outputBytes?
     //-RAC@ model public boolean endsInNewLine; in outputText;
     // -RAC@ ghost public static final String eol;
     // -RAC@ public static invariant \invariant_for(eol) && eol.length() > 0;
@@ -76,6 +76,68 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
     //@ pure
     public PrintStream(OutputStream out, boolean autoFlush, String enoding)
         throws java.io.UnsupportedEncodingException;
+
+    /*-RAC@ public normal_behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures underlyingStream == out & (out.isOpen ==> isOpen);
+    @*/
+    //@ pure
+    public PrintStream(OutputStream out, boolean autoFlush, java.nio.charset.Charset charset);
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only FileNotFoundException;
+    @*/
+    //@ pure
+    public PrintStream(String fileName) throws FileNotFoundException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only FileNotFoundException, UnsupportedEncodingException;
+    @*/
+    //@ pure
+    public PrintStream(String fileName, String csn) throws FileNotFoundException, UnsupportedEncodingException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only IOException;
+    @*/
+    //@ pure
+    public PrintStream(String fileName, java.nio.charset.Charset charset) throws IOException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only FileNotFoundException;
+    @*/
+    //@ pure
+    public PrintStream(File file) throws FileNotFoundException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only FileNotFoundException, UnsupportedEncodingException;
+    @*/
+    //@ pure
+    public PrintStream(File file, String csn) throws FileNotFoundException, UnsupportedEncodingException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only IOException;
+    @*/
+    //@ pure
+    public PrintStream(File file, java.nio.charset.Charset charset) throws IOException;
 
 
     /*-RAC@ public normal_behavior
@@ -172,13 +234,65 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
     //+RAC@ public normal_behavior assigns objectState; 
     public void print(/*@ nullable */String s);
 
-    public void print(double Param0);
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public void print(double x);
 
-    public void println(double Param0);
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures endsInNewLine & isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public void println(double x);
 
-    public void print(float Param0);
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public void print(float x);
 
-    public void println(float Param0);
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures endsInNewLine & isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public void println(float x);
 
     /*-RAC@ public normal_behavior
     @   requires isOpen;
@@ -271,6 +385,130 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
     //+RAC@ public normal_behavior assigns objectState; 
     public PrintStream printf(String format, Object ... args);
 
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+    @   requires isOpen & !String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   signals_only java.util.IllegalFormatException;
+    @   signals (java.util.IllegalFormatException) isOpen && outputText.startsWith(\old(outputText)) && (\old(error) ==> error);
+    @ also public normal_behavior
+    @   requires isOpen & String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   ensures \result == this;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public PrintStream format(Locale locale, String format, Object ... args);
+
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+    @   requires isOpen & !String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   signals_only java.util.IllegalFormatException;
+    @   signals (java.util.IllegalFormatException) isOpen && outputText.startsWith(\old(outputText)) && (\old(error) ==> error);
+    @ also public normal_behavior
+    @   requires isOpen & String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   ensures \result == this;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public PrintStream format(String format, Object ... args);
+
+    /*-RAC@ also public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @   ensures \result == this;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
+    @*/
+    //+RAC@ also public normal_behavior assigns objectState; 
+    public PrintStream append(/*@ nullable */ CharSequence csq);
+
+    /*-RAC@ also public normal_behavior // uses "null" if csq is null
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires isOpen & 0 <= start <= end <= n;
+      @   assigns outputText, endsInNewLine;
+      @   ensures \result == this;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !isOpen & 0 <= start <= end <= n;
+      @   assigns error;
+      @   ensures \result == this;
+      @   ensures error;
+      @ also public exceptional_behavior // even if closed
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !(0 <= start <= end <= n);
+      @   assigns \nothing;
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public PrintStream append(/*@ nullable */ CharSequence csq, int start, int end);
+
+    /*-RAC@ also public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @   ensures \result == this;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
+    @*/
+    //+RAC@ also public normal_behavior assigns objectState; 
+    public PrintStream append(char c);
+
+    /*-RAC@ also public normal_behavior
+      @   modifies outputBytes;
+      @   ensures \old(error) ==> error;
+      @   ensures !isOpen ==> error & \not_modified(outputText);
+      @*/
+    public void write(byte[] buf) throws IOException;
+
+    /*-RAC@ public normal_behavior
+      @   modifies outputBytes;
+      @   ensures \old(error) ==> error;
+      @   ensures !isOpen ==> error & \not_modified(outputText);
+      @*/
+    public void writeBytes(byte[] buf);
+
+    /*-RAC@ public normal_behavior
+      @   ensures true;
+      @*/
+    //@ pure
+    public java.nio.charset.Charset charset();
+
+    /*-RAC@ protected normal_behavior
+      @   modifies error;
+      @   ensures !error;
+      @*/
+    protected void clearError();
+
     /*-RAC@ public normal_behavior
     @   requires isOpen;
     @   modifies outputText, endsInNewLine;
@@ -358,7 +596,6 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
       @   requires !isOpen;
       @   modifies error;
       @   ensures error;
-      @   ensures !isOpen; // needed because the inherited Flushable.flush has no specs
       @   ensures \not_modified(outputText);
       @*/
     //+RAC@ also assigns trouble, objectState; 

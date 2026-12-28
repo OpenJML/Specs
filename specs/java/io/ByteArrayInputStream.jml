@@ -66,8 +66,8 @@ public class ByteArrayInputStream extends InputStream {
       @    ensures this.mark == offset;
       @    ensures markPosition == mark - offset & markLimit == this.count - offset;
       @    ensures valid();
-      @    ensures inputBytes.length == length;
-      @    ensures \forall int i; 0 <= i < length; inputBytes[i] == buf[i+offset];
+      @    ensures inputBytes.length == (offset <= buf.length ? this.count - offset : 0);
+      @    ensures \forall int i; 0 <= i < inputBytes.length; inputBytes[i] == buf[i+offset];
       @ pure
       // FIXME - what if offset or length is negative? The actual implementation of the constructor is OK, but subsequent reads will throw ArrayIndexOutOfBounds
       @*/
@@ -206,7 +206,28 @@ public class ByteArrayInputStream extends InputStream {
     @Override
     public synchronized byte[] readAllBytes();
 
-    // inherited specs
+    /*-RAC@
+      @ also public normal_behavior
+      @   requires b != null;
+      @   requires off >= 0 & len >= 0 & len <= b.length - off;
+      @   requires pos <= count;
+      @   assigns streamState, b[off .. off+len-1];
+      @   ensures \result == \old(Math.min(len, count - pos));
+      @   ensures pos == \old(pos) + \result;
+      @   ensures \not_modified(mark, markPosition, markLimit);
+      @*/
+    @Override
+    public int readNBytes(byte[] b, int off, int len);
+
+    /*-RAC@
+      @ also public behavior
+      @   requires out != null & pos <= count;
+      @   assigns streamState, out.output;
+      @   ensures \result == \old(count - pos);
+      @   ensures pos == count;
+      @   ensures \not_modified(mark, markPosition, markLimit);
+      @   signals_only IOException; // from writing to out
+      @*/
     @Override
     public synchronized long transferTo(OutputStream out) throws IOException;
 

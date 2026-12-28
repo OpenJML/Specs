@@ -2,27 +2,82 @@ package java.io;
 
 //@ non_null_by_default
 public class BufferedReader extends Reader {
+
+    // Reading, repositioning and closing this reader do the same to the underlying reader
+    /*@ spec_public nullable */ private Reader in; //-RAC@ in isOpen; // close() sets it to null
+    //-RAC@ maps in.readerState \into readerState;
+    //-RAC@ maps in.isOpen \into isOpen;
+
+    //-RAC@ public invariant throwsIfClosed; // whatever the underlying reader does
+    //-RAC@ public invariant _markSupported;
+
     //@ public normal_behavior
     //@   requires size > 0;
+    //-RAC@ ensures isOpen & in == r;
     //@ also public exceptional_behavior
     //@   requires size <= 0;
     //@   signals_only IllegalArgumentException;
     //@ pure
     public BufferedReader(Reader r, int size);
+
     //@ public normal_behavior
     //@   ensures true;
+    //-RAC@ ensures isOpen & in == r;
     //@ pure
     public BufferedReader(Reader r);
-    
+
+    // inherits specs
     public int read() throws IOException;
+
+    // inherits specs
     public int read(char[] chars, int offset, int length) throws IOException;
+
     //java.lang.String readLine(boolean, boolean[]) throws IOException;
-    public java.lang.String readLine() throws IOException;
+
+    /*-RAC@ public behavior
+      @   requires isOpen;
+      @   assigns readerState;
+      @   ensures (* null at the end of the input *);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public /*@ nullable */ java.lang.String readLine() throws IOException;
+
+    // inherits specs
     public long skip(long n) throws IOException;
+
+    // inherits specs
     public boolean ready() throws IOException;
+
+    // inherits specs
     public boolean markSupported();
+
+    /*-RAC@ also public exceptional_behavior
+      @   requires readAheadLimit < 0;
+      @   assigns \nothing;
+      @   signals_only IllegalArgumentException;
+      @*/
     public void mark(int readAheadLimit) throws IOException;
+
+    // inherits specs
     public void reset() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   old nullable Reader u = in;
+      @   assigns readerState, isOpen;
+      @   ensures u != null ==> !u.isOpen;
+      @   signals_only IOException;
+      @*/
     public void close() throws IOException;
+
+    // Legal on a closed reader, but operations on the resulting Stream then throw an UncheckedIOException
+    /*-RAC@ public normal_behavior
+      @   assigns \nothing;
+      @   ensures \fresh(\result);
+      @*/
     public java.util.stream.Stream<java.lang.String> lines();
-  }
+}

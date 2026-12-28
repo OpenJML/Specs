@@ -17,15 +17,21 @@ public class ByteArrayOutputStream extends java.io.OutputStream {
 
     // METHODS AND CONSTRUCTORS
 
-    /*-RAC@
-      @ ensures isOpen & !wasClosed;
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & !wasClosed;
       @*/
+    //@ pure
     public ByteArrayOutputStream();
 
-    /*-RAC@
-      @ ensures isOpen & !wasClosed;
+    /*-RAC@ public normal_behavior
+      @   requires size >= 0;
+      @   ensures isOpen & !wasClosed;
+      @ also public exceptional_behavior
+      @   requires size < 0;
+      @   signals_only IllegalArgumentException;
       @*/
-    public ByteArrayOutputStream(int Param0);
+    //@ pure
+    public ByteArrayOutputStream(int size);
 
     /*-RAC@ public normal_behavior
       @   assignable \nothing;
@@ -59,29 +65,45 @@ public class ByteArrayOutputStream extends java.io.OutputStream {
     /*-RAC@ also public normal_behavior
       @   requires (Param0 != null & Param1 >= 0 & Param2 >= 0) && Param1 + Param2 <= Param0.length;
       @   assignable outputBytes;
+      @ also public exceptional_behavior
+      @   requires Param0 != null & (Param1 < 0 | Param2 < 0 | Param2 > Param0.length - Param1);
+      @   assignable \nothing;
+      @   signals_only IndexOutOfBoundsException;
       @*/
     public synchronized void write(byte[] Param0, int Param1, int Param2);
 
-    /*@
-      @ 
+    /*-RAC@ public normal_behavior
+      @   assignable outputBytes;
       @*/
-    public synchronized void writeTo(java.io.OutputStream Param0)
+    public void writeBytes(byte[] b);
+
+    /*-RAC@ public behavior
+      @   assignable out.output;
+      @   signals_only IOException; // from writing to out
+      @*/
+    public synchronized void writeTo(java.io.OutputStream out)
         throws java.io.IOException;
 
-    /*@
-      @ 
+    /*-RAC@ also public normal_behavior
+      @   assignable \nothing;
       @*/
     public synchronized java.lang.String toString();  // CHANGED IN 1.5
 
-    /*@
-      @ 
+    /*-RAC@ public normal_behavior
+      @   assignable \nothing;
       @*/
     @Deprecated
-    public synchronized java.lang.String toString(int Param0);  // CHANGED IN 1.5
+    public synchronized java.lang.String toString(int hibyte);  // CHANGED IN 1.5
 
-    /*@
-      @ 
+    /*-RAC@ public behavior
+      @   assignable \nothing;
+      @   signals_only UnsupportedEncodingException;
       @*/
-    public synchronized java.lang.String toString(java.lang.String Param0)  // CHANGED IN 1.5
+    public synchronized java.lang.String toString(java.lang.String charsetName)  // CHANGED IN 1.5
         throws java.io.UnsupportedEncodingException;
+
+    /*-RAC@ public normal_behavior
+      @   assignable \nothing;
+      @*/
+    public synchronized java.lang.String toString(java.nio.charset.Charset charset);
 }
