@@ -36,9 +36,26 @@ public abstract class Number implements java.io.Serializable {
       @  // arbitrary leading zeros allowed
       @ public normal_behavior
       @   requires Character.MIN_RADIX <= radix <= Character.MAX_RADIX;
-      @   ensures \result == (val != null && val.length() > 0);
+      @   ensures \result == (val != null && val.length() > 0 &&
+      @        ((val.charAt(0) == '-' | val.charAt(0) == '+') ? val.length() > 1 : Character.digit(val.charAt(0), radix) != -1) &&
+      @        (\forall int i; 1 <= i < val.length(); Character.digit(val.charAt(i), radix) != -1));
       @ spec_pure
       @ public static model helper boolean parseable(nullable String val, int radix);
+     */
+
+    /*@ // True iff decodable in any number of bits: an optional + or - sign, an optional radix prefix
+      @  // (0x, 0X or # for hexadecimal, 0 for octal), then one or more digits of that radix.
+      @ public normal_behavior
+      @   old int n = nm.length();
+      @   old int p = (n > 0 && (nm.charAt(0) == '-' | nm.charAt(0) == '+')) ? 1 : 0;
+      @   old boolean zero = n > p + 1 && nm.charAt(p) == '0';
+      @   old boolean hex = zero && (nm.charAt(p+1) == 'x' | nm.charAt(p+1) == 'X');
+      @   old boolean sharp = n > p && nm.charAt(p) == '#';
+      @   old int start = hex ? p + 2 : (zero | sharp) ? p + 1 : p;
+      @   old int radix = (hex | sharp) ? 16 : zero ? 8 : 10;
+      @   ensures \result == (start < n && (\forall int i; start <= i < n; Character.digit(nm.charAt(i), radix) != -1));
+      @ spec_pure
+      @ public static model helper boolean decodable(String nm);
      */
 
   /* FIXME - include this when we can reason about characters @
@@ -85,12 +102,12 @@ public abstract class Number implements java.io.Serializable {
     @    {|
     @      // positive hex
     @      requires (nm.length() >= 2
-    @                && nm.charAt(0) == 'O' && nm.charAt(1) == 'x');
+    @                && nm.charAt(0) == '0' && nm.charAt(1) == 'x');
     @      ensures \result == parseable(nm.substring(2), 16, bits);
     @     also
     @      // negative hex
     @      requires (nm.length() >= 3
-    @                && nm.charAt(0) == '-' && nm.charAt(1) == 'O'
+    @                && nm.charAt(0) == '-' && nm.charAt(1) == '0'
     @                && nm.charAt(2) == 'x');
     @      ensures \result == parseable(nm.substring(3), 16, bits);
     @     also
@@ -104,26 +121,26 @@ public abstract class Number implements java.io.Serializable {
     @      ensures \result == parseable(nm.substring(2), 16, bits);
     @     also
     @      // positive octal
-    @      requires (nm.charAt(0) == 'O');
+    @      requires (nm.charAt(0) == '0');
     @      ensures \result == parseable(nm.substring(1), 8, bits);
     @     also
     @      // negative octal
     @      requires (nm.length() >= 2
-    @                && nm.charAt(0) == '-' && nm.charAt(1) == 'O');
+    @                && nm.charAt(0) == '-' && nm.charAt(1) == '0');
     @      ensures \result == parseable(nm.substring(2), 8, bits);
     @     also
     @      // positive or negative long, radix 10
     @      requires !(   (nm.length() >= 2
-    @                      && nm.charAt(0) == 'O' && nm.charAt(1) == 'x')
+    @                      && nm.charAt(0) == '0' && nm.charAt(1) == 'x')
     @                 || (nm.length() >= 3
-    @                      && nm.charAt(0) == '-' && nm.charAt(1) == 'O'
+    @                      && nm.charAt(0) == '-' && nm.charAt(1) == '0'
     @                      && nm.charAt(2) == 'x')
     @                 || (nm.charAt(0) == '#')
     @                 || (nm.length() >= 2
     @                      && nm.charAt(0) == '-' && nm.charAt(1) == '#')
-    @                 || (nm.charAt(0) == 'O')
+    @                 || (nm.charAt(0) == '0')
     @                 || (nm.length() >= 2
-    @                      && nm.charAt(0) == '-' && nm.charAt(1) == 'O')
+    @                      && nm.charAt(0) == '-' && nm.charAt(1) == '0')
     @                );
     @      ensures \result == parseable(nm, 10, bits);
     @    |}
