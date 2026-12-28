@@ -28,30 +28,44 @@ package java.lang;
 //@ non_null_by_default
 final public class StringBuffer extends AbstractStringBuilder implements java.io.Serializable, CharSequence, Appendable, Comparable<StringBuffer> {
 
-
     //@ public normal_behavior
-    //-RAC@   ensures this.chars.length == 0;
+    //-RAC@   ensures chars == \string.empty;
+    //-RAC@   ensures capacity == 16;
     //+RAC@   ensures true;
     //@ pure
     public StringBuffer();
 
     //@ public normal_behavior
-    //-RAC@   ensures this.chars.length == 0;
-    //+RAC@   ensures true;
+    //@   requires i >= 0;
+    //-RAC@   ensures chars == \string.empty;
+    //-RAC@   ensures capacity >= i;
+    //@ also public exceptional_behavior
+    //@   requires i < 0;
+    //@   signals_only NegativeArraySizeException;
     //@ pure
     public StringBuffer(int i);
 
     //@ public normal_behavior
-    //-RAC@   ensures this.chars.equals(str);
-    //+RAC@   ensures true;
+    //@   requires str != null;
+    //-RAC@   ensures chars == str.chars;
+    //-RAC@   ensures capacity >= str.chars.length;
+    //@ also public exceptional_behavior
+    //@   requires str == null;
+    //@   signals_only NullPointerException;
     //@ pure
-    public StringBuffer(/*@ non_null*/String str);
+    public StringBuffer(/*@ nullable */ String str);
 
-    /*-RAC@ also public normal_behavior
-      @   assigns chars;
-      @   ensures chars == (\old(chars) + c);
-      @   ensures \result == this;
-      @*/
+    //@ public normal_behavior
+    //@   requires cs != null;
+    //-RAC@   ensures chars == cs.chars;
+    //-RAC@   ensures capacity >= cs.chars.length;
+    //@ also public exceptional_behavior
+    //@   requires cs == null;
+    //@   signals_only NullPointerException;
+    //@ pure
+    public StringBuffer(/*@ nullable */ CharSequence cs);
+
+    // inherits specs
     // The following is needed because AbstractStringBuilder is not a public class
     /*+RAC@ also public normal_behavior
       @   //-RAC@ assigns chars;
@@ -59,11 +73,7 @@ final public class StringBuffer extends AbstractStringBuilder implements java.io
       @*/
     public synchronized StringBuffer append(char c);
 
-    /*-RAC@ also public normal_behavior
-      @   assigns chars;
-      @   { ghost var x = \pre(chars + String.valueOf(b).chars ); assume chars == x; }
-      @   ensures \result == this;
-      @*/
+    // inherits specs
     // The following is needed because AbstractStringBuilder is not a public class
     /*+RAC@ also public normal_behavior
       @   //-RAC@ assignable chars;
@@ -71,308 +81,179 @@ final public class StringBuffer extends AbstractStringBuilder implements java.io
       @*/
     public synchronized StringBuffer append(boolean b);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   requires str != null;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(String.concat(chars,str)));
-      @   ensures \result == this;
-      @ also
-      @ public normal_behavior
-      @   requires str == null;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(String.concat(chars,"null")));
-      @   ensures \result == this;
-      @*/
+    // inherits specs
     // The following is needed because AbstractStringBuilder is not a public class
     /*+RAC@ also public normal_behavior
       @   //-RAC@ assignable chars;
       @   ensures true;
       @*/
-    public synchronized StringBuffer append(String str);
+    public synchronized StringBuffer append(/*@ nullable */ String str);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @     requires obj != null;
-      @     assignable chars;
-      @     ensures chars
-      @            .equals(\old(String.concat(chars,obj.theString)));
-      @     ensures \result == this;
-      @ also
-      @ public normal_behavior
-      @   requires obj == null;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(String.concat(chars,"null")));
-      @   ensures \result == this;
-      @ implies_that
-      @   public normal_behavior
-      @     requires obj != null;
-      @     assignable chars;
-      @     ensures chars.equals(\old(String.concat(chars,obj.theString)));
-      @     ensures \result == this;
-      @*/
+    // inherits specs
     // The following is needed because AbstractStringBuilder is not a public class
     /*+RAC@ also public normal_behavior
       @   //-RAC@ assignable chars;
       @   ensures true;
       @*/
-    public synchronized StringBuffer append(Object obj);
+    public synchronized StringBuffer append(/*@ nullable */ Object obj);
 
-    /*-RAC@ also public normal_behavior
-      @   requires sb != null;
-      @   assignable chars;
-      @   ensures chars == \old(chars) + sb.chars;
-      @   ensures \result == this;
-      @ also
-      @ public normal_behavior
-      @   requires sb == null;
-      @   assignable chars;
-      @   ensures chars == \old(chars) + "null".chars;
-      @   ensures \result == this;
-      @*/
-    public synchronized StringBuffer append(StringBuffer sb);
+    // inherits specs
+    public synchronized StringBuffer append(/*@ nullable */ StringBuffer sb);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   requires str != null;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(String.concat(chars,
-      @                        String.valueOf(str, offset, len))));
-      @   ensures \result == this;
-      @*/
-    public synchronized StringBuffer append(char[] str, int offset, int len);
+    // inherits specs
+    public synchronized StringBuffer append(/*@ nullable */ CharSequence cs);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   assignable chars;
-      @   ensures chars.equals(\old(String.concat(chars,String.valueOf(i))));
-      @   ensures \result == this;
-      @*/
+    // inherits specs
+    public synchronized StringBuffer append(/*@ nullable */ CharSequence cs, int start, int end);
+
+    // inherits specs
+    public synchronized StringBuffer appendCodePoint(int codePoint);
+
+    // inherits specs
+    public synchronized StringBuffer append(char /*@ nullable */ [] str, int offset, int len);
+
+    // inherits specs
     public synchronized StringBuffer append(int i);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   assignable chars;
-      @   ensures chars.equals(\old(String.concat(chars,String.valueOf(f))));
-      @   ensures \result == this;
-      @*/
+    // inherits specs
     public synchronized StringBuffer append(float f);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   assignable chars;
-      @   ensures chars.equals(\old(String.concat(chars,String.valueOf(d))));
-      @   ensures \result == this;
-      @*/
+    // inherits specs
     public synchronized StringBuffer append(double d);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   requires str != null;
-      @   assignable chars;
-      @   ensures chars == \old(chars,String.valueOf(str))));
-      @   ensures \result == this;
-      @ also public normal_behavior
-      @   requires str == null;
-      @   assignable chars;
-      @   ensures chars.equals(\old(chars.concat("null")));
-      @   ensures \result == this;
-      @
-      @*/
-    public synchronized StringBuffer append(char[] str);
+    // inherits specs
+    public synchronized StringBuffer append(char /*@ nullable */ [] str);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   assignable chars;
-      @   ensures chars.equals(\old(String.concat(chars,String.valueOf(lng).chars)));
-      @   ensures \result == this;
-      @*/
+    // inherits specs
     public synchronized StringBuffer append(long lng);
 
-    /*-RAC@ also
-      @ public normal_behavior
-      @   requires 0 <= index < chars.length;
-      @   ensures \result == chars[index];
-      @ also public exceptional_behavior
-      @   requires !(0<=index < chars.length);
-      @   signals_only StringIndexOutOfBoundsException;
-      @*/
+    // inherits specs
     public /*@ spec_pure helper @*/ synchronized char charAt(int index);
 
+    // These inherit the specs of AbstractStringBuilder
+
     @Override
-    public synchronized void getChars(int srcBegin, int srcEnd,
-                                      char[] dst, int dstBegin);
+    public synchronized void getChars(int srcBegin, int srcEnd, char /*@ nullable */ [] dst, int dstBegin);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @     ensures \result != -1 <==> (0 <= \result && \result <=
-      @                            chars.length-str.chars.length);
-      @     ensures  chars.startsWith(str, \result);
-      @     ensures (\forall int i; 0<=i && i < \result;
-      @                     !chars.startsWith(str,i));
-      @ also
-      @   public normal_behavior
-      @     requires !(\exists int k; 0 <= k && k < chars.length;
-      @                               chars.startsWith(str, k));
-      @     ensures \result == -1;
-      @*/
-    public /*@ spec_pure @*/ int indexOf(/*@ non_null*/String str);
-
-    /* FIXME -RAC@ also public normal_behavior
-      @    requires (\exists int k; 0 <= k && k < chars.length;
-      @                             chars.startsWith(str, k)
-      @                             && k >= Math.min(fromIndex, str.length()));
-      @    ensures \result
-      @            == (\min int k; 0 <= k && k < chars.length
-      @                            && chars.startsWith(str, k)
-      @                            && k >= Math.min(fromIndex, str.length());
-      @                            k);
-      @ also
-      @   public normal_behavior
-      @     requires !(\exists int k; 0 <= k && k < chars.length;
-      @                               chars.startsWith(str, k)
-      @                               && k >= Math.min(fromIndex, str.length()));
-      @     ensures \result == -1;
-      @*/
-    public /*@ spec_pure @*/ synchronized int indexOf(/*@ non_null*/String str, int fromIndex);
-
-    /* FIXME -RAC@ also public normal_behavior
-      @     requires (\exists int k; 0 <= k && k < chars.length;
-      @                              chars.startsWith(str, k));
-      @     //assignable \nothing;
-      @     ensures \result
-      @             == (\max int k; 0 <= k && k < chars.length
-      @                             && chars.startsWith(str, k);
-      @                             k);
-      @ also
-      @   public normal_behavior
-      @     requires !(\exists int k; 0 <= k && k < chars.length;
-      @                               chars.startsWith(str, k));
-      @     //assignable \nothing;
-      @     ensures \result == -1;
-      @*/
-    public /*@ spec_pure @*/ synchronized int lastIndexOf(/*@ non_null*/String str);
-
-    /* FIXME -RAC@ also public normal_behavior
-      @     requires (\exists int k; 0 <= k && k < chars.length;
-      @                              chars.startsWith(str, k)
-      @                              && k <= Math.min(fromIndex, str.length()));
-      @     ensures \result
-      @             == (\max int k; 0 <= k && k < chars.length
-      @                             && chars.startsWith(str, k)
-      @                             && k <= Math.min(fromIndex, str.length());
-      @                             k);
-      @ also
-      @   public normal_behavior
-      @     requires !(\exists int k; 0 <= k && k < chars.length;
-      @                               chars.startsWith(str, k)
-      @                               && k <= Math.min(fromIndex, str.length()));
-      @     //assignable \nothing;
-      @     ensures \result == -1;
-      @*/
-    public /*@ spec_pure @*/ synchronized int lastIndexOf(/*@ non_null*/String str, int fromIndex);
-
-    /*-RAC@ also
-      @ public normal_behavior
-      @   ensures \result == chars.length;
-      @*/
+    @Override
     public /*@ helper spec_pure @*/ synchronized int length();
 
-    public synchronized StringBuffer replace(int start, int end, String str);
-
-    public /*@ pure @*/ synchronized CharSequence subSequence(int start, int end);  // CHANGE IN 1.6
-
-    //@ also public normal_behavior
-    //@   requires true;
+    @Override
     public /*@ spec_pure @*/ synchronized int capacity();
 
-    //@ also public normal_behavior
-    //@   ensures capacity() >= minimumCapacity;
+    @Override
     public synchronized void ensureCapacity(int minimumCapacity);
 
-    // inherits specs
+    @Override
+    public synchronized void trimToSize();
+
+    @Override
+    public synchronized void setLength(int newLength);
+
+    @Override
+    public synchronized void setCharAt(int index, char ch);
+
+    @Override
+    public /*@ spec_pure @*/ synchronized int codePointAt(int index);
+
+    @Override
+    public /*@ spec_pure @*/ synchronized int codePointBefore(int index);
+
+    @Override
+    public /*@ spec_pure @*/ synchronized int codePointCount(int beginIndex, int endIndex);
+
+    @Override
+    public /*@ spec_pure @*/ synchronized int offsetByCodePoints(int index, int codePointOffset);
+
+    @Override
+    public /*@ pure @*/ synchronized String substring(int start);
+
+    @Override
+    public /*@ pure @*/ synchronized String substring(int start, int end);
+
+    @Override
+    public /*@ pure @*/ synchronized CharSequence subSequence(int start, int end);
+
+    @Override
+    public synchronized StringBuffer delete(int start, int end);
+
+    @Override
     public synchronized StringBuffer deleteCharAt(int index);
 
-    // inherits specs
-    public StringBuffer insert(int offset, long l);
+    @Override
+    public synchronized StringBuffer replace(int start, int end, /*@ nullable */ String str);
 
-    public synchronized StringBuffer insert(int offset ,char[] ca, int offset2, int len);
+    @Override
+    public synchronized StringBuffer insert(int offset, char /*@ nullable */ [] ca, int start, int len);
 
-    // inherited specs
-    public StringBuffer insert(int offset, double d);
+    @Override
+    public synchronized StringBuffer insert(int offset, /*@ nullable */ Object obj);
 
-    /*-RAC@ also public normal_behavior
-      @   requires 0 <= offset <= chars.length;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(chars.substring(0,offset)
-      @                        + c + chars.tail(offset)));
-      @   ensures \result == this;   
-      @*/
-    public synchronized StringBuffer insert(int offset, char c);
+    @Override
+    public synchronized StringBuffer insert(int offset, /*@ nullable */ String str);
 
-    /*- FIXME RAC@ also public normal_behavior
-      @   requires 0 <= offset <= chars.length;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(chars.substring(0,offset)
-      @                        + i + chars.tail(offset)));
-      @   ensures \result == this;   
-      @*/
-    public StringBuffer insert(int offset, int i);
+    @Override
+    public synchronized StringBuffer insert(int offset, char /*@ nullable */ [] ca);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   requires 0 <= offset <= chars.length;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(chars.substring(0,offset)
-      @                        + String.valueOf(str)
-      @                        + chars.tail(offset)));
-      @   ensures \result == this;   
-      @*/
-    public synchronized StringBuffer insert(int offset, char[] str);
+    @Override
+    public StringBuffer insert(int offset, /*@ nullable */ CharSequence cs);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   requires 0 <= offset <= chars.length;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(chars.substring(0,offset)
-      @                        + b + chars.tail(offset)));
-      @   ensures \result == this;   
-      @*/
+    @Override
+    public synchronized StringBuffer insert(int offset, /*@ nullable */ CharSequence cs, int start, int end);
+
+    @Override
     public StringBuffer insert(int offset, boolean b);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   requires 0 <= offset <= chars.length;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(chars.substring(0,offset)
-      @                        + obj + chars.tail(offset)));
-      @   ensures \result == this;   
-      @*/
-    public synchronized StringBuffer insert(int offset, Object obj);
+    @Override
+    public synchronized StringBuffer insert(int offset, char c);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   requires 0 <= offset <= chars.length;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(chars.substring(0,offset)
-      @                        + str + chars.tail(offset)));
-      @   ensures \result == this;   
-      @*/
-    public synchronized StringBuffer insert(int offset, String str);
+    @Override
+    public StringBuffer insert(int offset, int i);
 
-    /* FIXME -RAC@ also public normal_behavior
-      @   requires 0 <= offset <= chars.length;
-      @   assignable chars;
-      @   ensures chars
-      @           .equals(\old(chars.substring(0,offset)
-      @                        + f + chars.tail(offset)));
-      @   ensures \result == this;   
-      @*/
+    @Override
+    public StringBuffer insert(int offset, long l);
+
+    @Override
     public StringBuffer insert(int offset, float f);
 
-    // inherits specs
+    @Override
+    public StringBuffer insert(int offset, double d);
+
+    //@ spec_pure
+    @Override
+    public int indexOf(/*@ nullable */ String str);
+
+    //@ spec_pure
+    @Override
+    public synchronized int indexOf(/*@ nullable */ String str, int fromIndex);
+
+    //@ spec_pure
+    @Override
+    public int lastIndexOf(/*@ nullable */ String str);
+
+    //@ spec_pure
+    @Override
+    public synchronized int lastIndexOf(/*@ nullable */ String str, int fromIndex);
+
+    @Override
     public synchronized StringBuffer reverse();
 
+    @Override
+    public synchronized StringBuffer repeat(int codePoint, int count);
 
-    // inherits specs
-    public synchronized void setCharAt(int index, char ch);
+    @Override
+    public synchronized StringBuffer repeat(/*@ nullable */ CharSequence cs, int count);
+
+    /*@ also public normal_behavior
+      @   requires another != null;
+      @   //-RAC@ ensures \result == 0 <==> this.chars == another.chars;
+      @   //-RAC@ ensures \result < 0 <==> this.chars < another.chars;
+      @ also public exceptional_behavior
+      @   requires another == null;
+      @   signals_only NullPointerException;
+      @*/
+    //@ spec_pure
+    public synchronized int compareTo(/*@ nullable */ StringBuffer another);
 
     //@ also
     //@  public normal_behavior
@@ -380,12 +261,4 @@ final public class StringBuffer extends AbstractStringBuilder implements java.io
     //@  assignable \nothing;
     //-RAC@  ensures \result.chars == this.chars;
     public synchronized String toString();
-
-    public synchronized void setLength(int i);
-
-    public synchronized StringBuffer delete(int i, int j);
-
-    public synchronized String substring(int i);
-
-    public synchronized String substring(int start, int end);
 }

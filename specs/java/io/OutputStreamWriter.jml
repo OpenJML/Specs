@@ -1,20 +1,74 @@
 package java.io;
 
-// FIXME
-
 //@ non_null_by_default
 public class OutputStreamWriter extends Writer{
+
+    // Writing, flushing and closing this writer do the same to the underlying stream
+    //-RAC@ ghost public final OutputStream underlyingStream;
+    //-RAC@ maps underlyingStream.output \into output;
+    //-RAC@ maps underlyingStream.outputBytes \into outputText;
+    //-RAC@ maps underlyingStream.isOpen \into isOpen;
+    //-RAC@ maps underlyingStream.wasClosed \into isOpen;
+
+    //-RAC@ public invariant throwsIfClosed; // whatever the underlying stream does
+
+    /*-RAC@ public behavior
+      @   ensures isOpen & underlyingStream == o;
+      @   signals_only UnsupportedEncodingException;
+      @*/
+    //@ pure
     public OutputStreamWriter(OutputStream o,java.lang.String s)
        throws UnsupportedEncodingException;
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & underlyingStream == o;
+      @*/
+    //@ pure
     public OutputStreamWriter(OutputStream o);
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & underlyingStream == o;
+      @*/
+    //@ pure
     public OutputStreamWriter(OutputStream o,java.nio.charset.Charset c);
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & underlyingStream == o;
+      @*/
+    //@ pure
     public OutputStreamWriter(OutputStream o,java.nio.charset.CharsetEncoder c);
-    public java.lang.String getEncoding();
+
+    /*-RAC@ public normal_behavior
+      @   ensures (\result != null) == isOpen;
+      @*/
+    //@ pure
+    public /*@ nullable */ java.lang.String getEncoding();
+
     void flushBuffer() throws IOException;
+
+    // inherits specs
     public void write(int i) throws IOException;
+
+    // inherits specs
     public void write(char[] ca,int i,int j) throws IOException;
+
+    // inherits specs
     public void write(java.lang.String s,int i,int j) throws IOException;
+
+    // inherits specs
+    public Writer append(/*@ nullable */ CharSequence csq, int start, int end) throws IOException;
+
+    // inherits specs
+    public Writer append(/*@ nullable */ CharSequence csq) throws IOException;
+
+    // inherits specs
     public void flush() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns output, isOpen;
+      @   ensures !underlyingStream.isOpen;
+      @   signals_only IOException;
+      @*/
     public void close() throws IOException;
 }
-
