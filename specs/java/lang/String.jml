@@ -151,7 +151,6 @@ public final class String
     // a given encoding as supported.  FIXME - define this in terms of
     // functionality in java.nio.charset.Charset.
     //@ public static pure model boolean supportedEncoding(String charsetName);
-    //@ public static pure model boolean supportedEncoding(Charset charsetName);
 
     /*+ESC@ public normal_behavior
       @  requires (bytes != null & charsetName != null
@@ -187,7 +186,6 @@ public final class String
       @  requires (bytes != null & charset != null
       @             & 0 <= offset & 0 <= length)
       @             && (offset + length) <= bytes.length;
-      @     requires supportedEncoding(charset);
       @     ensures chars.length <= length;
       @     ensures 
       @            (\forall int i; 0 <= i < length;
@@ -197,27 +195,23 @@ public final class String
       @
       @ also public exceptional_behavior
       @   requires (bytes == null | charset == null) ||
-                   !supportedEncoding(charset) ||
                    ((offset < 0 | length < 0) || offset+length>bytes.length);
       @   assignable \nothing;
-      @   signals_only NullPointerException, StringIndexOutOfBoundsException,
-                                  UnsupportedEncodingException;
+      @   signals_only NullPointerException, StringIndexOutOfBoundsException;
       @   signals (StringIndexOutOfBoundsException e) 
                            (offset<0 | length<0) || (offset+length)>bytes.length;
       @   signals (NullPointerException) bytes==null | charset == null;
-      @   //signals (UnsupportedEncodingException) charset != null &&
-          //                 !supportedEncoding(charset);
       @*/
     public /*@ pure @*/ String(byte[] bytes,
                                  int offset, int length,
-                                 Charset charset)
-        throws UnsupportedEncodingException;
+                                 Charset charset);
     
     /*+ESC@ public normal_behavior
       @   requires bytes != null & charset != null;
       @   ensures chars.length <= bytes.length;
       @ also public exceptional_behavior
       @   requires bytes == null | charset == null;
+      @   signals_only NullPointerException;
       @   signals (NullPointerException) bytes==null | charset == null;
       @*/
     public /*@ pure @*/ String(byte[] bytes, Charset charset);
@@ -290,17 +284,18 @@ public final class String
       @   requires (srcBegin >= 0
       @             & srcEnd <= length()
       @             & srcBegin <= srcEnd
+      @             & dstBegin >= 0
       @             & dst != null)
-      @             && dst.length >= dstBegin + (srcEnd - srcBegin);
+      @             && srcEnd - srcBegin <= dst.length - dstBegin;
       @   modifies dst[dstBegin .. dstBegin+srcEnd-srcBegin-1];
-      @   //-RAC@ ensures CharSequence.equal(chars,srcBegin,dst,dstBegin,srcEnd-srcBegin);
+      @   // Quantifying over the indices of dst lets the prover instantiate on dst[i]
+      @   ensures (\forall int i; dstBegin <= i < dstBegin + srcEnd - srcBegin;
+      @                            dst[i] == charAt(i - dstBegin + srcBegin));
       @ also
       @  public exceptional_behavior
-      @   requires ((srcBegin < 0
-      @              | srcEnd > length()
-      @              | srcBegin > srcEnd)
-      @             & dst != null)
-      @             && dst.length >= dstBegin + (srcEnd - srcBegin);
+      @   requires dst != null;
+      @   requires srcBegin < 0 || srcEnd > length() || srcBegin > srcEnd
+      @             || dstBegin < 0 || srcEnd - srcBegin > dst.length - dstBegin;
       @   modifies \nothing;
       @   signals_only StringIndexOutOfBoundsException;
       @ also
@@ -322,9 +317,8 @@ public final class String
       @             & dst != null)
       @             && srcEnd - srcBegin <= dst.length - dstBegin;
       @   modifies dst[dstBegin .. dstBegin+srcEnd-srcBegin-1];
-      @   ensures (\forall int i; srcBegin <= i < srcEnd;
-      @                            dst[dstBegin + i - srcBegin]
-      @                            == (byte) (charAt(i) & 0xff));
+      @   ensures (\forall int i; dstBegin <= i < dstBegin + srcEnd - srcBegin;
+      @                            dst[i] == (byte) (charAt(i - dstBegin + srcBegin) & 0xff));
       @ also
       @  public exceptional_behavior
       @   requires dst != null;
@@ -348,15 +342,12 @@ public final class String
                                                  a[i] == b[i])));
     public static pure model boolean byteArraysEqual(byte[] a, byte[] b);   @*/
 
-    /*@  public normal_behavior
-      @   requires (* charsetName is the name of a supporting encoding *);
+    // Whether charsetName is supported is not modeled, so any call may throw UnsupportedEncodingException
+    /*@  public behavior
       @   ensures \fresh(\result);
       @   ensures (\forall int i; 0 <= i < \result.length;
       @                    (* \result[i] is the byte at position i of the 
       @                       conversion of this string's chars using charsetName *));
-      @ also
-      @  public exceptional_behavior
-      @   requires !(* (charsetName is the name of a supporting encoding) *);
       @   signals_only UnsupportedEncodingException;
       @*/
     public /*@ pure @*/ byte  /*@ non_null @*/ [] getBytes(String charsetName)
@@ -480,7 +471,7 @@ public final class String
       @   ensures \result;
       @*/
     //@ spec_pure
-    public boolean equalsIgnoreCase(String anotherString);
+    public boolean equalsIgnoreCase(/*@ nullable */ String anotherString);
 
     // FIXME - overly complicated for esc?
     /* -RAC@
@@ -606,7 +597,7 @@ public final class String
       @   requires (prefix != null & 0 <= toffset) && toffset + prefix.chars.length <= this.chars.length;
       @   ensures \result <==> prefix.chars == this.chars.substring(toffset, toffset+prefix.chars.length);
       @ also public normal_behavior
-      @   requires prefix != null && toffset + prefix.chars.length > this.chars.length;
+      @   requires prefix != null && (toffset < 0 || toffset + prefix.chars.length > this.chars.length);
       @   ensures !\result;
       @*/
     public /*@ spec_pure @*/ boolean startsWith(String prefix, int toffset);
@@ -917,7 +908,8 @@ public final class String
 
     /*-RAC@  public normal_behavior
       @   requires locale != null;
-      @   ensures \result != null && \result.chars.length == chars.length;
+      @   ensures \result != null;
+      @   // The length can change if there are non-ASCII characters (a clause limited to ASCII makes proofs time out)
       @   ensures (* \result == a lower case conversion of this using the 
       @                          rules of the given locale *);
       @*/
@@ -933,7 +925,8 @@ public final class String
 
     /*-RAC@  public normal_behavior
       @   requires locale != null;
-      @   ensures \result != null && \result.length() == length();
+      @   ensures \result != null;
+      @   // The length can change if there are non-ASCII characters (a clause limited to ASCII makes proofs time out)
       @   ensures (* \result == an upper case conversion of this using the 
       @                          rules of the given locale *);
       @*/
@@ -947,9 +940,9 @@ public final class String
 
     /*-RAC@  public normal_behavior
       @   ensures \result != null
-      @            && \result.chars.length <= chars.length
-      @            && \result.chars[0] > ' '
-      @            && \result.chars[\result.chars.length - 1] > ' ';
+      @            && \result.chars.length <= chars.length;
+      @   ensures \result.chars.length > 0 ==>
+      @                (\result.chars[0] > ' ' && \result.chars[\result.chars.length - 1] > ' ');
       @*/
     // FIXME - be more precise about what is omitted; also avoid recursion
     public /*@ pure @*/ /*@ non_null @*/ String trim();
