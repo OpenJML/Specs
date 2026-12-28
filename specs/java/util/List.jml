@@ -338,6 +338,10 @@ public interface List<E> extends SequencedCollection<E> {
       @                 == toArray()[i]);
       @   ensures containsNull == \result.returnsNull;
       @*/
+    /*-RAC@ public normal_behavior
+      @   ensures \fresh(\result);
+      @   ensures \result.source == this;
+      @*/
     /*@ pure @*/ /*@ non_null @*/ ListIterator<E> listIterator();
 
     /* FIXME @ 
@@ -354,6 +358,14 @@ public interface List<E> extends SequencedCollection<E> {
       @
       @  implies_that
       @     ensures containsNull == \result.returnsNull;
+      @*/
+    /*-RAC@ public normal_behavior
+      @   requires 0 <= index <= size();
+      @   ensures \fresh(\result);
+      @   ensures \result.source == this;
+      @ also public exceptional_behavior
+      @   requires !(0 <= index <= size());
+      @   signals_only IndexOutOfBoundsException;
       @*/
     /*@ pure @*/ /*@ non_null @*/ ListIterator<E> listIterator(int index);
 
