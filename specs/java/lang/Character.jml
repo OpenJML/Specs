@@ -474,21 +474,7 @@ public /*@ pure @*/ final
     //@   ensures -1 <= \result <= 9;
     /*@ public static model helper spec_pure int digitVal(char ch)
       @ {
-      @   if (!isDigit(ch)) {
-      @     return -1;
-      @   } else {
-      @     int val = ch;
-      @    // Determine the base (0 value) depending on the type of digit 
-      @    // (e.g., ISO-LATIN-1, Arabic-Indic, Tibetan)
-      @    int base;
-      @    if (val <= 0x06F9 | val >= 0x0E50) {
-      @      base = val & 0xFFF0;
-      @    } else {
-      @      base = ((val - 6) & 0xFFF0) | 0x0006;
-      @    }
-      @    // convert to a value between 0 and 9 inclusive
-      @    return (val - base);
-      @   }
+      @   return isDigit(ch) ? getNumericValue(ch) : -1;
       @ }
       @*/
           
@@ -500,6 +486,10 @@ public /*@ pure @*/ final
       @             digitVal(ch) < radix;
       @   ensures \result == digitVal(ch);
       @ also
+      @   // ASCII digits, stated without isDigit so that it can be used for all the characters of a string
+      @   requires MIN_RADIX <= radix <= MAX_RADIX & '0' <= ch <= '9';
+      @   ensures \result == (ch - '0' < radix ? ch - '0' : -1);
+      @ also
       @   requires ((MIN_RADIX <= radix <= MAX_RADIX) &
       @             ('A' <= ch <= 'Z')) &&
       @             (ch - 'A' + 10) < radix;
@@ -509,14 +499,28 @@ public /*@ pure @*/ final
       @             ('a' <= ch <= 'z')) &&
       @             (ch - 'a' + 10) < radix;
       @   ensures \result == (ch - 'a' + 10);
+      @ also // fullwidth A-Z
+      @   requires ((MIN_RADIX <= radix <= MAX_RADIX) &
+      @             ('\uFF21' <= ch <= '\uFF3A')) &&
+      @             (ch - '\uFF21' + 10) < radix;
+      @   ensures \result == (ch - '\uFF21' + 10);
+      @ also // fullwidth a-z
+      @   requires ((MIN_RADIX <= radix <= MAX_RADIX) &
+      @             ('\uFF41' <= ch <= '\uFF5A')) &&
+      @             (ch - '\uFF41' + 10) < radix;
+      @   ensures \result == (ch - '\uFF41' + 10);
       @ also
       @   requires (radix < MIN_RADIX | radix > MAX_RADIX |
       @             (isDigit(ch) && digitVal(ch) >= radix) |
       @             ('A' <= ch <= 'Z' && (ch - 'A' + 10) >= radix) |
-      @             ('a' <= ch <= 'z' && (ch - 'a' + 10) >= radix)) ||
+      @             ('a' <= ch <= 'z' && (ch - 'a' + 10) >= radix) |
+      @             ('\uFF21' <= ch <= '\uFF3A' && (ch - '\uFF21' + 10) >= radix) |
+      @             ('\uFF41' <= ch <= '\uFF5A' && (ch - '\uFF41' + 10) >= radix)) ||
       @             (!isDigit(ch) & 
       @              !('A' <= ch <= 'Z') & 
-      @              !('a' <= ch <= 'z'));
+      @              !('a' <= ch <= 'z') &
+      @              !('\uFF21' <= ch <= '\uFF3A') &
+      @              !('\uFF41' <= ch <= '\uFF5A'));
       @   requires_redundantly (* none of the other requires clauses are met *);
       @   ensures \result == -1;
       @
