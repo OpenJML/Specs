@@ -1,0 +1,61 @@
+package java.io;
+
+//@ non_null_by_default
+public class BufferedWriter extends Writer {
+
+    // Writing, flushing and closing this writer do the same to the underlying writer
+    /*@ spec_public nullable */ private Writer out; //-RAC@ in isOpen; // close() sets it to null
+    //-RAC@ maps out.output \into output;
+    //-RAC@ maps out.outputText \into outputText;
+    //-RAC@ maps out.isOpen \into isOpen;
+
+    //-RAC@ public invariant throwsIfClosed; // whatever the underlying writer does
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & this.out == out;
+      @*/
+    //@ pure
+    public BufferedWriter(Writer out);
+
+    /*-RAC@ public normal_behavior
+      @   requires sz > 0;
+      @   ensures isOpen & this.out == out;
+      @ also public exceptional_behavior
+      @   requires sz <= 0;
+      @   signals_only IllegalArgumentException;
+      @*/
+    //@ pure
+    public BufferedWriter(Writer out, int sz);
+
+    // inherits specs
+    public void write(int c) throws IOException;
+
+    // inherits specs
+    public void write(char[] cbuf, int off, int len) throws IOException;
+
+    // inherits specs
+    public void write(String s, int off, int len) throws IOException;
+
+    /*-RAC@ public behavior
+      @   requires isOpen;
+      @   assigns outputText;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void newLine() throws IOException;
+
+    // inherits specs
+    public void flush() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   old nullable Writer u = out;
+      @   assigns output, isOpen;
+      @   ensures u != null ==> !u.isOpen;
+      @   signals_only IOException;
+      @*/
+    public void close() throws IOException;
+}

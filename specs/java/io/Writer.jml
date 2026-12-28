@@ -2,28 +2,167 @@
 
 package java.io;
 
+/** It is legal to call the methods of a closed Writer. Whether they then throw an IOException is given by throwsIfClosed:
+ * they do for the Writer classes of the JDK, other than StringWriter, CharArrayWriter and PrintWriter.
+ */
 //@ non_null_by_default
 public abstract class Writer extends Object implements Appendable, Closeable, Flushable {
 
-    //-RAC@ model public non_null String outputBytes;
+    // What has been written, and any buffer
+    //-RAC@ model public \datagroup output; in autocloseableContent;
+
+    // The characters written. (The outputBytes of an OutputStream are bytes.)
+    //-RAC@ model public \string outputText; in output;
 
     protected /*@non_null*/Object lock;
 
+    /*-RAC@ protected normal_behavior
+      @   ensures isOpen;
+      @*/
+    //@ pure
     protected Writer();
 
+    /*-RAC@ protected normal_behavior
+      @   ensures isOpen;
+      @*/
+    //@ pure
+    protected Writer(/*@non_null*/Object lock);
+
+    /*-RAC@ public normal_behavior
+      @   ensures \fresh(\result) && \result.isOpen && \result.throwsIfClosed;
+      @*/
+    //@ pure
+    public static Writer nullWriter();
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns output, isOpen;
+      @   ensures !isOpen;
+      @   signals_only IOException;
+      @*/
     public abstract void close() throws java.io.IOException;
 
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
     public abstract void flush() throws java.io.IOException;
 
-    public void write(int Param0) throws java.io.IOException;
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns outputText;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void write(int c) throws java.io.IOException;
 
-    public void write(char /*@non_null*/ [] Param0) throws java.io.IOException;
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed | cbuf.length == 0;
+      @   assigns outputText;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & cbuf.length > 0;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void write(char /*@non_null*/ [] cbuf) throws java.io.IOException;
 
-    public abstract void write(char /*@non_null*/ [] Param0, int Param1, int Param2) throws java.io.IOException;
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed | len == 0;
+      @   requires off >= 0 & len >= 0 & len <= cbuf.length - off;
+      @   assigns outputText;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & len > 0;
+      @   requires off >= 0 & len <= cbuf.length - off;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @ also public behavior // normal termination is only for a closed PrintWriter
+      @   requires off < 0 | len < 0 | len > cbuf.length - off;
+      @   assigns outputText;
+      @   ensures !isOpen & !throwsIfClosed;
+      @   signals_only IOException, IndexOutOfBoundsException;
+      @*/
+    public abstract void write(char /*@non_null*/ [] cbuf, int off, int len) throws java.io.IOException;
 
-    protected Writer(/*@non_null*/Object Param0);
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed | str.length() == 0;
+      @   assigns outputText;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & str.length() > 0;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void write(/*@non_null*/String str) throws java.io.IOException;
 
-    public void write(/*@non_null*/String Param0) throws java.io.IOException;
+    /*-RAC@ public behavior
+      @   requires isOpen | !throwsIfClosed | len == 0;
+      @   requires off >= 0 & len >= 0 & len <= str.length() - off;
+      @   assigns outputText;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & len > 0;
+      @   requires off >= 0 & len <= str.length() - off;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @ also public behavior // a BufferedWriter writes nothing if len is negative
+      @   requires off < 0 | len < 0 | len > str.length() - off;
+      @   assigns outputText;
+      @   signals_only IOException, IndexOutOfBoundsException;
+      @*/
+    public void write(/*@non_null*/String str, int off, int len) throws java.io.IOException;
 
-    public void write(/*@non_null*/String Param0, int Param1, int Param2) throws java.io.IOException;
+    /*-RAC@ also public behavior // appends "null" if csq is null
+      @   requires isOpen | !throwsIfClosed | (csq != null && csq.length() == 0);
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & (csq == null || csq.length() > 0);
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public Writer append(/*@ nullable */ CharSequence csq) throws java.io.IOException;
+
+    /*-RAC@ also public behavior // uses "null" if csq is null
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires isOpen | !throwsIfClosed | start == end;
+      @   requires 0 <= start <= end <= n;
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !isOpen & throwsIfClosed;
+      @   requires 0 <= start < end <= n;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !(0 <= start <= end <= n);
+      @   assigns \nothing;
+      @   signals_only IOException, IndexOutOfBoundsException;
+      @*/
+    public Writer append(/*@ nullable */ CharSequence csq, int start, int end) throws java.io.IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public Writer append(char c) throws java.io.IOException;
 }

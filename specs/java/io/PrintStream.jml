@@ -29,7 +29,7 @@ import java.util.Locale;
 //@ non_null_by_default
 public class PrintStream extends FilterOutputStream implements Closeable, Appendable {
 
-    //-RAC@ model public \string outputText; in outputBytes, chars;  // FIXME - unify outputText and chars; and outputBytes?
+    //-RAC@ model public \string outputText; in outputBytes;  // FIXME - unify outputText and chars; and outputBytes?
     //-RAC@ model public boolean endsInNewLine; in outputText;
     // -RAC@ ghost public static final String eol;
     // -RAC@ public static invariant \invariant_for(eol) && eol.length() > 0;
@@ -37,11 +37,16 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
 
     //@ spec_public
     private boolean trouble; //-RAC@ in error;
-    //-RAC@ public model boolean error;
+    // error is in outputText because any output operation may set it, when the underlying stream reports an IOException
+    //-RAC@ public model boolean error; in outputText;
     //-RAC@ represents error = trouble;
     
     //-RAC@ public invariant outputText.length >= 0;
     
+    // No output operation on a PrintStream throws an IOException: the exception is caught internally and recorded in
+    // error. So output to a closed PrintStream is legal; it writes nothing and sets error.
+    //-RAC@ public invariant !throwsIfClosed;
+
     //@ static_initializer
 
     /*-RAC@ public normal_behavior
@@ -72,12 +77,80 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
     public PrintStream(OutputStream out, boolean autoFlush, String enoding)
         throws java.io.UnsupportedEncodingException;
 
+    /*-RAC@ public normal_behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures underlyingStream == out & (out.isOpen ==> isOpen);
+    @*/
+    //@ pure
+    public PrintStream(OutputStream out, boolean autoFlush, java.nio.charset.Charset charset);
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only FileNotFoundException;
+    @*/
+    //@ pure
+    public PrintStream(String fileName) throws FileNotFoundException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only FileNotFoundException, UnsupportedEncodingException;
+    @*/
+    //@ pure
+    public PrintStream(String fileName, String csn) throws FileNotFoundException, UnsupportedEncodingException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only IOException;
+    @*/
+    //@ pure
+    public PrintStream(String fileName, java.nio.charset.Charset charset) throws IOException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only FileNotFoundException;
+    @*/
+    //@ pure
+    public PrintStream(File file) throws FileNotFoundException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only FileNotFoundException, UnsupportedEncodingException;
+    @*/
+    //@ pure
+    public PrintStream(File file, String csn) throws FileNotFoundException, UnsupportedEncodingException;
+
+    /*-RAC@ public behavior
+    @   ensures outputText.isEmpty();
+    @   ensures !endsInNewLine;
+    @   ensures isOpen & \fresh(underlyingStream);
+    @   signals_only IOException;
+    @*/
+    //@ pure
+    public PrintStream(File file, java.nio.charset.Charset charset) throws IOException;
+
 
     /*-RAC@ public normal_behavior
-    @   requires true;
+    @   requires isOpen;
     @   modifies outputText, endsInNewLine;
     @   ensures endsInNewLine & isOpen;
     @   ensures outputText == \old(outputText) + CharSequence.eol.chars;
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     public void println();
 
@@ -87,188 +160,503 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
       @*/
     protected void setError();
 
-    /*-RAC@ public normal_behavior
+    /*-RAC@ public normal_behavior // Flushes the stream
+      @   requires isOpen;
+      @   modifies output;
+      @   ensures isOpen;
+      @   ensures \not_modified(outputBytes, outputText, endsInNewLine);
+      @   ensures \old(error) ==> error;
+      @   ensures !(underlyingStream instanceof PrintStream) ==> \result == error; // else the result is that of the underlying stream
+      @ also public normal_behavior
       @   requires !isOpen;
-      @   modifies error;
-      @   ensures error;
+      @   assigns \nothing;
       @   ensures \result == error;
       @*/
     public boolean checkError();
 
     /*-RAC@ public normal_behavior
-    @   requires true;
+    @   requires isOpen;
     @   modifies outputText, endsInNewLine;
     @   ensures (outputText == \old(outputText) + c) & isOpen;
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void print(char c);
 
     /*-RAC@ public normal_behavior
-    @   requires true;
+    @   requires isOpen;
     @   modifies outputText, endsInNewLine;
     @   ensures endsInNewLine & isOpen;
     @   ensures outputText == \old(outputText) + x + CharSequence.eol.chars; 
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void println(char x); 
 
     /*-RAC@ public normal_behavior
-    @   requires true;
+    @   requires isOpen;
     @   modifies outputText;
     @   ensures endsInNewLine & isOpen;
     @   ensures x != null ==> outputText == \old(outputText) + x.chars + CharSequence.eol.chars;
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void println(/*@ nullable */String x);
 
     /*-RAC@ public normal_behavior
-    @   requires true;
+    @   requires isOpen;
     @   modifies outputText;
     @   ensures isOpen;
     @   ensures s != null ==> outputText == \old(outputText) + s.chars;
     @   ensures (s != null && \old(outputText).isEmpty()) ==> outputText == s.chars;
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void print(/*@ nullable */String s);
 
-    public void print(double Param0);
-
-    public void println(double Param0);
-
-    public void print(float Param0);
-
-    public void println(float Param0);
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public void print(double x);
 
     /*-RAC@ public normal_behavior
-    @   requires true;
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures endsInNewLine & isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public void println(double x);
+
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public void print(float x);
+
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures endsInNewLine & isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public void println(float x);
+
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
     @   modifies outputText, endsInNewLine;
     @   ensures endsInNewLine & isOpen;
     @   ensures outputText == (obj != null ? (\old(outputText) + obj.modelString + CharSequence.eol.chars)
     @                                      : (\old(outputText) + "null".chars + CharSequence.eol.chars));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void println(/*@ nullable */Object obj);
 
     /*-RAC@ public normal_behavior
-    @   requires true;
+    @   requires isOpen;
     @   modifies outputText, endsInNewLine;
     @   ensures isOpen;
     @   ensures outputText == (obj != null ? (\old(outputText) + obj.modelString)
     @                                      : (\old(outputText) + "null".chars));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void print(/*@ nullable */Object obj);
 
     /*-RAC@ public normal_behavior
-    @ requires true;
-    @ assignable outputText, endsInNewLine;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures endsInNewLine & isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void println(boolean b);
     
-    /*-RAC@ public normal_behavior
-    @ assignable outputText, endsInNewLine;
-    @ ensures \result == this;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+    @   requires isOpen & !String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   signals_only java.util.IllegalFormatException;
+    @   signals (java.util.IllegalFormatException) isOpen && outputText.startsWith(\old(outputText)) && (\old(error) ==> error);
+    @ also public normal_behavior
+    @   requires isOpen & String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   ensures \result == this;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public PrintStream printf(Locale locale, String format, Object ... args);
 
-    /*-RAC@ public normal_behavior
-    @ assignable outputText, endsInNewLine;
-    @ ensures \result == this;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+    @   requires isOpen & !String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   signals_only java.util.IllegalFormatException;
+    @   signals (java.util.IllegalFormatException) isOpen && outputText.startsWith(\old(outputText)) && (\old(error) ==> error);
+    @ also public normal_behavior
+    @   requires isOpen & String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   ensures \result == this;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public PrintStream printf(String format, Object ... args);
 
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+    @   requires isOpen & !String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   signals_only java.util.IllegalFormatException;
+    @   signals (java.util.IllegalFormatException) isOpen && outputText.startsWith(\old(outputText)) && (\old(error) ==> error);
+    @ also public normal_behavior
+    @   requires isOpen & String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   ensures \result == this;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public PrintStream format(Locale locale, String format, Object ... args);
+
+    /*-RAC@ public exceptional_behavior // may have written part of the output
+    @   requires isOpen & !String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   signals_only java.util.IllegalFormatException;
+    @   signals (java.util.IllegalFormatException) isOpen && outputText.startsWith(\old(outputText)) && (\old(error) ==> error);
+    @ also public normal_behavior
+    @   requires isOpen & String.validFormat(format.chars);
+    @   modifies outputText, endsInNewLine;
+    @   ensures \result == this;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
+    @*/
+    //+RAC@ public normal_behavior assigns objectState; 
+    public PrintStream format(String format, Object ... args);
+
+    /*-RAC@ also public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @   ensures \result == this;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
+    @*/
+    //+RAC@ also public normal_behavior assigns objectState; 
+    public PrintStream append(/*@ nullable */ CharSequence csq);
+
+    /*-RAC@ also public normal_behavior // uses "null" if csq is null
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires isOpen & 0 <= start <= end <= n;
+      @   assigns outputText, endsInNewLine;
+      @   ensures \result == this;
+      @   ensures \old(error) ==> error;
+      @ also public normal_behavior
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !isOpen & 0 <= start <= end <= n;
+      @   assigns error;
+      @   ensures \result == this;
+      @   ensures error;
+      @ also public exceptional_behavior // even if closed
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !(0 <= start <= end <= n);
+      @   assigns \nothing;
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public PrintStream append(/*@ nullable */ CharSequence csq, int start, int end);
+
+    /*-RAC@ also public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @   ensures \result == this;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @   ensures \result == this;
+    @*/
+    //+RAC@ also public normal_behavior assigns objectState; 
+    public PrintStream append(char c);
+
+    /*-RAC@ also public normal_behavior
+      @   modifies outputBytes;
+      @   ensures \old(error) ==> error;
+      @   ensures !isOpen ==> error & \not_modified(outputText);
+      @*/
+    public void write(byte[] buf) throws IOException;
+
     /*-RAC@ public normal_behavior
-    @ assignable outputText, endsInNewLine;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
+      @   modifies outputBytes;
+      @   ensures \old(error) ==> error;
+      @   ensures !isOpen ==> error & \not_modified(outputText);
+      @*/
+    public void writeBytes(byte[] buf);
+
+    /*-RAC@ public normal_behavior
+      @   ensures true;
+      @*/
+    //@ pure
+    public java.nio.charset.Charset charset();
+
+    /*-RAC@ protected normal_behavior
+      @   modifies error;
+      @   ensures !error;
+      @*/
+    protected void clearError();
+
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void print(boolean b);
 
     /*-RAC@ public normal_behavior
-    @ assignable outputText, endsInNewLine;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void print(int i);
 
     /*-RAC@ public normal_behavior
-    @ requires true;
-    @ assignable outputText, endsInNewLine;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures endsInNewLine & isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void println(int i);
 
     /*-RAC@ public normal_behavior
-    @ assignable outputText, endsInNewLine;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void print(long i);
 
     /*-RAC@ public normal_behavior
-    @ assignable outputText, endsInNewLine;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures endsInNewLine & isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
     @*/
     //+RAC@ public normal_behavior assigns objectState; 
     public void println(long i);
 
     /*-RAC@ also
       @ public normal_behavior
-      @   requires !isOpen;
-      @   modifies error;
-      @   ensures error;
+      @   requires isOpen;
+      @   modifies output;
+      @   ensures isOpen;
+      @   ensures \not_modified(outputText, endsInNewLine);
+      @   ensures \old(error) ==> error;
       @ also
-      @ public exceptional_behavior
-      @   modifies output, error;
-      @   signals (IOException) false;
-      @*/
-    //+RAC@ also assigns trouble, objectState; 
-    public void flush();
-
-    /*-RAC@
-    @ assignable outputText, endsInNewLine;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
-    @*/
-    public void print(char[] ca);
-
-    /*-RAC@
-    @ assignable outputText, endsInNewLine;
-    @ ensures endsInNewLine & isOpen;
-    @ ensures outputText.startsWith(\old(outputText));
-    @*/
-    public void println(char[] ca);
-
-    // inherits specs
-    public void write(int b);
-
-    // inherits specs
-    public void write(byte[] b, int off, int len);
-
-    /*-RAC@ also
       @ public normal_behavior
       @   requires !isOpen;
       @   modifies error;
       @   ensures error;
+      @   ensures \not_modified(outputText);
+      @*/
+    //+RAC@ also assigns trouble, objectState; 
+    public void flush();
+
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    public void print(char[] ca);
+
+    /*-RAC@ public normal_behavior
+    @   requires isOpen;
+    @   modifies outputText, endsInNewLine;
+    @   ensures endsInNewLine & isOpen;
+    @   ensures outputText.startsWith(\old(outputText));
+    @   ensures \old(error) ==> error;
+    @ also public normal_behavior
+    @   requires !isOpen;
+    @   modifies error;
+    @   ensures error;
+    @   ensures \not_modified(outputText);
+    @*/
+    public void println(char[] ca);
+
+    /*-RAC@ also public normal_behavior
+      @   requires !isOpen;
+      @   modifies error;
+      @   ensures error;
+      @   ensures \not_modified(outputText);
+      @*/
+    public void write(int b);
+
+    /*-RAC@ also public normal_behavior
+      @   requires !isOpen;
+      @   modifies error;
+      @   ensures error;
+      @   ensures \not_modified(outputText);
+      @*/
+    public void write(byte[] b, int off, int len);
+
+    /*-RAC@ also
+      @ public normal_behavior
+      @   requires isOpen;
+      @   old OutputStream u = underlyingStream;
+      @   modifies output, isOpen, wasClosed, underlyingStream;
+      @   ensures u != null ==> !u.isOpen;
+      @   ensures \not_modified(outputText, endsInNewLine);
+      @   ensures \old(error) ==> error;
       @ also
-      @ public exceptional_behavior
-      @   modifies output, error;
-      @   signals (IOException) false;
+      @ public normal_behavior
+      @   requires !isOpen;
+      @   assigns \nothing;
       @*/
     public void close();
 }

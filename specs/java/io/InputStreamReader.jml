@@ -7,29 +7,67 @@ public class InputStreamReader extends Reader {
 
     //private final sun.nio.cs.StreamDecoder sd;
 
-    public int read()
-        throws IOException;
+    // Reading and closing this reader do the same to the underlying stream
+    //-RAC@ ghost public final InputStream underlyingStream;
+    //-RAC@ maps underlyingStream.streamState \into readerState;
+    //-RAC@ maps underlyingStream.isOpen \into isOpen;
 
-    public void close()
-        throws IOException;
-
-    public boolean ready()
-        throws IOException;
-
-    public int read(char /*@non_null*/ [] Param0, int Param1, int Param2)
-        throws IOException;
+    //-RAC@ public invariant throwsIfClosed; // whatever the underlying stream does
 
     //@ public normal_behavior
     //@   ensures true;
+    //-RAC@ ensures isOpen & underlyingStream == istream & !_markSupported;
     //@ pure
     public InputStreamReader(/*@non_null*/ InputStream istream);
 
-    public /*@ nullable */ String getEncoding();
-
-    public InputStreamReader(/*@non_null*/ InputStream Param0, /*@non_null*/ String Param1)
+    /*-RAC@ public behavior
+      @   ensures isOpen & underlyingStream == istream & !_markSupported;
+      @   signals_only UnsupportedEncodingException;
+      @*/
+    //@ pure
+    public InputStreamReader(/*@non_null*/ InputStream istream, /*@non_null*/ String charsetName)
         throws UnsupportedEncodingException;
 
-    public InputStreamReader(/*@non_null*/ InputStream Param0, /*@non_null*/ Charset Param1);
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & underlyingStream == istream & !_markSupported;
+      @*/
+    //@ pure
+    public InputStreamReader(/*@non_null*/ InputStream istream, /*@non_null*/ Charset cs);
 
-    public InputStreamReader(/*@non_null*/ InputStream Param0, /*@non_null*/ CharsetDecoder Param1);
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & underlyingStream == istream & !_markSupported;
+      @*/
+    //@ pure
+    public InputStreamReader(/*@non_null*/ InputStream istream, /*@non_null*/ CharsetDecoder dec);
+
+    /*-RAC@ public normal_behavior
+      @   ensures (\result != null) == isOpen;
+      @*/
+    //@ pure
+    public /*@ nullable */ String getEncoding();
+
+    // inherits specs
+    public int read(java.nio.CharBuffer target)
+        throws IOException;
+
+    // inherits specs
+    public int read()
+        throws IOException;
+
+    // inherits specs
+    public int read(char /*@non_null*/ [] cbuf, int off, int len)
+        throws IOException;
+
+    // inherits specs
+    public boolean ready()
+        throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns readerState, isOpen;
+      @   ensures !underlyingStream.isOpen;
+      @   signals_only IOException;
+      @*/
+    public void close()
+        throws IOException;
 }
