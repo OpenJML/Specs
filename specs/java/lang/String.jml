@@ -206,15 +206,13 @@ public final class String
                                  int offset, int length,
                                  Charset charset);
     
-    /*+ESC@ public normal_behavior
-      @   requires bytes != null & charset != null;
-      @   ensures chars.length <= bytes.length;
-      @ also public exceptional_behavior
-      @   requires bytes == null | charset == null;
-      @   signals_only NullPointerException;
-      @   signals (NullPointerException) bytes==null | charset == null;
+    // A caller is warned about a null argument, although the constructor is specified to throw an exception for it
+    /*@ public normal_behavior
+      @   recommends bytes != null else NullPointerException;
+      @   recommends charset != null else NullPointerException;
+      @   //-RAC@ ensures chars.length <= bytes.length;
       @*/
-    public /*@ pure @*/ String(byte[] bytes, Charset charset);
+    public /*@ pure @*/ String(byte /*@ nullable */ [] bytes, /*@ nullable */ Charset charset);
     
     /*@
       @  public exceptional_behavior
