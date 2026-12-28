@@ -318,19 +318,18 @@ public final class String
       @   requires (srcBegin >= 0
       @             & srcEnd <= length()
       @             & srcBegin <= srcEnd
+      @             & dstBegin >= 0
       @             & dst != null)
-      @             && dst.length >= dstBegin + (srcEnd - srcBegin) + 1;
+      @             && srcEnd - srcBegin <= dst.length - dstBegin;
       @   modifies dst[dstBegin .. dstBegin+srcEnd-srcBegin-1];
       @   ensures (\forall int i; srcBegin <= i < srcEnd;
       @                            dst[dstBegin + i - srcBegin]
       @                            == (byte) (charAt(i) & 0xff));
       @ also
       @  public exceptional_behavior
-      @   requires ((srcBegin < 0
-      @              | srcEnd > length()
-      @              | srcBegin > srcEnd)
-      @             & dst != null)
-      @             && dst.length >= dstBegin + (srcEnd - srcBegin) + 1;
+      @   requires dst != null;
+      @   requires srcBegin < 0 || srcEnd > length() || srcBegin > srcEnd
+      @             || dstBegin < 0 || srcEnd - srcBegin > dst.length - dstBegin;
       @   modifies \nothing;
       @   signals_only StringIndexOutOfBoundsException;
       @ also
@@ -824,10 +823,10 @@ public final class String
     //-RAC@   ensures \result.chars == n1.chars.append(n2.chars);
     //@ public model static pure non_null String concat(nullable String s1, nullable String s2);
 
-    /** This is the method version of the infix + operation */
-    //@ public normal_behavior
+    /** Unlike the infix + operation, throws an exception if str is null */
+    //@ public exceptional_behavior
     //@     requires str == null; 
-    //-RAC@     ensures \result.chars.length == this.chars.length + 4;
+    //@     signals_only NullPointerException;
     //@ also public normal_behavior
     //@     requires str != null; 
     //-RAC@ ensures \result.chars.length == this.chars.length + str.chars.length;
@@ -886,27 +885,32 @@ public final class String
         model public static spec_pure helper \string split(String s, String regex, int position);
      */
         
+    // Trailing empty strings are omitted, so the number can be 0, as for ",".split(",")
     /*@ public normal_behavior
-           ensures \result >= 1;
+           ensures \result >= 0;
+           ensures s.length() == 0 ==> \result == 1;
         model public static spec_pure helper int numsplit(String s, String regex);
      */
         
-    /*@ public normal_behavior
-      @   { return Pattern.compile(regex).split(this, limit); }
+    // The validity of regex is not modeled, so any call may throw PatternSyntaxException
+    /*@ public behavior
       @   ensures \fresh(\result);
       @   ensures (* output strings correspond to input substrings *);
-      @   ensures limit > 0 ==> \result.length == limit;
+      @   ensures limit > 0 ==> 1 <= \result.length <= limit;
+      @   ensures limit < 0 ==> 1 <= \result.length;
+      @   //-RAC@ ensures limit == 0 ==> \result.length == numsplit(this,regex);
       @   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null && \invariant_for(\result[i]));
+      @   signals_only java.util.regex.PatternSyntaxException;
       @*/
     //@ pure helper
     public String[] split(/*@ non_null @*/ String regex, int limit);
 
-    /*@ public normal_behavior
+    /*@ public behavior
       @   ensures \fresh(\result);
-      @   ensures \result.length >= 1;
-      @   ensures \result.length == numsplit(this,regex);
+      @   //-RAC@ ensures \result.length == numsplit(this,regex);
       @   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null && \invariant_for(\result[i])); // Including this avoids the needs for an instantiation, which is not always triggered
       @   // FIXME ensures (\forall int i; 0 <= i < \result.length; \result[i].chars == split(this,regex,i));
+      @   signals_only java.util.regex.PatternSyntaxException;
       @*/
     //@ pure helper
     public String[] split(/*@ non_null @*/ String regex);
@@ -994,11 +998,15 @@ public final class String
 
     /*@ public normal_behavior
       @   requires (data != null & offset >= 0 & count >= 0)
-      @       && offset + count < data.length;
+      @       && count <= data.length - offset;
       @   ensures \fresh(\result);
       @   ensures \result != null; 
+      @   //-RAC@ ensures \result.chars.length == count;
       @   //-RAC@ ensures CharSequence.equal(\result.chars,0,data,offset,count);
-// FIXME - exceptions
+      @ also public exceptional_behavior
+      @   requires data != null;
+      @   requires offset < 0 || count < 0 || count > data.length - offset;
+      @   signals_only StringIndexOutOfBoundsException;
       @*/
     public static /*@ pure @*/
         /*@ non_null @*/ String valueOf(char[] data,
