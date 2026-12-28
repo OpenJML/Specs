@@ -6,16 +6,14 @@ package java.io;
 public class FileInputStream extends InputStream {
 
     // CLASS SPECIFICATIONS
-    /*@
-      @ 
-      @*/
+    //-RAC@ public invariant throwsIfClosed;
 
     // CONSTRUCTORS
 
     /*@
       @ public behavior
       @   requires file != null;
-      @   //-RAC@ ensures initialInputStream();
+      @   //-RAC@ ensures initialInputStream() & !_markSupported;
       @ pure
       @*/
     public FileInputStream(File file) throws FileNotFoundException;
@@ -23,7 +21,7 @@ public class FileInputStream extends InputStream {
     /*@
       @ public behavior
       @   requires fdObj != null;
-      @   //-RAC@ ensures initialInputStream();
+      @   //-RAC@ ensures initialInputStream() & !_markSupported;
       @ pure
       @*/
     public FileInputStream(FileDescriptor fdObj);
@@ -31,7 +29,7 @@ public class FileInputStream extends InputStream {
     /*@
       @ public behavior
       @   requires name != null;
-      @   //-RAC@ ensures initialInputStream();
+      @   //-RAC@ ensures initialInputStream() & !_markSupported;
       @ pure
       @*/
     public FileInputStream(String name) throws FileNotFoundException;
@@ -56,25 +54,13 @@ public class FileInputStream extends InputStream {
       @*/
     public long skip(long bytes) throws IOException;
 
-    /*-RAC@ 
-      @ also public exceptional_behavior
-      @    assigns \nothing;
-      @    signals_only IOException;
-      @*/
+    // inherits specs
     public int read(byte[] bytes) throws IOException;
 
-    /*-RAC@ 
-      @ also public exceptional_behavior
-      @    assigns \nothing;
-      @    signals_only IOException;
-      @*/
+    // inherits specs
     public int read(byte[] bytes, int off, int len) throws IOException;
 
-    /*-RAC@ 
-    @ also public exceptional_behavior
-    @    assigns \nothing;
-    @    signals_only IOException;
-    @*/
+    // inherits specs
     public byte[] readAllBytes() throws IOException;
 
     /*@
@@ -84,14 +70,16 @@ public class FileInputStream extends InputStream {
 
     public long transferTo(java.io.OutputStream out) throws java.io.IOException;
 
-    /*@
-      @ 
+    /*-RAC@ public normal_behavior
+      @   ensures (* no longer valid once the stream is closed *);
       @*/
+    //@ pure
     public final FileDescriptor getFD() throws IOException;
 
 
-    /*@
-      @ 
+    /*-RAC@ public normal_behavior
+      @   ensures (* closed once the stream is closed *);
       @*/
+    //@ pure
     public java.nio.channels.FileChannel getChannel();
 }

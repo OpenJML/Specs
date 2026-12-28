@@ -6,7 +6,7 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     /*@ spec_public */
     int count; //-RAC@ in chars;
     
-    //-RAC@ model public \bigint capacity;
+    //-RAC@ model public \bigint capacity; in chars;
     
     // Present in some but not all Java builds
     //private static final int MAX_ARRAY_SIZE;
@@ -34,7 +34,13 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     public int capacity();
     
     
-//    public void ensureCapacity(int);
+    //@ public normal_behavior
+    //-RAC@   assignable capacity;
+    //-RAC@   ensures capacity >= minimumCapacity;
+    //-RAC@   ensures capacity >= \old(capacity);
+    //-RAC@   ensures chars == \old(chars);
+    public void ensureCapacity(int minimumCapacity);
+
 //    private void ensureCapacityInternal(int);
 //    private int newCapacity(int);
 //    private int hugeCapacity(int);
@@ -58,7 +64,7 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     /*-RAC@ public normal_behavior
     @   requires 0 <= index < chars.length;
     @   assignable chars;
-    @   ensures chars == chars.put(index, ch);
+    @   ensures chars == \old(chars).put(index, ch);
     @*/
     public void setCharAt(int index, char ch);
     
@@ -69,32 +75,47 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     public AbstractStringBuilder append(/*@ nullable */Object o);
 
     //@ public normal_behavior
+    //@   requires s != null;
     //-RAC@   assignable chars;
-    //-RAC@   ensures (* chars == \old(chars) + s *);
-    //-RAC@   ensures this.chars == \old(this.chars).append(s.chars);
+    //-RAC@   ensures this.chars == \old(this.chars.append(s.chars));
     //@       ensures \result == this;
-    public AbstractStringBuilder append(String s);
+    //@ also public normal_behavior
+    //@   requires s == null;
+    //-RAC@   assignable chars;
+    //-RAC@   ensures this.chars == \old(this.chars).append("null".chars);
+    //@       ensures \result == this;
+    public AbstractStringBuilder append(/*@ nullable */ String s);
 
     //@ public normal_behavior
+    //@   requires s != null;
     //-RAC@   assignable chars;
-    //-RAC@   ensures (* chars == \old(chars) + s *);
-    //-RAC@   ensures this.chars == \old(this.chars).append(s.chars);
+    //-RAC@   ensures this.chars == \old(this.chars.append(s.chars));
     //@       ensures \result == this;
-    public AbstractStringBuilder append(StringBuffer s);
+    //@ also public normal_behavior
+    //@   requires s == null;
+    //-RAC@   assignable chars;
+    //-RAC@   ensures this.chars == \old(this.chars).append("null".chars);
+    //@       ensures \result == this;
+    public AbstractStringBuilder append(/*@ nullable */ StringBuffer s);
 
     //@ normal_behavior
     //-RAC@   assignable chars;
     //-RAC@   ensures (* chars == \old(chars) + b.toString() *);
-    //-RAC@   ensures this.chars == \old(this.chars).append(b.chars);
+    //-RAC@   ensures this.chars == \old(this.chars.append(b.chars));
     //@       ensures \result == this;
     AbstractStringBuilder append(AbstractStringBuilder b);
 
     //@ also public normal_behavior
+    //@   requires c != null;
     //-RAC@   assignable chars;
-    //-RAC@   ensures (* chars == \old(chars) + c *);
-    //-RAC@   ensures this.chars == \old(this.chars).append(c.chars);
+    //-RAC@   ensures this.chars == \old(this.chars.append(c.chars));
     //@       ensures \result == this;
-    public AbstractStringBuilder append(CharSequence c);
+    //@ also public normal_behavior
+    //@   requires c == null;
+    //-RAC@   assignable chars;
+    //-RAC@   ensures this.chars == \old(this.chars).append("null".chars);
+    //@       ensures \result == this;
+    public AbstractStringBuilder append(/*@ nullable */ CharSequence c);
 
     //@ private normal_behavior
     //-RAC@   assignable chars;
@@ -103,23 +124,55 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     private AbstractStringBuilder appendNull();
 
     //@ also public normal_behavior
+    //@   requires c != null;
+    //@   requires 0 <= start <= end <= c.length();
     //-RAC@   assignable chars;
-    //@   ensures (* chars == \old(chars) + x *); // FIXME - chars
+    //-RAC@   ensures chars == \old(chars.append(c.chars.substring(start, end)));
     //@   ensures \result == this;
+    //@ also public normal_behavior
+    //@   requires c == null;
+    //@   requires 0 <= start <= end <= 4; // appends from the characters of "null"
+    //-RAC@   assignable chars;
+    //-RAC@   ensures chars == \old(chars).append("null".chars.substring(start, end));
+    //@   ensures \result == this;
+    //@ also public exceptional_behavior
+    //@   requires !(0 <= start <= end <= (c == null ? 4 : c.length()));
+    //@   assignable \nothing;
+    //@   signals_only IndexOutOfBoundsException;
     @Override
-    public AbstractStringBuilder append(CharSequence c, int offset, int length);
+    public AbstractStringBuilder append(/*@ nullable */ CharSequence c, int start, int end);
 
     //@ public normal_behavior
+    //@   requires ca != null;
     //-RAC@   assignable chars;
-    //@   ensures (* chars == \old(chars) + x *); // FIXME - chars
+    //-RAC@   ensures chars.length == \old(chars.length) + ca.length;
+    //-RAC@   ensures \forall \bigint i; 0 <= i < chars.length;
+    //-RAC@             chars[i] == (i < \old(chars.length) ? \old(chars)[i] : ca[i - \old(chars.length)]);
     //@   ensures \result == this;
-    public AbstractStringBuilder append(char[] ca);
+    //@ also public exceptional_behavior
+    //@   requires ca == null;
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException;
+    public AbstractStringBuilder append(char /*@ nullable */ [] ca);
 
     //@ public normal_behavior
+    //@   requires ca != null;
+    //@   requires 0 <= offset & 0 <= length & length <= ca.length - offset;
     //-RAC@   assignable chars;
-    //@   ensures (* chars == \old(chars) + x *); // FIXME - chars
+    //-RAC@   ensures chars.length == \old(chars.length) + length;
+    //-RAC@   ensures \forall \bigint i; 0 <= i < chars.length;
+    //-RAC@             chars[i] == (i < \old(chars.length) ? \old(chars)[i] : ca[i - \old(chars.length) + offset]);
     //@   ensures \result == this;
-    public AbstractStringBuilder append(char[]ca, int offset, int length);
+    //@ also public exceptional_behavior
+    //@   requires ca == null;
+    //@   assignable \nothing;
+    //@   signals_only NullPointerException;
+    //@ also public exceptional_behavior
+    //@   requires ca != null;
+    //@   requires !(0 <= offset & 0 <= length & length <= ca.length - offset);
+    //@   assignable \nothing;
+    //@   signals_only IndexOutOfBoundsException;
+    public AbstractStringBuilder append(char /*@ nullable */ [] ca, int offset, int length);
 
     //@ public normal_behavior
     //-RAC@   assignable chars;
@@ -162,10 +215,17 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
 
 
     //@ public normal_behavior
+    //@   requires Character.isValidCodePoint(codePoint);
     //-RAC@   assignable chars;
-    //@   ensures (* chars == \old(chars) + s *); // FIXME - chars
+    //-RAC@   ensures Character.isBmpCodePoint(codePoint) ==> chars == \old(chars).append((char)codePoint);
+    //-RAC@   ensures !Character.isBmpCodePoint(codePoint) ==>
+    //-RAC@             chars == \old(chars).append(Character.highSurrogate(codePoint)).append(Character.lowSurrogate(codePoint));
     //@   ensures \result == this;
-    public AbstractStringBuilder appendCodePoint(int s);
+    //@ also public exceptional_behavior
+    //@   requires !Character.isValidCodePoint(codePoint);
+    //@   assignable \nothing;
+    //@   signals_only IllegalArgumentException;
+    public AbstractStringBuilder appendCodePoint(int codePoint);
     
     /*-RAC@ public normal_behavior
       @   requires 0 <= index < chars.length;
@@ -265,12 +325,22 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
 //    public int lastIndexOf(String);
 //    public int lastIndexOf(String, int);
     
+    // The char at position k of s, or the other char of the surrogate pair that includes position k
+    /*-RAC@ public normal_behavior
+      @    requires 0 <= k < s.length;
+      @    ensures \result ==
+      @         ( Character.MIN_HIGH_SURROGATE <= s[k] <= Character.MAX_HIGH_SURROGATE && k+1 < s.length && Character.MIN_LOW_SURROGATE <= s[k+1] <= Character.MAX_LOW_SURROGATE ? s[k+1]
+      @         : Character.MIN_LOW_SURROGATE <= s[k] <= Character.MAX_LOW_SURROGATE && 0 < k && Character.MIN_HIGH_SURROGATE <= s[k-1] <= Character.MAX_HIGH_SURROGATE ? s[k-1]
+      @         : s[k] );
+      @ public static spec_pure helper model char pairSwapped(\string s, \bigint k);
+      @*/
+
     /*-RAC@ public normal_behavior
       @    assignable chars;
       @    ensures \result == this;
       @    ensures chars.length == \old( chars.length );
-      @    ensures (\forall int i; 0 <= i < chars.length;
-                          \old(chars[i]) == chars[chars.length-1-i]);
+      @    // A surrogate pair is treated as one character: its two chars keep their order
+      @    ensures \forall \bigint i; 0 <= i < chars.length; chars[i] == pairSwapped(\old(chars), chars.length-1-i);
       @*/
     public AbstractStringBuilder reverse();
     

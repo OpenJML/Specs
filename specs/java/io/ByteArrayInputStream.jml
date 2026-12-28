@@ -4,7 +4,7 @@ package java.io;
  * -- In the implementation the arguments to methods are not generally checked for reasonableness (e.g. not null). 
  * Rather some null dereference or out of bounds error will happen later. 
  * The specs put preconditions on the actual argument values.
- * -- The implementation of close() does nothing. The specs have a precondition for most methods that close() has not been called.
+ * -- The implementation of close() does nothing: all methods work as before. The specs do set isOpen false.
  * -- There is a corner caes (read at EOF and the byte array into which data is being read has 0 length) for which the 
  * implementation of InputStream and ByteArrayInputStream state different outcomes and the documentation is not correct.
  */
@@ -66,8 +66,8 @@ public class ByteArrayInputStream extends InputStream {
       @    ensures this.mark == offset;
       @    ensures markPosition == mark - offset & markLimit == this.count - offset;
       @    ensures valid();
-      @    ensures inputBytes.length == length;
-      @    ensures \forall int i; 0 <= i < length; inputBytes[i] == buf[i+offset];
+      @    ensures inputBytes.length == (offset <= buf.length ? this.count - offset : 0);
+      @    ensures \forall int i; 0 <= i < inputBytes.length; inputBytes[i] == buf[i+offset];
       @ pure
       // FIXME - what if offset or length is negative? The actual implementation of the constructor is OK, but subsequent reads will throw ArrayIndexOutOfBounds
       @*/
@@ -77,7 +77,6 @@ public class ByteArrayInputStream extends InputStream {
 
     /*-RAC@
       @ also public normal_behavior
-      @   requires isOpen; 
       @   ensures \result == count - pos;
       @ spec_pure
       @*/
@@ -85,30 +84,31 @@ public class ByteArrayInputStream extends InputStream {
     public synchronized int available();
 
     /*-RAC@ // CAUTION: RAC cannot support either Java-protected nor model fields
-      @ also public behavior
-      @   requires isOpen & pos < count;
+      @ also public normal_behavior
+      @   requires pos < count;
       @   assigns streamState;
-      @   ensures \result == \old(buf[pos]);
+      @   ensures \result == (\old(buf[pos]) >= 0 ? \old(buf[pos]) : \old(buf[pos]) + 256);
       @   ensures pos == \old(pos+1);
-      @   ensures isOpen;
       @   ensures \not_modified(mark, offset, markPosition, markLimit);
       @   ensures valid();
       @ also public normal_behavior
-      @   requires isOpen & pos >= count;
+      @   requires pos >= count;
       @   assigns \nothing;
       @   ensures \result == -1;
       @*/
     @Override
     public synchronized int read();
 
-    // inherited spec
+    //-RAC@ also public normal_behavior
+    //-RAC@   assigns isOpen;
+    //-RAC@   ensures !isOpen;
     @Override
     public void close() throws IOException;
 
     /*-RAC@
       @ also public normal_behavior
       @   requires _markSupported;
-      @   modifies readPosition;
+      @   modifies readPosition, availableBytes;
       @   ensures pos == mark;
       @   ensures pos == markPosition + offset;
       @   ensures readPosition == markPosition;
@@ -118,13 +118,16 @@ public class ByteArrayInputStream extends InputStream {
 
     //-RAC@ public invariant _markSupported;
 
+    // close() has no effect on the operations of the stream
+    //-RAC@ public invariant !throwsIfClosed;
+
     // inherited specs
     @Override
     public boolean markSupported();
 
     /*-RAC@
       @ also public normal_behavior
-      @   requires _markSupported & isOpen;
+      @   requires _markSupported;
       @   assigns mark, markPosition, markLimit;
       @   ensures mark == \old(pos);
       @   ensures markPosition == \old(pos - offset);
@@ -136,13 +139,13 @@ public class ByteArrayInputStream extends InputStream {
 
     /*-RAC@
       @ also public normal_behavior
-      @   requires isOpen & n <= 0;
+      @   requires n <= 0;
       @   assigns \nothing;
       @   ensures \result == 0;
       @ also public normal_behavior
-      @   requires isOpen & n > 0;
+      @   requires n > 0;
       @   assigns streamState;
-      @   ensures isOpen;
+      @   ensures \not_modified(mark, markPosition, markLimit);
       @   ensures \result == \old(Math.min(n, count-pos));
       @   ensures pos == \old(pos) + \result;
       @   ensures valid();
@@ -155,30 +158,30 @@ public class ByteArrayInputStream extends InputStream {
 
     /*-RAC@
       @ also public code behavior // Special case when b.length == 0 and at EOF
-      @   requires isOpen & readPosition == inputBytes.length & (b != null && b.length == 0);
+      @   requires readPosition == inputBytes.length & (b != null && b.length == 0) & off == 0 & len == 0;
       @   assigns \nothing;
       @   ensures \result == -1; // is 0 for InputStream but -1 for ByteArrayInputStream
       @   signals_only \nothing;
       @*/
-    /*-RAC@ also public behavior
+    /*-RAC@ also public normal_behavior
       @   requires b != null;
-      @   requires isOpen;
-      @   requires len <= 0 & pos < count;
+      @   requires (off >= 0 & len == 0) && off <= b.length;
+      @   requires pos < count;
       @   assigns \nothing;
       @   ensures \result == 0;
-      @ also public behavior
-      @   requires isOpen;
+      @ also public normal_behavior
+      @   requires b != null;
+      @   requires (off >= 0 & len >= 0) && off <= b.length - len;
       @   requires pos >= count; // at end of buffer
       @   assigns \nothing;
       @   ensures \result == -1;
       @ also public normal_behavior
-      @   requires isOpen;
       @   requires b != null;
       @   requires off >= 0 && off + len <= b.length;
       @   requires len > 0;
       @   requires pos < count;
       @   assigns streamState, b[off .. off+len-1];
-      @   ensures isOpen;
+      @   ensures \not_modified(mark, markPosition, markLimit);
       @   ensures \result == \old(Math.min(len, count - pos));
       @   ensures pos == \old(pos) + \result;
                      // These quantified equalities work better if one of the
@@ -192,7 +195,39 @@ public class ByteArrayInputStream extends InputStream {
     @Override
     public synchronized int read(byte[] b, int off, int len);
     
-    // inherited specs
+    /*-RAC@
+      @ also public normal_behavior
+      @   requires pos <= count;
+      @   assigns streamState;
+      @   ensures \fresh(\result) && \result.length == \old(count - pos);
+      @   ensures pos == count;
+      @   ensures \not_modified(mark, markPosition, markLimit);
+      @*/
+    @Override
+    public synchronized byte[] readAllBytes();
+
+    /*-RAC@
+      @ also public normal_behavior
+      @   requires b != null;
+      @   requires off >= 0 & len >= 0 & len <= b.length - off;
+      @   requires pos <= count;
+      @   assigns streamState, b[off .. off+len-1];
+      @   ensures \result == \old(Math.min(len, count - pos));
+      @   ensures pos == \old(pos) + \result;
+      @   ensures \not_modified(mark, markPosition, markLimit);
+      @*/
+    @Override
+    public int readNBytes(byte[] b, int off, int len);
+
+    /*-RAC@
+      @ also public behavior
+      @   requires out != null & pos <= count;
+      @   assigns streamState, out.output;
+      @   ensures \result == \old(count - pos);
+      @   ensures pos == count;
+      @   ensures \not_modified(mark, markPosition, markLimit);
+      @   signals_only IOException; // from writing to out
+      @*/
     @Override
     public synchronized long transferTo(OutputStream out) throws IOException;
 
