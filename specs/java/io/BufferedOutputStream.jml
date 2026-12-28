@@ -1,0 +1,39 @@
+package java.io;
+
+//@ non_null_by_default
+public class BufferedOutputStream extends FilterOutputStream {
+
+    protected byte[] buf;
+    protected int count;
+
+    // Writes after close() are not checked: they may just put the bytes in the buffer, with an exception, if any,
+    // from a later write or flush, depending on the underlying stream.
+    //-RAC@ public invariant !throwsIfClosed;
+
+    /*-RAC@ public normal_behavior
+      @   ensures underlyingStream == out;
+      @   ensures isOpen & !wasClosed & outputBytes.length == 0;
+      @*/
+    //@ pure
+    public BufferedOutputStream(OutputStream out);
+
+    /*-RAC@ public normal_behavior
+      @   requires size > 0;
+      @   ensures underlyingStream == out;
+      @   ensures isOpen & !wasClosed & outputBytes.length == 0;
+      @ also public exceptional_behavior
+      @   requires size <= 0;
+      @   signals_only IllegalArgumentException;
+      @*/
+    //@ pure
+    public BufferedOutputStream(OutputStream out, int size);
+
+    // Inherits specs
+    public synchronized void write(int b) throws IOException;
+
+    // Inherits specs
+    public synchronized void write(byte[] b, int off, int len) throws IOException;
+
+    // Inherits specs
+    public synchronized void flush() throws IOException;
+}

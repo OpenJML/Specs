@@ -1085,8 +1085,27 @@ public final class String
     //@ public static model boolean isInterned(non_null String s);
 
     
-    //@ public normal_behavior
-    //@   requires true; // Ignoring bad formatting
+    // True if format is a valid format string and matches the arguments that it is used with, so that formatting does not
+    // throw an IllegalFormatException. OpenJML does not check formats, so nothing more is known about the value: assume or
+    // require it where it is needed. It depends only on the characters of the format.
+    //-RAC@ public normal_behavior
+    //-RAC@   reads \nothing;
+    //-RAC@   ensures true;
+    //-RAC@ spec_pure helper
+    //-RAC@ public static model boolean validFormat(\string format);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   reads \nothing;
+    //-RAC@   ensures \result == validFormat(format.chars);
+    //-RAC@ spec_pure helper
+    //-RAC@ public static model boolean validFormat(non_null String format);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validFormat(format.chars);
+    //-RAC@   ensures true;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !validFormat(format.chars);
+    //-RAC@   signals_only java.util.IllegalFormatException;
     //@ pure
     public static String format(String format, Object ... args);
 

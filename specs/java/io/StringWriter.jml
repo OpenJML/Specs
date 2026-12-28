@@ -7,23 +7,97 @@ public class StringWriter extends java.io.Writer {
 
     // private StringBuffer buf;
 
+    // close() has no effect on the operations of the writer
+    //-RAC@ public invariant !throwsIfClosed;
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen;
+      @*/
+    //@ pure
     public StringWriter();
 
+    /*-RAC@ public normal_behavior
+      @   requires initialSize >= 0;
+      @   ensures isOpen;
+      @ also public exceptional_behavior
+      @   requires initialSize < 0;
+      @   signals_only IllegalArgumentException;
+      @*/
+    //@ pure
+    public StringWriter(int initialSize);
+
+    /*-RAC@ also public normal_behavior
+      @   assigns isOpen;
+      @   ensures !isOpen;
+      @*/
     public void close() throws java.io.IOException;
 
+    /*-RAC@ also public normal_behavior
+      @   assigns \nothing;
+      @   ensures \not_modified(outputText);
+      @*/
     public void flush();
 
-    public StringWriter(int Param0);
+    /*-RAC@ also public normal_behavior
+      @   assigns outputText;
+      @*/
+    public void write(int c);
 
-    public void write(int Param0);
+    /*-RAC@ also public normal_behavior
+      @   requires off >= 0 & len >= 0 & len <= cbuf.length - off;
+      @   assigns outputText;
+      @ also public exceptional_behavior
+      @   requires off < 0 | len < 0 | len > cbuf.length - off;
+      @   assigns \nothing;
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public void write(char /*@ non_null*/ [] cbuf, int off, int len);
 
-    public void write(char /*@ non_null*/ [] Param0, int Param1, int Param2);
-
+    /*-RAC@ also public normal_behavior
+      @   assigns \nothing;
+      @*/
     public /*@ non_null*/ String toString();
 
-    public void write(/*@ non_null*/ String Param0);
+    /*-RAC@ also public normal_behavior
+      @   assigns outputText;
+      @*/
+    public void write(/*@ non_null*/ String str);
 
-    public void write(/*@ non_null*/ String Param0, int Param1, int Param2);
+    /*-RAC@ also public normal_behavior
+      @   requires off >= 0 & len >= 0 & len <= str.length() - off;
+      @   assigns outputText;
+      @ also public exceptional_behavior
+      @   requires off < 0 | len < 0 | len > str.length() - off;
+      @   assigns \nothing;
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public void write(/*@ non_null*/ String str, int off, int len);
 
+    /*-RAC@ also public normal_behavior
+      @   assigns outputText;
+      @*/
+    public StringWriter append(/*@ nullable */ CharSequence csq);
+
+    /*-RAC@ also public normal_behavior
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires 0 <= start <= end <= n;
+      @   assigns outputText;
+      @ also public exceptional_behavior
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !(0 <= start <= end <= n);
+      @   assigns \nothing;
+      @   signals_only IndexOutOfBoundsException;
+      @*/
+    public StringWriter append(/*@ nullable */ CharSequence csq, int start, int end);
+
+    /*-RAC@ also public normal_behavior
+      @   assigns outputText;
+      @*/
+    public StringWriter append(char c);
+
+    /*-RAC@ public normal_behavior
+      @   ensures (* the buffer itself, not a copy *);
+      @*/
+    //@ pure
     public /*@ non_null*/ StringBuffer getBuffer();
 }
