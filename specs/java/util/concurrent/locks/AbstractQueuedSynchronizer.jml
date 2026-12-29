@@ -1,0 +1,33 @@
+package java.util.concurrent.locks;
+
+// Only the methods that read and write the state are specified
+//@ non_null_by_default
+public abstract class AbstractQueuedSynchronizer extends AbstractOwnableSynchronizer implements java.io.Serializable {
+
+    //@ spec_public
+    private volatile int state; //@ in objectState;
+    private transient volatile /*@ nullable */ Node head; //@ in privateState;
+    private transient volatile /*@ nullable */ Node tail; //@ in privateState;
+
+    //@ protected normal_behavior
+    //-RAC@   ensures state == 0;
+    //@ pure
+    protected AbstractQueuedSynchronizer();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == state;
+    //@ pure // not spec_pure: other threads change the state (#1392)
+    protected final int getState();
+
+    //@ protected normal_behavior
+    //-RAC@   assignable state;
+    //-RAC@   ensures state == newState;
+    protected final void setState(int newState);
+
+    // May fail also if the state is the expected one, as another thread can change it
+    //@ protected normal_behavior
+    //-RAC@   assignable state;
+    //-RAC@   ensures \result ==> \old(state) == expect && state == update;
+    //-RAC@   ensures !\result ==> state == \old(state);
+    protected final boolean compareAndSetState(int expect, int update);
+}
