@@ -250,7 +250,7 @@ public /*@ pure @*/ final class StrictMath {
       @ also
       @   requires 0.0 < a < Double.POSITIVE_INFINITY;
       @   ensures \result >= 0;
-      @   ensures close(a, \result * \result, 2.0E-6);
+      @   ensures Math.close(a, \result * \result, 2.0E-6);
       @ |}
       @*/
     public static /*@ no_state @*/ double sqrt(double a);
@@ -292,15 +292,15 @@ public /*@ pure @*/ final class StrictMath {
       @   requires -1.0 < a < 0.0;
       @   ensures isNegativeZero(\result);
       @ also 
-      @   requires a == rint(a);
+      @   requires a == Math.rint(a);
       @   ensures \result == a;
       @ also
       @   requires Double.isFinite(a) & a != 0.0;
       @   ensures Double.isFinite(\result);
-      @   ensures \result == rint(\result);
+      @   ensures \result == Math.rint(\result);
       @   ensures a <= \result;
-      @   ensures (\forall double d; a < d & d < \result; rint(d) != d);
-      @   ensures \result == -floor(-a);
+      @   ensures (\forall double d; a < d & d < \result; Math.rint(d) != d);
+      @   ensures \result == -Math.floor(-a);
       @ |}
       @*/
     public static /*@ no_state @*/ double ceil(double a);
@@ -313,14 +313,14 @@ public /*@ pure @*/ final class StrictMath {
       @   requires Double.isNaN(a);
       @   ensures Double.isNaN(\result);
       @ also 
-      @   requires a == rint(a);
+      @   requires a == Math.rint(a);
       @   ensures \result == a;
       @ also
       @   requires Double.isFinite(a) & a != 0.0;
       @   ensures Double.isFinite(\result);
-      @   ensures \result == rint(\result);
+      @   ensures \result == Math.rint(\result);
       @   ensures \result <= a;
-      @   ensures (\forall double d; \result < d < a; rint(d) != d);
+      @   ensures (\forall double d; \result < d < a; Math.rint(d) != d);
       @ |}
       @*/
     public static /*@ no_state @*/ double floor(double a);
@@ -518,6 +518,15 @@ public /*@ pure @*/ final class StrictMath {
       @ |}
       @*/ 
     public static /*@ no_state @*/ long round(double a);
+
+    // The common implementation of ceil (sign is 1.0) and floor (sign is -1.0)
+    /*@ private normal_behavior
+      @   requires (sign == 1.0 && isNegativeZero(negativeBoundary) && positiveBoundary == 1.0)
+      @         || (sign == -1.0 && negativeBoundary == -1.0 && isPositiveZero(positiveBoundary));
+      @   ensures Double.identical(\result, sign == 1.0 ? Math.ceil(a) : Math.floor(a)); // not proved: needs the exact value of getExponent
+      @*/
+    //@ no_state
+    private static double floorOrCeil(double a, double negativeBoundary, double positiveBoundary, double sign);
 
     // FIXME - commented out because there is no implementation of firstTimeCalledRandom
     /* public normal_behavior
@@ -718,7 +727,8 @@ public /*@ pure @*/ final class StrictMath {
       @*/
     public static /*@ no_state @*/ double min(double a, double b);
     
-    // The specifications of the methods below, and of the ones above, are as in Math.jml
+    // The specifications of the methods below, and of the ones above, are as in Math.jml. They refer to the methods of Math,
+    // not to those of this class, so that ESC sees the same terms in both.
 
     /*@ public normal_behavior
       @ {|
@@ -733,7 +743,7 @@ public /*@ pure @*/ final class StrictMath {
       @ also
       @   requires a != Double.POSITIVE_INFINITY;
       @   ensures (\forall int n; -6 < n < 23; 
-      @            a == pow(10, n) ==> \result == n);
+      @            a == Math.pow(10, n) ==> \result == n);
       @ also
       @   requires 0.0 <= a < Double.POSITIVE_INFINITY;
       @   ensures (* result within 1 ulp of exact result *);
@@ -766,8 +776,8 @@ public /*@ pure @*/ final class StrictMath {
       @   requires Double.isFinite(a) && a != 0.0;
       @   ensures Double.isFinite(\result);
       @   ensures a > 0.0 ? \result > 0.0 : \result < 0.0;
-      @   ensures abs(a) <= 1.0E300 // the cube of the result for a larger magnitude can overflow
-      @               ==> close(a, \result * \result * \result, 1.0E-15);
+      @   ensures Math.abs(a) <= 1.0E300 // the cube of the result for a larger magnitude can overflow
+      @               ==> Math.close(a, \result * \result * \result, 1.0E-15);
       @ |}
       @*/
     public static /*@ no_state @*/ double cbrt(double a);
@@ -892,6 +902,273 @@ public /*@ pure @*/ final class StrictMath {
       @ |}
       @*/
     public static /*@ no_state @*/ double log1p(double x);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)x + y) <= Integer.MAX_VALUE;
+      @   ensures \result == ((\bigint)x + y);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)x + y) < Integer.MIN_VALUE | ((\bigint)x + y) > Integer.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int addExact(int x, int y);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)x - y) <= Integer.MAX_VALUE;
+      @   ensures \result == ((\bigint)x - y);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)x - y) < Integer.MIN_VALUE | ((\bigint)x - y) > Integer.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int subtractExact(int x, int y);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)x * y) <= Integer.MAX_VALUE;
+      @   ensures \result == ((\bigint)x * y);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)x * y) < Integer.MIN_VALUE | ((\bigint)x * y) > Integer.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int multiplyExact(int x, int y);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)x + y) <= Long.MAX_VALUE;
+      @   ensures \result == ((\bigint)x + y);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)x + y) < Long.MIN_VALUE | ((\bigint)x + y) > Long.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long addExact(long x, long y);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)x - y) <= Long.MAX_VALUE;
+      @   ensures \result == ((\bigint)x - y);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)x - y) < Long.MIN_VALUE | ((\bigint)x - y) > Long.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long subtractExact(long x, long y);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)x * y) <= Long.MAX_VALUE;
+      @   ensures \result == ((\bigint)x * y);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)x * y) < Long.MIN_VALUE | ((\bigint)x * y) > Long.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long multiplyExact(long x, long y);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)x * y) <= Long.MAX_VALUE;
+      @   ensures \result == ((\bigint)x * y);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)x * y) < Long.MIN_VALUE | ((\bigint)x * y) > Long.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long multiplyExact(long x, int y);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)a + 1) <= Integer.MAX_VALUE;
+      @   ensures \result == ((\bigint)a + 1);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)a + 1) < Integer.MIN_VALUE | ((\bigint)a + 1) > Integer.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int incrementExact(int a);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)a - 1) <= Integer.MAX_VALUE;
+      @   ensures \result == ((\bigint)a - 1);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)a - 1) < Integer.MIN_VALUE | ((\bigint)a - 1) > Integer.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int decrementExact(int a);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= (-(\bigint)a) <= Integer.MAX_VALUE;
+      @   ensures \result == (-(\bigint)a);
+      @ also public exceptional_behavior
+      @   requires (-(\bigint)a) < Integer.MIN_VALUE | (-(\bigint)a) > Integer.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int negateExact(int a);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)a + 1) <= Long.MAX_VALUE;
+      @   ensures \result == ((\bigint)a + 1);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)a + 1) < Long.MIN_VALUE | ((\bigint)a + 1) > Long.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long incrementExact(long a);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)a - 1) <= Long.MAX_VALUE;
+      @   ensures \result == ((\bigint)a - 1);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)a - 1) < Long.MIN_VALUE | ((\bigint)a - 1) > Long.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long decrementExact(long a);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= (-(\bigint)a) <= Long.MAX_VALUE;
+      @   ensures \result == (-(\bigint)a);
+      @ also public exceptional_behavior
+      @   requires (-(\bigint)a) < Long.MIN_VALUE | (-(\bigint)a) > Long.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long negateExact(long a);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)value) <= Integer.MAX_VALUE;
+      @   ensures \result == ((\bigint)value);
+      @ also public exceptional_behavior
+      @   requires ((\bigint)value) < Integer.MIN_VALUE | ((\bigint)value) > Integer.MAX_VALUE;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int toIntExact(long value);
+
+    // The largest value not greater than x/y (exact), except that the quotient of the least value and -1 overflows to the least value
+    /*@ public normal_behavior
+      @   requires y != 0 & !(x == Integer.MIN_VALUE & y == -1);
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x / y - 1 : x / y);
+      @ also public normal_behavior
+      @   requires x == Integer.MIN_VALUE & y == -1;
+      @   ensures \result == Integer.MIN_VALUE;
+      @ also public exceptional_behavior
+      @   requires y == 0;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int floorDiv(int x, int y);
+
+    // The largest value not greater than x/y (exact), except that the quotient of the least value and -1 overflows to the least value
+    /*@ public normal_behavior
+      @   requires y != 0 & !(x == Long.MIN_VALUE & y == -1);
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x / y - 1 : x / y);
+      @ also public normal_behavior
+      @   requires x == Long.MIN_VALUE & y == -1;
+      @   ensures \result == Long.MIN_VALUE;
+      @ also public exceptional_behavior
+      @   requires y == 0;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long floorDiv(long x, int y);
+
+    // The largest value not greater than x/y (exact), except that the quotient of the least value and -1 overflows to the least value
+    /*@ public normal_behavior
+      @   requires y != 0 & !(x == Long.MIN_VALUE & y == -1);
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x / y - 1 : x / y);
+      @ also public normal_behavior
+      @   requires x == Long.MIN_VALUE & y == -1;
+      @   ensures \result == Long.MIN_VALUE;
+      @ also public exceptional_behavior
+      @   requires y == 0;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long floorDiv(long x, long y);
+
+    // x - floorDiv(x, y) * y: zero or of the sign of y, with magnitude less than |y|
+    /*@ public normal_behavior
+      @   requires y != 0;
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x % y + y : x % y);
+      @ also public exceptional_behavior
+      @   requires y == 0;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int floorMod(int x, int y);
+
+    // x - floorDiv(x, y) * y: zero or of the sign of y, with magnitude less than |y|
+    /*@ public normal_behavior
+      @   requires y != 0;
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x % y + y : x % y);
+      @ also public exceptional_behavior
+      @   requires y == 0;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ int floorMod(long x, int y);
+
+    // x - floorDiv(x, y) * y: zero or of the sign of y, with magnitude less than |y|
+    /*@ public normal_behavior
+      @   requires y != 0;
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x % y + y : x % y);
+      @ also public exceptional_behavior
+      @   requires y == 0;
+      @   signals_only ArithmeticException;
+      @*/
+    public static /*@ spec_pure @*/ long floorMod(long x, long y);
+
+    // These call the methods of Math; the results are identical, also for NaN and the signs of zeros
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.ulp(d));
+      @*/
+    public static /*@ no_state @*/ double ulp(double d);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.signum(d));
+      @*/
+    public static /*@ no_state @*/ double signum(double d);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.copySign(magnitude, Double.isNaN(sign) ? 1.0 : sign));
+      @*/
+    public static /*@ no_state @*/ double copySign(double magnitude, double sign);
+
+    /*@ public normal_behavior
+      @   ensures \result == Math.getExponent(d);
+      @*/
+    public static /*@ no_state @*/ int getExponent(double d);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.nextAfter(start, direction));
+      @*/
+    public static /*@ no_state @*/ double nextAfter(double start, double direction);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.nextUp(d));
+      @*/
+    public static /*@ no_state @*/ double nextUp(double d);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.scalb(d, scaleFactor));
+      @*/
+    public static /*@ no_state @*/ double scalb(double d, int scaleFactor);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.ulp(f));
+      @*/
+    public static /*@ no_state @*/ float ulp(float f);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.signum(f));
+      @*/
+    public static /*@ no_state @*/ float signum(float f);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.copySign(magnitude, Float.isNaN(sign) ? 1.0f : sign));
+      @*/
+    public static /*@ no_state @*/ float copySign(float magnitude, float sign);
+
+    /*@ public normal_behavior
+      @   ensures \result == Math.getExponent(f);
+      @*/
+    public static /*@ no_state @*/ int getExponent(float f);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.nextAfter(start, direction));
+      @*/
+    public static /*@ no_state @*/ float nextAfter(float start, double direction);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.nextUp(f));
+      @*/
+    public static /*@ no_state @*/ float nextUp(float f);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.scalb(f, scaleFactor));
+      @*/
+    public static /*@ no_state @*/ float scalb(float f, int scaleFactor);
 
     // inline, so that ESC uses the bodies
     /*@ public static model inline no_state boolean isPositiveZero( double a) {
