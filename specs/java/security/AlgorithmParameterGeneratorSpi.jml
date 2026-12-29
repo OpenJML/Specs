@@ -1,0 +1,32 @@
+package java.security;
+
+import java.security.spec.AlgorithmParameterSpec;
+
+//@ non_null_by_default
+public abstract class AlgorithmParameterGeneratorSpi {
+
+    //@ model public int N; in objectState; // the size given to engineInit
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public AlgorithmParameterGeneratorSpi();
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //-RAC@   ensures N == size;
+    //@   signals_only InvalidParameterException;
+    protected abstract void engineInit(int size, SecureRandom random);
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only InvalidAlgorithmParameterException;
+    protected abstract void engineInit(AlgorithmParameterSpec genParamSpec, SecureRandom random) throws InvalidAlgorithmParameterException;
+
+    //@ protected normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.initialized;
+    //-RAC@   ensures \result.N == N;
+    //@ pure
+    protected abstract AlgorithmParameters engineGenerateParameters();
+}

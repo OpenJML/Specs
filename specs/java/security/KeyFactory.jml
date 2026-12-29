@@ -5,11 +5,16 @@ public class KeyFactory {
 
       //@ spec_public
       private final java.lang.String algorithm;
-      private Provider provider;
-      private volatile KeyFactorySpi spi;
+      //@ spec_public
+      private Provider provider; //@ in privateState; // set before getInstance returns
+      private volatile /*@ nullable */ KeyFactorySpi spi; //@ in privateState;
       private final java.lang.Object lock;
-      private java.util.Iterator<Provider.Service> serviceIterator;
+      //@ spec_public
+      private /*@ nullable */ java.util.Iterator<Provider.Service> serviceIterator; //@ in privateState;
       
+      //@ protected normal_behavior
+      //-RAC@   ensures this.algorithm == algorithm && this.provider == provider;
+      //@ pure
       protected KeyFactory(KeyFactorySpi keyFacSpi, Provider provider, java.lang.String algorithm);
       private KeyFactory(java.lang.String algorithm) throws NoSuchAlgorithmException;
       
@@ -27,6 +32,10 @@ public class KeyFactory {
       public static KeyFactory getInstance(java.lang.String algorithm) throws NoSuchAlgorithmException;
       public static KeyFactory getInstance(java.lang.String algorithm, java.lang.String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
       public static KeyFactory getInstance(java.lang.String algorithm, Provider provider) throws NoSuchAlgorithmException;
+      // The provider can change when a key is generated: another provider is tried if one fails
+      //@ public normal_behavior
+      //-RAC@   assignable serviceIterator;
+      //-RAC@   ensures \result == provider;
       public final Provider getProvider();
       
       //@ public normal_behavior
