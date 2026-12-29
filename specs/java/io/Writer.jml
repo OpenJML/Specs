@@ -135,8 +135,15 @@ public abstract class Writer extends Object implements Appendable, Closeable, Fl
 
     /*-RAC@ also public behavior // uses "null" if csq is null
       @   old \bigint n = csq == null ? 4 : csq.length();
-      @   requires isOpen | !throwsIfClosed | start == end;
-      @   requires 0 <= start <= end <= n;
+      @   requires isOpen | !throwsIfClosed;
+      @   recommends 0 <= start <= end <= n else IndexOutOfBoundsException;
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   signals_only IOException;
+      @ also public behavior
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !isOpen & throwsIfClosed;
+      @   requires 0 <= start <= n & start == end;
       @   assigns outputText;
       @   ensures \result == this;
       @   signals_only IOException;
@@ -148,6 +155,7 @@ public abstract class Writer extends Object implements Appendable, Closeable, Fl
       @   signals_only IOException;
       @ also public exceptional_behavior
       @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires !isOpen & throwsIfClosed;
       @   requires !(0 <= start <= end <= n);
       @   assigns \nothing;
       @   signals_only IOException, IndexOutOfBoundsException;

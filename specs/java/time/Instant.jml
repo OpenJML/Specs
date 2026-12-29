@@ -38,20 +38,15 @@ public final class Instant implements java.time.temporal.Temporal, java.time.tem
     private Instant(long epochSecond, int nanos);
 
     //-RAC@ private normal_behavior
-    //-RAC@   requires -31557014167219200L <= seconds <= 31556889864403199L & 0 <= nanoOfSecond < 1000000000;
+    //-RAC@   requires 0 <= nanoOfSecond < 1000000000;
+    //-RAC@   recommends -31557014167219200L <= seconds <= 31556889864403199L else DateTimeException;
     //-RAC@   ensures \result.seconds == seconds & \result.nanos == nanoOfSecond;
-    //-RAC@ also private exceptional_behavior
-    //-RAC@   requires (seconds < -31557014167219200L | seconds > 31556889864403199L) & 0 <= nanoOfSecond < 1000000000;
-    //-RAC@   signals_only DateTimeException;
     //@ pure
     private static Instant create(long seconds, int nanoOfSecond);
 
     //@ public normal_behavior
-    //@   requires -31557014167219200L <= epochSecond <= 31556889864403199L;
+    //@   recommends -31557014167219200L <= epochSecond <= 31556889864403199L else DateTimeException;
     //@   ensures \result.getEpochSecond() == epochSecond & \result.getNano() == 0;
-    //@ also public exceptional_behavior
-    //@   requires epochSecond < -31557014167219200L | epochSecond > 31556889864403199L;
-    //@   signals_only DateTimeException;
     //@ pure
     public static Instant ofEpochSecond(long epochSecond);
 
@@ -146,11 +141,8 @@ public final class Instant implements java.time.temporal.Temporal, java.time.tem
 
     // The number of milliseconds from the epoch, rounded toward negative infinity
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= (\bigint)getEpochSecond() * 1000 + getNano() / 1000000 <= Long.MAX_VALUE;
+    //@   requires Long.MIN_VALUE <= (\bigint)getEpochSecond() * 1000 + getNano() / 1000000 <= Long.MAX_VALUE else ArithmeticException;
     //@   ensures \result == (\bigint)getEpochSecond() * 1000 + getNano() / 1000000;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= (\bigint)getEpochSecond() * 1000 + getNano() / 1000000 <= Long.MAX_VALUE);
-    //@   signals_only ArithmeticException;
     //@ spec_pure
     public long toEpochMilli();
 

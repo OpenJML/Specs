@@ -121,12 +121,9 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
     public static /*@ pure @*/ /*@ non_null @*/ String toHexString(double d);
 
     /*-RAC@ public normal_behavior
-      @     requires s != null && parseable(s);
+      @     requires s != null;
+      @     requires parseable(s) else NumberFormatException;
       @     { return Double.valueOf(parseDouble(s)); }
-      @ also
-      @   public exceptional_behavior
-      @     requires s != null && !parseable(s);
-      @     signals_only NumberFormatException;
       @*/
     public static /*@ pure @*/ /*@ non_null @*/ Double valueOf(
         /*@ non_null @*/ String s)
@@ -138,14 +135,11 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
     public static /*@ pure @*/ /*@ non_null @*/ Double valueOf(double d);
     
     /*-RAC@ public normal_behavior
-      @    requires s != null && parseable(s);
+      @    requires parseable(s) else NumberFormatException;
+      @    requires s != null;
       @    ensures (s.equals("NaN") | s.equals("+NaN") | s.equals("-NaN")) <==> isNaN(\result);
       @    ensures (s.equals("Infinity") | s.equals("+Infinity")) ==> \result == POSITIVE_INFINITY;
       @    ensures s.equals("-Infinity") ==> \result == NEGATIVE_INFINITY;
-      @ also
-      @ public exceptional_behavior
-      @   requires s != null && !parseable(s);
-      @   signals_only NumberFormatException;
       @*/
     /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ double parseDouble(/*@ non_null @*/ String s)
@@ -174,12 +168,8 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
     public Double(double value);
 
     /*-RAC@ public normal_behavior
-      @   requires parseable(s);
+      @   requires parseable(s) else NumberFormatException;
       @   ensures identical(theDouble, parseDouble(s));
-      @ also
-      @ public exceptional_behavior
-      @   requires !parseable(s);
-      @   signals_only NumberFormatException;
       @*/
     public Double(/*@ non_null @*/ String s)
         throws NumberFormatException;

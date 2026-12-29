@@ -76,10 +76,16 @@ public abstract class Reader extends Object implements Readable, Closeable {
         throws IOException;
 
     /*-RAC@ public behavior
-      @   requires isOpen | !throwsIfClosed | len == 0;
-      @   requires off >= 0 & len >= 0 & len <= cbuf.length - off;
+      @   requires isOpen | !throwsIfClosed;
+      @   recommends off >= 0 & len >= 0 & len <= cbuf.length - off else IndexOutOfBoundsException;
       @   assigns readerState, cbuf[off .. off+len-1];
       @   ensures -1 <= \result <= len;
+      @   signals_only IOException;
+      @ also public behavior
+      @   requires !isOpen & throwsIfClosed & len == 0;
+      @   requires 0 <= off <= cbuf.length;
+      @   assigns readerState;
+      @   ensures -1 <= \result <= 0;
       @   signals_only IOException;
       @ also public exceptional_behavior
       @   requires !isOpen & throwsIfClosed & len > 0;
@@ -87,6 +93,7 @@ public abstract class Reader extends Object implements Readable, Closeable {
       @   assigns \nothing;
       @   signals_only IOException;
       @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
       @   requires off < 0 | len < 0 | len > cbuf.length - off;
       @   assigns \nothing;
       @   signals_only IOException, IndexOutOfBoundsException;

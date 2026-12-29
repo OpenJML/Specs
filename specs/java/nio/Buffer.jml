@@ -72,13 +72,9 @@ public abstract class Buffer {
     public Buffer mark();
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires this.mark >= 0;
+    //-RAC@   recommends this.mark >= 0 else InvalidMarkException;
     //-RAC@   assignable this.position;
     //-RAC@   ensures this.position == this.mark;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires this.mark < 0;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only InvalidMarkException;
     public Buffer reset();
 
     //@ public normal_behavior
@@ -130,25 +126,17 @@ public abstract class Buffer {
     public abstract boolean hasArray();
 
     //@ public normal_behavior
-    //@   requires hasArray();
-    //@ also
-    //@ public exceptional_behavior
-    //@   requires !hasArray();
-    //@   assignable \nothing;
-    //-RAC@   signals (ReadOnlyBufferException) _isReadOnly & _hasBackingArray;
-    //-RAC@   signals (UnsupportedOperationException) !_hasBackingArray;
+    //-RAC@   recommends _hasBackingArray else UnsupportedOperationException;
+    //-RAC@   recommends !_hasBackingArray || !_isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends hasArray() else UnsupportedOperationException; // ReadOnlyBufferException is a subclass
     public abstract java.lang.Object array();
 
     //@ public normal_behavior
-    //@   requires hasArray();
+    //-RAC@   recommends _hasBackingArray else UnsupportedOperationException;
+    //-RAC@   recommends !_hasBackingArray || !_isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends hasArray() else UnsupportedOperationException; // ReadOnlyBufferException is a subclass
     //@   assignable \nothing;
     //-RAC@   ensures \result == _offset;
-    //@ also
-    //@ public exceptional_behavior
-    //@   requires !hasArray();
-    //@   assignable \nothing;
-    //-RAC@   signals (ReadOnlyBufferException) _isReadOnly & _hasBackingArray;
-    //-RAC@   signals (UnsupportedOperationException) !_hasBackingArray;
     //@ spec_pure helper
     public abstract int arrayOffset();
     

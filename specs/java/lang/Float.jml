@@ -115,26 +115,20 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
     public static /*@ pure @*/ /*@ non_null @*/ String toHexString(float f);
 
     /*@ public normal_behavior
-      @   requires s != null && parseable(s);
+      @   requires parseable(s) else NumberFormatException;
+      @   requires s != null;
       @   ensures  identical(\result.theFloat, parseFloat(s));
-      @ also
-      @ public exceptional_behavior
-      @   requires s != null && !parseable(s);
-      @   signals_only NumberFormatException;
       @*/
     public static /*@ spec_pure @*/ /*@ non_null @*/ Float valueOf(
         /*@ non_null @*/ String s)
         throws NumberFormatException;
 
     /*@ public normal_behavior
-      @    requires s != null && parseable(s);
+      @    requires parseable(s) else NumberFormatException;
+      @    requires s != null;
       @    ensures (s.equals("NaN") | s.equals("+NaN") | s.equals("-NaN")) <==> isNaN(\result);
       @    ensures (s.equals("Infinity") | s.equals("+Infinity")) ==> \result == POSITIVE_INFINITY;
       @    ensures s.equals("-Infinity") ==> \result == NEGATIVE_INFINITY;
-      @ also
-      @ public exceptional_behavior
-      @   requires s != null && !parseable(s);
-      @   signals_only NumberFormatException;
       @*/
     public static /*@ spec_pure @*/ float parseFloat(/*@ non_null @*/ String s)
         throws NumberFormatException;
@@ -171,12 +165,8 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
     public Float(double value);
 
     /*-RAC@ public normal_behavior
-      @   requires parseable(s);
+      @   requires parseable(s) else NumberFormatException;
       @   ensures identical(theFloat, parseFloat(s));
-      @ also
-      @ public exceptional_behavior
-      @   requires !parseable(s);
-      @   signals_only NumberFormatException;
       @*/
     public Float(String s) throws NumberFormatException;
 

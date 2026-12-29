@@ -23,37 +23,25 @@ public final class StringCharacterIterator implements CharacterIterator {
     public StringCharacterIterator(String text);
 
     //@ public normal_behavior
-    //@   requires 0 <= pos <= text.length();
+    //@   recommends 0 <= pos <= text.length() else IllegalArgumentException;
     //@   ensures (getBeginIndex() == 0 & getEndIndex() == text.length()) && getIndex() == pos;
     //-RAC@   ensures this.text == text;
-    //@ also public exceptional_behavior
-    //@   requires pos < 0 | pos > text.length();
-    //@   signals_only IllegalArgumentException;
     //@ pure
     public StringCharacterIterator(String text, int pos);
 
     //@ public normal_behavior
-    //@   requires text != null && (0 <= begin <= end <= text.length() & begin <= pos <= end);
+    //@   recommends text != null else NullPointerException;
+    //@   recommends text == null || 0 <= begin && begin <= end && end <= text.length() && begin <= pos && pos <= end else IllegalArgumentException;
     //@   ensures getBeginIndex() == begin & getEndIndex() == end & getIndex() == pos;
     //-RAC@   ensures this.text == text;
-    //@ also public exceptional_behavior
-    //@   requires text == null;
-    //@   signals_only NullPointerException;
-    //@ also public exceptional_behavior
-    //@   requires text != null && (begin < 0 | begin > end | end > text.length() | pos < begin | pos > end);
-    //@   signals_only IllegalArgumentException;
     //@ pure
     public StringCharacterIterator(/*@ nullable */ String text, int begin, int end, int pos);
 
     //@ public normal_behavior
-    //@   requires text != null;
+    //@   recommends text != null else NullPointerException;
     //@   assignable objectState;
     //@   ensures (getBeginIndex() == 0 & getEndIndex() == text.length()) && getIndex() == 0;
     //-RAC@   ensures this.text == text;
-    //@ also public exceptional_behavior
-    //@   requires text == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     public void setText(/*@ nullable */ String text);
 
     //-RAC@ also public normal_behavior

@@ -116,18 +116,11 @@ public abstract class OutputStream extends Object implements Closeable, Flushabl
 // FIXME - record what was written
     /*-RAC@ public behavior
       @   old \bigint siz = outputBytes.length;
-      @   requires (isOpen
-      @         & b != null & off >= 0 & len >= 0) && off + len <= b.length;
+      @   requires isOpen;
+      @   recommends b != null else NullPointerException;
+      @   recommends b == null || (off >= 0 & len >= 0) && off + len <= b.length else IndexOutOfBoundsException;
       @   assignable outputBytes;
       @   signals (IOException) (* an IO error occured *);
-      @ also
-      @ public exceptional_behavior
-      @   requires isOpen
-      @         & ((b == null | off < 0 | len < 0) || off + len > b.length);
-      @   assignable \nothing;
-      @   signals (IndexOutOfBoundsException) (off < 0 | len < 0)
-      @                                       || off + len > b.length;
-      @   signals (NullPointerException) b == null;
       @ also public behavior // Whether writing to a closed stream throws an exception depends on the derived class
       @   requires !isOpen;
       @   assignable output;

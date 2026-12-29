@@ -45,13 +45,9 @@ public final /*@ immutable */ class OptionalDouble {
     public static /*@ non_null */ OptionalDouble of(double value);
 
     //@ public normal_behavior
-    //-RAC@   requires _present;
-    //+RAC@   requires isPresent();
+    //-RAC@   recommends _present else NoSuchElementException;
+    //+RAC@   recommends isPresent() else NoSuchElementException;
     //-RAC@   ensures (\result == _value || (Double.isNaN(\result) && Double.isNaN(_value)));
-    //@ also public exceptional_behavior
-    //-RAC@   requires !_present;
-    //+RAC@   requires !isPresent();
-    //@   signals_only NoSuchElementException;
     //@ spec_pure
     public double getAsDouble();
 
@@ -96,13 +92,9 @@ public final /*@ immutable */ class OptionalDouble {
     public double orElseGet(DoubleSupplier supplier);
 
     //@ public normal_behavior
-    //-RAC@   requires _present;
-    //+RAC@   requires isPresent();
+    //-RAC@   requires _present else NoSuchElementException;
+    //+RAC@   requires isPresent() else NoSuchElementException;
     //-RAC@   ensures (\result == _value || (Double.isNaN(\result) && Double.isNaN(_value)));
-    //@ also public exceptional_behavior
-    //-RAC@   requires !_present;
-    //+RAC@   requires !isPresent();
-    //@   signals_only NoSuchElementException;
     //@ spec_pure
     public double orElseThrow();
 

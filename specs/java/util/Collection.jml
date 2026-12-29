@@ -77,13 +77,9 @@ public interface Collection<E> extends Iterable<E> {
     // INCOMPLETE: the optional ClassCastException for an argument of an incompatible type is not specified,
     // because it depends on the type arguments and the implementation; unsound for e.g. TreeMap/TreeSet (#1397)
     /*-RAC@ public normal_behavior
-      @   requires !(o == null && nullQueryThrows);
+      @   recommends !(o == null && nullQueryThrows) else NullPointerException;
       @   ensures values.length == 0 ==> !\result;
       @   ensures \result == (\exists \bigint i; 0 <= i < values.length; Collection.nullequals(o,values[i]));
-      @ also public exceptional_behavior
-      @   requires o == null && nullQueryThrows;
-      @   signals_only NullPointerException;
-      @   signals (NullPointerException) o == null;
       @*/
     /*+RAC@ public behavior signals_only NullPointerException, ClassCastException; */
     /*@ spec_pure @*/ boolean contains(/*@ nullable */ Object o);
@@ -93,6 +89,7 @@ public interface Collection<E> extends Iterable<E> {
     //@ also public normal_behavior
     //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.source == this;
+    //-RAC@   ensures \result.moreElements == (values.length > 0);
     /* FIXME
       @   ensures (\forall int i; 0 <= i && i < size();
       @                 contains(\result.nthNextElement(i)));
@@ -104,7 +101,6 @@ public interface Collection<E> extends Iterable<E> {
       @   ensures_redundantly
       @           (\forall int i; 0 <= i && i < size();
       @                 this.contains(\result.nthNextElement(i)));
-      @   ensures_redundantly size() != 0 ==> \result.moreElements;
       @*/
     //@ pure
     /*@ non_null @*/ Iterator<E> iterator();
@@ -204,24 +200,22 @@ public interface Collection<E> extends Iterable<E> {
     boolean remove(/*@ nullable*/ Object o) throws RuntimeException;
 
     /*@ public behavior
-      @   requires c != null & c != this;
+      @   recommends c != null else NullPointerException;
+      @   requires c != this;
       @   signals_only NullPointerException, ClassCastException;
       @   //ensures \result <==> 
           //          (\forall Object o; \old(c.contains(o)) ==> contains(o)); // FIXME
       @ also public normal_behavior
           requires c == this;
           ensures \result;
-      @ also public exceptional_behavior
-      @  requires c == null;
-      @  signals_only NullPointerException;
       @*/
               // FIXME - also the optional exceptions
-    /*@ pure @*/ boolean containsAll(Collection<?> c) throws NullPointerException;
+    /*@ pure @*/ boolean containsAll(/*@ nullable */ Collection<?> c) throws NullPointerException;
 
     // FIXME - what if c == this in the following calls?
 
     /*-RAC@ public behavior
-      @   requires c != null;
+      @   recommends c != null else NullPointerException;
       @   requires !\key("RAC") ==> !containsNull ==> !c.containsNull;
       @   assignable values; 
       @   ensures !\key("RAC") ==> \not_modified(containsNull);
@@ -230,24 +224,16 @@ public interface Collection<E> extends Iterable<E> {
       @   // FIXME ensures (\forall Object o; \old(c.contains(o) || contains(o)) <==> contains(o));
       @   // FIXME ensures \old(c.contains(null) || contains(null)) <==> contains(null);
           // See note in add about exceptions
-      @ also public exceptional_behavior
-      @  requires c == null;
-      @  assignable \nothing;
-      @  signals_only NullPointerException;
       @*/
               // FIXME - also the optional exceptions
-    boolean addAll(Collection<? extends E> c) throws NullPointerException;
+    boolean addAll(/*@ nullable */ Collection<? extends E> c) throws NullPointerException;
 
     /*-RAC@ public behavior
-      @   requires c != null;
+      @   recommends c != null else NullPointerException;
       @   assignable values; 
       @   ensures c == this ==> isEmpty();
           // See note in remove about exceptions       
           // FIXME - also the optional exceptions
-      @ also public exceptional_behavior
-      @  requires c == null;
-      @  assignable \nothing;
-      @  signals_only NullPointerException;
       @*/
     /*-RAC@ also public behavior
       @   requires c != null;
@@ -259,17 +245,13 @@ public interface Collection<E> extends Iterable<E> {
       @   ensures values.length <= \old(values.length);
       @   ensures !\result <==> (values.length == \old(values.length));
       @*/  // FIXME - what if c == this
-    boolean removeAll(Collection<?> c) throws NullPointerException;
+    boolean removeAll(/*@ nullable */ Collection<?> c) throws NullPointerException;
 
     /*-RAC@ public behavior
-      @   requires c != null;
+      @   recommends c != null else NullPointerException;
       @   assignable values; 
       @   ensures c == this ==> !\result;
           // See note in remove about exceptions
-      @ also public exceptional_behavior
-      @  requires c == null;
-      @  assignable \nothing;
-      @  signals_only NullPointerException;
       @*/
     /*-RAC@ also public behavior
       @   requires c != null;
@@ -285,7 +267,7 @@ public interface Collection<E> extends Iterable<E> {
       @   // FIXME ensures !\result ==> (contains(null) <==> \old(contains(null)));
       @*/
     // FIXME - also the optional exceptions; what if c == this
-    boolean retainAll(Collection<?> c) throws NullPointerException;
+    boolean retainAll(/*@ nullable */ Collection<?> c) throws NullPointerException;
 
     /*-RAC@ public behavior
       @   assignable values; 

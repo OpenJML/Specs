@@ -173,86 +173,63 @@ public class Cipher {
     //      private void checkCipherState();
     
     //@ public behavior
-    //-RAC@   requires isInitialized;
+    //-RAC@   recommends isInitialized else IllegalStateException;
     //@   assignable this.content;
     //-RAC@   ensures isInitialized;
     //@   ensures input.length == 0 ==> \result == null; // for other input, a provider may return null if there is no output (OpenJML #1436)
     //@   ensures \result != null ==> \fresh(\result);
     //@   signals_only IllegalStateException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
     public final byte /*@ nullable */ [] update(byte[] input);
 
     //@ public behavior
-    //-RAC@   requires isInitialized;
-    //@   requires (inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen;
+    //-RAC@   recommends isInitialized else IllegalStateException;
+    //-RAC@   recommends !isInitialized || ((inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen) else IllegalArgumentException;
+    //+RAC@   requires (inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen;
     //@   assignable this.content;
     //-RAC@   ensures isInitialized;
     //@   ensures inputLen == 0 ==> \result == null; // for other input, a provider may return null if there is no output (OpenJML #1436)
     //@   ensures \result != null ==> \fresh(\result);
     //@   signals_only IllegalStateException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
-    //@ also public exceptional_behavior
-    //-RAC@   requires isInitialized;
-    //@   requires !((inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException, IllegalStateException;
+    //+RAC@ also public exceptional_behavior // whether it is initialized is not known at run time
+    //+RAC@   requires !((inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen);
+    //+RAC@   signals_only IllegalArgumentException, IllegalStateException;
     public final byte /*@ nullable */ [] update(byte[] input, int inputOffset, int inputLen);
 
     //@ public behavior
-    //-RAC@   requires isInitialized;
-    //@   requires (inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen;
+    //-RAC@   recommends isInitialized else IllegalStateException;
+    //-RAC@   recommends !isInitialized || ((inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen) else IllegalArgumentException;
+    //+RAC@   requires (inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen;
     //@   assignable this.content, output[*];
     //-RAC@   ensures isInitialized;
     //@   ensures 0 <= \result <= output.length;
     //@   ensures inputLen == 0 ==> \result == 0;
     //@   signals_only IllegalStateException, ShortBufferException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
-    //@ also public exceptional_behavior
-    //-RAC@   requires isInitialized;
-    //@   requires !((inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException, IllegalStateException;
+    //+RAC@ also public exceptional_behavior // whether it is initialized is not known at run time
+    //+RAC@   requires !((inputLen >= 0 & inputOffset >= 0) && inputOffset <= input.length - inputLen);
+    //+RAC@   signals_only IllegalArgumentException, IllegalStateException;
     public final int update(byte[] input, int inputOffset, int inputLen, byte[] output) throws javax.crypto.ShortBufferException;
 
     //@ public behavior
-    //-RAC@   requires isInitialized;
-    //@   requires (inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen;
+    //-RAC@   recommends isInitialized else IllegalStateException;
+    //-RAC@   recommends !isInitialized || ((inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen) else IllegalArgumentException;
+    //+RAC@   requires (inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen;
     //@   assignable this.content, output[outputOffset ..];
     //-RAC@   ensures isInitialized;
     //@   ensures 0 <= \result;
     //@   ensures \result > 0 ==> \result <= output.length - outputOffset;
     //@   ensures inputLen == 0 ==> \result == 0;
     //@   signals_only IllegalStateException, ShortBufferException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
-    //@ also public exceptional_behavior
-    //-RAC@   requires isInitialized;
-    //@   requires !((inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException, IllegalStateException;
+    //+RAC@ also public exceptional_behavior // whether it is initialized is not known at run time
+    //+RAC@   requires !((inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen);
+    //+RAC@   signals_only IllegalArgumentException, IllegalStateException;
     public final int update(byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset) throws javax.crypto.ShortBufferException;
 
     //@ public behavior
-    //-RAC@   requires isInitialized;
+    //-RAC@   recommends isInitialized else IllegalStateException;
     //@   assignable this.content, input.*, output.*;
     //-RAC@   ensures isInitialized;
     //@   ensures 0 <= \result;
     //@   signals_only IllegalStateException, ShortBufferException, IllegalArgumentException, java.nio.ReadOnlyBufferException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
     public final int update(java.nio.ByteBuffer input, java.nio.ByteBuffer output) throws javax.crypto.ShortBufferException;
 
     //      public final byte[] doFinal() throws javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
@@ -260,36 +237,27 @@ public class Cipher {
 
 
     //@ public behavior
-    //-RAC@   requires isInitialized;
+    //-RAC@   recommends isInitialized else IllegalStateException;
     //@   assignable this.content;
     //-RAC@   ensures isInitialized;
     //@   ensures \fresh(\result);
     //@   signals_only IllegalStateException, IllegalBlockSizeException, BadPaddingException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
     public final byte[] doFinal(byte[] input) throws javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
 
     //      public final byte[] doFinal(byte[], int, int) throws javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
     //      public final int doFinal(byte[], int, int, byte[]) throws javax.crypto.ShortBufferException, javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
     //@ public behavior
-    //-RAC@   requires isInitialized;
-    //@   requires (inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen;
+    //-RAC@   recommends isInitialized else IllegalStateException;
+    //-RAC@   recommends !isInitialized || ((inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen) else IllegalArgumentException;
+    //+RAC@   requires (inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen;
     //@   assignable this.content, output[outputOffset ..];
     //-RAC@   ensures isInitialized;
     //@   ensures 0 <= \result;
     //@   ensures \result > 0 ==> \result <= output.length - outputOffset;
     //@   signals_only IllegalStateException, ShortBufferException, IllegalBlockSizeException, BadPaddingException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
-    //@ also public exceptional_behavior
-    //-RAC@   requires isInitialized;
-    //@   requires !((inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException, IllegalStateException;
+    //+RAC@ also public exceptional_behavior // whether it is initialized is not known at run time
+    //+RAC@   requires !((inputLen >= 0 & inputOffset >= 0 & outputOffset >= 0) && inputOffset <= input.length - inputLen);
+    //+RAC@   signals_only IllegalArgumentException, IllegalStateException;
     public final int doFinal(byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset) throws javax.crypto.ShortBufferException, javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
     //      public final int doFinal(java.nio.ByteBuffer, java.nio.ByteBuffer) throws javax.crypto.ShortBufferException, javax.crypto.IllegalBlockSizeException, javax.crypto.BadPaddingException;
     //      public final byte[] wrap(java.security.Key) throws javax.crypto.IllegalBlockSizeException, java.security.InvalidKeyException;
@@ -299,40 +267,27 @@ public class Cipher {
     //      public static final int getMaxAllowedKeyLength(java.lang.String) throws java.security.NoSuchAlgorithmException;
     //      public static final java.security.spec.AlgorithmParameterSpec getMaxAllowedParameterSpec(java.lang.String) throws java.security.NoSuchAlgorithmException;
     //@ public behavior
-    //-RAC@   requires isInitialized;
+    //-RAC@   recommends isInitialized else IllegalStateException;
     //@   assignable this.content;
     //-RAC@   ensures isInitialized;
     //@   signals_only IllegalStateException, UnsupportedOperationException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
     public final void updateAAD(byte[] src);
     //@ public behavior
-    //-RAC@   requires isInitialized;
-    //@   requires (offset >= 0 & len >= 0) && offset <= src.length - len;
+    //-RAC@   recommends isInitialized else IllegalStateException;
+    //-RAC@   recommends !isInitialized || ((offset >= 0 & len >= 0) && offset <= src.length - len) else IllegalArgumentException;
+    //+RAC@   requires (offset >= 0 & len >= 0) && offset <= src.length - len;
     //@   assignable this.content;
     //-RAC@   ensures isInitialized;
     //@   signals_only IllegalStateException, UnsupportedOperationException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
-    //@ also public exceptional_behavior
-    //-RAC@   requires isInitialized;
-    //@   requires !((offset >= 0 & len >= 0) && offset <= src.length - len);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException, IllegalStateException;
+    //+RAC@ also public exceptional_behavior // whether it is initialized is not known at run time
+    //+RAC@   requires !((offset >= 0 & len >= 0) && offset <= src.length - len);
+    //+RAC@   signals_only IllegalArgumentException, IllegalStateException;
     public final void updateAAD(byte[] src, int offset, int len);
     //@ public behavior
-    //-RAC@   requires isInitialized;
+    //-RAC@   recommends isInitialized else IllegalStateException;
     //@   assignable this.content, src.*;
     //-RAC@   ensures isInitialized;
     //@   signals_only IllegalStateException, UnsupportedOperationException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !isInitialized;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IllegalStateException;
     public final void updateAAD(java.nio.ByteBuffer src);
       
 }

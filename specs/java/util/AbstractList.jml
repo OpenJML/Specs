@@ -92,7 +92,7 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
     public /*@ spec_pure @*/ int hashCode();
 
     /*-RAC@ protected normal_behavior
-      @  requires 0 <= fromIndex < size();
+      @  recommends 0 <= fromIndex < size() else IndexOutOfBoundsException;
       @  {|
       @     requires fromIndex >= toIndex;
       @     assignable \nothing;
@@ -107,10 +107,6 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
       @     ensures (\forall int i; mn<=i < \old(size());
                                get(i-mn+fromIndex) == \old(get(i)));
       @  |}
-      @ also protected exceptional_behavior
-      @  requires fromIndex < 0 | fromIndex >= size();
-      @  assignable \nothing;
-      @  signals_only IndexOutOfBoundsException;
       @*/
     protected void removeRange(int fromIndex, int toIndex);
 

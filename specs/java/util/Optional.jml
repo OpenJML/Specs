@@ -16,24 +16,18 @@ public final class Optional<T> {
   public static <T> Optional<T> empty();
 
   //@ private normal_behavior
-  //@   requires value != null;
+  //@   recommends value != null else NullPointerException;
   //-RAC@   ensures this.value == value;
-  //@ also private exceptional_behavior
-  //@   requires value == null;
-  //@   signals_only NullPointerException;
   //@ pure
-  private Optional(T value); // non-null required
+  private Optional(/*@ nullable */ T value); // non-null required
 
   //@ public normal_behavior
-  //@   requires value != null;
+  //@   recommends value != null else NullPointerException;
   //-RAC@   ensures \fresh(\result);
   //-RAC@   ensures \result.value == value;
   //+RAC@   ensures \result.get() == value;
-  //@ also public exceptional_behavior
-  //@   requires value == null;
-  //@   signals_only NullPointerException;
   //@ pure helper
-  public static <T> Optional<T> of(T value); // non-null required
+  public static <T> Optional<T> of(/*@ nullable */ T value); // non-null required
 
   //@ public normal_behavior
   //-RAC@   ensures \fresh(\result);
@@ -44,11 +38,8 @@ public final class Optional<T> {
   public static <T> Optional<T> ofNullable(/*@ nullable */ T value);
   
   //-RAC@ public normal_behavior
-  //-RAC@   requires value != null;
+  //-RAC@   recommends value != null else NoSuchElementException;
   //-RAC@   ensures \result == value;
-  //-RAC@ also public exceptional_behavior
-  //-RAC@   requires value == null;
-  //-RAC@   signals_only NoSuchElementException;
   //+RAC@ public behavior signals_only NoSuchElementException;
   //@ spec_pure helper
   public T get();
@@ -99,11 +90,8 @@ public final class Optional<T> {
   public T orElseGet(Supplier<? extends T> supplier);
   
   //-RAC@ public normal_behavior 
-  //-RAC@   requires value != null;
+  //-RAC@   requires value != null else NoSuchElementException;
   //-RAC@   ensures \result == value;
-  //-RAC@ also public exceptional_behavior
-  //-RAC@   requires value == null;
-  //-RAC@   signals_only NoSuchElementException;
   //+RAC@ public behavior signals_only NoSuchElementException;
   //@ spec_pure
   public T orElseThrow() throws NoSuchElementException;
