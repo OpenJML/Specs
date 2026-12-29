@@ -125,6 +125,7 @@ public final class Math {
       @ also
       @   requires Double.isFinite(a);
       @   ensures (* result within 1 ulp of exact result *);
+      @   ensures Double.isFinite(\result);
       @ |}
       @*/
     public static /*@ no_state @*/ double tan(double a);
@@ -146,6 +147,8 @@ public final class Math {
       @   requires Double.isFinite(a) & -1 <= a <= 1;
       @   ensures -PI/2 <= \result <= PI/2;
       @   ensures (* result within 1 ulp of exact result *);
+      @   ensures a >= 0.0 ==> \result >= 0.0;
+      @   ensures a <= 0.0 ==> \result <= 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double asin(double a);
@@ -179,17 +182,23 @@ public final class Math {
       @   requires !Double.isNaN(a);
       @   ensures -PI/2 <= \result <= PI/2;
       @   ensures (* result within 1 ulp of exact result *);
+      @   ensures a >= 0.0 ==> \result >= 0.0;
+      @   ensures a <= 0.0 ==> \result <= 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double atan(double a);
 
     /*@ public normal_behavior
       @   ensures Double.isNaN(angdeg) <==> Double.isNaN(\result);
+      @   ensures angdeg >= 0.0 ==> \result >= 0.0;
+      @   ensures angdeg <= 0.0 ==> \result <= 0.0;
       @*/
     public static /*@ no_state @*/ double toRadians(double angdeg);
 
     /*@ public normal_behavior
       @   ensures Double.isNaN(angrad) <==> Double.isNaN(\result);
+      @   ensures angrad >= 0.0 ==> \result >= 0.0;
+      @   ensures angrad <= 0.0 ==> \result <= 0.0;
       @*/
     public static /*@ no_state @*/ double toDegrees(double angrad);
 
@@ -206,6 +215,9 @@ public final class Math {
       @ also
       @   requires Double.isFinite(a);
       @   ensures (* result within 1 ulp of exact result *);
+      @   ensures 0.0 <= \result; // may underflow to 0 or overflow to infinity
+      @   ensures a >= 0.0 ==> \result >= 1.0;
+      @   ensures a <= 0.0 ==> \result <= 1.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double exp(double a);
@@ -223,6 +235,11 @@ public final class Math {
       @ also
       @   requires 0.0 <= a < Double.POSITIVE_INFINITY;
       @   ensures (* result within 1 ulp of exact result *);
+      @ also
+      @   requires 0.0 < a < Double.POSITIVE_INFINITY;
+      @   ensures Double.isFinite(\result);
+      @   ensures a >= 1.0 ==> \result >= 0.0;
+      @   ensures a <= 1.0 ==> \result <= 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double log(double a);
@@ -248,6 +265,11 @@ public final class Math {
       @ also
       @   requires 0.0 <= a < Double.POSITIVE_INFINITY;
       @   ensures (* result within 1 ulp of exact result *);
+      @ also
+      @   requires 0.0 < a < Double.POSITIVE_INFINITY;
+      @   ensures Double.isFinite(\result);
+      @   ensures a >= 1.0 ==> \result >= 0.0;
+      @   ensures a <= 1.0 ==> \result <= 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double log10(double a);
@@ -445,6 +467,12 @@ public final class Math {
       @   ensures \result == -3.0*PI/4.0;
       @ also
       @   ensures (* result within 2 ulp of exact result *);
+      @ also
+      @   requires !Double.isNaN(y) && !Double.isNaN(x);
+      @   ensures -PI <= \result <= PI;
+      @   ensures y > 0.0 ==> \result >= 0.0;
+      @   ensures y < 0.0 ==> \result <= 0.0;
+      @   ensures x > 0.0 ==> -PI/2 <= \result <= PI/2;
       @ |}
       @*/
     public static /*@ no_state @*/ double atan2(double y, double x);
@@ -453,9 +481,13 @@ public final class Math {
       @ {|
       @   requires (Double.isFinite(a) & a > 0.0) && Double.isFinite(b);
       @   ensures !Double.isNaN(\result) & \result >= 0; // may underflow to 0
+      @   ensures (a >= 1.0 & b >= 0.0) | (a <= 1.0 & b <= 0.0) ==> \result >= 1.0;
+      @   ensures (a <= 1.0 & b >= 0.0) | (a >= 1.0 & b <= 0.0) ==> \result <= 1.0;
       @ also
       @   requires (Double.isFinite(a) & a < 0.0) && Double.isFinite(b);
       @   ensures Double.isNaN(\result) <==> rint(b) != b; // a negative base needs an integer exponent
+      @   ensures isFiniteEven(b) ==> \result >= 0.0;
+      @   ensures isFiniteOdd(b) ==> \result <= 0.0;
       @ also
       @   requires b == 0.0;
       @   ensures \result == 1.0;
@@ -569,13 +601,13 @@ public final class Math {
       @   ensures \result == ( 0 <= a ? a : a == Integer.MIN_VALUE ? Integer.MIN_VALUE: -a);
       @   ensures_redundantly (\result != Integer.MIN_VALUE) ==> 0 <= \result;
       @*/
-    public static /*@ no_state @*/ int abs(int a);
+    public static /*@ no_state code_java_math @*/ int abs(int a);
 
     /*@ public normal_behavior
       @   ensures \result == ( 0 <= a ? a : a == Long.MIN_VALUE ? Long.MIN_VALUE: -a);
       @   ensures_redundantly (\result != Long.MIN_VALUE) ==> 0 <= \result;
       @*/
-    public static /*@ no_state @*/ long abs(long a);
+    public static /*@ no_state code_java_math @*/ long abs(long a);
 
     // The *Exact methods: the exact (\bigint) result, or ArithmeticException when it does not fit the type
 
@@ -583,85 +615,85 @@ public final class Math {
       @   requires Integer.MIN_VALUE <= ((\bigint)x + y) <= Integer.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)x + y);
       @*/
-    public static /*@ spec_pure @*/ int addExact(int x, int y);
+    public static /*@ spec_pure code_java_math @*/ int addExact(int x, int y);
 
     /*@ public normal_behavior
       @   requires Integer.MIN_VALUE <= ((\bigint)x - y) <= Integer.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)x - y);
       @*/
-    public static /*@ spec_pure @*/ int subtractExact(int x, int y);
+    public static /*@ spec_pure code_java_math @*/ int subtractExact(int x, int y);
 
     /*@ public normal_behavior
       @   requires Integer.MIN_VALUE <= ((\bigint)x * y) <= Integer.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)x * y);
       @*/
-    public static /*@ spec_pure @*/ int multiplyExact(int x, int y);
+    public static /*@ spec_pure code_java_math @*/ int multiplyExact(int x, int y);
 
     /*@ public normal_behavior
       @   requires Long.MIN_VALUE <= ((\bigint)x + y) <= Long.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)x + y);
       @*/
-    public static /*@ spec_pure @*/ long addExact(long x, long y);
+    public static /*@ spec_pure code_java_math @*/ long addExact(long x, long y);
 
     /*@ public normal_behavior
       @   requires Long.MIN_VALUE <= ((\bigint)x - y) <= Long.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)x - y);
       @*/
-    public static /*@ spec_pure @*/ long subtractExact(long x, long y);
+    public static /*@ spec_pure code_java_math @*/ long subtractExact(long x, long y);
 
     /*@ public normal_behavior
       @   requires Long.MIN_VALUE <= ((\bigint)x * y) <= Long.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)x * y);
       @*/
-    public static /*@ spec_pure @*/ long multiplyExact(long x, long y);
+    public static /*@ spec_pure code_java_math @*/ long multiplyExact(long x, long y);
 
     /*@ public normal_behavior
       @   requires Long.MIN_VALUE <= ((\bigint)x * y) <= Long.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)x * y);
       @*/
-    public static /*@ spec_pure @*/ long multiplyExact(long x, int y);
+    public static /*@ spec_pure code_java_math @*/ long multiplyExact(long x, int y);
 
     /*@ public normal_behavior
       @   requires Integer.MIN_VALUE <= ((\bigint)a + 1) <= Integer.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)a + 1);
       @*/
-    public static /*@ spec_pure @*/ int incrementExact(int a);
+    public static /*@ spec_pure code_java_math @*/ int incrementExact(int a);
 
     /*@ public normal_behavior
       @   requires Integer.MIN_VALUE <= ((\bigint)a - 1) <= Integer.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)a - 1);
       @*/
-    public static /*@ spec_pure @*/ int decrementExact(int a);
+    public static /*@ spec_pure code_java_math @*/ int decrementExact(int a);
 
     /*@ public normal_behavior
       @   requires Integer.MIN_VALUE <= (-(\bigint)a) <= Integer.MAX_VALUE else ArithmeticException;
       @   ensures \result == (-(\bigint)a);
       @*/
-    public static /*@ spec_pure @*/ int negateExact(int a);
+    public static /*@ spec_pure code_java_math @*/ int negateExact(int a);
 
     /*@ public normal_behavior
       @   requires Long.MIN_VALUE <= ((\bigint)a + 1) <= Long.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)a + 1);
       @*/
-    public static /*@ spec_pure @*/ long incrementExact(long a);
+    public static /*@ spec_pure code_java_math @*/ long incrementExact(long a);
 
     /*@ public normal_behavior
       @   requires Long.MIN_VALUE <= ((\bigint)a - 1) <= Long.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)a - 1);
       @*/
-    public static /*@ spec_pure @*/ long decrementExact(long a);
+    public static /*@ spec_pure code_java_math @*/ long decrementExact(long a);
 
     /*@ public normal_behavior
       @   requires Long.MIN_VALUE <= (-(\bigint)a) <= Long.MAX_VALUE else ArithmeticException;
       @   ensures \result == (-(\bigint)a);
       @*/
-    public static /*@ spec_pure @*/ long negateExact(long a);
+    public static /*@ spec_pure code_java_math @*/ long negateExact(long a);
 
     /*@ public normal_behavior
       @   requires Integer.MIN_VALUE <= ((\bigint)value) <= Integer.MAX_VALUE else ArithmeticException;
       @   ensures \result == ((\bigint)value);
       @*/
-    public static /*@ spec_pure @*/ int toIntExact(long value);
+    public static /*@ spec_pure code_java_math @*/ int toIntExact(long value);
 
     // The largest value not greater than x/y (exact), except that floorDiv(Integer.MIN_VALUE, -1) overflows to Integer.MIN_VALUE
     /*@ public normal_behavior
@@ -672,7 +704,7 @@ public final class Math {
       @   requires x == Integer.MIN_VALUE & y == -1;
       @   ensures \result == Integer.MIN_VALUE;
       @*/
-    public static /*@ spec_pure @*/ int floorDiv(int x, int y);
+    public static /*@ spec_pure code_java_math @*/ int floorDiv(int x, int y);
 
     // The largest value not greater than x/y (exact), except that floorDiv(Long.MIN_VALUE, -1) overflows to Long.MIN_VALUE
     /*@ public normal_behavior
@@ -683,7 +715,7 @@ public final class Math {
       @   requires x == Long.MIN_VALUE & y == -1;
       @   ensures \result == Long.MIN_VALUE;
       @*/
-    public static /*@ spec_pure @*/ long floorDiv(long x, int y);
+    public static /*@ spec_pure code_java_math @*/ long floorDiv(long x, int y);
 
     // The largest value not greater than x/y (exact), except that floorDiv(Long.MIN_VALUE, -1) overflows to Long.MIN_VALUE
     /*@ public normal_behavior
@@ -694,28 +726,28 @@ public final class Math {
       @   requires x == Long.MIN_VALUE & y == -1;
       @   ensures \result == Long.MIN_VALUE;
       @*/
-    public static /*@ spec_pure @*/ long floorDiv(long x, long y);
+    public static /*@ spec_pure code_java_math @*/ long floorDiv(long x, long y);
 
     // x - floorDiv(x, y) * y: zero or of the sign of y, with magnitude less than |y|
     /*@ public normal_behavior
       @   recommends y != 0 else ArithmeticException;
       @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x % y + y : x % y);
       @*/
-    public static /*@ spec_pure @*/ int floorMod(int x, int y);
+    public static /*@ spec_pure code_java_math @*/ int floorMod(int x, int y);
 
     // x - floorDiv(x, y) * y: zero or of the sign of y, with magnitude less than |y|
     /*@ public normal_behavior
       @   recommends y != 0 else ArithmeticException;
       @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x % y + y : x % y);
       @*/
-    public static /*@ spec_pure @*/ int floorMod(long x, int y);
+    public static /*@ spec_pure code_java_math @*/ int floorMod(long x, int y);
 
     // x - floorDiv(x, y) * y: zero or of the sign of y, with magnitude less than |y|
     /*@ public normal_behavior
       @   recommends y != 0 else ArithmeticException;
       @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x % y + y : x % y);
       @*/
-    public static /*@ spec_pure @*/ long floorMod(long x, long y);
+    public static /*@ spec_pure code_java_math @*/ long floorMod(long x, long y);
 
     /*@ public normal_behavior
       @   ensures \result == ( 0 <= a ? a : -a);
@@ -1018,10 +1050,10 @@ public final class Math {
       @   ensures \result == Double.MIN_VALUE;
       @ also
       @   requires abs(d) == Double.MAX_VALUE;
-      @   ensures \result == pow(2, 971);
+      @   ensures \result == 0x1.0p971;
       @ also 
       @   requires Double.isFinite(d);
-      @   ensures Double.MIN_VALUE <= \result <= pow(2, 971);
+      @   ensures Double.MIN_VALUE <= \result <= 0x1.0p971;
       @ |}
       @*/
     public static /*@ no_state @*/ double ulp(double d);
@@ -1039,10 +1071,10 @@ public final class Math {
       @   ensures \result == Float.MIN_VALUE;
       @ also
       @   requires abs(f) == Float.MAX_VALUE;
-      @   ensures \result == pow(2, 104);
+      @   ensures \result == 0x1.0p104f;
       @ also 
       @   requires Float.isFinite(f);
-      @   ensures Float.MIN_VALUE <= \result <= pow(2, 104);
+      @   ensures Float.MIN_VALUE <= \result <= 0x1.0p104f;
       @ |}
       @*/
     public static /*@ no_state @*/ float ulp(float f);    
@@ -1094,6 +1126,9 @@ public final class Math {
       @ also
       @   requires Double.isFinite(x);
       @   ensures (* result within 2.5 ulps of exact result *);
+      @   // may overflow to an infinity
+      @   ensures x >= 0.0 ==> \result >= 0.0;
+      @   ensures x <= 0.0 ==> \result <= 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double sinh(double x);
@@ -1112,6 +1147,7 @@ public final class Math {
       @ also
       @   requires Double.isFinite(x);
       @   ensures (* result within 2.5 ulps of exact result *);
+      @   ensures \result >= 1.0; // may overflow to infinity
       @ |}
       @*/
     public static /*@ no_state @*/ double cosh(double x);
@@ -1134,6 +1170,8 @@ public final class Math {
       @   requires Double.isFinite(x);
       @   ensures abs(\result) <= 1.0;
       @   ensures (* result within 2.5 ulps of exact result *);
+      @   ensures x >= 0.0 ==> \result >= 0.0;
+      @   ensures x <= 0.0 ==> \result <= 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double tanh(double x);
@@ -1149,6 +1187,7 @@ public final class Math {
       @ also
       @   requires Double.isFinite(x) && Double.isFinite(y);
       @   ensures (* result within 1 ulp of exact result *);
+      @   ensures \result >= abs(x) & \result >= abs(y); // may overflow to infinity
       @ |}
       @*/
     public static /*@ no_state @*/ double hypot(double x, double y);
@@ -1170,6 +1209,8 @@ public final class Math {
       @ also
       @   requires Double.isFinite(x);
       @   ensures (* result within 1 ulp of exact result *);
+      @   ensures x >= 0.0 ==> \result >= 0.0;
+      @   ensures x <= 0.0 ==> \result <= 0.0;
       @   ensures -1.0 <= \result;
       @ |}
       @*/
@@ -1192,6 +1233,11 @@ public final class Math {
       @ also
       @   requires Double.isFinite(x);
       @   ensures (* result within 1 ulp of exact result *);
+      @ also
+      @   requires -1.0 < x < Double.POSITIVE_INFINITY;
+      @   ensures Double.isFinite(\result);
+      @   ensures x >= 0.0 ==> \result >= 0.0;
+      @   ensures x <= 0.0 ==> \result <= 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double log1p(double x);
@@ -1395,11 +1441,18 @@ public final class Math {
       @ |}
       @*/
     public static /*@ no_state @*/ float scalb(float f, int scaleFactor);
-    
-    
-    
-    
-    
+
+    // Package-private helpers of ulp and scalb
+    /*@   requires Double.MIN_EXPONENT <= n <= Double.MAX_EXPONENT;
+      @   ensures Double.isFinite(\result) && \result > 0.0;
+      @*/
+    static /*@ no_state @*/ double powerOfTwoD(int n);
+
+    /*@   requires Float.MIN_EXPONENT <= n <= Float.MAX_EXPONENT;
+      @   ensures Float.isFinite(\result) && \result > 0.0;
+      @*/
+    static /*@ no_state @*/ float powerOfTwoF(int n);
+
     // model methods to help make some of the special cases
     // easier to deal with
     /*@ inline

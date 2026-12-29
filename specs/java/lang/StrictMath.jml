@@ -62,51 +62,65 @@ public /*@ pure @*/ final class StrictMath {
       @   requires Double.isNaN(a) || Double.isInfinite(a);
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires a == 0;  // positive or negative zero
-      @   ensures \result == 0;
+      @   requires a == 0.0;  // positive or negative zero
+      @   ensures \result == 0.0;
       @ also
       @   requires isPositiveZero(a);
       @   ensures isPositiveZero(\result);
       @ also
       @   requires isNegativeZero(a);
       @   ensures isNegativeZero(\result);
+      @ also
+      @   requires Double.isFinite(a);
+      @   ensures (* result within 1 ulp of exact result *);
+      @   ensures -1.0 <= \result <= 1.0;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double sin(double a);
+    public static /*@ no_state @*/ double sin(double a);
 
     /*@ public normal_behavior
+      @ {|
       @   requires Double.isNaN(a) || Double.isInfinite(a);
       @   ensures Double.isNaN(\result);
-      @ also public normal_behavior
-      @   requires a == 0;  // positive or negative zero
+      @ also
+      @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == 1.0;
+      @ also
+      @   requires Double.isFinite(a);
+      @   ensures (* result within 1 ulp of exact result *);
+      @   ensures -1.0 <= \result <= 1.0;
+      @ |}
       @*/
-    public static /*@ spec_pure @*/ double cos(double a);
+    public static /*@ no_state @*/ double cos(double a);
 
     /*@ public normal_behavior
       @ {|
       @   requires Double.isNaN(a) || Double.isInfinite(a);
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires a == 0;  // positive or negative zero
-      @   ensures \result == 0;
+      @   requires a == 0.0;  // positive or negative zero
+      @   ensures \result == 0.0;
       @ also
       @   requires isPositiveZero(a);
       @   ensures isPositiveZero(\result);
       @ also
       @   requires isNegativeZero(a);
       @   ensures isNegativeZero(\result);
+      @ also
+      @   requires Double.isFinite(a);
+      @   ensures (* result within 1 ulp of exact result *);
+      @   ensures Double.isFinite(\result);
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double tan(double a);
+    public static /*@ no_state @*/ double tan(double a);
 
     /*@ public normal_behavior
       @ {|
-      @   requires Double.isNaN(a) || abs(a) > 1;
+      @   requires Double.isNaN(a) | a > 1 | a < -1;
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires a == 0;  // positive or negative zero
-      @   ensures \result == 0;
+      @   requires a == 0.0;  // positive or negative zero
+      @   ensures \result == 0.0;
       @ also
       @   requires isPositiveZero(a);
       @   ensures isPositiveZero(\result);
@@ -114,30 +128,34 @@ public /*@ pure @*/ final class StrictMath {
       @   requires isNegativeZero(a);
       @   ensures isNegativeZero(\result);
       @ also
-      @   requires !Double.isNaN(a) && abs(a) <= 1;
+      @   requires Double.isFinite(a) & -1 <= a <= 1;
       @   ensures -PI/2 <= \result <= PI/2;
+      @   ensures (* result within 1 ulp of exact result *);
+      @   ensures a >= 0.0 ==> \result >= 0.0;
+      @   ensures a <= 0.0 ==> \result <= 0.0;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double asin(double a);
+    public static /*@ no_state @*/ double asin(double a);
 
     /*@ public normal_behavior
       @ {|
-      @   requires Double.isNaN(a) || abs(a) > 1;
+      @   requires Double.isNaN(a) | a > 1 | a < -1;
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires !Double.isNaN(a) && abs(a) <= 1;
+      @   requires !Double.isNaN(a) & -1 <= a <= 1;
       @   ensures 0 <= \result <= PI;
+      @   ensures (* result within 1 ulp of exact result *);
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double acos(double a);
+    public static /*@ no_state @*/ double acos(double a);
 
     /*@ public normal_behavior
       @ {|
       @   requires Double.isNaN(a);
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires a == 0;  // positive or negative zero
-      @   ensures \result == 0;
+      @   requires a == 0.0;  // positive or negative zero
+      @   ensures \result == 0.0;
       @ also
       @   requires isPositiveZero(a);
       @   ensures isPositiveZero(\result);
@@ -147,29 +165,26 @@ public /*@ pure @*/ final class StrictMath {
       @ also
       @   requires !Double.isNaN(a);
       @   ensures -PI/2 <= \result <= PI/2;
+      @   ensures (* result within 1 ulp of exact result *);
+      @   ensures a >= 0.0 ==> \result >= 0.0;
+      @   ensures a <= 0.0 ==> \result <= 0.0;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double atan(double a);
+    public static /*@ no_state @*/ double atan(double a);
 
     /*@ public normal_behavior
-      @   requires !Double.isNaN(angdeg);
-      @   ensures !Double.isNaN(\result);
-      @ also
-      @ public normal_behavior
-      @   requires Double.isNaN(angdeg);
-      @   ensures Double.isNaN(\result);
+      @   ensures Double.isNaN(angdeg) <==> Double.isNaN(\result);
+      @   ensures angdeg >= 0.0 ==> \result >= 0.0;
+      @   ensures angdeg <= 0.0 ==> \result <= 0.0;
       @*/
-    public static /*@ spec_pure @*/ double toRadians(double angdeg);
+    public static /*@ no_state @*/ double toRadians(double angdeg);
 
     /*@ public normal_behavior
-      @   requires !Double.isNaN(angrad);
-      @   ensures !Double.isNaN(\result);
-      @ also
-      @ public normal_behavior
-      @   requires Double.isNaN(angrad);
-      @   ensures Double.isNaN(\result);
+      @   ensures Double.isNaN(angrad) <==> Double.isNaN(\result);
+      @   ensures angrad >= 0.0 ==> \result >= 0.0;
+      @   ensures angrad <= 0.0 ==> \result <= 0.0;
       @*/
-    public static /*@ spec_pure @*/ double toDegrees(double angrad);
+    public static /*@ no_state @*/ double toDegrees(double angrad);
 
     /*@ public normal_behavior
       @ {|
@@ -181,9 +196,15 @@ public /*@ pure @*/ final class StrictMath {
       @ also
       @   requires a == Double.NEGATIVE_INFINITY;
       @   ensures isPositiveZero(\result);
+      @ also
+      @   requires Double.isFinite(a);
+      @   ensures (* result within 1 ulp of exact result *);
+      @   ensures 0.0 <= \result; // may underflow to 0 or overflow to infinity
+      @   ensures a >= 0.0 ==> \result >= 1.0;
+      @   ensures a <= 0.0 ==> \result <= 1.0;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double exp(double a);
+    public static /*@ no_state @*/ double exp(double a);
 
     /*@ public normal_behavior
       @ {|
@@ -193,11 +214,19 @@ public /*@ pure @*/ final class StrictMath {
       @   requires a == Double.POSITIVE_INFINITY;
       @   ensures \result == Double.POSITIVE_INFINITY;
       @ also
-      @   requires a == 0;  // positive or negative zero
+      @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == Double.NEGATIVE_INFINITY;
+      @ also
+      @   requires 0.0 <= a < Double.POSITIVE_INFINITY;
+      @   ensures (* result within 1 ulp of exact result *);
+      @ also
+      @   requires 0.0 < a < Double.POSITIVE_INFINITY;
+      @   ensures Double.isFinite(\result);
+      @   ensures a >= 1.0 ==> \result >= 0.0;
+      @   ensures a <= 1.0 ==> \result <= 0.0;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double log(double a);
+    public static /*@ no_state @*/ double log(double a);
 
     /* CAUTION: ESC translates calls of sqrt directly, so besides the clauses below it uses an implicit specification:
      *  - with the SMT FloatingPoint theory (--no-fpreal), sqrt is the theory's fp.sqrt, which is correctly rounded as
@@ -219,17 +248,16 @@ public /*@ pure @*/ final class StrictMath {
       @   requires isNegativeZero(a);
       @   ensures isNegativeZero(\result);
       @ also
-      @   requires 0 < a < Double.POSITIVE_INFINITY;
-      @   // ensures a == sqrt(a) * sqrt(a);
+      @   requires 0.0 < a < Double.POSITIVE_INFINITY;
       @   ensures \result >= 0;
-      @   ensures close(a, \result * \result, 2.0E-6);
+      @   ensures Math.close(a, \result * \result, 2.0E-6);
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double sqrt(double a);
+    public static /*@ no_state @*/ double sqrt(double a);
 
     /*@ public normal_behavior
       @ {|
-      @   requires Double.isNaN(f1) || Double.isNaN(f2)
+      @   requires Double.isNaN(f1) || Double.isNaN(f2) 
       @         || (Double.isInfinite(f1) | f2 == 0.0);
       @   ensures Double.isNaN(\result);
       @ also
@@ -237,7 +265,7 @@ public /*@ pure @*/ final class StrictMath {
       @   ensures \result == f1;
       @ also
       @   requires f1 == Double.MAX_VALUE & f2 == Double.MIN_VALUE;
-      @   ensures \result == 0;
+      @   ensures \result == 0.0;
       @ also
       @   requires Double.isFinite(f1) && (Double.isFinite(f2) & f2 != 0.0);
       @   // exact (the remainder is always representable): f1 - f2*n, where n is the integer closest to the exact
@@ -251,82 +279,66 @@ public /*@ pure @*/ final class StrictMath {
       @   ensures \result == 0.0 ==> (isNegativeZero(\result) <==> (isNegativeZero(f1) | f1 < 0.0));
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double IEEEremainder(double f1,
-                                                             double f2);
+    public static /*@ no_state @*/ double IEEEremainder(double f1, double f2);
 
     /*@ public normal_behavior
       @ {|
-      @   requires Double.isNaN(a);
-      @   ensures Double.isNaN(\result);
-      @ also
-      @   requires Double.isInfinite(a) | a == 0;  // positive or negative 0
+      @   requires Double.isInfinite(a) | a == 0.0;
       @   ensures \result == a;
       @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @   requires Double.isNaN(a);
+      @   ensures Double.isNaN(\result);
       @ also
       @   requires -1.0 < a < 0.0;
-      @   ensures Double.isNegativeZero(\result);
+      @   ensures isNegativeZero(\result);
       @ also 
-      @   requires a == rint(a);
+      @   requires a == Math.rint(a);
       @   ensures \result == a;
       @ also
-      @   requires -Double.MAX_VALUE < a < Double.MAX_VALUE;
-      @   ensures \result == rint(\result);
+      @   requires Double.isFinite(a) & a != 0.0;
+      @   ensures Double.isFinite(\result);
+      @   ensures \result == Math.rint(\result);
       @   ensures a <= \result;
-      @   ensures (\real)\result < (\real)a + 1; // exact: a+1 can round to a
+      @   ensures (\forall double d; a < d & d < \result; Math.rint(d) != d);
+      @   ensures \result == -Math.floor(-a);
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double ceil(double a);
+    public static /*@ no_state @*/ double ceil(double a);
 
     /*@ public normal_behavior
       @ {|
-      @   requires Double.isInfinite(a) | a == 0;  // positive or negative 0
+      @   requires Double.isInfinite(a) | a == 0.0;
       @   ensures \result == a;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
       @ also
       @   requires Double.isNaN(a);
       @   ensures Double.isNaN(\result);
       @ also 
-      @   requires a == rint(a);
+      @   requires a == Math.rint(a);
       @   ensures \result == a;
       @ also
-      @   requires -Double.MAX_VALUE < a < Double.MAX_VALUE;
-      @   ensures \result == rint(\result);
+      @   requires Double.isFinite(a) & a != 0.0;
+      @   ensures Double.isFinite(\result);
+      @   ensures \result == Math.rint(\result);
       @   ensures \result <= a;
-      @   ensures (\real)a - 1 < (\real)\result; // exact: a-1 can round to a
+      @   ensures (\forall double d; \result < d < a; Math.rint(d) != d);
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double floor(double a);
+    public static /*@ no_state @*/ double floor(double a);
 
     /*@ public normal_behavior
       @ {|
-      @   requires !Double.isNaN(a) && (!Double.isInfinite(a)
-      @         & a != 0);
-      @   ensures (* \result is mathematical integer closest to a *);  // FIXME
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @   requires Double.isInfinite(a) | a == 0.0;
+      @   ensures \result == a;
       @ also
       @   requires Double.isNaN(a);
-      @   ensures  Double.isNaN(\result);
+      @   ensures Double.isNaN(\result);
       @ also
-      @   requires Double.isInfinite(a) | a == 0.0;  // pos or neg zero
-      @   ensures \result == a;
+      @   requires Double.isFinite(a) & a != 0.0;
+      @   ensures Double.isFinite(\result);
+      @   ensures (* \result is mathematical integer closest to a *);
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double rint(double a);
+    public static /*@ no_state @*/ double rint(double a);
 
     /*@ public normal_behavior
       @ {|
@@ -334,120 +346,142 @@ public /*@ pure @*/ final class StrictMath {
       @   ensures Double.isNaN(\result);
       @ also
       @   requires (isPositiveZero(y) & x > 0.0)
-      @             | (0 < y <Double.POSITIVE_INFINITY 
-      @                 & x ==Double.POSITIVE_INFINITY);
+      @         | (0.0 < y < Double.POSITIVE_INFINITY 
+      @             & x == Double.POSITIVE_INFINITY);
       @   ensures isPositiveZero(\result);
       @ also
       @   requires (isNegativeZero(y) & x > 0.0)
-      @            | (Double.NEGATIVE_INFINITY < y < 0
-      @                & x ==Double.POSITIVE_INFINITY);
+      @         | (Double.NEGATIVE_INFINITY < y < 0.0
+      @             & x == Double.POSITIVE_INFINITY);
       @   ensures isNegativeZero(\result);
       @ also
       @   requires (isPositiveZero(y) & x < 0.0)
-      @            | (0 < y <Double.POSITIVE_INFINITY 
-      @                & x == Double.NEGATIVE_INFINITY);
+      @         | (0.0 < y < Double.POSITIVE_INFINITY 
+      @             & x == Double.NEGATIVE_INFINITY);
       @   ensures \result == PI;
       @ also
       @   requires (isNegativeZero(y) & x < 0.0)
-      @             | (Double.NEGATIVE_INFINITY < y < 0
-      @                 & x == Double.NEGATIVE_INFINITY);
-      @   ensures \result == -(PI);
+      @         | (Double.NEGATIVE_INFINITY < y < 0.0
+      @             & x == Double.NEGATIVE_INFINITY);
+      @   ensures \result == -PI;
       @ also
-      @   requires (y > 0.0 & x == 0)
-      @            | ( y ==Double.POSITIVE_INFINITY
-      @                 &  Double.NEGATIVE_INFINITY < x
-      @                 & x <Double.POSITIVE_INFINITY);
-      @   ensures \result == PI/2;
+      @   requires (y > 0.0 & x == 0.0)
+      @         | (y == Double.POSITIVE_INFINITY
+      @             & Double.NEGATIVE_INFINITY < x
+      @             & x < Double.POSITIVE_INFINITY);
+      @   ensures \result == PI/2.0;
       @ also
-      @   requires (y < 0.0 & x == 0)
-      @            | ( y == Double.NEGATIVE_INFINITY
-      @                & Double.NEGATIVE_INFINITY < x
-      @                & x <Double.POSITIVE_INFINITY);
-      @   ensures \result == -(PI)/2;
+      @   requires (y < 0.0 & x == 0.0)
+      @         | (y == Double.NEGATIVE_INFINITY
+      @             & Double.NEGATIVE_INFINITY < x
+      @             & x < Double.POSITIVE_INFINITY);
+      @   ensures \result == -PI/2.0;
       @ also
-      @   requires y == x & y > 0;
-      @   ensures \result == PI/4;
+      @   requires y == Double.POSITIVE_INFINITY 
+      @         & x == Double.POSITIVE_INFINITY;
+      @   ensures \result == PI/4.0;
       @ also
-      @   requires y == -x & y > 0;
-      @   ensures \result == (3*PI)/4;
+      @   requires y == Double.POSITIVE_INFINITY
+      @         & x == Double.NEGATIVE_INFINITY;
+      @   ensures \result == 3.0*PI/4.0;
       @ also
-      @   requires y == -x & y < 0;
-      @   ensures \result == -(PI)/4;
+      @   requires y == Double.NEGATIVE_INFINITY
+      @         & x == Double.POSITIVE_INFINITY;
+      @   ensures \result == -PI/4.0;
       @ also
-      @   requires y == x & y < 0;
-      @   ensures \result == -(3*PI)/4;
+      @   requires y == Double.NEGATIVE_INFINITY
+      @         & x == Double.NEGATIVE_INFINITY;
+      @   ensures \result == -3.0*PI/4.0;
+      @ also
+      @   ensures (* result within 2 ulp of exact result *);
+      @ also
+      @   requires !Double.isNaN(y) && !Double.isNaN(x);
+      @   ensures -PI <= \result <= PI;
+      @   ensures y > 0.0 ==> \result >= 0.0;
+      @   ensures y < 0.0 ==> \result <= 0.0;
+      @   ensures x > 0.0 ==> -PI/2 <= \result <= PI/2;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double atan2(double y, double x);
+    public static /*@ no_state @*/ double atan2(double y, double x);
 
     /*@ public normal_behavior
       @ {|
-      @   requires Double.isNaN(b);
-      @   ensures Double.isNaN(\result);
+      @   requires (Double.isFinite(a) & a > 0.0) && Double.isFinite(b);
+      @   ensures !Double.isNaN(\result) & \result >= 0; // may underflow to 0
+      @   ensures (a >= 1.0 & b >= 0.0) | (a <= 1.0 & b <= 0.0) ==> \result >= 1.0;
+      @   ensures (a <= 1.0 & b >= 0.0) | (a >= 1.0 & b <= 0.0) ==> \result <= 1.0;
       @ also
-      @ requires !Double.isNaN(b);
-      @ {|
-      @   requires b == 0;  // positive or negative zero
+      @   requires (Double.isFinite(a) & a < 0.0) && Double.isFinite(b);
+      @   ensures Double.isNaN(\result) <==> rint(b) != b; // a negative base needs an integer exponent
+      @   ensures isFiniteEven(b) ==> \result >= 0.0;
+      @   ensures isFiniteOdd(b) ==> \result <= 0.0;
+      @ also
+      @   requires b == 0.0;
       @   ensures \result == 1.0;
       @ also
       @   requires b == 1.0 & !Double.isNaN(a);
       @   ensures \result == a;
-      @ also
-      @   requires Double.isNaN(a) & b != 0;  // positive or negative 0
+      @ also 
+      @   requires Double.isNaN(b);
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires (abs(a) > 1 & b == Double.POSITIVE_INFINITY) | 
-      @        (abs(a) < 1 & b == Double.NEGATIVE_INFINITY);
+      @   requires Double.isNaN(a) & b != 0.0;
+      @   ensures Double.isNaN(\result);
+      @ also
+      @   requires (1.0 < abs(a) & b == Double.POSITIVE_INFINITY)
+      @         | (abs(a) < 1.0 & b == Double.NEGATIVE_INFINITY);
       @   ensures \result == Double.POSITIVE_INFINITY;
       @ also
-      @   requires (abs(a) < 1 & b == Double.POSITIVE_INFINITY) | 
-      @        (abs(a) > 1 & b == Double.NEGATIVE_INFINITY);
+      @   requires (1.0 < abs(a) & b == Double.NEGATIVE_INFINITY)
+      @         | (abs(a) < 1.0 & b == Double.POSITIVE_INFINITY);
       @   ensures isPositiveZero(\result);
       @ also
-      @   requires (a == -1.0 | a == 1.0) & Double.isInfinite(b);
+      @   requires abs(a) == 1.0 & Double.isInfinite(b);
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires (isPositiveZero(a) & b > 0.0)
+      @   requires (isPositiveZero(a) & 0.0 < b)
       @         | (a == Double.POSITIVE_INFINITY & b < 0.0);
       @   ensures isPositiveZero(\result);
-      @ also
+      @ also 
       @   requires (isPositiveZero(a) & b < 0.0)
-      @         | (a == Double.POSITIVE_INFINITY & b > 0.0);
-      @   ensures \result ==Double.POSITIVE_INFINITY;
+      @         | (a == Double.POSITIVE_INFINITY & 0.0 < b);
+      @   ensures \result == Double.POSITIVE_INFINITY;
       @ also
-      @   requires ((isNegativeZero(a) & b > 0.0) && !isFiniteOdd(b))
-      @       || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && !isFiniteOdd(b));
+      @   requires ((isNegativeZero(a) & 0.0 < b) && !isFiniteOdd(b))
+      @         || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && !isFiniteOdd(b));
       @   ensures isPositiveZero(\result);
       @ also
-      @   requires ((isNegativeZero(a) & b > 0.0) && isFiniteOdd(b))
-      @       || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && isFiniteOdd(b));
+      @   requires ((isNegativeZero(a) & 0.0 < b) && isFiniteOdd(b))
+      @         || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && isFiniteOdd(b));
       @   ensures isNegativeZero(\result);
       @ also
       @   requires ((isNegativeZero(a) & b < 0.0) && !isFiniteOdd(b))
-      @       || ((a == Double.NEGATIVE_INFINITY & b > 0.0) && !isFiniteOdd(b));
-      @   ensures \result ==Double.POSITIVE_INFINITY;
+      @         || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && !isFiniteOdd(b));
+      @   ensures \result == Double.POSITIVE_INFINITY;
       @ also
       @   requires ((isNegativeZero(a) & b < 0.0) && isFiniteOdd(b))
-      @        || ((a == Double.NEGATIVE_INFINITY & b > 0.0) && isFiniteOdd(b));
+      @         || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && isFiniteOdd(b));
       @   ensures \result == Double.NEGATIVE_INFINITY;
-      @ also
-      @   requires (a < 0.0 & isFiniteOdd(b)); 
-      @   ensures \result == - pow(-a,b);
-      @ also
-      @   requires (a < 0.0 & isFiniteEven(b));
-      @   ensures \result == pow( -a, b);
-      @ also
-      @   requires (!Double.isInfinite(a) & a < 0.0) && !Double.isInfinite(b) 
-      @         && rint(b) != b;
-      @   ensures Double.isNaN(\result);
-      @ also
-      @   requires rint(a) == a & rint(b) == b;
-      @   ensures (* \result is a raised to the power of b *)
-      @        <==> (* \result can be represented as a double *);
-      @ |}
+
+//      @ also 
+//      @   requires !Double.isInfinite(a) && a < 0.0;
+//      @   ensures isFiniteEven(b) ==> \result == pow(abs(a), b);
+//      @   ensures isFiniteOdd(b) ==> \result == -pow(abs(a), b);
+//      @   ensures !Double.isInfinite(b) && b != rint(b) ==> Double.isNaN(\result);
+//      @   ensures (* result is within 1 ulp of exact result *);
+//      @ also
+//      @   requires a == rint(a) && b == rint(b);
+//      @   ensures 
+//      @     (* result is exactly equal to the mathematical result of raising
+//      @        a to the b power if that result can be represented exactly as
+//      @        a double value *);
+//      @   ensures (* result is within 1 ulp of exact result *);
+//      // FIXME - needs an else alternative
+//      @ also 
+//      @   requires !Double.isInfinite(a) && Double.isNaN(a) && !Double.isInfinite(b) && Double.isNaN(b);
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double pow(double a, double b);
+    public static /*@ no_state @*/ double pow(double a, double b);
 
     /*@ public normal_behavior
       @ {|
@@ -460,13 +494,12 @@ public /*@ pure @*/ final class StrictMath {
       @   requires a == Float.POSITIVE_INFINITY | a >= Integer.MAX_VALUE;
       @   ensures \result == Integer.MAX_VALUE;
       @ also
-      @   requires !Float.isNaN(a) && (!Float.isInfinite(a)
-      @         & Integer.MIN_VALUE < a < Integer.MAX_VALUE);
+      @   requires Integer.MIN_VALUE < a < Integer.MAX_VALUE;
       @   // floor(a + 1/2), computed exactly (a + 0.5f can round up)
       @   ensures (\real)\result <= (\real)a + 0.5 < (\real)\result + 1;
       @ |}
-      @*/ // rounds n+.5 to n+1
-    public static /*@ spec_pure @*/ int round(float a);
+      @*/
+    public static /*@ no_state @*/ int round(float a);
 
     /*@ public normal_behavior
       @ {|
@@ -479,13 +512,21 @@ public /*@ pure @*/ final class StrictMath {
       @   requires a == Double.POSITIVE_INFINITY | a >= Long.MAX_VALUE;
       @   ensures \result == Long.MAX_VALUE;
       @ also
-      @   requires !Double.isNaN(a) && (!Double.isInfinite(a)
-      @         & Long.MIN_VALUE < a < Long.MAX_VALUE);
+      @   requires Long.MIN_VALUE < a < Long.MAX_VALUE;
       @   // floor(a + 1/2), computed exactly (a + 0.5d can round up)
       @   ensures (\real)\result <= (\real)a + 0.5 < (\real)\result + 1;
       @ |}
-      @*/ // rounds n+.5 to n+1
-    public static /*@ spec_pure @*/ long round(double a);
+      @*/ 
+    public static /*@ no_state @*/ long round(double a);
+
+    // The common implementation of ceil (sign is 1.0) and floor (sign is -1.0)
+    /*@ private normal_behavior
+      @   requires (sign == 1.0 && isNegativeZero(negativeBoundary) && positiveBoundary == 1.0)
+      @         || (sign == -1.0 && negativeBoundary == -1.0 && isPositiveZero(positiveBoundary));
+      @   ensures Double.identical(\result, sign == 1.0 ? Math.ceil(a) : Math.floor(a)); // not proved: needs the exact value of getExponent
+      @*/
+    //@ no_state
+    private static double floorOrCeil(double a, double negativeBoundary, double positiveBoundary, double sign);
 
     // FIXME - commented out because there is no implementation of firstTimeCalledRandom
     /* public normal_behavior
@@ -501,274 +542,617 @@ public /*@ pure @*/ final class StrictMath {
     public static double random();
 
     /*@ public normal_behavior
-      @ {|
-      @   requires a == Integer.MIN_VALUE;
-      @   ensures \result == Integer.MIN_VALUE;
-      @ also
-      @   requires a >= 0;
-      @   ensures \result == a;
-      @ also
-      @   requires a < 0 & a != Integer.MIN_VALUE;
-      @   ensures \result == -a;
-      @ also
-      @   ensures (\result != Integer.MIN_VALUE) ==> \result >= 0L;
-      @ |}
+      @   ensures \result == ( 0 <= a ? a : a == Integer.MIN_VALUE ? Integer.MIN_VALUE: -a);
+      @   ensures_redundantly (\result != Integer.MIN_VALUE) ==> 0 <= \result;
       @*/
-    public static /*@ spec_pure @*/ int abs(int a);
+    public static /*@ no_state @*/ int abs(int a);
 
     /*@ public normal_behavior
-      @ {|
-      @   requires a == Long.MIN_VALUE;
-      @   ensures \result == Long.MIN_VALUE;
-      @ also
-      @   requires a >= 0;
-      @   ensures \result == a;
-      @ also
-      @   requires a < 0 & a != Long.MIN_VALUE;
-      @   ensures \result == -a;
-      @ also
-      @   ensures (\result != Long.MIN_VALUE) ==> \result >= 0L;
-      @ |}
+      @   ensures \result == ( 0 <= a ? a : a == Long.MIN_VALUE ? Long.MIN_VALUE: -a);
+      @   ensures_redundantly (\result != Long.MIN_VALUE) ==> 0 <= \result;
       @*/
-    public static /*@ spec_pure @*/ long abs(long a);
+    public static /*@ no_state @*/ long abs(long a);
 
     /*@ public normal_behavior
       @ {|
       @   requires Float.isNaN(a);
       @   ensures Float.isNaN(\result);
       @ also
-      @   requires a == 0;  // positive or negative 0
+      @   requires a == 0.0;
+      @   ensures \result == 0.0;
       @   ensures isPositiveZero(\result);
       @ also
       @   requires Float.isInfinite(a);
       @   ensures \result == Float.POSITIVE_INFINITY;
       @ also
-      @   requires a > 0;
-      @   ensures \result == a && !Float.isNaN(\result);
+      @   requires 0.0 < a;
+      @   ensures \result == a;
       @ also
-      @   requires a < 0;
-      @   ensures \result == -a && !Float.isNaN(\result);
-       @ |}
+      @   requires a < 0.0;
+      @   ensures \result == -a;
+      @ also
+      @   ensures_redundantly !Float.isNaN(a) ==> 0.0f <= \result;
+      @   //ensures_redundantly // Do not use because it forces bit-vector
+      @   //  \result == Float.intBitsToFloat(0x7fffffff & Float.floatToIntBits(a));
+      @ |}
       @*/
-    //@ implies_that
-    //@   ensures !Float.isNaN(a) ==> \result >= 0.0f;
-    public static /*@ spec_pure @*/ float abs(float a);
+    public static /*@ no_state @*/ float abs(float a);
 
     /*@ public normal_behavior
       @ {|
       @   requires Double.isNaN(a);
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires a == 0;  // positive or negative zero
+      @   requires a == 0.0; 
+      @   ensures \result == 0.0;
       @   ensures isPositiveZero(\result);
       @ also
       @   requires Double.isInfinite(a);
       @   ensures \result == Double.POSITIVE_INFINITY;
       @ also
-      @   requires a > 0;
-      @   ensures \result == a && !Double.isNaN(\result);
+      @   requires 0.0 < a;
+      @   ensures \result == a;
       @ also
-      @   requires a < 0;
-      @   ensures \result == -a && !Double.isNaN(\result);
+      @   requires a < 0.0;
+      @   ensures \result == -a;
+      @ also
+      @   ensures_redundantly !Double.isNaN(a) ==> 0.0 <= \result;
+      @   //ensures_redundantly
+      @   //  \result == Double.longBitsToDouble((Double.doubleToLongBits(a)<<1)>>>1);
       @ |}
       @*/
-    //@ implies_that
-    //@   ensures !Double.isNaN(a) ==> \result >= 0.0;
-    public static /*@ spec_pure @*/ double abs(double a);
+    public static /*@ no_state @*/ double abs(double a);
 
     /*@ public normal_behavior
       @ {|
-      @   requires a == b;
-      @   ensures \result == a;
-      @ also
       @   requires a <= b;
       @   ensures \result == b;
       @ also
-      @   requires a >= b;
+      @   requires b <= a;
       @   ensures \result == a;
       @ also
-      @   ensures \result >= a & \result >= b;
-      @   ensures \result == a | \result == b;
+      @   ensures_redundantly a <= \result & b <= \result;
+      @   ensures_redundantly \result == a | \result == b;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ int max(int a, int b);
+    public static /*@ no_state helper @*/ int max(int a, int b);
 
     /*@ public normal_behavior
       @ {|
-      @   requires a == b;
-      @   ensures \result == a;
-      @ also
       @   requires a <= b;
       @   ensures \result == b;
       @ also
-      @   requires a >= b;
+      @   requires b <= a;
       @   ensures \result == a;
       @ also
-      @   ensures \result >= a & \result >= b;
-      @   ensures \result == a | \result == b;
+      @   ensures_redundantly a <= \result & b <= \result;
+      @   ensures_redundantly \result == a | \result == b;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ long max(long a, long b);
+    public static /*@ no_state helper @*/ long max(long a, long b);
 
     /*@ public normal_behavior
       @ {|
       @   requires Float.isNaN(a) || Float.isNaN(b);
       @   ensures Float.isNaN(\result);
       @ also
-      @   requires !(Float.isNaN(a) || Float.isNaN(b));
+      @   requires !Float.isNaN(a) && !Float.isNaN(b);
       @   {|
-      @     requires (isPositiveZero(a) & b == 0)
-      @              || (isPositiveZero(b) & a == 0);
-      @     ensures isPositiveZero(\result);
+      @     requires a <= b;
+      @     ensures \result == b;
       @   also
-      @     requires !((isPositiveZero(a) & b == 0)
-      @              || (isPositiveZero(b) & a == 0));
-      @     ensures \result == ( Float.compare(a,b) >= 0 ? a : b);
+      @     requires b <= a;
+      @     ensures \result == a;
       @   |}
       @ |}
       @*/
-    public static /*@ spec_pure @*/ float max(float a, float b);
+    public static /*@ no_state helper @*/ float max(float a, float b);
 
     /*@ public normal_behavior
       @ {|
       @   requires Double.isNaN(a) || Double.isNaN(b);
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires !( Double.isNaN(a) || Double.isNaN(b));
+      @   requires !Double.isNaN(a) && !Double.isNaN(b);
       @   {|
-      @     requires (isPositiveZero(a) & b == 0)
-      @              || (isPositiveZero(b) & a == 0);
-      @      ensures isPositiveZero(\result);
+      @     requires a <= b;
+      @     ensures \result == b;
       @   also
-      @     requires !((isPositiveZero(a) & b == 0)
-      @              || (isPositiveZero(b) & a == 0));
-      @      ensures \result == (Double.compare(a,b) >= 0 ? a : b);
+      @     requires b <= a;
+      @     ensures \result == a;
       @   |}
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double max(double a, double b);
+    public static /*@ no_state helper @*/ double max(double a, double b);
 
     /*@ public normal_behavior
       @ {|
-      @   requires a == b;
-      @   ensures \result == a;
-      @ also
-      @   requires a >= b;
-      @   ensures \result == b;
-      @ also
       @   requires a <= b;
       @   ensures \result == a;
       @ also
-      @   ensures \result <= a & \result <= b;
-      @   ensures \result == a | \result == b;
+      @   requires b <= a;
+      @   ensures \result == b;
+      @ also
+      @   ensures_redundantly \result <= a & \result <= b;
+      @   ensures_redundantly \result == a | \result == b;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ int min(int a, int b);
+    public static /*@ no_state @*/ int min(int a, int b);
 
     /*@ public normal_behavior
       @ {|
-      @   requires a == b;
-      @   ensures \result == a;
-      @ also
-      @   requires a >= b;
-      @   ensures \result == b;
-      @ also
       @   requires a <= b;
       @   ensures \result == a;
       @ also
-      @   ensures \result <= a & \result <= b;
-      @   ensures \result == a | \result == b;
+      @   requires b <= a;
+      @   ensures \result == b;
+      @ also
+      @   ensures_redundantly \result <= a & \result <= b;
+      @   ensures_redundantly \result == a | \result == b;
       @ |}
       @*/
-    public static /*@ spec_pure @*/ long min(long a, long b);
+    public static /*@ no_state @*/ long min(long a, long b);
 
     /*@ public normal_behavior
       @ {|
       @   requires Float.isNaN(a) || Float.isNaN(b);
       @   ensures Float.isNaN(\result);
       @ also
-      @   requires !(Float.isNaN(a) || Float.isNaN(b));
+      @   requires !Float.isNaN(a) && !Float.isNaN(b);
       @   {|
-      @     requires (isNegativeZero(a) & b == 0) || (isNegativeZero(b) & a == 0);
-      @     ensures isNegativeZero(\result);
-      @   also
-      @     requires Float.compare(a,b) == 0;
+      @     requires a <= b;
       @     ensures \result == a;
       @   also
-      @     requires Float.compare(a,b) <= 0;
-      @     ensures \result == a;
-      @   also
-      @     requires Float.compare(a,b) >= 0;
+      @     requires b <= a;
       @     ensures \result == b;
       @   |}
       @ |}
       @*/
-    public static /*@ spec_pure @*/ float min(float a, float b);
+    public static /*@ no_state @*/ float min(float a, float b);
 
     /*@ public normal_behavior
       @ {|
       @   requires Double.isNaN(a) || Double.isNaN(b);
       @   ensures Double.isNaN(\result);
       @ also
-      @   requires !(Double.isNaN(a) || Double.isNaN(b));
+      @   requires !Double.isNaN(a) && !Double.isNaN(b);
       @   {|
-      @     requires (isNegativeZero(a) & b == 0) || (isNegativeZero(b) & a == 0);
-      @     ensures isNegativeZero(\result);
-      @   also
-      @     requires Double.compare(a,b) == 0;
+      @     requires a <= b;
       @     ensures \result == a;
       @   also
-      @     requires Double.compare(a,b) <= 0;
-      @     ensures \result == a;
-      @   also
-      @     requires Double.compare(a,b) >= 0;
+      @     requires b <= a;
       @     ensures \result == b;
       @   |}
       @ |}
       @*/
-    public static /*@ spec_pure @*/ double min(double a, double b);
+    public static /*@ no_state @*/ double min(double a, double b);
     
+    // The specifications of the methods below, and of the ones above, are as in Math.jml. They refer to the methods of Math,
+    // not to those of this class, so that ESC sees the same terms in both.
+
+    /*@ public normal_behavior
+      @ {|
+      @   requires Double.isNaN(a) | a < 0.0;
+      @   ensures Double.isNaN(\result);
+      @ also
+      @   requires a == Double.POSITIVE_INFINITY;
+      @   ensures \result == Double.POSITIVE_INFINITY;
+      @ also
+      @   requires a == 0.0;  // positive or negative zero
+      @   ensures \result == Double.NEGATIVE_INFINITY;
+      @ also
+      @   requires a != Double.POSITIVE_INFINITY;
+      @   ensures (\forall int n; -6 < n < 23; 
+      @            a == Math.pow(10, n) ==> \result == n);
+      @ also
+      @   requires 0.0 <= a < Double.POSITIVE_INFINITY;
+      @   ensures (* result within 1 ulp of exact result *);
+      @ also
+      @   requires 0.0 < a < Double.POSITIVE_INFINITY;
+      @   ensures Double.isFinite(\result);
+      @   ensures a >= 1.0 ==> \result >= 0.0;
+      @   ensures a <= 1.0 ==> \result <= 0.0;
+      @ |}
+      @*/
+    public static /*@ no_state @*/ double log10(double a);
+
+    /*@ public normal_behavior
+      @ {|
+      @   requires Double.isNaN(a);
+      @   ensures Double.isNaN(\result);
+      @ also
+      @   requires a == Double.POSITIVE_INFINITY;
+      @   ensures \result == Double.POSITIVE_INFINITY;
+      @ also
+      @   requires a == Double.NEGATIVE_INFINITY;
+      @   ensures \result == Double.NEGATIVE_INFINITY;
+      @ also
+      @   requires isPositiveZero(a);
+      @   ensures isPositiveZero(\result);
+      @ also
+      @   requires isNegativeZero(a);
+      @   ensures isNegativeZero(\result);
+      @ also
+      @   requires Double.isFinite(a) && a != 0.0;
+      @   ensures Double.isFinite(\result);
+      @   ensures a > 0.0 ? \result > 0.0 : \result < 0.0;
+      @   ensures Math.abs(a) <= 1.0E300 // the cube of the result for a larger magnitude can overflow
+      @               ==> Math.close(a, \result * \result * \result, 1.0E-15);
+      @ |}
+      @*/
+    public static /*@ no_state @*/ double cbrt(double a);
+
+    /*@ public normal_behavior
+      @ {|
+      @   requires Double.isNaN(x);
+      @   ensures Double.isNaN(\result);
+      @ also
+      @   requires Double.isInfinite(x) | x == 0.0;
+      @   ensures \result == x;
+      @ also
+      @   requires Double.isFinite(x);
+      @   ensures (* result within 2.5 ulps of exact result *);
+      @   // may overflow to an infinity
+      @   ensures x >= 0.0 ==> \result >= 0.0;
+      @   ensures x <= 0.0 ==> \result <= 0.0;
+      @ |}
+      @*/
+    public static /*@ no_state @*/ double sinh(double x);
+
+    /*@ public normal_behavior
+      @ {|
+      @   requires Double.isNaN(x);
+      @   ensures Double.isNaN(\result);
+      @ also
+      @   requires Double.isInfinite(x);
+      @   ensures \result == Double.POSITIVE_INFINITY;
+      @ also
+      @   requires x == 0.0;
+      @   ensures \result == 1.0;
+      @ also
+      @   requires Double.isFinite(x);
+      @   ensures (* result within 2.5 ulps of exact result *);
+      @   ensures \result >= 1.0; // may overflow to infinity
+      @ |}
+      @*/
+    public static /*@ no_state @*/ double cosh(double x);
+
+    /*@ public normal_behavior
+      @ {|
+      @   requires Double.isNaN(x);
+      @   ensures Double.isNaN(\result);
+      @ also
+      @   requires x == 0.0;
+      @   ensures \result == x;
+      @ also
+      @   requires x == Double.POSITIVE_INFINITY;
+      @   ensures \result == 1.0;
+      @ also
+      @   requires x == Double.NEGATIVE_INFINITY;
+      @   ensures \result == -1.0;
+      @ also
+      @   requires Double.isFinite(x);
+      @   ensures abs(\result) <= 1.0;
+      @   ensures (* result within 2.5 ulps of exact result *);
+      @   ensures x >= 0.0 ==> \result >= 0.0;
+      @   ensures x <= 0.0 ==> \result <= 0.0;
+      @ |}
+      @*/
+    public static /*@ no_state @*/ double tanh(double x);
+
+    /*@ public normal_behavior
+      @ {|
+      @   requires Double.isInfinite(x) || Double.isInfinite(y);
+      @   ensures \result == Double.POSITIVE_INFINITY;
+      @ also
+      @   requires (Double.isNaN(x) || Double.isNaN(y)) && !Double.isInfinite(x) && !Double.isInfinite(y);
+      @   ensures Double.isNaN(\result);
+      @ also
+      @   requires Double.isFinite(x) && Double.isFinite(y);
+      @   ensures (* result within 1 ulp of exact result *);
+      @   ensures \result >= abs(x) & \result >= abs(y); // may overflow to infinity
+      @ |}
+      @*/
+    public static /*@ no_state @*/ double hypot(double x, double y);
+
+    /*@ public normal_behavior
+      @ {|
+      @   requires Double.isNaN(x);
+      @   ensures Double.isNaN(\result);
+      @ also
+      @   requires x == Double.POSITIVE_INFINITY;
+      @   ensures \result == Double.POSITIVE_INFINITY;
+      @ also
+      @   requires x == Double.NEGATIVE_INFINITY;
+      @   ensures \result == -1.0;
+      @ also
+      @   requires x == 0.0;
+      @   ensures \result == x;
+      @ also
+      @   requires Double.isFinite(x);
+      @   ensures (* result within 1 ulp of exact result *);
+      @   ensures x >= 0.0 ==> \result >= 0.0;
+      @   ensures x <= 0.0 ==> \result <= 0.0;
+      @   ensures -1.0 <= \result;
+      @ |}
+      @*/
+    public static /*@ no_state @*/ double expm1(double x);
+
+    /*@ public normal_behavior
+      @ {|
+      @   requires Double.isNaN(x) | x < -1.0;
+      @   ensures Double.isNaN(\result);
+      @ also
+      @   requires x == Double.POSITIVE_INFINITY;
+      @   ensures \result == Double.POSITIVE_INFINITY;
+      @ also
+      @   requires x == -1.0;
+      @   ensures \result == Double.NEGATIVE_INFINITY;
+      @ also
+      @   requires x == 0.0;
+      @   ensures \result == x;
+      @ also
+      @   requires Double.isFinite(x);
+      @   ensures (* result within 1 ulp of exact result *);
+      @ also
+      @   requires -1.0 < x < Double.POSITIVE_INFINITY;
+      @   ensures Double.isFinite(\result);
+      @   ensures x >= 0.0 ==> \result >= 0.0;
+      @   ensures x <= 0.0 ==> \result <= 0.0;
+      @ |}
+      @*/
+    public static /*@ no_state @*/ double log1p(double x);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)x + y) <= Integer.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)x + y);
+      @*/
+    public static /*@ spec_pure @*/ int addExact(int x, int y);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)x - y) <= Integer.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)x - y);
+      @*/
+    public static /*@ spec_pure @*/ int subtractExact(int x, int y);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)x * y) <= Integer.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)x * y);
+      @*/
+    public static /*@ spec_pure @*/ int multiplyExact(int x, int y);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)x + y) <= Long.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)x + y);
+      @*/
+    public static /*@ spec_pure @*/ long addExact(long x, long y);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)x - y) <= Long.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)x - y);
+      @*/
+    public static /*@ spec_pure @*/ long subtractExact(long x, long y);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)x * y) <= Long.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)x * y);
+      @*/
+    public static /*@ spec_pure @*/ long multiplyExact(long x, long y);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)x * y) <= Long.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)x * y);
+      @*/
+    public static /*@ spec_pure @*/ long multiplyExact(long x, int y);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)a + 1) <= Integer.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)a + 1);
+      @*/
+    public static /*@ spec_pure @*/ int incrementExact(int a);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)a - 1) <= Integer.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)a - 1);
+      @*/
+    public static /*@ spec_pure @*/ int decrementExact(int a);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= (-(\bigint)a) <= Integer.MAX_VALUE else ArithmeticException;
+      @   ensures \result == (-(\bigint)a);
+      @*/
+    public static /*@ spec_pure @*/ int negateExact(int a);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)a + 1) <= Long.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)a + 1);
+      @*/
+    public static /*@ spec_pure @*/ long incrementExact(long a);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= ((\bigint)a - 1) <= Long.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)a - 1);
+      @*/
+    public static /*@ spec_pure @*/ long decrementExact(long a);
+
+    /*@ public normal_behavior
+      @   requires Long.MIN_VALUE <= (-(\bigint)a) <= Long.MAX_VALUE else ArithmeticException;
+      @   ensures \result == (-(\bigint)a);
+      @*/
+    public static /*@ spec_pure @*/ long negateExact(long a);
+
+    /*@ public normal_behavior
+      @   requires Integer.MIN_VALUE <= ((\bigint)value) <= Integer.MAX_VALUE else ArithmeticException;
+      @   ensures \result == ((\bigint)value);
+      @*/
+    public static /*@ spec_pure @*/ int toIntExact(long value);
+
+    // The largest value not greater than x/y (exact), except that the quotient of the least value and -1 overflows to the least value
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Integer.MIN_VALUE & y == -1);
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x / y - 1 : x / y);
+      @ also public normal_behavior
+      @   requires x == Integer.MIN_VALUE & y == -1;
+      @   ensures \result == Integer.MIN_VALUE;
+      @*/
+    public static /*@ spec_pure @*/ int floorDiv(int x, int y);
+
+    // The largest value not greater than x/y (exact), except that the quotient of the least value and -1 overflows to the least value
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Long.MIN_VALUE & y == -1);
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x / y - 1 : x / y);
+      @ also public normal_behavior
+      @   requires x == Long.MIN_VALUE & y == -1;
+      @   ensures \result == Long.MIN_VALUE;
+      @*/
+    public static /*@ spec_pure @*/ long floorDiv(long x, int y);
+
+    // The largest value not greater than x/y (exact), except that the quotient of the least value and -1 overflows to the least value
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Long.MIN_VALUE & y == -1);
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x / y - 1 : x / y);
+      @ also public normal_behavior
+      @   requires x == Long.MIN_VALUE & y == -1;
+      @   ensures \result == Long.MIN_VALUE;
+      @*/
+    public static /*@ spec_pure @*/ long floorDiv(long x, long y);
+
+    // x - floorDiv(x, y) * y: zero or of the sign of y, with magnitude less than |y|
+    /*@ public normal_behavior
+      @   recommends y != 0 else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x % y + y : x % y);
+      @*/
+    public static /*@ spec_pure @*/ int floorMod(int x, int y);
+
+    // x - floorDiv(x, y) * y: zero or of the sign of y, with magnitude less than |y|
+    /*@ public normal_behavior
+      @   recommends y != 0 else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x % y + y : x % y);
+      @*/
+    public static /*@ spec_pure @*/ int floorMod(long x, int y);
+
+    // x - floorDiv(x, y) * y: zero or of the sign of y, with magnitude less than |y|
+    /*@ public normal_behavior
+      @   recommends y != 0 else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x % y + y : x % y);
+      @*/
+    public static /*@ spec_pure @*/ long floorMod(long x, long y);
+
+    // These call the methods of Math; the results are identical, also for NaN and the signs of zeros
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.ulp(d));
+      @*/
+    public static /*@ no_state @*/ double ulp(double d);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.signum(d));
+      @*/
+    public static /*@ no_state @*/ double signum(double d);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.copySign(magnitude, Double.isNaN(sign) ? 1.0 : sign));
+      @*/
+    public static /*@ no_state @*/ double copySign(double magnitude, double sign);
+
+    /*@ public normal_behavior
+      @   ensures \result == Math.getExponent(d);
+      @*/
+    public static /*@ no_state @*/ int getExponent(double d);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.nextAfter(start, direction));
+      @*/
+    public static /*@ no_state @*/ double nextAfter(double start, double direction);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.nextUp(d));
+      @*/
+    public static /*@ no_state @*/ double nextUp(double d);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.scalb(d, scaleFactor));
+      @*/
+    public static /*@ no_state @*/ double scalb(double d, int scaleFactor);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.ulp(f));
+      @*/
+    public static /*@ no_state @*/ float ulp(float f);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.signum(f));
+      @*/
+    public static /*@ no_state @*/ float signum(float f);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.copySign(magnitude, Float.isNaN(sign) ? 1.0f : sign));
+      @*/
+    public static /*@ no_state @*/ float copySign(float magnitude, float sign);
+
+    /*@ public normal_behavior
+      @   ensures \result == Math.getExponent(f);
+      @*/
+    public static /*@ no_state @*/ int getExponent(float f);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.nextAfter(start, direction));
+      @*/
+    public static /*@ no_state @*/ float nextAfter(float start, double direction);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.nextUp(f));
+      @*/
+    public static /*@ no_state @*/ float nextUp(float f);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.scalb(f, scaleFactor));
+      @*/
+    public static /*@ no_state @*/ float scalb(float f, int scaleFactor);
+
     // inline, so that ESC uses the bodies
-    /*@ public static model inline pure boolean isPositiveZero( double a) {
+    /*@ public static model inline no_state boolean isPositiveZero( double a) {
           return Double.isPositiveZero(a);
         }
     
-        public static model inline pure boolean isNegativeZero( double a) {
+        public static model inline no_state boolean isNegativeZero( double a) {
           return Double.isNegativeZero(a);
         }
     
-        public static model inline pure boolean isPositiveZero( float a) {
+        public static model inline no_state boolean isPositiveZero( float a) {
           return Float.isPositiveZero(a);
         }
     
-        public static model inline pure boolean isNegativeZero( float a) {
+        public static model inline no_state boolean isNegativeZero( float a) {
           return Float.isNegativeZero(a);
         }
     @*/
 
     /*@ 
-      @ public static model inline pure boolean isFiniteOdd( double a ) {
-      @   return (a - 2*floor(a/2)) == 1.0
-      @      & Double.NEGATIVE_INFINITY < a < Double.POSITIVE_INFINITY;
+      @ public static model inline no_state boolean isFiniteOdd( double a ) {
+      @   return Double.isFinite(a) && rint(a) == a && rint(a/2) != a/2;
       @ }
       @*/
 
     /*@ 
-      @ public static model inline pure boolean isFiniteEven( double a ) {
+      @ public static model inline no_state boolean isFiniteEven( double a ) {
       @   return rint(a) == a && (rint(a/2) == a/2  // rint is native in ESC; was IEEEremainder(a, 2.0) == 0.0
       @      & Double.NEGATIVE_INFINITY < a < Double.POSITIVE_INFINITY);
       @ }
       @*/
 
     /*@
-      @    public static model pure boolean close(double a, double b,
+      @    public static model no_state boolean close(double a, double b,
       @                                        double eps) {
       @     return abs(a-b) <= max(abs(a),abs(b))*eps;
       @    }
       @*/
 
     /*@
-      @    public static model pure boolean close(double a, double b, double c,
+      @    public static model no_state boolean close(double a, double b, double c,
       @                                        double eps) {
       @    return abs(a-b) <= max(max(abs(a),abs(b)),abs(c))*eps;
       @ }
