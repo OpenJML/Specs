@@ -39,7 +39,7 @@ public final class Arrays {
 // The clauses about perm are not for RAC, as nothing assigns perm at runtime.
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j;
@@ -51,17 +51,12 @@ public final class Arrays {
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires a == null; 
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
-      @*/
-    public static void sort(long[] a);
+    public static void sort(long /*@ nullable */ [] a);
 
     /*@  public normal_behavior
-      @   requires a != null;
-      @   requires 0 <= fromIndex <= toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures (\forall int i;
@@ -78,22 +73,10 @@ public final class Arrays {
       @   ensures \forall int i; fromIndex <= i < toIndex; 
       @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex 
-      @            | fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
-      @*/
-    public static void sort(long[] a, int fromIndex, int toIndex);
+    public static void sort(long /*@ nullable */ [] a, int fromIndex, int toIndex);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
@@ -104,16 +87,12 @@ public final class Arrays {
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
-      @*/
-    public static void sort(int[] a) throws NullPointerException;
+    public static void sort(int /*@ nullable */ [] a) throws NullPointerException;
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex <= toIndex <= a.length;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
@@ -125,22 +104,10 @@ public final class Arrays {
       @   ensures \forall int i; fromIndex <= i < toIndex; 
       @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @             fromIndex < 0 | (a != null && toIndex > a.length);
-      @*/
-    public static void sort(int[] a, int fromIndex, int toIndex);
+    public static void sort(int /*@ nullable */ [] a, int fromIndex, int toIndex);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
@@ -152,17 +119,12 @@ public final class Arrays {
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires a == null; 
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
-      @*/
-    public static void sort(short[] a);
+    public static void sort(short /*@ nullable */ [] a);
 
     /*@  public normal_behavior
-      @   requires a != null;
-      @   requires 0 <= fromIndex <= toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -177,22 +139,10 @@ public final class Arrays {
       @   ensures \forall int i; fromIndex <= i < toIndex; 
       @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @             fromIndex < 0 | toIndex > a.length;
-      @*/
-    public static void sort(short[] a, int fromIndex, int toIndex);
+    public static void sort(short /*@ nullable */ [] a, int fromIndex, int toIndex);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
@@ -203,17 +153,12 @@ public final class Arrays {
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires a == null; 
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
-      @*/
-    public static void sort(char[] a);
+    public static void sort(char /*@ nullable */ [] a);
 
     /*@  public normal_behavior
-      @   requires a != null;
-      @   requires 0 <= fromIndex <= toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -228,22 +173,10 @@ public final class Arrays {
       @   ensures \forall int i; fromIndex <= i < toIndex; 
       @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException, 
-                           ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
-      @*/
-    public static void sort(char[] a, int fromIndex, int toIndex);
+    public static void sort(char /*@ nullable */ [] a, int fromIndex, int toIndex);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
@@ -254,17 +187,12 @@ public final class Arrays {
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires a == null; 
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
-      @*/
-    public static void sort(byte[] a);
+    public static void sort(byte /*@ nullable */ [] a);
 
     /*@  public normal_behavior
-      @   requires a != null;
-      @   requires 0 <= fromIndex <= toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -281,23 +209,11 @@ public final class Arrays {
       @   ensures \forall int i; fromIndex <= i < toIndex; 
       @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                          ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
-      @*/
-    public static void sort(byte[] a, int fromIndex, int toIndex);
+    public static void sort(byte /*@ nullable */ [] a, int fromIndex, int toIndex);
 
 // FIXME - imporve the comparison
     /*-RAC@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j;
@@ -307,17 +223,13 @@ public final class Arrays {
       @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; Double.compare(a[i], \old(a[p])) == 0);
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public static void sort(double[] a);
+    public static void sort(double /*@ nullable */ [] a);
 
     /*-RAC@  public normal_behavior
-      @   requires a != null;
-      @   requires 0 <= fromIndex <= toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -332,22 +244,11 @@ public final class Arrays {
       @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; Double.compare(a[i], \old(a[p])) == 0);
       @   ensures \forall int i; fromIndex <= i < toIndex; 
       @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
-      @ also
-      @  public exceptional_behavior 
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException)  
-      @             fromIndex < 0 | toIndex > a.length;
       @*/
-    public static void sort(double[] a, int fromIndex, int toIndex);
+    public static void sort(double /*@ nullable */ [] a, int fromIndex, int toIndex);
 
     /*-RAC@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   old int[] perm = new int[a.length];
       @   assignable a[*], perm[*];
       @   ensures (\forall int i,j;
@@ -357,17 +258,13 @@ public final class Arrays {
       @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; Float.compare(a[i], \old(a[p])) == 0);
       @   ensures \forall int i; 0 <= i < a.length; 
       @            \exists int j; 0 <= j < a.length; i == perm[j];
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public static void sort(float[] a);
+    public static void sort(float /*@ nullable */ [] a);
 
     /*-RAC@  public normal_behavior
-      @   requires a != null;
-      @   requires 0 <= fromIndex <= toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -381,19 +278,8 @@ public final class Arrays {
       @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; Float.compare(a[i], \old(a[p])) == 0);
       @   ensures \forall int i; fromIndex <= i < toIndex; 
       @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
-    public static void sort(float[] a, int fromIndex, int toIndex);
+    public static void sort(float /*@ nullable */ [] a, int fromIndex, int toIndex);
 
     /*@  public normal_behavior
       @   requires a != null;
@@ -415,8 +301,9 @@ public final class Arrays {
     public static void sort(Object[] a);
 
     /*@  public normal_behavior
-      @   requires a != null;
-      @   requires 0 <= fromIndex <= toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
       @   requires (\forall int i; fromIndex <= i < toIndex; 
       @              a[i] instanceof Comparable);
       @   old int[] perm = new int[a.length];
@@ -435,26 +322,12 @@ public final class Arrays {
       @   ensures \forall int i; fromIndex <= i < toIndex; 
       @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @      // || !(* array elements are mutually comparable *);
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException, ClassCastException;
-      @   signals (NullPointerException) a == null;
-      @   signals (ClassCastException)
-      @           (* array contains elements not mutually comparable *);
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
-      @*/
     @SuppressWarnings("unchecked")
-    public static void sort(Object[] a, int fromIndex, int toIndex);
+    public static void sort(Object /*@ nullable */ [] a, int fromIndex, int toIndex);
 
     /*@  public normal_behavior
-      @   requires a != null & c != null;
+      @   recommends a != null else NullPointerException;
+      @   requires c != null;
       @   assignable a[*];
       @   ensures (\forall int i;
       @            0 < i < a.length;
@@ -469,22 +342,15 @@ public final class Arrays {
       @   ensures (\forall int i;
       @            0 < i < a.length;
       @            ((Comparable<T>)a[i-1]).compareTo(a[i]) <= 0);
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null; 
-      @     // || !(* array elements are all mutually comparable *);
-      @   assignable \nothing;
-      @   signals_only NullPointerException, ClassCastException;
-      @   signals (NullPointerException) a == null;
-      @   signals (ClassCastException)
-      @     (* array contains elements not mutually comparable *);
       @*/
     @SuppressWarnings("unchecked")
-    public static <T>void sort(T[] a, /*@nullable*/ Comparator<? super T> c);
+    public static <T>void sort(T /*@ nullable */ [] a, /*@nullable*/ Comparator<? super T> c);
 
     /*@  public normal_behavior
-      @   requires a != null & c != null;
-      @   requires 0 <= fromIndex <= toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires c != null;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -523,31 +389,14 @@ public final class Arrays {
       @   ensures \forall int i; fromIndex <= i < toIndex; 
       @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
       @*/
-    /*@ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @        //    || !(* array elements are mutually comparable *);
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException, ClassCastException;
-      @   signals (NullPointerException) a == null;
-      @   signals (ClassCastException)
-      @     (* array contains elements not mutually comparable *);
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
-      @*/
     @SuppressWarnings("unchecked")
-    public static <T> void sort(T[] a, int fromIndex, int toIndex, /*@nullable*/ Comparator<? super T> c);
+    public static <T> void sort(T /*@ nullable */ [] a, int fromIndex, int toIndex, /*@nullable*/ Comparator<? super T> c);
 
     //------------------------------------------------------------------------
 
     /*@  public normal_behavior
-      @   requires a != null &&
-      @            (\forall int i; 
-      @             0 < i < a.length;
-      @             a[i-1] <= a[i]); 
+      @   recommends a != null else NullPointerException;
+      @   requires (\forall int i; 0 < i < a.length; a[i-1] <= a[i]);
       @  old boolean hasKey = (\exists int i; 0 <= i < a.length; a[i] == key);
       @  {| 
       @     requires hasKey;
@@ -561,19 +410,12 @@ public final class Arrays {
       @     ensures (\forall int j; 0 <= j < (-1-\result); a[j] < key);
       @     ensures (\forall int j; (-1-\result) <= j < a.length; key < a[j]);
       @   |}
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public static int binarySearch(long[] a, long key);
+    public static int binarySearch(long /*@ nullable */ [] a, long key);
 
     /*@  public normal_behavior
-      @   requires a != null &&
-      @            (\forall int i; 
-      @             0 < i < a.length;
-      @             a[i-1] <= a[i]); 
+      @   recommends a != null else NullPointerException;
+      @   requires (\forall int i; 0 < i < a.length; a[i-1] <= a[i]);
       @  old boolean hasKey = (\exists int i; 0 <= i < a.length; a[i] == key);
       @  {| 
       @     requires hasKey;
@@ -585,16 +427,14 @@ public final class Arrays {
       @     ensures (\forall int j; 0 <= j < (-1-\result); a[j] < key);
       @     ensures (\forall int j; (-1-\result) <= j < a.length; key < a[j]);
       @   |}
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ;
-      @   signals_only NullPointerException;
       @*/
     //@ spec_pure
-    public static int binarySearch(int[] a, int key) throws NullPointerException;
+    public static int binarySearch(int /*@ nullable */ [] a, int key) throws NullPointerException;
 
     /*@  public normal_behavior
-    @   requires a != null;
+    @   recommends a != null else NullPointerException;
+    @   recommends fromIndex <= toIndex else IllegalArgumentException;
+    @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
     @   requires 0 <= fromIndex <= toIndex <= a.length;
     @   requires
     @            (\forall int i; 
@@ -611,22 +451,13 @@ public final class Arrays {
     @     ensures (\forall int j; fromIndex <= j < (-1-\result); a[j] < key);
     @     ensures (\forall int j; (-1-\result) <= j < toIndex; key < a[j]);
     @   |}
-    @ also
-    @  public exceptional_behavior
-    @   requires a == null || (fromIndex < 0 | toIndex < fromIndex | a.length < toIndex);
-    @   signals (NullPointerException) a == null;
-    @   signals (IllegalArgumentException) toIndex < fromIndex;
-    @   signals (ArrayIndexOutOfBoundsException) fromIndex < 0 | (a != null && a.length < toIndex);
-    @   signals_only NullPointerException, IllegalArgumentException, ArrayIndexOutOfBoundsException;
     @*/
     //@ spec_pure
-    public static int binarySearch(int[] a, int fromIndex, int toIndex, int key) throws NullPointerException; // TODO - add this signature for all types
+    public static int binarySearch(int /*@ nullable */ [] a, int fromIndex, int toIndex, int key) throws NullPointerException; // TODO - add this signature for all types
 
     /*@  public normal_behavior
-      @   requires a != null &&
-      @            (\forall int i; 
-      @             0 < i < a.length;
-      @             a[i-1] <= a[i]); 
+      @   recommends a != null else NullPointerException;
+      @   requires (\forall int i; 0 < i < a.length; a[i-1] <= a[i]);
       @  old boolean hasKey = (\exists int i; 0 <= i < a.length; a[i] == key);
       @  {| 
       @     requires hasKey;
@@ -640,19 +471,12 @@ public final class Arrays {
       @     ensures (\forall int j; 0 <= j < (-1-\result); a[j] < key);
       @     ensures (\forall int j; (-1-\result) <= j < a.length; key < a[j]);
       @   |}
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public static int binarySearch(short[] a, short key);
+    public static int binarySearch(short /*@ nullable */ [] a, short key);
 
     /*@  public normal_behavior
-      @   requires a != null &&
-      @            (\forall int i; 
-      @             0 < i < a.length;
-      @             a[i-1] <= a[i]); 
+      @   recommends a != null else NullPointerException;
+      @   requires (\forall int i; 0 < i < a.length; a[i-1] <= a[i]);
       @  old boolean hasKey = (\exists int i; 0 <= i < a.length; a[i] == key);
       @  {| 
       @     requires hasKey;
@@ -666,19 +490,12 @@ public final class Arrays {
       @     ensures (\forall int j; 0 <= j < (-1-\result); a[j] < key);
       @     ensures (\forall int j; (-1-\result) <= j < a.length; key < a[j]);
       @   |}
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public static int binarySearch(char[] a, char key);
+    public static int binarySearch(char /*@ nullable */ [] a, char key);
 
     /*@  public normal_behavior
-      @   requires a != null &&
-      @            (\forall int i; 
-      @             0 < i < a.length;
-      @             a[i-1] <= a[i]); 
+      @   recommends a != null else NullPointerException;
+      @   requires (\forall int i; 0 < i < a.length; a[i-1] <= a[i]);
       @  old boolean hasKey = (\exists int i; 0 <= i < a.length; a[i] == key);
       @  {| 
       @     requires hasKey;
@@ -692,17 +509,12 @@ public final class Arrays {
       @     ensures (\forall int j; 0 <= j < (-1-\result); a[j] < key);
       @     ensures (\forall int j; (-1-\result) <= j < a.length; key < a[j]);
       @   |}
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public static int binarySearch(byte[] a, byte key);
+    public static int binarySearch(byte /*@ nullable */ [] a, byte key);
 
     /*@  public normal_behavior
-      @   requires a != null &&
-      @            (\forall int i; 0 < i < a.length; Double.compare(a[i-1], a[i]) <= 0);
+      @   recommends a != null else NullPointerException;
+      @   requires (\forall int i; 0 < i < a.length; Double.compare(a[i-1], a[i]) <= 0);
       @  old boolean hasKey = (\exists int i; 0 <= i < a.length; Double.compare(a[i], key) == 0);
       @   {| 
       @      requires hasKey;
@@ -716,19 +528,12 @@ public final class Arrays {
       @      ensures (\forall int j; 0 <= j < (-1-\result); Double.compare(a[j], key) < 0);
       @      ensures (\forall int j; (-1-\result) <= j < a.length; Double.compare(a[j], key) > 0);
       @    |}
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public static int binarySearch(double[] a, double key);
+    public static int binarySearch(double /*@ nullable */ [] a, double key);
 
     /*@  public normal_behavior
-      @   requires a != null &&
-      @            (\forall int i;
-      @             0 < i < a.length;
-      @             Float.compare(a[i-1],a[i]) <= 0);
+      @   recommends a != null else NullPointerException;
+      @   requires (\forall int i; 0 < i < a.length; Float.compare(a[i-1],a[i]) <= 0);
       @   old boolean hasKey = (\exists int i; 0 <= i < a.length; Float.compare(a[i], key) == 0);
       @   {| 
       @      requires hasKey;
@@ -742,16 +547,11 @@ public final class Arrays {
       @      ensures (\forall int j; 0 <= j < (-1-\result); Float.compare(a[j], key) < 0);
       @      ensures (\forall int j; (-1-\result) <= j < a.length; Float.compare(a[j], key) > 0);
       @    |}
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public static int binarySearch(float[] a, float key);
+    public static int binarySearch(float /*@ nullable */ [] a, float key);
 
     /*@  public normal_behavior
-      @   requires a != null; 
+      @   recommends a != null else NullPointerException;
       @   requires (\forall int i; 0 <= i < a.length; 
       @             a[i] instanceof Comparable) && 
       @             key instanceof Comparable;
@@ -780,18 +580,9 @@ public final class Arrays {
       @               ((Comparable<Object>)a[j]).compareTo(key) > 0)
       @       ==> ((Comparable<Object>)a[(\result*-1)-1]).compareTo(key) > 0;
       @    |}
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null ||
-      @            (* array contains elements not comparable to key *);
-      @   assignable \nothing;
-      @   signals_only NullPointerException, ClassCastException;
-      @   signals (NullPointerException) a == null;
-      @   signals (ClassCastException) 
-      @            (* array contains elements not comparable to key *);
       @*/
     @SuppressWarnings("unchecked")
-    public static int binarySearch(Object[] a, Object key);
+    public static int binarySearch(Object /*@ nullable */ [] a, Object key);
 
 //    /*@  public normal_behavior
 //      @   requires a != null && c != null;
@@ -1130,21 +921,19 @@ public final class Arrays {
     //-----------------------------------------------------------------------
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   assignable a[*];
       @   ensures (\forall \bigint i; 0 <= i < a.length; 
       @            a[i] == val);
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public static void fill(long /*@ nullable */ [] a, long val) throws NullPointerException;
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1158,36 +947,23 @@ public final class Arrays {
       @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length) & a != null;
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-      @                  ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
     public static void fill(long /*@ nullable */ [] a, int fromIndex, int toIndex, long val);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   assignable a[*];
       @   ensures (\forall int i; 0 <= i < a.length; 
       @            a[i] == val);
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public static void fill(int /*@ nullable */ [] a, int val) throws NullPointerException;
 
 // CHECK THIS - FIXME
     /*@  public normal_behavior
-      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1201,36 +977,23 @@ public final class Arrays {
       @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a != null && a.length == \old(a.length);
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
     public static void fill(int /*@ nullable */ [] a, int fromIndex, int toIndex, int val);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   assignable a[*];
       @   ensures (\forall int i; 0 <= i < a.length; 
       @            a[i] == val);
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public static void fill(short /*@ nullable */ [] a, short val) throws NullPointerException;
 
 // FIXME - checkthis
     /*@  public normal_behavior
-      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1244,36 +1007,23 @@ public final class Arrays {
       @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-      @                  ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
     public static void fill(short /*@ nullable */ [] a, int fromIndex, int toIndex, short val);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   assignable a[*];
       @   ensures (\forall int i; 0 <= i < a.length; 
       @            a[i] == val);
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public static void fill(char /*@ nullable */ [] a, char val) throws NullPointerException;
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1287,36 +1037,23 @@ public final class Arrays {
       @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException, 
-                           ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
     public static void fill(char /*@ nullable */ [] a, int fromIndex, int toIndex, char val);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   assignable a[*];
       @   ensures (\forall int i; 0 <= i < a.length; 
       @            a[i] == val);
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public static void fill(byte /*@ nullable */ [] a, byte val);
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length);
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1330,36 +1067,23 @@ public final class Arrays {
       @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException, 
-                           ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
     public static void fill(byte /*@ nullable */[] a, int fromIndex, int toIndex, byte val);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   assignable a[*];
       @   ensures (\forall int i; 0 <= i < a.length; 
       @            a[i] == val);
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public static void fill(boolean /*@ nullable */[] a, boolean val) throws NullPointerException;
 
 // CHECK THIS = FIXME
     /*@  public normal_behavior
-      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length);
       @   ensures (\forall int i; fromIndex <= i < toIndex; 
@@ -1373,36 +1097,23 @@ public final class Arrays {
       @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-      @                  ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
     public static void fill(boolean /*@ nullable */ [] a, int fromIndex, int toIndex, boolean val);
 
 // FIXME - better comparison
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   assignable a[*];
       @   ensures (\forall int i; 0 <= i < a.length; Double.compare(a[i],val) == 0);
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public static void fill(double /*@ nullable */ [] a, double val) throws NullPointerException;
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[*];
       @   ensures_redundantly a.length == \old(a.length);
       @   ensures (\forall int i; fromIndex <= i < toIndex; Double.compare(a[i],val) == 0);
@@ -1411,35 +1122,23 @@ public final class Arrays {
       @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex | fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
     public static void fill(double /*@ nullable */ [] a, int fromIndex, int toIndex, double val);
 
 // FIXME - better comparison
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   assignable a[*];
       @   ensures (\forall int i; 0 <= i < a.length; Float.compare(a[i],(val)) == 0);
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public static void fill(float /*@ nullable */ [] a, float val) throws NullPointerException;
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[*];
       @   ensures_redundantly a.length == \old(a.length);
       @   ensures (\forall int i; fromIndex <= i < toIndex; Float.compare(a[i],val) == 0);
@@ -1448,21 +1147,11 @@ public final class Arrays {
       @   requires a != null && 0 <= fromIndex <= a.length && fromIndex == toIndex;
       @   assignable \nothing;
       @   ensures_redundantly a.length == \old(a.length);
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex | fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-                    ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
     public static void fill(float /*@ nullable */ [] a, int fromIndex, int toIndex, float val);
 
     /*@  public normal_behavior
-      @   requires a != null;
+      @   recommends a != null else NullPointerException;
       @   requires val == null || ( \typeof(val) <:= \elemtype(\typeof(a)) );
       @   assignable a[*];
       @   ensures (\forall int i; 0 <= i < a.length;  a[i] == val);
@@ -1471,18 +1160,16 @@ public final class Arrays {
       @   requires val != null && !( \typeof(val) <:= \elemtype(\typeof(a)) );
       @   assignable \nothing;
       @   signals_only ArrayStoreException;
-      @ also
-      @  public exceptional_behavior
-      @   requires a == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public static void fill(Object /*@ nullable */ [] a, Object val) 
                          throws NullPointerException, ArrayStoreException;
 
 // FIXME - check this
     /*@  public normal_behavior
-      @   requires a != null && 0 <= fromIndex < toIndex <= a.length;
+      @   recommends a != null else NullPointerException;
+      @   recommends fromIndex <= toIndex else IllegalArgumentException;
+      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   requires 0 <= fromIndex < toIndex <= a.length;
       @   requires ( \typeof(val) <:= \elemtype(\typeof(a)) );
       @   assignable a[*];
       @   ensures_redundantly a.length == \old(a.length);
@@ -1497,33 +1184,19 @@ public final class Arrays {
       @   requires !( \typeof(val) <:= \elemtype(\typeof(a)) );
       @   assignable \nothing;
       @   signals_only ArrayStoreException;
-      @ also
-      @  public exceptional_behavior
-      @   requires (a == null | fromIndex > toIndex |
-      @            fromIndex < 0) || toIndex > a.length;
-      @   assignable \nothing;
-      @   signals_only NullPointerException, IllegalArgumentException,
-      @                  ArrayIndexOutOfBoundsException;
-      @   signals (NullPointerException) a == null;
-      @   signals (IllegalArgumentException) fromIndex > toIndex;
-      @   signals (ArrayIndexOutOfBoundsException) 
-      @            fromIndex < 0 | toIndex > a.length;
       @*/
     public static void fill(Object /*@ nullable */[] a, int fromIndex, int toIndex, Object val);
 
     //-----------------------------------------------------------------------
 
     //@  public normal_behavior
-    //@       requires a != null;
+    //@       recommends a != null else NullPointerException;
     //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.values.length == a.length;
     //@       ensures \result.size() == a.length;
     //-RAC@  ensures (\forall int i; 0 <= i < a.length; \result.values[i] == a[i]);
     //-RAC@  ensures \result.viewedArray == a && \result.viewed == null; // (#1352)
     //        ensures \nonnullelements(a) ==> \nonnullelements(\result.values);
-    //@ also public exceptional_behavior
-    //@   requires a == null;
-    //@   signals_only NullPointerException;
     //@ pure
     @SuppressWarnings({"unchecked","varargs-unchecked"})
     public static <T> /*@ non_null @*/ List<T> asList(/*@ nullable @*/T ... a) throws NullPointerException;
@@ -1597,7 +1270,9 @@ public final class Arrays {
      */
     
     //@ public normal_behavior
-    //@   requires original != null;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
     //@   requires 0 <= from <= to <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
@@ -1609,16 +1284,13 @@ public final class Arrays {
     //@   ensures \result.length == to - from;
     //@   ensures (\forall int i; from <= i < original.length; \result[i-from] == original[i]);
     //@   ensures (\forall int i; original.length <= i < to; \result[i-from] == 0);
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static byte[] copyOfRange(byte /*@ nullable @*/ [] original, int from, int to);
     
     //@ public normal_behavior
-    //@   requires original != null;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
     //@   requires 0 <= from <= to <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
@@ -1630,16 +1302,13 @@ public final class Arrays {
     //@   ensures \result.length == to - from;
     //@   ensures (\forall int i; from <= i < original.length; \result[i-from] == original[i]);
     //@   ensures (\forall int i; original.length <= i < to; \result[i-from] == false);
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static boolean[] copyOfRange(boolean /*@ nullable @*/ [] original, int from, int to);
     
     //@ public normal_behavior
-    //@   requires original != null;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
     //@   requires 0 <= from <= to <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
@@ -1651,16 +1320,13 @@ public final class Arrays {
     //@   ensures \result.length == to - from;
     //@   ensures (\forall int i; from <= i < original.length; \result[i-from] == original[i]);
     //@   ensures (\forall int i; original.length <= i < to; \result[i-from] == 0);
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static short[] copyOfRange(short /*@ nullable @*/ [] original, int from, int to);
     
     //@ public normal_behavior
-    //@   requires original != null;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
     //@   requires 0 <= from <= to <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
@@ -1672,16 +1338,13 @@ public final class Arrays {
     //@   ensures \result.length == to - from;
     //@   ensures (\forall int i; from <= i < original.length; \result[i-from] == original[i]);
     //@   ensures (\forall int i; original.length <= i < to; \result[i-from] == 0);
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static int[] copyOfRange(int /*@ nullable @*/ [] original, int from, int to);
     
     //@ public normal_behavior
-    //@   requires original != null;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
     //@   requires 0 <= from <= to <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
@@ -1693,16 +1356,13 @@ public final class Arrays {
     //@   ensures \result.length == to - from;
     //@   ensures (\forall int i; from <= i < original.length; \result[i-from] == original[i]);
     //@   ensures (\forall int i; original.length <= i < to; \result[i-from] == 0);
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static long[] copyOfRange(long /*@ nullable @*/ [] original, int from, int to);
     
     //@ public normal_behavior
-    //@   requires original != null;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
     //@   requires 0 <= from <= to <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
@@ -1714,16 +1374,13 @@ public final class Arrays {
     //@   ensures \result.length == to - from;
     //@   ensures (\forall int i; from <= i < original.length; \result[i-from] == original[i]);
     //@   ensures (\forall int i; original.length <= i < to; \result[i-from] == 0);
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static float[] copyOfRange(float /*@ nullable @*/ [] original, int from, int to);
     
     //@ public normal_behavior
-    //@   requires original != null;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
     //@   requires 0 <= from <= to<= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
@@ -1735,17 +1392,14 @@ public final class Arrays {
     //@   ensures \result.length == to - from;
     //@   ensures (\forall int i; from <= i < original.length; \result[i-from] == original[i]);
     //@   ensures (\forall int i; original.length <= i < to; \result[i-from] == 0);
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static double[] copyOfRange(double /*@ nullable @*/ [] original, int from, int to);
     
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires 0 <= from <= to && from <= original.length;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
+    //@   requires from <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
     //@   ensures \elemtype(\typeof(\result)) == \type(char);
@@ -1757,17 +1411,14 @@ public final class Arrays {
     //@       ensures (\forall int i; 0 <= i < original.length - from; \result[i] == original[i+from]);
     //@       ensures (\forall int i; 0 <= i < to - original.length; \result[i+original.length-from] == 0);
     //@   |}
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static char[] copyOfRange(char /*@ nullable @*/ [] original, int from, int to);
 
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires 0 <= from <= to && from <= original.length;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
+    //@   requires from <= original.length;
     //-RAC@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
     //@   ensures \elemtype(\typeof(\result)) == \type(T);
@@ -1779,17 +1430,14 @@ public final class Arrays {
     //@       ensures (\forall int i; 0 <= i < original.length - from; \result[i] == original[i+from]);
     //@       ensures (\forall int i; 0 <= i < to - original.length; \result[i+original.length-from] == null);
     //@   |}
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static <T> T[] copyOfRange(T /*@ nullable @*/ [] original, int from, int to);
     
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires 0 <= from <= to && from <= original.length;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends original == null || 0 <= from && from <= original.length else ArrayIndexOutOfBoundsException;
+    //@   recommends from <= to else IllegalArgumentException;
+    //@   requires from <= original.length;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == to - from;
     //@   ensures \elemtype(\typeof(\result)) == \type(T);
@@ -1802,153 +1450,109 @@ public final class Arrays {
     //@       ensures (\forall int i; 0 <= i < to - original.length; \result[i+original.length-from] == null);
     //@   |}
     //@ // FIXME another exceptional case: if T and U are not compatible types. Not clear how to specify it
-    //@ also private exceptional_behavior
-    //@   requires (original == null | from < 0) || (from > original.length | from > to);
-    //@   signals (ArrayIndexOutOfBoundsException) from < 0 | (original != null && from > original.length);
-    //@   signals (NullPointerException) original == null;
-    //@   signals (IllegalArgumentException) from > to;
     //@ pure
     public static <T,U> T[] copyOfRange(U /*@ nullable @*/ [] original, int from, int to, Class<? extends T[]> newType);
 
     //@ public normal_behavior
-    //@   requires original != null;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends 0 <= newLength else NegativeArraySizeException;
     //@   requires 0 <= newLength <= Integer.MAX_VALUE;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == 0);
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static byte[] copyOf(byte /*@ nullable @*/ [] original, int newLength);
 
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires newLength >= 0;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends newLength >= 0 else NegativeArraySizeException;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == false);
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static boolean[] copyOf(boolean /*@ nullable @*/ [] original, int newLength);
 
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires newLength >= 0;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends newLength >= 0 else NegativeArraySizeException;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == 0);
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static char[] copyOf(char /*@ nullable @*/ [] original, int newLength);
 
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires newLength >= 0;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends newLength >= 0 else NegativeArraySizeException;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == 0);
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static short[] copyOf(short /*@ nullable @*/ [] original, int newLength);
 
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires newLength >= 0;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends newLength >= 0 else NegativeArraySizeException;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == 0);
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static int[] copyOf(int /*@ nullable @*/ [] original, int newLength);
 
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires newLength >= 0;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends newLength >= 0 else NegativeArraySizeException;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == 0);
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static long[] copyOf(long /*@ nullable @*/ [] original, int newLength);
 
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires newLength >= 0;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends newLength >= 0 else NegativeArraySizeException;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == 0);
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static float[] copyOf(float /*@ nullable @*/ [] original, int newLength);
     
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires newLength >= 0;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends newLength >= 0 else NegativeArraySizeException;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == 0);
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static double[] copyOf(double /*@ nullable @*/ [] original, int newLength);
 
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires newLength >= 0;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends newLength >= 0 else NegativeArraySizeException;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == null);
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static <T> T[] copyOf(T /*@ nullable @*/ [] original, int newLength);
 
     //@ public normal_behavior
-    //@   requires original != null;
-    //@   requires newLength >= 0;
+    //@   recommends original != null else NullPointerException;
+    //@   recommends newLength >= 0 else NegativeArraySizeException;
     //@   ensures \fresh(\result);
     //@   ensures \result.length == newLength;
     //@   ensures (\forall int i; 0 <= i < original.length & i < newLength; \result[i] == original[i]);
     //@   ensures (\forall int i; original.length <= i < newLength; \result[i] == null);
     //@   ensures \elemtype(\typeof(\result)) == \type(T);
     //@ // FIXME another exceptional case: if T and U are not compatible types. Not clear how to specify it
-    //@ also private exceptional_behavior
-    //@   requires original == null | newLength < 0;
-    //@   signals (NullPointerException) original == null;
-    //@   signals (NegativeArraySizeException) newLength < 0;
     //@ pure
     public static <T,U> T[] copyOf(U /*@ nullable @*/ [] original, int newLength, Class<? extends T[]> newType);
     

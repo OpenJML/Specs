@@ -61,48 +61,29 @@ public final class String
     public /*@ pure @*/ String();
 
     //@  public normal_behavior
-    //@   requires original != null;
+    //@   recommends original != null else NullPointerException;
     //-RAC@   ensures chars == original.chars;
     //@
-    //@ also public exceptional_behavior
-    //@   requires original == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
-    public /*@ pure @*/ String(String original) throws NullPointerException;
+    public /*@ pure @*/ String(/*@ nullable */ String original) throws NullPointerException;
 
     /*@  public normal_behavior
-      @   requires value != null;
+      @   recommends value != null else NullPointerException;
       @   //-RAC@ ensures this.chars.length == value.length;
       @   //-RAC@ ensures (\forall int i; 0 <= i < value.length; this.chars[i] == value[i]);
       @
-      @ also public exceptional_behavior
-      @   requires value == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public /*@ pure @*/ String(char[] value);
+    public /*@ pure @*/ String(char /*@ nullable */ [] value);
 
     /*@
-      @  public exceptional_behavior
-      @   requires value == null
-      @             || ((offset < 0 | count < 0)
-      @                 || (offset + count) > value.length);
-      @   assignable \nothing;
-      @   signals_only StringIndexOutOfBoundsException, NullPointerException;
-      @   signals (NullPointerException) value == null;
-      @   signals (StringIndexOutOfBoundsException) (offset < 0 | count < 0) ||
-                 (value != null && (offset+count)>value.length);
-      @
-      @ also
       @  public normal_behavior
-      @   requires (value != null
-      @             & 0 <= offset & 0 <= count)
-      @             && (offset + count) <= value.length;
+      @   recommends value != null else NullPointerException;
+      @   recommends value == null || 0 <= offset && 0 <= count && offset+count <= value.length else StringIndexOutOfBoundsException;
+      @   requires (offset + count) <= value.length;
       @   //-RAC@ ensures CharSequence.equal(chars,0,value,offset,count);
       @   //-RAC@ ensures chars.length == count;
       @   //-RAC@ ensures (offset == 0 && count == value.length) ==> CharSequence.equal(chars,value);
       @*/
-    public /*@ pure @*/ String(char[] value, int offset, int count)
+    public /*@ pure @*/ String(char /*@ nullable */ [] value, int offset, int count)
         throws StringIndexOutOfBoundsException, NullPointerException;
 
     /*@  public normal_behavior
@@ -111,41 +92,25 @@ public final class String
 
     /** @deprecated as of 1.1 */
     /*@  public normal_behavior
-      @   requires (ascii != null
-      @             & 0 <= offset & 0 <= count)
-      @            && (offset + count) <= ascii.length;
+      @   recommends ascii != null else NullPointerException;
+      @   recommends ascii == null || 0 <= offset && 0 <= count && offset+count <= ascii.length else StringIndexOutOfBoundsException;
       @   //-RAC@ ensures chars.length == count;
       @   //-RAC@ ensures (\forall int i; 0 <= i && i < count;
       @   //-RAC@             (chars[i] == byteToChar(hibyte, ascii[i+offset])));
-      @ also
-      @  public exceptional_behavior
-      @   requires ascii != null
-      @             && ((offset < 0 | count < 0)
-      @                 || (offset + count) > ascii.length);
-      @   signals_only StringIndexOutOfBoundsException;
-      @
-      @ also public exceptional_behavior
-      @   requires ascii == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    @Deprecated public /*@ pure @*/ String(byte[] ascii, int hibyte,
+    @Deprecated public /*@ pure @*/ String(byte /*@ nullable */ [] ascii, int hibyte,
                   int offset, int count)
         throws StringIndexOutOfBoundsException;
   
     /** @deprecated as of 1.1 */
     /*@  public normal_behavior
-      @   requires ascii != null;
+      @   recommends ascii != null else NullPointerException;
       @   //-RAC@ ensures chars.length == ascii.length;
       @   //-RAC@ ensures (\forall int i;  0 <= i && i < ascii.length;
       @   //-RAC@           chars[i] == byteToChar(hibyte, ascii[i]));
       @
-      @ also public exceptional_behavior
-      @   requires ascii == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    @Deprecated public /*@ pure @*/ String(byte[] ascii, int hibyte);
+    @Deprecated public /*@ pure @*/ String(byte /*@ nullable */ [] ascii, int hibyte);
 
     // Define the following to be true (e.g. with an axiom) to declare
     // a given encoding as supported.  FIXME - define this in terms of
@@ -153,9 +118,9 @@ public final class String
     //@ public static pure model boolean supportedEncoding(String charsetName);
 
     /*+ESC@ public normal_behavior
-      @  requires (bytes != null & charsetName != null
-      @             & 0 <= offset & 0 <= length)
-      @             && (offset + length) <= bytes.length;
+      @  recommends bytes != null && charsetName != null else NullPointerException;
+      @  recommends bytes == null || 0 <= offset && 0 <= length && offset+length <= bytes.length else StringIndexOutOfBoundsException;
+      @  requires (charsetName == null || supportedEncoding(charsetName)) else UnsupportedEncodingException;
       @     requires supportedEncoding(charsetName);
       @     ensures chars.length <= length;
       @     ensures 
@@ -164,28 +129,15 @@ public final class String
       @                     char at position i of the conversion of subarray
       @                     of bytes using the encoding charsetName *));
       @
-      @ also public exceptional_behavior
-      @   requires (bytes == null | charsetName == null) ||
-                   !supportedEncoding(charsetName) ||
-                   ((offset < 0 | length < 0) || offset+length>bytes.length);
-      @   assignable \nothing;
-      @   signals_only NullPointerException, StringIndexOutOfBoundsException,
-                                  UnsupportedEncodingException;
-      @   signals (StringIndexOutOfBoundsException e) 
-                           (offset<0 | length<0) || (offset+length)>bytes.length;
-      @   signals (NullPointerException) bytes==null | charsetName == null;
-      @   signals (UnsupportedEncodingException) charsetName != null &&
-                         !supportedEncoding(charsetName);
       @*/
-    public /*@ pure @*/ String(byte[] bytes,
+    public /*@ pure @*/ String(byte /*@ nullable */ [] bytes,
                                  int offset, int length,
-                                 String charsetName)
+                                 /*@ nullable */ String charsetName)
         throws UnsupportedEncodingException;
 
     /*+ESC@ public normal_behavior
-      @  requires (bytes != null & charset != null
-      @             & 0 <= offset & 0 <= length)
-      @             && (offset + length) <= bytes.length;
+      @  recommends bytes != null && charset != null else NullPointerException;
+      @  recommends bytes == null || 0 <= offset && 0 <= length && offset+length <= bytes.length else StringIndexOutOfBoundsException;
       @     ensures chars.length <= length;
       @     ensures 
       @            (\forall int i; 0 <= i < length;
@@ -193,18 +145,10 @@ public final class String
       @                     char at position i of the conversion of subarray
       @                     of bytes using the encoding charset *));
       @
-      @ also public exceptional_behavior
-      @   requires (bytes == null | charset == null) ||
-                   ((offset < 0 | length < 0) || offset+length>bytes.length);
-      @   assignable \nothing;
-      @   signals_only NullPointerException, StringIndexOutOfBoundsException;
-      @   signals (StringIndexOutOfBoundsException e) 
-                           (offset<0 | length<0) || (offset+length)>bytes.length;
-      @   signals (NullPointerException) bytes==null | charset == null;
       @*/
-    public /*@ pure @*/ String(byte[] bytes,
+    public /*@ pure @*/ String(byte /*@ nullable */ [] bytes,
                                  int offset, int length,
-                                 Charset charset);
+                                 /*@ nullable */ Charset charset);
     
     // A caller is warned about a null argument, although the constructor is specified to throw an exception for it
     /*@ public normal_behavior
@@ -215,35 +159,22 @@ public final class String
     public /*@ pure @*/ String(byte /*@ nullable */ [] bytes, /*@ nullable */ Charset charset);
     
     /*@
-      @  public exceptional_behavior
-      @   requires (bytes == null | charsetName == null)
-                   || !supportedEncoding(charsetName);
-      @   signals_only NullPointerException, UnsupportedEncodingException;
-      @   signals (NullPointerException) bytes==null | charsetName == null;
-      @   signals (UnsupportedEncodingException) charsetName != null &&
-      @                                     !supportedEncoding(charsetName);
-      @
-      @
-      @ also
       @ public behavior
-      @   requires bytes != null & charsetName != null;
+      @   recommends bytes != null & charsetName != null else NullPointerException;
+      @   requires (charsetName == null || supportedEncoding(charsetName)) else UnsupportedEncodingException;
       @   requires supportedEncoding(charsetName);
       @   //-RAC@ ensures chars.length <= bytes.length;
       @   // ensures chars is the translation of bytes
       @*/
-    public /*@ pure @*/ String(byte[] bytes, String charsetName)
+    public /*@ pure @*/ String(byte /*@ nullable */ [] bytes, /*@ nullable */ String charsetName)
         throws UnsupportedEncodingException;
 
     /*@ public normal_behavior
-      @   requires buffer != null;
+      @   recommends buffer != null else NullPointerException;
       @   //-RAC@ ensures this.chars == buffer.chars;
       @
-      @ also public exceptional_behavior
-      @   requires buffer == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
-    public /*@ pure @*/ String (StringBuffer buffer);
+    public /*@ pure @*/ String (/*@ nullable */ StringBuffer buffer);
 
 
     //---------------------------------------------------------------------
@@ -279,59 +210,27 @@ public final class String
     /*@ strictly_pure helper @*/ boolean isLatin1();
 
     /*@  public normal_behavior
-      @   requires (srcBegin >= 0
-      @             & srcEnd <= length()
-      @             & srcBegin <= srcEnd
-      @             & dstBegin >= 0
-      @             & dst != null)
-      @             && srcEnd - srcBegin <= dst.length - dstBegin;
+      @   recommends dst != null else NullPointerException;
+      @   recommends dst == null || 0 <= srcBegin && srcEnd <= length() && srcBegin <= srcEnd && 0 <= dstBegin && srcEnd-srcBegin <= dst.length-dstBegin else StringIndexOutOfBoundsException;
       @   modifies dst[dstBegin .. dstBegin+srcEnd-srcBegin-1];
       @   // Quantifying over the indices of dst lets the prover instantiate on dst[i]
       @   ensures (\forall int i; dstBegin <= i < dstBegin + srcEnd - srcBegin;
       @                            dst[i] == charAt(i - dstBegin + srcBegin));
-      @ also
-      @  public exceptional_behavior
-      @   requires dst != null;
-      @   requires srcBegin < 0 || srcEnd > length() || srcBegin > srcEnd
-      @             || dstBegin < 0 || srcEnd - srcBegin > dst.length - dstBegin;
-      @   modifies \nothing;
-      @   signals_only StringIndexOutOfBoundsException;
-      @ also
-      @  public exceptional_behavior
-      @   requires dst == null;
-      @   modifies \nothing;
-      @   signals_only NullPointerException;
       @*/
     public void getChars(int srcBegin, int srcEnd,
-                                        char[] dst, int dstBegin)
+                                        char /*@ nullable */ [] dst, int dstBegin)
       throws StringIndexOutOfBoundsException;
 
     /** @deprecated as of 1.1, use getBytes() */
     /*@  public normal_behavior
-      @   requires (srcBegin >= 0
-      @             & srcEnd <= length()
-      @             & srcBegin <= srcEnd
-      @             & dstBegin >= 0
-      @             & dst != null)
-      @             && srcEnd - srcBegin <= dst.length - dstBegin;
+      @   recommends dst != null else NullPointerException;
+      @   recommends dst == null || 0 <= srcBegin && srcEnd <= length() && srcBegin <= srcEnd && 0 <= dstBegin && srcEnd-srcBegin <= dst.length-dstBegin else StringIndexOutOfBoundsException;
       @   modifies dst[dstBegin .. dstBegin+srcEnd-srcBegin-1];
       @   ensures (\forall int i; dstBegin <= i < dstBegin + srcEnd - srcBegin;
       @                            dst[i] == (byte) (charAt(i - dstBegin + srcBegin) & 0xff));
-      @ also
-      @  public exceptional_behavior
-      @   requires dst != null;
-      @   requires srcBegin < 0 || srcEnd > length() || srcBegin > srcEnd
-      @             || dstBegin < 0 || srcEnd - srcBegin > dst.length - dstBegin;
-      @   modifies \nothing;
-      @   signals_only StringIndexOutOfBoundsException;
-      @ also
-      @  public exceptional_behavior
-      @   requires dst == null;
-      @   modifies \nothing;
-      @   signals_only NullPointerException;
       @*/
     @Deprecated public void getBytes(int srcBegin, int srcEnd,
-                                        byte[] dst, int dstBegin)
+                                        byte /*@ nullable */ [] dst, int dstBegin)
       throws StringIndexOutOfBoundsException;
 
     /*@  public normal_behavior
@@ -414,23 +313,16 @@ public final class String
     public /*@ spec_pure @*/ boolean equals(/*@ nullable */ Object anObject);
 
     //@ public normal_behavior
-    //@   requires sb != null;
+    //@   recommends sb != null else NullPointerException;
     //-RAC@   ensures \result <==> (this.chars == sb.chars);
     //@
-    //@ also public exceptional_behavior
-    //@   requires sb == null;
-    //@   signals_only NullPointerException;
-    public /*@ spec_pure @*/ boolean contentEquals(StringBuffer sb);
+    public /*@ spec_pure @*/ boolean contentEquals(/*@ nullable */ StringBuffer sb);
 
     // The JDK defines contains(s) as indexOf(s.toString()) >= 0; CharSequence.toString is not pure, so the
     // result is stated for a String argument (Specs PR #26)
     /*@  public normal_behavior
-      @   requires s != null;
+      @   recommends s != null else NullPointerException;
       @   ensures s instanceof String ==> \result == (indexOf((String)s) >= 0);
-      @ also public exceptional_behavior
-      @   requires s == null;
-      @   assignable \nothing;
-      @   signals_only NullPointerException;
       @*/
     public /*@ spec_pure @*/ boolean contains(/*@ nullable */ CharSequence s);
 
@@ -763,29 +655,21 @@ public final class String
 
 
     /*-RAC@  public normal_behavior
+      @   recommends 0 <= beginIndex && beginIndex <= length() else StringIndexOutOfBoundsException;
       @   requires 0 <= beginIndex <= chars.length;
       @   //-RAC@ ensures \result.chars.length == this.chars.length - beginIndex
       @   //-RAC@      && (\result.chars == chars.tail(beginIndex));
       @   ensures beginIndex == 0 ==> (this.chars == \result.chars);
-      @ also
-      @  public exceptional_behavior
-      @   requires beginIndex < 0 | beginIndex > length();
-      @   signals_only StringIndexOutOfBoundsException;
       @*/
     public /*@ pure @*/ /*@ non_null @*/ String substring(int beginIndex)
       throws StringIndexOutOfBoundsException;
 
     /*-RAC@  public normal_behavior
+      @   recommends 0 <= beginIndex && beginIndex <= endIndex && endIndex <= length() else StringIndexOutOfBoundsException;
       @   requires 0 <= beginIndex <= endIndex <= chars.length;
       @   //-RAC@ ensures \result.chars.length == endIndex - beginIndex
       @   //-RAC@      && \result.chars == chars.substring(beginIndex, endIndex);
       @   //-RAC@ ensures beginIndex == 0 && endIndex == chars.length ==> this.chars == \result.chars;
-      @ also
-      @  public exceptional_behavior
-      @   requires 0 > beginIndex
-      @             | beginIndex > endIndex
-      @             | (endIndex > length());
-      @   signals_only StringIndexOutOfBoundsException;
       @*/
     public /*@ pure @*/ /*@ non_null @*/ String substring(int beginIndex,
                                                             int endIndex)
@@ -794,11 +678,8 @@ public final class String
     /*@ 
       @   // inherits normal behavior
       @ also
-      @  public exceptional_behavior
-      @   requires 0 > beginIndex
-      @             | beginIndex > endIndex
-      @             | (endIndex > length());
-      @   signals_only StringIndexOutOfBoundsException;
+      @  public normal_behavior
+      @   recommends 0 <= beginIndex && beginIndex <= endIndex && endIndex <= length() else StringIndexOutOfBoundsException;
       @*/
     public /*@ pure @*/ CharSequence subSequence(int beginIndex,
                                                    int endIndex);
@@ -813,11 +694,8 @@ public final class String
     //@ public model static pure non_null String concat(nullable String s1, nullable String s2);
 
     /** Unlike the infix + operation, throws an exception if str is null */
-    //@ public exceptional_behavior
-    //@     requires str == null; 
-    //@     signals_only NullPointerException;
-    //@ also public normal_behavior
-    //@     requires str != null; 
+    //@ public normal_behavior
+    //@     recommends str != null else NullPointerException;
     //-RAC@ ensures \result.chars.length == this.chars.length + str.chars.length;
     //-RAC@ ensures \result.chars == this.chars.append(str.chars);
     public /*@ pure @*/ /*@ non_null @*/ String concat(/*@ nullable */ String str);
@@ -976,64 +854,47 @@ public final class String
     public static /*@ pure @*/ /*@ non_null @*/ String valueOf(/*@ nullable @*/Object obj);
 
     /*@ public normal_behavior
-      @   requires data != null;
+      @   recommends data != null else NullPointerException;
       @   ensures \result != null;
       @   //-RAC@ ensures CharSequence.equal(\result.chars,data);
       @   //-RAC@ ensures \fresh(\result);
-      @ also public exceptional_behavior
-      @   requires data == null;
-      @   signals_only NullPointerException;
       @*/
     public static /*@ pure @*/
-        /*@ non_null @*/ String valueOf(char[] data);
+        /*@ non_null @*/ String valueOf(char /*@ nullable */ [] data);
 
     /*@ public normal_behavior
-      @   requires (data != null & offset >= 0 & count >= 0)
-      @       && count <= data.length - offset;
+      @   recommends 0 <= offset && 0 <= count && count <= data.length-offset else StringIndexOutOfBoundsException;
+      @   requires data != null;
       @   ensures \fresh(\result);
       @   ensures \result != null; 
       @   //-RAC@ ensures \result.chars.length == count;
       @   //-RAC@ ensures CharSequence.equal(\result.chars,0,data,offset,count);
-      @ also public exceptional_behavior
-      @   requires data != null;
-      @   requires offset < 0 || count < 0 || count > data.length - offset;
-      @   signals_only StringIndexOutOfBoundsException;
       @*/
     public static /*@ pure @*/
         /*@ non_null @*/ String valueOf(char[] data,
                                         int offset, int count);
 
     /*@ public normal_behavior
-      @   requires data != null;
-      @   requires (0 <= offset & 0 <= count) && offset+count <= data.length;
+      @   recommends data != null else NullPointerException;
+      @   recommends data == null || (0 <= offset & 0 <= count) && offset+count <= data.length else StringIndexOutOfBoundsException;
       @   ensures \result != null;
       @   ensures \fresh(\result);
       @   //-RAC@ ensures \result.chars.length == count;
       @   //-RAC@ ensures CharSequence.equal(\result.chars,0,data,offset,count);
-      @ also public exceptional_behavior
-      @   requires (data == null | offset < 0 | count < 0) ||
-      @                            (offset+count)>data.length;
-      @   signals_only NullPointerException, StringIndexOutOfBoundsException;
-      @   signals (NullPointerException) data == null;
-      @   signals (StringIndexOutOfBoundsException) (offset<0 | count < 0)
-                                  || (offset+count)> data.length;
       @*/
     public static /*@ pure @*/
-        /*@ non_null @*/ String copyValueOf(char[] data,
+        /*@ non_null @*/ String copyValueOf(char /*@ nullable */ [] data,
                                             int offset, int count);
 
     /*@ public normal_behavior
-      @   requires data != null;
+      @   recommends data != null else NullPointerException;
       @   // FIXME ensures \result != null && equals(\result, String.valueOf(data));
       @   ensures \fresh(\result);
       @   //-RAC@ ensures \result.chars.length == data.length;
       @   //-RAC@ ensures CharSequence.equal(\result.chars,data);
-      @ also public exceptional_behavior
-      @   requires data == null;
-      @   signals_only NullPointerException;
       @*/
     public static /*@ pure @*/
-        /*@ non_null @*/ String copyValueOf(char[] data);
+        /*@ non_null @*/ String copyValueOf(char /*@ nullable */ [] data);
         
     /*@ public normal_behavior
       @   { return Boolean.canonicalString(b); }
@@ -1100,11 +961,8 @@ public final class String
     //-RAC@ public static model boolean validFormat(non_null String format);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires validFormat(format.chars);
+    //-RAC@   requires validFormat(format.chars) else java.util.IllegalFormatException;
     //-RAC@   ensures true;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !validFormat(format.chars);
-    //-RAC@   signals_only java.util.IllegalFormatException;
     //@ pure
     public static String format(String format, Object ... args);
 

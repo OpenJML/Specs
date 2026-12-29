@@ -31,6 +31,7 @@ public class LongSummaryStatistics implements LongConsumer, IntConsumer {
     public LongSummaryStatistics();
 
     //@ public normal_behavior
+    //@   recommends 0 <= count && (count <= 0 || min <= max) else IllegalArgumentException;
     //@   requires count == 0;
     //-RAC@   ensures _count == 0;
     //+RAC@   ensures getCount() == 0 & getSum() == 0 & getMin() == Long.MAX_VALUE & getMax() == Long.MIN_VALUE;
@@ -38,9 +39,6 @@ public class LongSummaryStatistics implements LongConsumer, IntConsumer {
     //@   requires count > 0 & min <= max;
     //-RAC@   ensures _count == count & _sum == sum & _min == min & _max == max;
     //+RAC@   ensures getCount() == count & getSum() == sum & getMin() == min & getMax() == max;
-    //@ also public exceptional_behavior
-    //@   requires count < 0 | (count > 0 & min > max);
-    //@   signals_only IllegalArgumentException;
     //@ pure
     public LongSummaryStatistics(long count, long min, long max, long sum) throws IllegalArgumentException;
 
@@ -65,17 +63,14 @@ public class LongSummaryStatistics implements LongConsumer, IntConsumer {
     public void accept(long value);
 
     //@ public normal_behavior
-    //@   requires other != null & other != this;
+    //@   recommends other != null else NullPointerException;
+    //@   requires other != this;
     //-RAC@   requires _count + other._count <= Long.MAX_VALUE;
     //-RAC@   assignable _count, _sum, _min, _max;
     //-RAC@   ensures _count == \old(_count) + other._count;
     //-RAC@   ensures _sum == \java_math(\old(_sum) + other._sum);
     //-RAC@   ensures _min == (\old(_min) <= other._min ? \old(_min) : other._min);
     //-RAC@   ensures _max == (\old(_max) >= other._max ? \old(_max) : other._max);
-    //@ also public exceptional_behavior
-    //@   requires other == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     //@ code_java_math
     public void combine(LongSummaryStatistics other);
 

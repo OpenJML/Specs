@@ -10,16 +10,11 @@ public interface RandomGenerator {
     //@ model public static boolean isImplemented(String name);
 
     //@ public normal_behavior
-    //@   requires name != null && isImplemented(name);
+    //@   recommends name != null else NullPointerException;
+    //@   requires name == null || isImplemented(name) else IllegalArgumentException;
     //@   ensures \result != null;
-    //@ also public exceptional_behavior
-    //@   requires name != null && !isImplemented(name);
-    //@   signals (IllegalArgumentException e) true;
-    //@ also public exceptional_behavior
-    //@   requires name == null;
-    //@   signals_only NullPointerException;
     //@ pure
-    public static java.util.random.RandomGenerator of(String name);
+    public static java.util.random.RandomGenerator of(/*@ nullable */ String name);
     
     //@ public normal_behavior
     //@  ensures \result != null; // Returns a default kind of RandomGenerator, but not necessarily the same one
@@ -55,14 +50,14 @@ public interface RandomGenerator {
   public default float nextFloat();
 
   //@ public normal_behavior
-  //@   requires 0 < hi && hi < Float.POSITIVE_INFINITY else IllegalArgumentException;
+  //@   recommends 0 < hi && hi < Float.POSITIVE_INFINITY else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures 0 <= \result < hi;
   public default float nextFloat(float hi);
 
   //@ public normal_behavior
-  //@   requires Float.NEGATIVE_INFINITY < lo && lo < hi && hi < Float.POSITIVE_INFINITY else IllegalArgumentException;
+  //@   recommends Float.NEGATIVE_INFINITY < lo && lo < hi && hi < Float.POSITIVE_INFINITY else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures lo <= \result < hi;
@@ -75,14 +70,14 @@ public interface RandomGenerator {
   public default double nextDouble();
 
   //@ public normal_behavior
-  //@   requires 0 < hi && hi < Double.POSITIVE_INFINITY else IllegalArgumentException;
+  //@   recommends 0 < hi && hi < Double.POSITIVE_INFINITY else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures 0 <= \result < hi;
   public default double nextDouble(double hi);
 
   //@ public normal_behavior
-  //@   requires Double.NEGATIVE_INFINITY < lo && lo < hi && hi < Double.POSITIVE_INFINITY else IllegalArgumentException;
+  //@   recommends Double.NEGATIVE_INFINITY < lo && lo < hi && hi < Double.POSITIVE_INFINITY else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures lo <= \result < hi;
@@ -94,14 +89,14 @@ public interface RandomGenerator {
   public default int nextInt();
   
   //@ public normal_behavior
-  //@   requires n > 0 else IllegalArgumentException;
+  //@   recommends n > 0 else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures 0 <= \result < n;
   public default int nextInt(int n);
   
   //@ public normal_behavior
-  //@   requires lo < hi else IllegalArgumentException;
+  //@   recommends lo < hi else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures lo <= \result < hi;
@@ -113,14 +108,14 @@ public interface RandomGenerator {
   public abstract long nextLong();
 
   //@ public normal_behavior
-  //@   requires n > 0 else IllegalArgumentException;
+  //@   recommends n > 0 else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures 0 <= \result < n;
   public default long nextLong(long n);
   
   //@ public normal_behavior
-  //@   requires lo < hi else IllegalArgumentException;
+  //@   recommends lo < hi else IllegalArgumentException;
   //@   assignable this.content;
   //@   reads this.content;
   //@   ensures lo <= \result < hi;
@@ -132,7 +127,7 @@ public interface RandomGenerator {
   public default double nextGaussian();
 
   //@ public normal_behavior
-  //@   requires !(stddev < 0) else IllegalArgumentException; // permits NaN, as the implementation does
+  //@   recommends !(stddev < 0) else IllegalArgumentException; // permits NaN, as the implementation does
   //@   assignable this.content;
   //@   reads this.content;
   public default double nextGaussian(double mean, double stddev);

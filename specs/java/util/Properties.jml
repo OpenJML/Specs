@@ -46,19 +46,15 @@ public class Properties extends Hashtable<Object,Object> {
 
     // The value of key if it is a String, else the value in defaults, if any
     //@ public normal_behavior
-    //@   requires key != null;
+    //@   recommends key != null else NullPointerException;
     //@   ensures get(key) instanceof String ==> \result == get(key);
     //-RAC@   ensures !(get(key) instanceof String) && defaults == null ==> \result == null;
     //-RAC@   ensures !(get(key) instanceof String) && defaults != null ==> \result == defaults.getProperty(key);
-    /*@ also public exceptional_behavior
-      @   requires key == null;
-      @   signals_only NullPointerException;
-      @*/
     //@ spec_pure helper
     public /*@ nullable */ String getProperty(/*@ nullable */ String key) throws NullPointerException;
 
     /*@ public normal_behavior
-      @   requires key != null & value != null;
+      @   recommends key != null & value != null else NullPointerException;
       @   assignable objectState;
       @*/
     /*  @ also public normal_behavior
@@ -74,18 +70,11 @@ public class Properties extends Hashtable<Object,Object> {
                            (content.hasMap(s) <==> \old(content.hasMap(s)))); 
             // FIXME - likely needs more, but cleanup Map first
       @*/
-    /*@ also public exceptional_behavior
-      @   requires key == null | value == null;
-      @   signals_only NullPointerException;
-      @*/
     public synchronized /*@ nullable */ Object setProperty(/*@ nullable */ String key, /*@ nullable */ String value) throws NullPointerException;
 
     //@ public normal_behavior
-    //@   requires key != null;
+    //@   recommends key != null else NullPointerException;
     //@   ensures \result == (getProperty(key) != null ? getProperty(key) : defaultValue);
-    //@ also public exceptional_behavior
-    //@   requires key == null;
-    //@   signals_only NullPointerException;
     //@ spec_pure
     public /*@ nullable */ String getProperty(/*@ nullable */ String key, /*@ nullable */ String defaultValue) throws NullPointerException;
 

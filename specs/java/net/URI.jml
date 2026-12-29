@@ -79,63 +79,45 @@ public final class URI implements Comparable<URI>, Serializable {
     // METHODS AND CONSTRUCTORS
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires validURI(str);
+    //-RAC@   requires validURI(str) else URISyntaxException;
     //-RAC@   ensures this.modelString == str.chars;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !validURI(str);
-    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(String str) throws URISyntaxException;
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires validURI(scheme, userInfo, host, port, path, query, fragment);
+    //-RAC@   requires validURI(scheme, userInfo, host, port, path, query, fragment) else URISyntaxException;
     //-RAC@   ensures fragment != null ==> this._fragment != null;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !validURI(scheme, userInfo, host, port, path, query, fragment);
-    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(/*@ nullable */ String scheme, /*@ nullable */ String userInfo, /*@ nullable */ String host, int port,
                /*@ nullable */ String path, /*@ nullable */ String query, /*@ nullable */ String fragment)
         throws URISyntaxException;
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires validURI(scheme, authority, path, query, fragment);
+    //-RAC@   requires validURI(scheme, authority, path, query, fragment) else URISyntaxException;
     //-RAC@   ensures fragment != null ==> this._fragment != null;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !validURI(scheme, authority, path, query, fragment);
-    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(/*@ nullable */ String scheme, /*@ nullable */ String authority, /*@ nullable */ String path, /*@ nullable */ String query,
                /*@ nullable */ String fragment)
         throws URISyntaxException;
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires validURI(scheme, host, path, fragment);
+    //-RAC@   requires validURI(scheme, host, path, fragment) else URISyntaxException;
     //-RAC@   ensures fragment != null ==> this._fragment != null;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !validURI(scheme, host, path, fragment);
-    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(/*@ nullable */ String scheme, /*@ nullable */ String host, /*@ nullable */ String path, /*@ nullable */ String fragment)
         throws URISyntaxException;
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires validURI(scheme, ssp, fragment);
+    //-RAC@   requires validURI(scheme, ssp, fragment) else URISyntaxException;
     //-RAC@   ensures fragment != null ==> this._fragment != null;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !validURI(scheme, ssp, fragment);
-    //-RAC@   signals_only URISyntaxException;
     //@ pure
     public URI(/*@ nullable */ String scheme, /*@ nullable */ String ssp, /*@ nullable */ String fragment)
         throws URISyntaxException;
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires validURI(str);
+    //-RAC@   requires validURI(str) else IllegalArgumentException;
     //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.modelString == str.chars;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !validURI(str);
-    //-RAC@   signals_only IllegalArgumentException;
     //+RAC@ public behavior
     //+RAC@   signals_only IllegalArgumentException;
     //@ pure
@@ -201,11 +183,8 @@ public final class URI implements Comparable<URI>, Serializable {
 
     // The same as resolve(create(str))
     //-RAC@ public normal_behavior
-    //-RAC@   requires validURI(str);
+    //-RAC@   requires validURI(str) else IllegalArgumentException;
     //-RAC@   ensures isOpaque() ==> \result.modelString == str.chars;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !validURI(str);
-    //-RAC@   signals_only IllegalArgumentException;
     //+RAC@ public behavior
     //+RAC@   signals_only IllegalArgumentException;
     //@ pure
@@ -224,11 +203,8 @@ public final class URI implements Comparable<URI>, Serializable {
     //@ pure
     public URI relativize(URI uri);
 
-    //@ public exceptional_behavior
-    //@   requires !isAbsolute();
-    //@   signals_only IllegalArgumentException;
-    //@ also public behavior // Whether the URL is well-formed depends on the protocol handlers
-    //@   requires isAbsolute();
+    //@ public behavior // Whether the URL is well-formed depends on the protocol handlers
+    //@   recommends isAbsolute() else IllegalArgumentException;
     //-RAC@   ensures \fresh(\result);
     //@   signals_only MalformedURLException;
     //@ pure

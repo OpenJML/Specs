@@ -41,7 +41,7 @@ public interface SequencedCollection<E> extends Collection<E> {
     public default E getLast();
     
     /*-RAC@ public normal_behavior
-      @    requires !isEmpty();
+      @    recommends !isEmpty() else NoSuchElementException;
       @    assignable values;
       @    ensures !containsNull ==> \result != null;
       @    //ensures \result == get(0);
@@ -49,17 +49,12 @@ public interface SequencedCollection<E> extends Collection<E> {
       @    ensures \not_modified(containsNull);
       @    //ensures (\forall int i; 0<=i && i<size();
       @    //                       get(i) == \old(get(i+1)));
-      @ also
-      @  public exceptional_behavior
-      @    requires isEmpty();
-      @    assignable \nothing;
-      @    signals_only NoSuchElementException;
       @*/
     /*+RAC@ public behavior requires true; */
     public default E removeFirst();
 
     /*-RAC@ public behavior
-      @    requires !isEmpty();
+      @    recommends !isEmpty() else NoSuchElementException;
       @    assignable values;
       @    ensures !containsNull ==> \result != null;
       @    //ensures \result == \old(get(size()-1));
@@ -67,11 +62,6 @@ public interface SequencedCollection<E> extends Collection<E> {
       @    ensures \not_modified(containsNull);
       @    //ensures (\forall int i; 0<=i && i<size();
       @    //                     get(i) == \old(get(i)));
-      @ also 
-      @  public exceptional_behavior
-      @    requires isEmpty();
-      @    assignable \nothing;
-      @    signals_only NoSuchElementException;
       @*/
     /*+RAC@ public behavior requires true; */
 public default E removeLast();

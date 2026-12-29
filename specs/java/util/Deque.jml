@@ -33,30 +33,22 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public boolean add(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
     
     /*-RAC@ also public behavior
-      @   requires e != null | containsNull;
+      @   recommends e != null | containsNull else NullPointerException;
       @   assignable values;
       @   ensures \not_modified(containsNull);
       @   ensures values.length == \old(values.length)+1;
       @   ensures values[0] == e;
       @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i+1] == \old(values[i]));
-      @ also
-      @ public exceptional_behavior
-      @   requires e == null & !containsNull;
-      @   signals_only NullPointerException;
       @*/
     public void addFirst(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
    
     /*-RAC@ also public behavior
-      @   requires e != null | containsNull;
+      @   recommends e != null | containsNull else NullPointerException;
       @   assignable values;
       @   ensures \not_modified(containsNull);
       @   ensures values.length == \old(values.length)+1;
       @   ensures values[values.length-1] == e;
       @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
-      @ also
-      @ public exceptional_behavior
-      @   requires e == null & !containsNull;
-      @   signals_only NullPointerException;
       @*/
     public void addLast(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
     
@@ -89,22 +81,16 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public /*@ nullable @*/ E element() throws NoSuchElementException;
 
     /*-RAC@ also public normal_behavior
-      @   requires !isEmpty();
+      @   recommends !isEmpty() else NoSuchElementException;
       @   ensures \result == _get(0);
       @   ensures \result == null ==> containsNull;
-      @ also
-      @ public exceptional_behavior
-      @   requires isEmpty();
       @*/
     public /*@ spec_pure nullable @*/ E getFirst() throws NoSuchElementException;
     
     /*-RAC@ also public normal_behavior
-      @   requires !isEmpty();
+      @   recommends !isEmpty() else NoSuchElementException;
       @   ensures \result == _get(size()-1);
       @   ensures \result == null ==> containsNull;
-      @ also
-      @ public exceptional_behavior
-      @   requires isEmpty();
       @*/
     public /*@ spec_pure nullable @*/ E getLast() throws NoSuchElementException;
     
@@ -118,32 +104,24 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public boolean offer(/*@ nullable @*/ E e) throws ClassCastException, NullPointerException, IllegalArgumentException;;
     
     /*-RAC@ public behavior
-      @   requires e != null | containsNull;
+      @   recommends e != null | containsNull else NullPointerException;
       @   assignable values;
       @   ensures \not_modified(containsNull);
       @   ensures \result ==> values.length == \old(values.length)+1;
       @   ensures \result ==> values[0] == e;
       @   ensures \result ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i+1] == \old(values[i]));
       @   ensures !\result ==> values == \old(values); // capacity restrictions violated
-      @ also
-      @ public exceptional_behavior
-      @   requires e == null & !containsNull;
-      @   signals_only NullPointerException;
       @*/
     public boolean offerFirst(/*@ nullable @*/ E e) throws ClassCastException, NullPointerException, IllegalArgumentException;;
       
     /*-RAC@ public behavior
-      @   requires e != null | containsNull;
+      @   recommends e != null | containsNull else NullPointerException;
       @   assignable values;
       @   ensures \not_modified(containsNull);
       @   ensures \result ==> values.length == \old(values.length)+1;
       @   ensures \result ==> values[values.length-1] == e;
       @   ensures \result ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
       @   ensures !\result ==> values == \old(values); // capacity restrictions violated
-      @ also
-      @ public exceptional_behavior
-      @   requires e == null & !containsNull;
-      @   signals_only NullPointerException;
       @*/
     public boolean offerLast(/*@ nullable @*/ E e) throws ClassCastException, NullPointerException, IllegalArgumentException;;
     
@@ -195,12 +173,9 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @*/
     public /*@ nullable @*/ E pollLast();
   
-    /*-RAC@ public exceptional_behavior
-      @   requires isEmpty();
-      @   assignable \nothing;
-      @ also
+    /*-RAC@
       @ public normal_behavior
-      @   requires !isEmpty();
+      @   recommends !isEmpty() else NoSuchElementException;
       @   ensures \result == \old(_get(0));
       @   ensures values.length == \old(values.length)-1;
       @   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i+1]));
@@ -210,28 +185,21 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public /*@ nullable @*/ E pop() throws NoSuchElementException;
    
     /*-RAC@ public behavior
-      @   requires e != null | containsNull;
+      @   recommends e != null | containsNull else NullPointerException;
       @   assignable values;
       @   ensures \not_modified(containsNull);
       @   ensures values.length == \old(values.length)+1;
       @   ensures values[0] == e;
       @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i+1] == \old(values[i]));
-      @ also
-      @ public exceptional_behavior
-      @   requires e == null & !containsNull;
-      @   signals_only NullPointerException;
       @*/
     public void push(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
  
     // specification inherited
     public /*@ nullable @*/ E remove() throws NoSuchElementException;
     
-    /*-RAC@ also public exceptional_behavior
-      @   requires isEmpty();
-      @   assignable \nothing;
-      @ also
+    /*-RAC@
       @ public normal_behavior
-      @   requires !isEmpty();
+      @   recommends !isEmpty() else NoSuchElementException;
       @   ensures \result == \old(_get(0));
       @   ensures values.length == \old(values.length)-1;
       @   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i+1]));
@@ -274,12 +242,9 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @*/
   public boolean remove(/*@ nullable @*/ Object o) throws ClassCastException, NullPointerException;
 
-    /*-RAC@ also public exceptional_behavior
-      @   requires isEmpty();
-      @   assignable \nothing;
-      @ also
+    /*-RAC@
       @ public normal_behavior
-      @   requires !isEmpty();
+      @   recommends !isEmpty() else NoSuchElementException;
       @   ensures \result == \old(_get(size()-1));
       @   ensures (\forall \bigint i; 0 <= i < values.length; _get(i) == \old(_get(i)));
       @   ensures size() == \old(size()) -1;

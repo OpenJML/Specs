@@ -17,11 +17,8 @@ public class StringWriter extends java.io.Writer {
     public StringWriter();
 
     /*-RAC@ public normal_behavior
-      @   requires initialSize >= 0;
+      @   recommends initialSize >= 0 else IllegalArgumentException;
       @   ensures isOpen;
-      @ also public exceptional_behavior
-      @   requires initialSize < 0;
-      @   signals_only IllegalArgumentException;
       @*/
     //@ pure
     public StringWriter(int initialSize);
@@ -44,12 +41,8 @@ public class StringWriter extends java.io.Writer {
     public void write(int c);
 
     /*-RAC@ also public normal_behavior
-      @   requires off >= 0 & len >= 0 & len <= cbuf.length - off;
+      @   recommends off >= 0 & len >= 0 & len <= cbuf.length - off else IndexOutOfBoundsException;
       @   assigns outputText;
-      @ also public exceptional_behavior
-      @   requires off < 0 | len < 0 | len > cbuf.length - off;
-      @   assigns \nothing;
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public void write(char /*@ non_null*/ [] cbuf, int off, int len);
 
@@ -64,12 +57,8 @@ public class StringWriter extends java.io.Writer {
     public void write(/*@ non_null*/ String str);
 
     /*-RAC@ also public normal_behavior
-      @   requires off >= 0 & len >= 0 & len <= str.length() - off;
+      @   recommends off >= 0 & len >= 0 & len <= str.length() - off else IndexOutOfBoundsException;
       @   assigns outputText;
-      @ also public exceptional_behavior
-      @   requires off < 0 | len < 0 | len > str.length() - off;
-      @   assigns \nothing;
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public void write(/*@ non_null*/ String str, int off, int len);
 
@@ -80,13 +69,8 @@ public class StringWriter extends java.io.Writer {
 
     /*-RAC@ also public normal_behavior
       @   old \bigint n = csq == null ? 4 : csq.length();
-      @   requires 0 <= start <= end <= n;
+      @   recommends 0 <= start <= end <= n else IndexOutOfBoundsException;
       @   assigns outputText;
-      @ also public exceptional_behavior
-      @   old \bigint n = csq == null ? 4 : csq.length();
-      @   requires !(0 <= start <= end <= n);
-      @   assigns \nothing;
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public StringWriter append(/*@ nullable */ CharSequence csq, int start, int end);
 

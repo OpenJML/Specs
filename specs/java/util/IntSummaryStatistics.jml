@@ -30,6 +30,7 @@ public class IntSummaryStatistics implements IntConsumer {
     public IntSummaryStatistics();
 
     //@ public normal_behavior
+    //@   recommends 0 <= count && (count <= 0 || min <= max) else IllegalArgumentException;
     //@   requires count == 0;
     //-RAC@   ensures _count == 0;
     //+RAC@   ensures getCount() == 0 & getSum() == 0 & getMin() == Integer.MAX_VALUE & getMax() == Integer.MIN_VALUE;
@@ -37,9 +38,6 @@ public class IntSummaryStatistics implements IntConsumer {
     //@   requires count > 0 & min <= max;
     //-RAC@   ensures _count == count & _sum == sum & _min == min & _max == max;
     //+RAC@   ensures getCount() == count & getSum() == sum & getMin() == min & getMax() == max;
-    //@ also public exceptional_behavior
-    //@   requires count < 0 | (count > 0 & min > max);
-    //@   signals_only IllegalArgumentException;
     //@ pure
     public IntSummaryStatistics(long count, int min, int max, long sum) throws IllegalArgumentException;
 
@@ -54,17 +52,14 @@ public class IntSummaryStatistics implements IntConsumer {
     public void accept(int value);
 
     //@ public normal_behavior
-    //@   requires other != null & other != this;
+    //@   recommends other != null else NullPointerException;
+    //@   requires other != this;
     //-RAC@   requires _count + other._count <= Long.MAX_VALUE;
     //-RAC@   assignable _count, _sum, _min, _max;
     //-RAC@   ensures _count == \old(_count) + other._count;
     //-RAC@   ensures _sum == \java_math(\old(_sum) + other._sum);
     //-RAC@   ensures _min == (\old(_min) <= other._min ? \old(_min) : other._min);
     //-RAC@   ensures _max == (\old(_max) >= other._max ? \old(_max) : other._max);
-    //@ also public exceptional_behavior
-    //@   requires other == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     //@ code_java_math
     public void combine(IntSummaryStatistics other);
 

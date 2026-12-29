@@ -51,6 +51,7 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     public void trimToSize();
 
     //-RAC@ public normal_behavior
+    //-RAC@   recommends 0 <= newLength else IndexOutOfBoundsException;
     //-RAC@   requires 0 <= newLength <= length();
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, newLength));
@@ -59,10 +60,6 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   assignable chars;
     //-RAC@   ensures chars.length == newLength;
     //-RAC@   ensures \forall \bigint i; 0 <= i < chars.length; chars[i] == (i < \old(chars.length) ? \old(chars)[i] : '\0');
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires newLength < 0;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public void setLength(int newLength);
 
     // inherits the specs of CharSequence
@@ -70,26 +67,18 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     public char charAt(int index);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= index < length();
+    //-RAC@   recommends 0 <= index < length() else IndexOutOfBoundsException;
     //-RAC@   ensures \result == (index + 1 < length() && Character.isHighSurrogate(charAt(index)) && Character.isLowSurrogate(charAt(index+1))
     //-RAC@               ? Character.toCodePoint(charAt(index), charAt(index+1)) : charAt(index));
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= index < length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     //+RAC@ public behavior
     //+RAC@   signals_only IndexOutOfBoundsException;
     //@ spec_pure
     public int codePointAt(int index);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 < index <= length();
+    //-RAC@   recommends 0 < index <= length() else IndexOutOfBoundsException;
     //-RAC@   ensures \result == (index > 1 && Character.isHighSurrogate(charAt(index-2)) && Character.isLowSurrogate(charAt(index-1))
     //-RAC@               ? Character.toCodePoint(charAt(index-2), charAt(index-1)) : charAt(index-1));
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 < index <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     //+RAC@ public behavior
     //+RAC@   signals_only IndexOutOfBoundsException;
     //@ spec_pure
@@ -97,66 +86,35 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
 
     // Each code point takes one or two chars
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= beginIndex <= endIndex <= length();
+    //-RAC@   recommends 0 <= beginIndex <= endIndex <= length() else IndexOutOfBoundsException;
     //-RAC@   ensures (endIndex - beginIndex + 1) / 2 <= \result <= endIndex - beginIndex;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= beginIndex <= endIndex <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     //+RAC@ public behavior
     //+RAC@   signals_only IndexOutOfBoundsException;
     //@ spec_pure
     public int codePointCount(int beginIndex, int endIndex);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires !(index < 0 || index > length()
-    //-RAC@       || (codePointOffset > 0 && codePointCount(index, length()) < codePointOffset)
-    //-RAC@       || (codePointOffset < 0 && codePointCount(0, index) < -codePointOffset));
+    //-RAC@   recommends !(index < 0 || index > length() || (codePointOffset > 0 && codePointCount(index, length()) < codePointOffset) || (codePointOffset < 0 && codePointCount(0, index) < -codePointOffset)) else IndexOutOfBoundsException;
     //-RAC@   ensures 0 <= \result <= length();
     //-RAC@   ensures codePointOffset >= 0 ==> index + codePointOffset <= \result <= index + 2 * codePointOffset;
     //-RAC@   ensures codePointOffset < 0 ==> index + 2 * codePointOffset <= \result <= index + codePointOffset;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires (index < 0 || index > length()
-    //-RAC@       || (codePointOffset > 0 && codePointCount(index, length()) < codePointOffset)
-    //-RAC@       || (codePointOffset < 0 && codePointCount(0, index) < -codePointOffset));
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     //+RAC@ public behavior
     //+RAC@   signals_only IndexOutOfBoundsException;
     //@ spec_pure
     public int offsetByCodePoints(int index, int codePointOffset);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires dst != null;
-    //-RAC@   requires 0 <= srcBegin <= srcEnd <= length();
-    //-RAC@   requires 0 <= dstBegin && dstBegin + srcEnd - srcBegin <= dst.length;
+    //-RAC@   recommends dst != null else NullPointerException;
+    //-RAC@   recommends 0 <= srcBegin <= srcEnd <= length() else IndexOutOfBoundsException;
+    //-RAC@   recommends dst == null || 0 <= dstBegin && dstBegin + srcEnd - srcBegin <= dst.length else IndexOutOfBoundsException;
     //-RAC@   assignable dst[dstBegin .. dstBegin+srcEnd-srcBegin-1];
     //-RAC@   ensures \forall \bigint i; dstBegin <= i < dstBegin + srcEnd - srcBegin; dst[i] == chars[i - dstBegin + srcBegin];
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= srcBegin <= srcEnd <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires 0 <= srcBegin <= srcEnd <= length();
-    //-RAC@   requires dst == null;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only NullPointerException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires 0 <= srcBegin <= srcEnd <= length();
-    //-RAC@   requires dst != null;
-    //-RAC@   requires !(0 <= dstBegin && dstBegin + srcEnd - srcBegin <= dst.length);
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public void getChars(int srcBegin, int srcEnd, char /*@ nullable */ [] dst, int dstBegin);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= index < length();
+    //-RAC@   recommends 0 <= index < length() else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars).put(index, ch);
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= index < length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public void setCharAt(int index, char ch);
 
     // The chars of a from position start
@@ -236,8 +194,8 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     private AbstractStringBuilder appendNull();
 
     //@ also public normal_behavior
+    //@   recommends 0 <= start <= end <= (c == null ? 4 : c.length()) else IndexOutOfBoundsException;
     //@   requires c != null;
-    //@   requires 0 <= start <= end <= c.length();
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.append(c.chars.substring(start, end)));
     //@   ensures \result == this;
@@ -247,43 +205,26 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars).append("null".chars.substring(start, end));
     //@   ensures \result == this;
-    //@ also public exceptional_behavior
-    //@   requires !(0 <= start <= end <= (c == null ? 4 : c.length()));
-    //@   assignable \nothing;
-    //@   signals_only IndexOutOfBoundsException;
     @Override
     public AbstractStringBuilder append(/*@ nullable */ CharSequence c, int start, int end);
 
     //@ public normal_behavior
-    //@   requires ca != null;
+    //@   recommends ca != null else NullPointerException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars.length == \old(chars.length) + ca.length;
     //-RAC@   ensures \forall \bigint i; 0 <= i < chars.length;
     //-RAC@             chars[i] == (i < \old(chars.length) ? \old(chars)[i] : ca[i - \old(chars.length)]);
     //@   ensures \result == this;
-    //@ also public exceptional_behavior
-    //@   requires ca == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     public AbstractStringBuilder append(char /*@ nullable */ [] ca);
 
     //@ public normal_behavior
-    //@   requires ca != null;
-    //@   requires 0 <= offset & 0 <= length & length <= ca.length - offset;
+    //@   recommends ca != null else NullPointerException;
+    //@   recommends ca == null || 0 <= offset & 0 <= length & length <= ca.length - offset else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars.length == \old(chars.length) + length;
     //-RAC@   ensures \forall \bigint i; 0 <= i < chars.length;
     //-RAC@             chars[i] == (i < \old(chars.length) ? \old(chars)[i] : ca[i - \old(chars.length) + offset]);
     //@   ensures \result == this;
-    //@ also public exceptional_behavior
-    //@   requires ca == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
-    //@ also public exceptional_behavior
-    //@   requires ca != null;
-    //@   requires !(0 <= offset & 0 <= length & length <= ca.length - offset);
-    //@   assignable \nothing;
-    //@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder append(char /*@ nullable */ [] ca, int offset, int length);
 
     //@ public normal_behavior
@@ -329,6 +270,7 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     
     // An end beyond the length means the length
     //-RAC@ public normal_behavior
+    //-RAC@   recommends 0 <= start <= length() && start <= end else IndexOutOfBoundsException;
     //-RAC@   requires 0 <= start <= end <= length();
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, start).append(chars.tail(end)));
@@ -338,40 +280,29 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, start));
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= start <= length() && start <= end);
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder delete(int start, int end);
 
     //@ public normal_behavior
-    //@   requires Character.isValidCodePoint(codePoint);
+    //@   recommends Character.isValidCodePoint(codePoint) else IllegalArgumentException;
     //-RAC@   assignable chars;
     //-RAC@   ensures Character.isBmpCodePoint(codePoint) ==> chars == \old(chars).append((char)codePoint);
     //-RAC@   ensures !Character.isBmpCodePoint(codePoint) ==>
     //-RAC@             chars == \old(chars).append(Character.highSurrogate(codePoint)).append(Character.lowSurrogate(codePoint));
     //@   ensures \result == this;
-    //@ also public exceptional_behavior
-    //@   requires !Character.isValidCodePoint(codePoint);
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException;
     public AbstractStringBuilder appendCodePoint(int codePoint);
     
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= index < length();
+    //-RAC@   recommends 0 <= index < length() else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars).remove(index);
     //-RAC@   ensures chars.length == \old(chars.length) - 1;
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= index < length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder deleteCharAt(int index);
 
     // An end beyond the length means the length
     //-RAC@ public normal_behavior
-    //-RAC@   requires str != null;
+    //-RAC@   recommends str != null else NullPointerException;
+    //-RAC@   recommends 0 <= start <= length() && start <= end else IndexOutOfBoundsException;
     //-RAC@   requires 0 <= start <= end <= length();
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, start).append(str.chars).append(chars.tail(end)));
@@ -382,60 +313,35 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, start).append(str.chars));
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= start <= length() && start <= end);
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires 0 <= start <= length() && start <= end;
-    //-RAC@   requires str == null;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only NullPointerException;
     public AbstractStringBuilder replace(int start, int end, /*@ nullable */ String str);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= start <= length();
+    //-RAC@   recommends 0 <= start <= length() else IndexOutOfBoundsException;
     //-RAC@   ensures \result.chars == chars.tail(start);
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= start <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     //@ pure
     public String substring(int start);
 
     //-RAC@ also public normal_behavior
-    //-RAC@   requires 0 <= start <= end <= length();
+    //-RAC@   recommends 0 <= start <= end <= length() else IndexOutOfBoundsException;
     //-RAC@   ensures \result.chars == chars.substring(start, end);
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= start <= end <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     //@ pure
     public CharSequence subSequence(int start, int end);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= start <= end <= length();
+    //-RAC@   recommends 0 <= start <= end <= length() else IndexOutOfBoundsException;
     //-RAC@   ensures \result.chars == chars.substring(start, end);
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= start <= end <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     //@ pure
     public String substring(int start, int end);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars).insert(offset, c);
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, char c);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   requires str != null;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append(str.chars).append(chars.tail(offset)));
@@ -446,56 +352,28 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append("null".chars).append(chars.tail(offset)));
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, /*@ nullable */ String str);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
-    //-RAC@   requires ca != null;
+    //-RAC@   recommends ca != null else NullPointerException;
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append(text(ca, 0, ca.length)).append(chars.tail(offset)));
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires 0 <= offset <= length();
-    //-RAC@   requires ca == null;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only NullPointerException;
     public AbstractStringBuilder insert(int offset, char /*@ nullable */ [] ca);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
-    //-RAC@   requires ca != null;
-    //-RAC@   requires 0 <= start & 0 <= len & len <= ca.length - start;
+    //-RAC@   recommends ca != null else NullPointerException;
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
+    //-RAC@   recommends ca == null || 0 <= start & 0 <= len & len <= ca.length - start else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append(text(ca, start, len)).append(chars.tail(offset)));
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires 0 <= offset <= length();
-    //-RAC@   requires ca == null;
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only NullPointerException;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires 0 <= offset <= length();
-    //-RAC@   requires ca != null;
-    //-RAC@   requires !(0 <= start & 0 <= len & len <= ca.length - start);
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, char /*@ nullable */ [] ca, int start, int len);
 
     // When cs is this builder, chars are read while they are being moved, so only the length is specified
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   requires cs != null && cs != this;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append(cs.chars).append(chars.tail(offset)));
@@ -512,16 +390,12 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append("null".chars).append(chars.tail(offset)));
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, /*@ nullable */ CharSequence cs);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
+    //-RAC@   recommends 0 <= start <= end <= (cs == null ? 4 : cs.length()) else IndexOutOfBoundsException;
     //-RAC@   requires cs != null && cs != this;
-    //-RAC@   requires 0 <= start <= end <= cs.length();
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append(cs.chars.substring(start, end)).append(chars.tail(offset)));
     //-RAC@   ensures \result == this;
@@ -539,15 +413,11 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append("null".chars.substring(start, end)).append(chars.tail(offset)));
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length()) || !(0 <= start <= end <= (cs == null ? 4 : cs.length()));
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, /*@ nullable */ CharSequence cs, int start, int end);
 
     // The inserted text is obj.toString()
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   requires obj == null;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append("null".chars).append(chars.tail(offset)));
@@ -566,133 +436,95 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   ensures chars.substring(0, offset) == \old(chars.substring(0, offset));
     //-RAC@   ensures chars.tail(chars.length - \old(chars.length) + offset) == \old(chars.tail(offset));
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, /*@ nullable */ Object obj);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append((b ? "true".chars : "false".chars)).append(chars.tail(offset)));
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, boolean b);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append(\string.of(i, 10)).append(chars.tail(offset)));
     //-RAC@   ensures \old(chars.length) + 1 <= chars.length <= \old(chars.length) + 11;
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, int i);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars.substring(0, offset).append(\string.of(l, 10)).append(chars.tail(offset)));
     //-RAC@   ensures \old(chars.length) + 1 <= chars.length <= \old(chars.length) + 20;
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, long l);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars.length >= \old(chars.length);
     //-RAC@   ensures chars.substring(0, offset) == \old(chars.substring(0, offset));
     //-RAC@   ensures chars.tail(chars.length - \old(chars.length) + offset) == \old(chars.tail(offset));
     //-RAC@   ensures \old(chars.length) + 3 <= chars.length;
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, float f);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires 0 <= offset <= length();
+    //-RAC@   recommends 0 <= offset <= length() else IndexOutOfBoundsException;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars.length >= \old(chars.length);
     //-RAC@   ensures chars.substring(0, offset) == \old(chars.substring(0, offset));
     //-RAC@   ensures chars.tail(chars.length - \old(chars.length) + offset) == \old(chars.tail(offset));
     //-RAC@   ensures \old(chars.length) + 3 <= chars.length;
     //-RAC@   ensures \result == this;
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(0 <= offset <= length());
-    //-RAC@   assignable \nothing;
-    //-RAC@   signals_only IndexOutOfBoundsException;
     public AbstractStringBuilder insert(int offset, double d);
 
     // For the searches: which occurrence is found is stated only for texts of at most one char
 
     //@ public normal_behavior
-    //@   requires str != null;
+    //@   recommends str != null else NullPointerException;
     //-RAC@   ensures \result == -1 || 0 <= \result <= chars.length - str.chars.length;
     //-RAC@   ensures \result != -1 ==> chars.substring(\result, \result + str.chars.length) == str.chars;
     //-RAC@   ensures str.chars.length == 0 ==> \result == 0;
     //-RAC@   ensures str.chars.length == 1 ==> (\forall \bigint i; 0 <= i < (\result == -1 ? chars.length : \result); chars[i] != str.chars[0]);
-    //@ also public exceptional_behavior
-    //@   requires str == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     //@ spec_pure
     public int indexOf(/*@ nullable */ String str);
 
     //@ public normal_behavior
-    //@   requires str != null;
+    //@   recommends str != null else NullPointerException;
     //-RAC@   ensures \result == -1 || 0 <= \result <= chars.length - str.chars.length;
     //-RAC@   ensures \result != -1 ==> chars.substring(\result, \result + str.chars.length) == str.chars;
     //-RAC@   ensures \result != -1 ==> (fromIndex < 0 ? 0 : fromIndex > chars.length ? chars.length : fromIndex) <= \result;
     //-RAC@   ensures str.chars.length == 0 ==> \result == (fromIndex < 0 ? 0 : fromIndex > chars.length ? chars.length : fromIndex);
     //-RAC@   ensures str.chars.length == 1 ==> (\forall \bigint i; 0 <= i && fromIndex <= i < (\result == -1 ? chars.length : \result); chars[i] != str.chars[0]);
-    //@ also public exceptional_behavior
-    //@   requires str == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     //@ spec_pure
     public int indexOf(/*@ nullable */ String str, int fromIndex);
 
     //@ public normal_behavior
-    //@   requires str != null;
+    //@   recommends str != null else NullPointerException;
     //-RAC@   ensures \result == -1 || 0 <= \result <= chars.length - str.chars.length;
     //-RAC@   ensures \result != -1 ==> chars.substring(\result, \result + str.chars.length) == str.chars;
     //-RAC@   ensures str.chars.length == 0 ==> \result == chars.length;
     //-RAC@   ensures str.chars.length == 1 ==> (\forall \bigint i; \result < i < chars.length; chars[i] != str.chars[0]);
-    //@ also public exceptional_behavior
-    //@   requires str == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     //@ spec_pure
     public int lastIndexOf(/*@ nullable */ String str);
 
     //@ public normal_behavior
-    //@   requires str != null;
+    //@   recommends str != null else NullPointerException;
     //-RAC@   ensures \result == -1 || 0 <= \result <= chars.length - str.chars.length;
     //-RAC@   ensures \result != -1 ==> chars.substring(\result, \result + str.chars.length) == str.chars;
     //-RAC@   ensures \result <= fromIndex || \result == -1;
     //-RAC@   ensures str.chars.length == 0 ==> \result == (fromIndex < 0 ? -1 : fromIndex > chars.length ? chars.length : fromIndex);
     //-RAC@   ensures str.chars.length == 1 ==> (\forall \bigint i; \result < i <= fromIndex && i < chars.length; chars[i] != str.chars[0]);
-    //@ also public exceptional_behavior
-    //@   requires str == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     //@ spec_pure
     public int lastIndexOf(/*@ nullable */ String str, int fromIndex);
 
     // An invalid code point is not detected when count is 0
     //@ public normal_behavior
+    //@   recommends 0 <= count else IllegalArgumentException;
+    //@   recommends count <= 0 || Character.isValidCodePoint(codePoint) else IllegalArgumentException;
     //@   requires count == 0;
     //-RAC@   assignable chars;
     //-RAC@   ensures chars == \old(chars);
@@ -712,14 +544,11 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   ensures chars.substring(0, \old(chars.length) + 2) ==
     //-RAC@             \old(chars).append(Character.highSurrogate(codePoint)).append(Character.lowSurrogate(codePoint));
     //@   ensures \result == this;
-    //@ also public exceptional_behavior
-    //@   requires count < 0 || (count > 0 && !Character.isValidCodePoint(codePoint));
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException;
     public AbstractStringBuilder repeat(int codePoint, int count);
 
     // The length is not stated in general, as the product count * cs.length() makes proofs time out
     //@ public normal_behavior
+    //@   recommends 0 <= count else IllegalArgumentException;
     //@   requires cs != null;
     //@   requires count == 0;
     //-RAC@   assignable chars;
@@ -771,10 +600,6 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
     //-RAC@   ensures chars.length >= \old(chars.length + "null".chars.length);
     //-RAC@   ensures chars.substring(0, \old(chars.length + "null".chars.length)) == \old(chars.append("null".chars));
     //@   ensures \result == this;
-    //@ also public exceptional_behavior
-    //@   requires count < 0;
-    //@   assignable \nothing;
-    //@   signals_only IllegalArgumentException;
     public AbstractStringBuilder repeat(/*@ nullable */ CharSequence cs, int count);
 
     // The char at position k of s, or the other char of the surrogate pair that includes position k

@@ -23,36 +23,26 @@ public final class StringJoiner {
     //-RAC@ public represents toStringModeled = false;
 
     //@ public normal_behavior
-    //@   requires delimiter != null;
+    //@   recommends delimiter != null else NullPointerException;
     //-RAC@   ensures _prefix.isEmpty() && _suffix.isEmpty() && (delimiter instanceof String ==> _delimiter.equals(delimiter));
     //-RAC@   ensures _emptyValue == null & _size == 0;
-    //@ also public exceptional_behavior
-    //@   requires delimiter == null;
-    //@   signals_only NullPointerException;
     //@ pure
     public StringJoiner(CharSequence delimiter);
 
     //@ public normal_behavior
-    //@   requires delimiter != null & prefix != null & suffix != null;
+    //@   recommends delimiter != null & prefix != null & suffix != null else NullPointerException;
     //@   requires prefix.length() + suffix.length() <= Integer.MAX_VALUE;
     //-RAC@   ensures prefix instanceof String & suffix instanceof String ==> _prefix.equals(prefix) & _suffix.equals(suffix);
     //-RAC@   ensures (delimiter instanceof String ==> _delimiter.equals(delimiter));
     //-RAC@   ensures _emptyValue == null & _size == 0;
-    //@ also public exceptional_behavior
-    //@   requires delimiter == null | prefix == null | suffix == null;
-    //@   signals_only NullPointerException;
     //@ pure
     public StringJoiner(CharSequence delimiter, CharSequence prefix, CharSequence suffix);
 
     //@ public normal_behavior
-    //@   requires emptyValue != null;
+    //@   recommends emptyValue != null else NullPointerException;
     //-RAC@   assignable _emptyValue;
     //-RAC@   ensures emptyValue instanceof String ==> _emptyValue != null && _emptyValue.equals(emptyValue);
     //@   ensures \result == this;
-    //@ also public exceptional_behavior
-    //@   requires emptyValue == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     public /*@ non_null */ StringJoiner setEmptyValue(CharSequence emptyValue);
 
     //@ also public normal_behavior
@@ -69,7 +59,7 @@ public final class StringJoiner {
     public /*@ non_null */ StringJoiner add(CharSequence newElement);
 
     //@ public normal_behavior
-    //@   requires other != null;
+    //@   recommends other != null else NullPointerException;
     //-RAC@   requires other._size == 0;
     //@   assignable \nothing;
     //@   ensures \result == this;
@@ -79,10 +69,6 @@ public final class StringJoiner {
     //-RAC@   assignable _size, objectState, other.objectState;
     //-RAC@   ensures _size == \old(_size) + 1;
     //@   ensures \result == this;
-    //@ also public exceptional_behavior
-    //@   requires other == null;
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     public /*@ non_null */ StringJoiner merge(StringJoiner other);
 
     //@ public normal_behavior

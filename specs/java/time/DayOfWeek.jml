@@ -19,22 +19,17 @@ public enum DayOfWeek implements TemporalAccessor, java.time.temporal.TemporalAd
     //-RAC@ private static invariant ENUMS.length == 7 && (\forall int i; 0 <= i < 7; ENUMS[i] != null && ENUMS[i].ordinal() == i);
 
     //@ public normal_behavior
-    //@   requires 1 <= dayOfWeek <= 7;
+    //@   recommends 1 <= dayOfWeek <= 7 else DateTimeException;
     //@   ensures \result.getValue() == dayOfWeek;
-    //@ also public exceptional_behavior
-    //@   requires dayOfWeek < 1 | dayOfWeek > 7;
-    //@   signals_only DateTimeException;
     //@ spec_pure
     public static DayOfWeek of(int dayOfWeek);
 
     //@ public normal_behavior
+    //-RAC@   requires temporal instanceof DayOfWeek || convertible(temporal) else DateTimeException;
     //@   requires temporal instanceof DayOfWeek;
     //@   ensures \result == temporal;
     //-RAC@ also public normal_behavior
     //-RAC@   requires !(temporal instanceof DayOfWeek) && convertible(temporal);
-    //-RAC@ also public exceptional_behavior
-    //-RAC@   requires !(temporal instanceof DayOfWeek) && !convertible(temporal);
-    //-RAC@   signals_only DateTimeException;
     //+RAC@ also public behavior
     //+RAC@   requires !(temporal instanceof DayOfWeek);
     //+RAC@   signals_only DateTimeException;

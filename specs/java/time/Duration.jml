@@ -38,29 +38,20 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
     private static Duration create(long seconds, int nanoAdjustment);
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= (\bigint)days * 86400 <= Long.MAX_VALUE;
+    //@   requires Long.MIN_VALUE <= (\bigint)days * 86400 <= Long.MAX_VALUE else ArithmeticException;
     //@   ensures \result.getSeconds() == days * 86400 & \result.getNano() == 0;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= (\bigint)days * 86400 <= Long.MAX_VALUE);
-    //@   signals_only ArithmeticException;
     //@ pure
     public static Duration ofDays(long days);
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= (\bigint)hours * 3600 <= Long.MAX_VALUE;
+    //@   requires Long.MIN_VALUE <= (\bigint)hours * 3600 <= Long.MAX_VALUE else ArithmeticException;
     //@   ensures \result.getSeconds() == hours * 3600 & \result.getNano() == 0;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= (\bigint)hours * 3600 <= Long.MAX_VALUE);
-    //@   signals_only ArithmeticException;
     //@ pure
     public static Duration ofHours(long hours);
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= (\bigint)minutes * 60 <= Long.MAX_VALUE;
+    //@   requires Long.MIN_VALUE <= (\bigint)minutes * 60 <= Long.MAX_VALUE else ArithmeticException;
     //@   ensures \result.getSeconds() == minutes * 60 & \result.getNano() == 0;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= (\bigint)minutes * 60 <= Long.MAX_VALUE);
-    //@   signals_only ArithmeticException;
     //@ pure
     public static Duration ofMinutes(long minutes);
 
@@ -70,11 +61,8 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
     public static Duration ofSeconds(long seconds);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)seconds * 1000000000 + nanoAdjustment) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)seconds * 1000000000 + nanoAdjustment) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)seconds * 1000000000 + nanoAdjustment);
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)seconds * 1000000000 + nanoAdjustment) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public static Duration ofSeconds(long seconds, long nanoAdjustment);
 
@@ -89,14 +77,12 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
     public static Duration ofNanos(long nanos);
 
     //@ also public normal_behavior
+    //@   recommends (ChronoUnit.SECONDS == unit || ChronoUnit.NANOS == unit) else java.time.temporal.UnsupportedTemporalTypeException;
     //@   requires unit == ChronoUnit.SECONDS;
     //@   ensures \result == getSeconds();
     //@ also public normal_behavior
     //@   requires unit == ChronoUnit.NANOS;
     //@   ensures \result == getNano();
-    //@ also public exceptional_behavior
-    //@   requires unit != ChronoUnit.SECONDS & unit != ChronoUnit.NANOS;
-    //@   signals_only java.time.temporal.UnsupportedTemporalTypeException;
     //@ spec_pure
     public long get(/*@ nullable */ TemporalUnit unit);
 
@@ -132,167 +118,114 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
     public Duration withSeconds(long seconds);
 
     //@ public normal_behavior
-    //@   requires 0 <= nanoOfSecond < 1000000000;
+    //@   recommends 0 <= nanoOfSecond < 1000000000 else DateTimeException;
     //@   ensures \result.getSeconds() == getSeconds() & \result.getNano() == nanoOfSecond;
-    //@ also public exceptional_behavior
-    //@   requires nanoOfSecond < 0 | nanoOfSecond >= 1000000000;
-    //@   signals_only DateTimeException;
     //@ pure
     public Duration withNanos(int nanoOfSecond);
 
     //@ private normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)secondsToAdd * 1000000000 + nanosToAdd <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)secondsToAdd * 1000000000 + nanosToAdd <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)secondsToAdd * 1000000000 + nanosToAdd;
-    //@ also private exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)secondsToAdd * 1000000000 + nanosToAdd <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     private Duration plus(long secondsToAdd, long nanosToAdd);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + ((\bigint)duration.getSeconds() * 1000000000 + duration.getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + ((\bigint)duration.getSeconds() * 1000000000 + duration.getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) + ((\bigint)duration.getSeconds() * 1000000000 + duration.getNano());
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + ((\bigint)duration.getSeconds() * 1000000000 + duration.getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration plus(Duration duration);
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= (\bigint)daysToAdd * 86400 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)daysToAdd * 86400 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires Long.MIN_VALUE <= (\bigint)daysToAdd * 86400 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)daysToAdd * 86400 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)daysToAdd * 86400 * 1000000000;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= (\bigint)daysToAdd * 86400 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)daysToAdd * 86400 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration plusDays(long daysToAdd);
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= (\bigint)hoursToAdd * 3600 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)hoursToAdd * 3600 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires Long.MIN_VALUE <= (\bigint)hoursToAdd * 3600 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)hoursToAdd * 3600 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)hoursToAdd * 3600 * 1000000000;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= (\bigint)hoursToAdd * 3600 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)hoursToAdd * 3600 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration plusHours(long hoursToAdd);
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= (\bigint)minutesToAdd * 60 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)minutesToAdd * 60 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires Long.MIN_VALUE <= (\bigint)minutesToAdd * 60 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)minutesToAdd * 60 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)minutesToAdd * 60 * 1000000000;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= (\bigint)minutesToAdd * 60 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)minutesToAdd * 60 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration plusMinutes(long minutesToAdd);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)secondsToAdd * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)secondsToAdd * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)secondsToAdd * 1000000000;
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)secondsToAdd * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration plusSeconds(long secondsToAdd);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)millisToAdd * 1000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)millisToAdd * 1000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)millisToAdd * 1000000;
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)millisToAdd * 1000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration plusMillis(long millisToAdd);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + nanosToAdd <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + nanosToAdd <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) + nanosToAdd;
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + nanosToAdd <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration plusNanos(long nanosToAdd);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - ((\bigint)duration.getSeconds() * 1000000000 + duration.getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - ((\bigint)duration.getSeconds() * 1000000000 + duration.getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - ((\bigint)duration.getSeconds() * 1000000000 + duration.getNano());
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - ((\bigint)duration.getSeconds() * 1000000000 + duration.getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration minus(Duration duration);
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= -(\bigint)daysToSubtract * 86400 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)daysToSubtract * 86400 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires Long.MIN_VALUE <= -(\bigint)daysToSubtract * 86400 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)daysToSubtract * 86400 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)daysToSubtract * 86400 * 1000000000;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= -(\bigint)daysToSubtract * 86400 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)daysToSubtract * 86400 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration minusDays(long daysToSubtract);
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= -(\bigint)hoursToSubtract * 3600 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)hoursToSubtract * 3600 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires Long.MIN_VALUE <= -(\bigint)hoursToSubtract * 3600 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)hoursToSubtract * 3600 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)hoursToSubtract * 3600 * 1000000000;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= -(\bigint)hoursToSubtract * 3600 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)hoursToSubtract * 3600 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration minusHours(long hoursToSubtract);
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= -(\bigint)minutesToSubtract * 60 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)minutesToSubtract * 60 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires Long.MIN_VALUE <= -(\bigint)minutesToSubtract * 60 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)minutesToSubtract * 60 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)minutesToSubtract * 60 * 1000000000;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= -(\bigint)minutesToSubtract * 60 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)minutesToSubtract * 60 * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration minusMinutes(long minutesToSubtract);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)secondsToSubtract * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)secondsToSubtract * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)secondsToSubtract * 1000000000;
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)secondsToSubtract * 1000000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration minusSeconds(long secondsToSubtract);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)millisToSubtract * 1000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)millisToSubtract * 1000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)millisToSubtract * 1000000;
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)millisToSubtract * 1000000 <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration minusMillis(long millisToSubtract);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - nanosToSubtract <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - nanosToSubtract <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - nanosToSubtract;
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - nanosToSubtract <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration minusNanos(long nanosToSubtract);
 
     //@ public normal_behavior
-    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= -((\bigint)getSeconds() * 1000000000 + getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= -((\bigint)getSeconds() * 1000000000 + getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == -((\bigint)getSeconds() * 1000000000 + getNano());
-    //@ also public exceptional_behavior
-    //@   requires !((\bigint)Long.MIN_VALUE * 1000000000 <= -((\bigint)getSeconds() * 1000000000 + getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration negated();
 
     //@ public normal_behavior
+    //@   requires (!isNegative() || ((\bigint)Long.MIN_VALUE*1000000000 <= -((\bigint)getSeconds()*1000000000+getNano()) && -((\bigint)getSeconds()*1000000000+getNano()) <= (\bigint)Long.MAX_VALUE*1000000000+999999999)) else ArithmeticException;
     //@   requires !isNegative();
     //@   ensures \result == this;
     //@ also public normal_behavior
     //@   requires isNegative() && (\bigint)Long.MIN_VALUE * 1000000000 <= -((\bigint)getSeconds() * 1000000000 + getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999;
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == -((\bigint)getSeconds() * 1000000000 + getNano());
-    //@ also public exceptional_behavior
-    //@   requires isNegative() && !((\bigint)Long.MIN_VALUE * 1000000000 <= -((\bigint)getSeconds() * 1000000000 + getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999);
-    //@   signals_only ArithmeticException;
     //@ pure
     public Duration abs();
 
@@ -318,20 +251,14 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
 
     // The total number of milliseconds, truncated toward zero
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= ((\bigint)getSeconds() * 1000000000 + getNano()) / 1000000 <= Long.MAX_VALUE;
+    //@   requires Long.MIN_VALUE <= ((\bigint)getSeconds() * 1000000000 + getNano()) / 1000000 <= Long.MAX_VALUE else ArithmeticException;
     //@   ensures \result == ((\bigint)getSeconds() * 1000000000 + getNano()) / 1000000;
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= ((\bigint)getSeconds() * 1000000000 + getNano()) / 1000000 <= Long.MAX_VALUE);
-    //@   signals_only ArithmeticException;
     //@ spec_pure
     public long toMillis();
 
     //@ public normal_behavior
-    //@   requires Long.MIN_VALUE <= ((\bigint)getSeconds() * 1000000000 + getNano()) <= Long.MAX_VALUE;
+    //@   requires Long.MIN_VALUE <= ((\bigint)getSeconds() * 1000000000 + getNano()) <= Long.MAX_VALUE else ArithmeticException;
     //@   ensures \result == ((\bigint)getSeconds() * 1000000000 + getNano());
-    //@ also public exceptional_behavior
-    //@   requires !(Long.MIN_VALUE <= ((\bigint)getSeconds() * 1000000000 + getNano()) <= Long.MAX_VALUE);
-    //@   signals_only ArithmeticException;
     //@ spec_pure
     public long toNanos();
 

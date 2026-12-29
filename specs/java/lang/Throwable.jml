@@ -252,27 +252,16 @@ public class Throwable extends Object implements java.io.Serializable
     public /*@ pure helper non_null*/ StackTraceElement /*@ non_null */ [] getStackTrace();
 
     //@ public normal_behavior
-    //@   requires \nonnullelements(stackTrace);
+    //@   recommends \nonnullelements(stackTrace) else NullPointerException;
     //-RAC@   assignable _stackTrace;
     //-RAC@   ensures _stackTrace.length == stackTrace.length && (\forall int i; 0 <= i < stackTrace.length; _stackTrace[i] == stackTrace[i]);
-    //@ also
-    //@ public exceptional_behavior
-    //@   requires !\nonnullelements(stackTrace);
-    //@   assignable \nothing;
-    //@   signals_only NullPointerException;
     public void setStackTrace(/*@ non_null*/ StackTraceElement /*@ non_null */ [] stackTrace);
 
     //@ public normal_behavior
-    //@  requires exception != null & exception != this;
+    //@  recommends exception != null else NullPointerException;
+    //@  recommends exception != this else IllegalArgumentException;
     //@  assignable \everything; // _throwables;  // FIXME
     // @  ensures suppressedExceptions.length == \old(suppressedExceptions.length+1);
-    //@ also public exceptional_behavior
-    //@  requires exception == null | exception == this;
-    //@  assignable \nothing;
-    //@  signals_only NullPointerException, IllegalArgumentException;
-    //@  signals (NullPointerException e) exception == null;
-    //@  signals (IllegalArgumentException e) exception == this;
-    //@  
     public final synchronized void addSuppressed(/*@ nullable */ Throwable exception);
     
     //@ public normal_behavior

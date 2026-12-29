@@ -448,7 +448,8 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
 
     /*-RAC@ also public normal_behavior // uses "null" if csq is null
       @   old \bigint n = csq == null ? 4 : csq.length();
-      @   requires isOpen & 0 <= start <= end <= n;
+      @   recommends 0 <= start <= end <= n else IndexOutOfBoundsException;
+      @   requires isOpen;
       @   assigns outputText, endsInNewLine;
       @   ensures \result == this;
       @   ensures \old(error) ==> error;
@@ -458,11 +459,6 @@ public class PrintStream extends FilterOutputStream implements Closeable, Append
       @   assigns error;
       @   ensures \result == this;
       @   ensures error;
-      @ also public exceptional_behavior // even if closed
-      @   old \bigint n = csq == null ? 4 : csq.length();
-      @   requires !(0 <= start <= end <= n);
-      @   assigns \nothing;
-      @   signals_only IndexOutOfBoundsException;
       @*/
     public PrintStream append(/*@ nullable */ CharSequence csq, int start, int end);
 

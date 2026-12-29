@@ -153,51 +153,35 @@ public  /*@ pure @*/ final
 
     /*-RAC@
       @  public normal_behavior
-      @    requires parseable(s, radix);
+      @    requires parseable(s, radix) else NumberFormatException;
       @    ensures (* \result is the int of the string representation
       @               in the specified radix *);
-      @ also 
-      @ public exceptional_behavior
-      @   requires !parseable(s, radix);
-      @   signals_only NumberFormatException;
       @*/
     /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ int parseInt(String s, int radix)
         throws NumberFormatException;
                 
     /*-RAC@    public normal_behavior
-      @      requires parseable(s, 10);
+      @      requires parseable(s, 10) else NumberFormatException;
       @      ensures \result == parseInt(s, 10);
-      @ also
-      @    public exceptional_behavior
-      @      requires !parseable(s, 10);
-      @      signals_only NumberFormatException;
       @*/
     /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ int parseInt(String s)
         throws NumberFormatException;
             
     /*-RAC@ public normal_behavior
-      @   requires parseable(s, radix);
+      @   requires parseable(s, radix) else NumberFormatException;
       @   ensures \result.intValue() == parseInt(s,radix);
       @   ensures \typeof(\result) == \type(Integer);
-      @ also
-      @ public exceptional_behavior
-      @   requires !parseable(s, radix);
-      @   signals_only NumberFormatException;
       @*/
     public static /*@ pure @*/ /*@ non_null @*/
         Integer valueOf(String s, int radix)
         throws NumberFormatException;
     
     /*-RAC@ public normal_behavior
-    @   requires parseable(s, 10);
+    @   requires parseable(s, 10) else NumberFormatException;
     @   ensures \result.intValue() == parseInt(s,10);
     @   ensures \typeof(\result) == \type(Integer);
-    @ also
-    @ public exceptional_behavior
-    @   requires !parseable(s, 10);
-    @   signals_only NumberFormatException;
     @*/
   public static /*@ pure @*/ /*@ non_null @*/ Integer valueOf(String s)
       throws NumberFormatException;
@@ -215,12 +199,8 @@ public  /*@ pure @*/ final
     public Integer(int value);
     
     /*-RAC@ public normal_behavior
-      @   requires parseable(s, 10);
+      @   requires parseable(s, 10) else NumberFormatException;
       @   ensures intValue() == parseInt(s);
-      @ also
-      @ public exceptional_behavior
-      @   requires !parseable(s, 10);
-      @   signals_only NumberFormatException;
       @*/
     //@ pure
     public Integer(String s) throws NumberFormatException ;
@@ -347,19 +327,15 @@ public  /*@ pure @*/ final
         Integer getInteger(String nm, Integer val);
     
     /*-RAC@ public normal_behavior
-      @   requires decodable(nm);
+      @   requires decodable(nm) else NumberFormatException;
       @   ensures (* \result is a Integer representation of nm *);
-      @ also
-      @ public exceptional_behavior
-      @   requires !decodable(nm);
-      @   signals_only NumberFormatException;
       @*/
     public static /*@ pure @*/ /*@ non_null @*/
         Integer decode(/*@ non_null @*/ String nm)
         throws NumberFormatException;
 
     /*-RAC@ also public normal_behavior
-      @ requires anotherInteger != null;
+      @ recommends anotherInteger != null else NullPointerException;
       @ {|
       @   requires theInteger == anotherInteger.intValue();
       @   ensures \result == 0;
@@ -370,11 +346,8 @@ public  /*@ pure @*/ final
       @   requires theInteger > anotherInteger.intValue();
       @   ensures \result == 1;
       @ |}
-      @ also public exceptional_behavior
-      @   requires anotherInteger == null;
-      @   signals_only NullPointerException;
       @*/
-    public int compareTo(Integer anotherInteger);
+    public int compareTo(/*@ nullable */ Integer anotherInteger);
 
     //@ public normal_behavior
     //@   ensures \result == (x < y ? -1 : x == y ? 0 : 1);
@@ -457,20 +430,14 @@ public  /*@ pure @*/ final
     public static int compareUnsigned(int x, int y);
 
     //@ public normal_behavior
-    //@   requires divisor != 0;
+    //@   recommends divisor != 0 else ArithmeticException;
     //@   ensures toUnsignedLong(\result) == toUnsignedLong(dividend) / toUnsignedLong(divisor);
-    //@ also public exceptional_behavior
-    //@   requires divisor == 0;
-    //@   signals_only ArithmeticException;
     //@ spec_pure code_java_math
     public static int divideUnsigned(int dividend, int divisor);
 
     //@ public normal_behavior
-    //@   requires divisor != 0;
+    //@   recommends divisor != 0 else ArithmeticException;
     //@   ensures toUnsignedLong(\result) == toUnsignedLong(dividend) % toUnsignedLong(divisor);
-    //@ also public exceptional_behavior
-    //@   requires divisor == 0;
-    //@   signals_only ArithmeticException;
     //@ spec_pure code_java_math
     public static int remainderUnsigned(int dividend, int divisor);
 

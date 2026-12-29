@@ -38,12 +38,9 @@ public abstract class KeyPairGenerator extends KeyPairGeneratorSpi {
  */     
       // RAC form: the model method algorithmIsSupported cannot be evaluated at run time
       //-RAC@ public normal_behavior
-      //-RAC@   requires algorithmIsSupported(algorithm);
+      //-RAC@   requires algorithmIsSupported(algorithm) else NoSuchAlgorithmException;
       //-RAC@   ensures \fresh(\result);
       //-RAC@   ensures \result.algorithm == algorithm;
-      //-RAC@ also public exceptional_behavior
-      //-RAC@   requires !algorithmIsSupported(algorithm);
-      //-RAC@   signals_only NoSuchAlgorithmException;
       //+RAC@ public behavior
       //+RAC@   ensures \result.getAlgorithm() == algorithm;
       //+RAC@   signals_only NoSuchAlgorithmException;
@@ -61,14 +58,11 @@ public abstract class KeyPairGenerator extends KeyPairGeneratorSpi {
       //@ model public pure boolean validParameterSpec(java.security.spec.AlgorithmParameterSpec alg, int n);
 
       //@ public normal_behavior
-      //@   requires validParameterSpec(alg, alg.n);
+      //@   requires validParameterSpec(alg, alg.n) else InvalidAlgorithmParameterException;
       //@   assignable this.*;
       //-RAC@   ensures this.algorithm == \old(this.algorithm);
       //+RAC@   ensures this.getAlgorithm() == \old(this.getAlgorithm());
       //@   ensures this.n == alg.n;
-      //@ also public exceptional_behavior
-      //@   requires !validParameterSpec(alg, alg.n);
-      //@   signals_only InvalidAlgorithmParameterException;
       public void initialize(java.security.spec.AlgorithmParameterSpec alg) throws InvalidAlgorithmParameterException;
       public void initialize(java.security.spec.AlgorithmParameterSpec alg, SecureRandom random) throws InvalidAlgorithmParameterException;
       public final KeyPair genKeyPair();
