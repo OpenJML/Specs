@@ -1,55 +1,85 @@
 package java.security;
 
+import java.security.spec.AlgorithmParameterSpec;
+
 //@ non_null_by_default
 public class AlgorithmParameterGenerator {
 
-    //@ model public int N;
-    
-//      private Provider provider;
-//      private AlgorithmParameterGeneratorSpi paramGenSpi;
-//      private java.lang.String algorithm;
-//      protected AlgorithmParameterGenerator(AlgorithmParameterGeneratorSpi, Provider, java.lang.String);
-//      public final java.lang.String getAlgorithm();
-      //@ public behavior
-      //@   ensures \fresh(\result);
-      //@   signals_only NoSuchAlgorithmException;
-      //@ pure
-      public static AlgorithmParameterGenerator getInstance(java.lang.String algorithm) throws NoSuchAlgorithmException;
-      //@ public behavior
-      //@   ensures \fresh(\result);
-      //@   signals_only NoSuchAlgorithmException, NoSuchProviderException, IllegalArgumentException;
-      //@ pure
-      public static AlgorithmParameterGenerator getInstance(java.lang.String algorithm, java.lang.String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
-      //@ public behavior
-      //@   ensures \fresh(\result);
-      //@   signals_only NoSuchAlgorithmException;
-      //@ pure
-      public static AlgorithmParameterGenerator getInstance(java.lang.String algorithm, Provider provider) throws NoSuchAlgorithmException;
-//      public final Provider getProvider();
-      
-      //@ public behavior
-      //@   assignable this.*;
-      //-RAC@   ensures N == size;
-      //@   signals_only InvalidParameterException;
-      public final void init(int size);
-      
-      //@ public behavior
-      //@   assignable this.*;
-      //-RAC@   ensures N == size;
-      //@   signals_only InvalidParameterException;
-      public final void init(int size, SecureRandom random);
+    //@ model public \datagroup content; in objectState;
 
-//      //@ public normal_behavior
-//      //@   assignable this.*;
-//      public final void init(java.security.spec.AlgorithmParameterSpec spec) throws InvalidAlgorithmParameterException;
-//
-//      //@ public normal_behavior
-//      //@   assignable this.*;
-//      public final void init(java.security.spec.AlgorithmParameterSpec spec, SecureRandom rng) throws InvalidAlgorithmParameterException;
+    //@ model public int N; in content; // the size given to init
+    //-RAC@ private represents N = paramGenSpi.N;
 
-      //@ public normal_behavior
-      //@   ensures \fresh(\result);
-      //@   ensures \result.N == this.N;
-      //@ pure
-      public final AlgorithmParameters generateParameters();
+    //@ spec_public
+    private final Provider provider;
+    //@ spec_public
+    private final AlgorithmParameterGeneratorSpi paramGenSpi; //@ maps paramGenSpi.N \into N; maps paramGenSpi.objectState \into content;
+    //@ spec_public
+    private final String algorithm;
+
+    //@ protected normal_behavior
+    //-RAC@   ensures this.algorithm == algorithm && this.provider == provider && this.paramGenSpi == paramGenSpi;
+    //@ pure
+    protected AlgorithmParameterGenerator(AlgorithmParameterGeneratorSpi paramGenSpi, Provider provider, String algorithm);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == algorithm;
+    //@ spec_pure
+    public final String getAlgorithm();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == provider;
+    //@ spec_pure
+    public final Provider getProvider();
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.algorithm == algorithm;
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static AlgorithmParameterGenerator getInstance(String algorithm) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.algorithm == algorithm;
+    //@   signals_only NoSuchAlgorithmException, NoSuchProviderException, IllegalArgumentException;
+    //@ pure
+    public static AlgorithmParameterGenerator getInstance(String algorithm, String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.algorithm == algorithm;
+    //-RAC@   ensures \result.provider == provider;
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static AlgorithmParameterGenerator getInstance(String algorithm, Provider provider) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   assignable content;
+    //-RAC@   ensures N == size;
+    //@   signals_only InvalidParameterException;
+    public final void init(int size);
+
+    //@ public behavior
+    //@   assignable content;
+    //-RAC@   ensures N == size;
+    //@   signals_only InvalidParameterException;
+    public final void init(int size, SecureRandom random);
+
+    //@ public behavior
+    //@   assignable content;
+    //@   signals_only InvalidAlgorithmParameterException;
+    public final void init(AlgorithmParameterSpec genParamSpec) throws InvalidAlgorithmParameterException;
+
+    //@ public behavior
+    //@   assignable content;
+    //@   signals_only InvalidAlgorithmParameterException;
+    public final void init(AlgorithmParameterSpec genParamSpec, SecureRandom random) throws InvalidAlgorithmParameterException;
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.initialized;
+    //-RAC@   ensures \result.N == this.N;
+    //@ pure
+    public final AlgorithmParameters generateParameters();
 }

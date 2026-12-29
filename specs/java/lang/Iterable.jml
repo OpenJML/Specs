@@ -1,5 +1,6 @@
 package java.lang;
 import java.util.Iterator;
+import java.util.Map;
 import java.util.Spliterator;
 import java.util.function.Consumer;
 
@@ -9,6 +10,16 @@ public interface Iterable<T> {
 	//-RAC@ model public instance \seq<T> values; in equalityState;
     // The elements' state is part of a collection's equality (#1254, #1255)
     //-RAC@ maps values.equalityState \into equalityState;
+
+    /** The collection that this one is a view of (e.g. the list whose subList this is), or null if it is not a view.
+        A change to a view changes the collection viewed (#1352) */
+    //-RAC@ model public instance nullable Iterable<T> viewed;
+    //-RAC@ maps viewed.values \into values;
+
+    /** The map that this collection is a view of (its keySet, values or entrySet), or null (#1352) */
+    //-RAC@ model public instance nullable Map<?,?> viewedMap;
+    //-RAC@ maps viewedMap.modelMap, viewedMap.keys, viewedMap.nullValue, viewedMap.nullPresent, viewedMap._size \into values;
+
     // -RAC@ public invariant values.length >= 0;  // FIXME - should be implicit? (cf. gitbug686)
 
     /**

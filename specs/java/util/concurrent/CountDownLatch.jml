@@ -2,10 +2,27 @@ package java.util.concurrent;
 
 //@ non_null_by_default
 public class CountDownLatch {
-    //@ model public int count;
+    //@ model public int count; in objectState;
+    //-RAC@ private represents count = sync.state;
+
+    private static final class Sync extends java.util.concurrent.locks.AbstractQueuedSynchronizer {
+
+        //@ normal_behavior
+        //@   requires count >= 0;
+        //-RAC@   ensures state == count;
+        //@ pure
+        Sync(int count);
+
+        //@ normal_behavior
+        //-RAC@   ensures \result == state;
+        //@ pure
+        int getCount();
+    }
+
+    private final Sync sync; //@ maps sync.state \into count; maps sync.objectState \into objectState;
     
     //@ public normal_behavior
-    //@   requires count >= 0;
+    //@   requires count >= 0 else IllegalArgumentException;
     //-RAC@   ensures this.count == count;
     //@ pure
     public CountDownLatch(int count);
@@ -15,7 +32,10 @@ public class CountDownLatch {
     //@   signals_only InterruptedException;
     public void await() throws java.lang.InterruptedException;
 
-    //    public boolean await(long, java.util.concurrent.TimeUnit) throws java.lang.InterruptedException;
+    //@ public behavior
+    //-RAC@   ensures \result ==> count == 0;
+    //@   signals_only InterruptedException;
+    public boolean await(long timeout, TimeUnit unit) throws java.lang.InterruptedException;
     
     //-RAC@ public normal_behavior
     //-RAC@   requires count > 0;
@@ -32,6 +52,8 @@ public class CountDownLatch {
     //@ pure // not spec_pure: other threads change the count (#1392)
     public long getCount();
 
+    //-RAC@ public represents toStringModeled = false;
+
     @Override
     public java.lang.String toString();
-  }
+}
