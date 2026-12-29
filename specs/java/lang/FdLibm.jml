@@ -1,0 +1,573 @@
+package java.lang;
+
+/** JML's specification of java.lang.FdLibm, the package-private implementation of the numerical methods of StrictMath.
+ * The compute methods have the specifications of the corresponding methods of StrictMath (see StrictMath.jml): keep them
+ * the same. SpecsVerify proves StrictMath from these, but the bodies of the compute methods are not verified: the solvers
+ * do not prove even the sign or range of their results.
+ */
+//@ non_null_by_default
+final class FdLibm {
+
+    static final class Sin {
+        /*@ normal_behavior 
+          @ {|
+          @   requires Double.isNaN(x) || Double.isInfinite(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == 0.0;  // positive or negative zero
+          @   ensures \result == 0.0;
+          @ also
+          @   requires Double.isPositiveZero(x);
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires Double.isNegativeZero(x);
+          @   ensures Double.isNegativeZero(\result);
+          @ also
+          @   requires Double.isFinite(x);
+          @   ensures (* result within 1 ulp of exact result *);
+          @   ensures -1.0 <= \result <= 1.0;
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Cos {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x) || Double.isInfinite(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == 0.0;  // positive or negative zero
+          @   ensures \result == 1.0;
+          @ also
+          @   requires Double.isFinite(x);
+          @   ensures (* result within 1 ulp of exact result *);
+          @   ensures -1.0 <= \result <= 1.0;
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Tan {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x) || Double.isInfinite(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == 0.0;  // positive or negative zero
+          @   ensures \result == 0.0;
+          @ also
+          @   requires Double.isPositiveZero(x);
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires Double.isNegativeZero(x);
+          @   ensures Double.isNegativeZero(\result);
+          @ also
+          @   requires Double.isFinite(x);
+          @   ensures (* result within 1 ulp of exact result *);
+          @   ensures Double.isFinite(\result);
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Asin {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x) | x > 1 | x < -1;
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == 0.0;  // positive or negative zero
+          @   ensures \result == 0.0;
+          @ also
+          @   requires Double.isPositiveZero(x);
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires Double.isNegativeZero(x);
+          @   ensures Double.isNegativeZero(\result);
+          @ also
+          @   requires Double.isFinite(x) & -1 <= x <= 1;
+          @   ensures -StrictMath.PI/2 <= \result <= StrictMath.PI/2;
+          @   ensures (* result within 1 ulp of exact result *);
+          @   ensures x >= 0.0 ==> \result >= 0.0;
+          @   ensures x <= 0.0 ==> \result <= 0.0;
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Acos {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x) | x > 1 | x < -1;
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires !Double.isNaN(x) & -1 <= x <= 1;
+          @   ensures 0 <= \result <= StrictMath.PI;
+          @   ensures (* result within 1 ulp of exact result *);
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Atan {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == 0.0;  // positive or negative zero
+          @   ensures \result == 0.0;
+          @ also
+          @   requires Double.isPositiveZero(x);
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires Double.isNegativeZero(x);
+          @   ensures Double.isNegativeZero(\result);
+          @ also
+          @   requires !Double.isNaN(x);
+          @   ensures -StrictMath.PI/2 <= \result <= StrictMath.PI/2;
+          @   ensures (* result within 1 ulp of exact result *);
+          @   ensures x >= 0.0 ==> \result >= 0.0;
+          @   ensures x <= 0.0 ==> \result <= 0.0;
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Atan2 {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(y) || Double.isNaN(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires (Double.isPositiveZero(y) & x > 0.0)
+          @         | (0.0 < y < Double.POSITIVE_INFINITY 
+          @             & x == Double.POSITIVE_INFINITY);
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires (Double.isNegativeZero(y) & x > 0.0)
+          @         | (Double.NEGATIVE_INFINITY < y < 0.0
+          @             & x == Double.POSITIVE_INFINITY);
+          @   ensures Double.isNegativeZero(\result);
+          @ also
+          @   requires (Double.isPositiveZero(y) & x < 0.0)
+          @         | (0.0 < y < Double.POSITIVE_INFINITY 
+          @             & x == Double.NEGATIVE_INFINITY);
+          @   ensures \result == StrictMath.PI;
+          @ also
+          @   requires (Double.isNegativeZero(y) & x < 0.0)
+          @         | (Double.NEGATIVE_INFINITY < y < 0.0
+          @             & x == Double.NEGATIVE_INFINITY);
+          @   ensures \result == -StrictMath.PI;
+          @ also
+          @   requires (y > 0.0 & x == 0.0)
+          @         | (y == Double.POSITIVE_INFINITY
+          @             & Double.NEGATIVE_INFINITY < x
+          @             & x < Double.POSITIVE_INFINITY);
+          @   ensures \result == StrictMath.PI/2.0;
+          @ also
+          @   requires (y < 0.0 & x == 0.0)
+          @         | (y == Double.NEGATIVE_INFINITY
+          @             & Double.NEGATIVE_INFINITY < x
+          @             & x < Double.POSITIVE_INFINITY);
+          @   ensures \result == -StrictMath.PI/2.0;
+          @ also
+          @   requires y == Double.POSITIVE_INFINITY 
+          @         & x == Double.POSITIVE_INFINITY;
+          @   ensures \result == StrictMath.PI/4.0;
+          @ also
+          @   requires y == Double.POSITIVE_INFINITY
+          @         & x == Double.NEGATIVE_INFINITY;
+          @   ensures \result == 3.0*StrictMath.PI/4.0;
+          @ also
+          @   requires y == Double.NEGATIVE_INFINITY
+          @         & x == Double.POSITIVE_INFINITY;
+          @   ensures \result == -StrictMath.PI/4.0;
+          @ also
+          @   requires y == Double.NEGATIVE_INFINITY
+          @         & x == Double.NEGATIVE_INFINITY;
+          @   ensures \result == -3.0*StrictMath.PI/4.0;
+          @ also
+          @   ensures (* result within 2 ulp of exact result *);
+          @ also
+          @   requires !Double.isNaN(y) && !Double.isNaN(x);
+          @   ensures -StrictMath.PI <= \result <= StrictMath.PI;
+          @   ensures y > 0.0 ==> \result >= 0.0;
+          @   ensures y < 0.0 ==> \result <= 0.0;
+          @   ensures x > 0.0 ==> -StrictMath.PI/2 <= \result <= StrictMath.PI/2;
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double y, double x);
+    }
+
+    static final class Sqrt {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x) | x < 0.0;
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == Double.POSITIVE_INFINITY;
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires Double.isPositiveZero(x);
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires Double.isNegativeZero(x);
+          @   ensures Double.isNegativeZero(\result);
+          @ also
+          @   requires 0.0 < x < Double.POSITIVE_INFINITY;
+          @   ensures \result >= 0;
+          @   ensures Math.close(x, \result * \result, 2.0E-6);
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Cbrt {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == Double.POSITIVE_INFINITY;
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires x == Double.NEGATIVE_INFINITY;
+          @   ensures \result == Double.NEGATIVE_INFINITY;
+          @ also
+          @   requires Double.isPositiveZero(x);
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires Double.isNegativeZero(x);
+          @   ensures Double.isNegativeZero(\result);
+          @ also
+          @   requires Double.isFinite(x) && x != 0.0;
+          @   ensures Double.isFinite(\result);
+          @   ensures x > 0.0 ? \result > 0.0 : \result < 0.0;
+          @   ensures Math.abs(x) <= 1.0E300 // the cube of the result for a larger magnitude can overflow
+          @               ==> Math.close(x, \result * \result * \result, 1.0E-15);
+          @ |}
+          @*/
+        //@ no_state
+        public static double compute(double x);
+    }
+
+    static final class Hypot {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isInfinite(x) || Double.isInfinite(y);
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires (Double.isNaN(x) || Double.isNaN(y)) && !Double.isInfinite(x) && !Double.isInfinite(y);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires Double.isFinite(x) && Double.isFinite(y);
+          @   ensures (* result within 1 ulp of exact result *);
+          @   ensures \result >= Math.abs(x) & \result >= Math.abs(y); // may overflow to infinity
+          @ |}
+          @*/
+        //@ no_state
+        public static double compute(double x, double y);
+    }
+
+    static final class Pow {
+        /*@ normal_behavior
+          @ {|
+          @   requires (Double.isFinite(x) & x > 0.0) && Double.isFinite(y);
+          @   ensures !Double.isNaN(\result) & \result >= 0; // may underflow to 0
+          @   ensures (x >= 1.0 & y >= 0.0) | (x <= 1.0 & y <= 0.0) ==> \result >= 1.0;
+          @   ensures (x <= 1.0 & y >= 0.0) | (x >= 1.0 & y <= 0.0) ==> \result <= 1.0;
+          @ also
+          @   requires (Double.isFinite(x) & x < 0.0) && Double.isFinite(y);
+          @   ensures Double.isNaN(\result) <==> Math.rint(y) != y; // a negative base needs an integer exponent
+          @   ensures Math.isFiniteEven(y) ==> \result >= 0.0;
+          @   ensures Math.isFiniteOdd(y) ==> \result <= 0.0;
+          @ also
+          @   requires y == 0.0;
+          @   ensures \result == 1.0;
+          @ also
+          @   requires y == 1.0 & !Double.isNaN(x);
+          @   ensures \result == x;
+          @ also 
+          @   requires Double.isNaN(y);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires Double.isNaN(x) & y != 0.0;
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires (1.0 < Math.abs(x) & y == Double.POSITIVE_INFINITY)
+          @         | (Math.abs(x) < 1.0 & y == Double.NEGATIVE_INFINITY);
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires (1.0 < Math.abs(x) & y == Double.NEGATIVE_INFINITY)
+          @         | (Math.abs(x) < 1.0 & y == Double.POSITIVE_INFINITY);
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires Math.abs(x) == 1.0 & Double.isInfinite(y);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires (Double.isPositiveZero(x) & 0.0 < y)
+          @         | (x == Double.POSITIVE_INFINITY & y < 0.0);
+          @   ensures Double.isPositiveZero(\result);
+          @ also 
+          @   requires (Double.isPositiveZero(x) & y < 0.0)
+          @         | (x == Double.POSITIVE_INFINITY & 0.0 < y);
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires ((Double.isNegativeZero(x) & 0.0 < y) && !Math.isFiniteOdd(y))
+          @         || ((x == Double.NEGATIVE_INFINITY & y < 0.0) && !Math.isFiniteOdd(y));
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires ((Double.isNegativeZero(x) & 0.0 < y) && Math.isFiniteOdd(y))
+          @         || ((x == Double.NEGATIVE_INFINITY & y < 0.0) && Math.isFiniteOdd(y));
+          @   ensures Double.isNegativeZero(\result);
+          @ also
+          @   requires ((Double.isNegativeZero(x) & y < 0.0) && !Math.isFiniteOdd(y))
+          @         || ((x == Double.NEGATIVE_INFINITY & 0.0 < y) && !Math.isFiniteOdd(y));
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires ((Double.isNegativeZero(x) & y < 0.0) && Math.isFiniteOdd(y))
+          @         || ((x == Double.NEGATIVE_INFINITY & 0.0 < y) && Math.isFiniteOdd(y));
+          @   ensures \result == Double.NEGATIVE_INFINITY;
+          @ |}
+          @*/
+        //@ no_state
+        public static double compute(double x, double y);
+    }
+
+    static final class Exp {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == Double.POSITIVE_INFINITY;
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires x == Double.NEGATIVE_INFINITY;
+          @   ensures Double.isPositiveZero(\result);
+          @ also
+          @   requires Double.isFinite(x);
+          @   ensures (* result within 1 ulp of exact result *);
+          @   ensures 0.0 <= \result; // may underflow to 0 or overflow to infinity
+          @   ensures x >= 0.0 ==> \result >= 1.0;
+          @   ensures x <= 0.0 ==> \result <= 1.0;
+          @ |}
+          @*/
+        //@ no_state
+        public static double compute(double x);
+    }
+
+    static final class Log {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x) | x < 0.0;
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == Double.POSITIVE_INFINITY;
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires x == 0.0;  // positive or negative zero
+          @   ensures \result == Double.NEGATIVE_INFINITY;
+          @ also
+          @   requires 0.0 <= x < Double.POSITIVE_INFINITY;
+          @   ensures (* result within 1 ulp of exact result *);
+          @ also
+          @   requires 0.0 < x < Double.POSITIVE_INFINITY;
+          @   ensures Double.isFinite(\result);
+          @   ensures x >= 1.0 ==> \result >= 0.0;
+          @   ensures x <= 1.0 ==> \result <= 0.0;
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Log10 {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x) | x < 0.0;
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == Double.POSITIVE_INFINITY;
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires x == 0.0;  // positive or negative zero
+          @   ensures \result == Double.NEGATIVE_INFINITY;
+          @ also
+          @   requires x != Double.POSITIVE_INFINITY;
+          @   ensures (\forall int n; -6 < n < 23; 
+          @            x == Math.pow(10, n) ==> \result == n);
+          @ also
+          @   requires 0.0 <= x < Double.POSITIVE_INFINITY;
+          @   ensures (* result within 1 ulp of exact result *);
+          @ also
+          @   requires 0.0 < x < Double.POSITIVE_INFINITY;
+          @   ensures Double.isFinite(\result);
+          @   ensures x >= 1.0 ==> \result >= 0.0;
+          @   ensures x <= 1.0 ==> \result <= 0.0;
+          @ |}
+          @*/
+        //@ no_state
+        public static double compute(double x);
+    }
+
+    static final class Log1p {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x) | x < -1.0;
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == Double.POSITIVE_INFINITY;
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires x == -1.0;
+          @   ensures \result == Double.NEGATIVE_INFINITY;
+          @ also
+          @   requires x == 0.0;
+          @   ensures \result == x;
+          @ also
+          @   requires Double.isFinite(x);
+          @   ensures (* result within 1 ulp of exact result *);
+          @ also
+          @   requires -1.0 < x < Double.POSITIVE_INFINITY;
+          @   ensures Double.isFinite(\result);
+          @   ensures x >= 0.0 ==> \result >= 0.0;
+          @   ensures x <= 0.0 ==> \result <= 0.0;
+          @ |}
+          @*/
+        //@ no_state
+        public static double compute(double x);
+    }
+
+    static final class Expm1 {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == Double.POSITIVE_INFINITY;
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires x == Double.NEGATIVE_INFINITY;
+          @   ensures \result == -1.0;
+          @ also
+          @   requires x == 0.0;
+          @   ensures \result == x;
+          @ also
+          @   requires Double.isFinite(x);
+          @   ensures (* result within 1 ulp of exact result *);
+          @   ensures x >= 0.0 ==> \result >= 0.0;
+          @   ensures x <= 0.0 ==> \result <= 0.0;
+          @   ensures -1.0 <= \result;
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Sinh {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires Double.isInfinite(x) | x == 0.0;
+          @   ensures \result == x;
+          @ also
+          @   requires Double.isFinite(x);
+          @   ensures (* result within 2.5 ulps of exact result *);
+          @   // may overflow to an infinity
+          @   ensures x >= 0.0 ==> \result >= 0.0;
+          @   ensures x <= 0.0 ==> \result <= 0.0;
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Cosh {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires Double.isInfinite(x);
+          @   ensures \result == Double.POSITIVE_INFINITY;
+          @ also
+          @   requires x == 0.0;
+          @   ensures \result == 1.0;
+          @ also
+          @   requires Double.isFinite(x);
+          @   ensures (* result within 2.5 ulps of exact result *);
+          @   ensures \result >= 1.0; // may overflow to infinity
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class Tanh {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires x == 0.0;
+          @   ensures \result == x;
+          @ also
+          @   requires x == Double.POSITIVE_INFINITY;
+          @   ensures \result == 1.0;
+          @ also
+          @   requires x == Double.NEGATIVE_INFINITY;
+          @   ensures \result == -1.0;
+          @ also
+          @   requires Double.isFinite(x);
+          @   ensures Math.abs(\result) <= 1.0;
+          @   ensures (* result within 2.5 ulps of exact result *);
+          @   ensures x >= 0.0 ==> \result >= 0.0;
+          @   ensures x <= 0.0 ==> \result <= 0.0;
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x);
+    }
+
+    static final class IEEEremainder {
+        /*@ normal_behavior
+          @ {|
+          @   requires Double.isNaN(x) || Double.isNaN(p) 
+          @         || (Double.isInfinite(x) | p == 0.0);
+          @   ensures Double.isNaN(\result);
+          @ also
+          @   requires Double.isFinite(x) && Double.isInfinite(p);
+          @   ensures \result == x;
+          @ also
+          @   requires x == Double.MAX_VALUE & p == Double.MIN_VALUE;
+          @   ensures \result == 0.0;
+          @ also
+          @   requires Double.isFinite(x) && (Double.isFinite(p) & p != 0.0);
+          @   // exact (the remainder is always representable): x - p*n, where n is the integer closest to the exact
+          @   // quotient x/p, the even one if two are equally close; so |\result| <= |p|/2
+          @   ensures Double.isFinite(\result);
+          @   ensures (\real)(\bigint)(((\real)x - (\real)\result) / (\real)p) == ((\real)x - (\real)\result) / (\real)p;
+          @   ensures -(\real)Math.abs(p) <= 2 * (\real)\result <= (\real)Math.abs(p);
+          @   ensures (2 * (\real)\result == (\real)Math.abs(p) | -2 * (\real)\result == (\real)Math.abs(p))
+          @               ==> (\bigint)(((\real)x - (\real)\result) / (\real)p) % 2 == 0;
+          @   // a zero result has the sign of x
+          @   ensures \result == 0.0 ==> (Double.isNegativeZero(\result) <==> (Double.isNegativeZero(x) | x < 0.0));
+          @ |}
+          @*/
+        //@ no_state
+        static double compute(double x, double p);
+    }
+}
