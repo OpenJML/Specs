@@ -4,9 +4,9 @@ import java.util.function.*;
 //@ nullable_by_default
 public interface Stream<T> extends BaseStream<T, Stream<T>> {
     
-    //@ public normal_behavior
-    //@   requires true;
-    /*@   {   //@ maintaining 0 <= \count <= this.count(); maintaining w == \count;
+    //-RAC@ public normal_behavior
+    //-RAC@   requires true;
+    /*-RAC@   {   //@ maintaining 0 <= \count <= this.count(); maintaining w == \count;
               for (int w = 0; w < this.count(); w++) consumer.accept(this.values[w]);
 //            for (T t: this.values) consumer.accept(t);
           }
@@ -16,14 +16,14 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     // The line above appears in error messages so we put it near the top of this file, so it does not change often
     
     //@ public normal_behavior
-    //@   ensures \result == (\forall int i; 0<=i<values.length; values[i] != null);
+    //-RAC@   ensures \result == (\forall int i; 0<=i<values.length; values[i] != null);
     //@ pure
     //@ model public boolean isNonNull();
 
     //@ public normal_behavior
     //@   requires pred != null;
     //@   ensures \result == this;
-    //@   ensures \forall int i; 0 <= i < \result.values.length; pred.test(\result.values[i]);
+    //-RAC@   ensures \forall int i; 0 <= i < \result.values.length; pred.test(\result.values[i]);
     //@ pure
     //@ model Stream<T> assume(java.util.function.Predicate<? super T> pred);
     
@@ -32,34 +32,34 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     //@   requires pred != null;
     //@   ensures \result != null;
     //-RAC@   ensures \fresh(\result);
-    //@   ensures \forall int i; 0 <= i < \result.values.length; pred.test(\result.values[i]);
-    //@   ensures \forall int i; 0 <= i < \result.values.length; (\exists int j; 0 <= j < this.values.length; \result.values[i] == this.values[j]);
-    //@   ensures \forall int i; 0 <= i < values.length; pred.test(this.values[i]) ==> (\exists int j; 0 <= j < \result.values.length; \result.values[j] == this.values[i]);
-    //@ also public normal_behavior
-    //@// Special case for short streams
-    //@   requires pred != null;
-    //@   old boolean b0 = this.values.length > 0 && pred.test(this.values[0]);
-    //@   old boolean b1 = this.values.length > 1 && pred.test(this.values[1]);
-    //@   old boolean b2 = this.values.length > 2 && pred.test(this.values[2]);
-    //@   old boolean b3 = this.values.length > 3 && pred.test(this.values[3]);
-    //@   old boolean b4 = this.values.length > 4 && pred.test(this.values[4]);
-    //@   ensures b0 ==> \result.values.length > 0 && \result.values[0] == this.values[0];
-    //@   ensures !b0 & b1 ==> \result.values.length > 0 && \result.values[0] == this.values[1];
-    //@   ensures !b0 & !b1 & b2 ==> \result.values.length > 0 && \result.values[0] == this.values[2];
+    //-RAC@   ensures \forall int i; 0 <= i < \result.values.length; pred.test(\result.values[i]);
+    //-RAC@   ensures \forall int i; 0 <= i < \result.values.length; (\exists int j; 0 <= j < this.values.length; \result.values[i] == this.values[j]);
+    //-RAC@   ensures \forall int i; 0 <= i < values.length; pred.test(this.values[i]) ==> (\exists int j; 0 <= j < \result.values.length; \result.values[j] == this.values[i]);
+    //-RAC@ also public normal_behavior
+    //-RAC@// Special case for short streams
+    //-RAC@   requires pred != null;
+    //-RAC@   old boolean b0 = this.values.length > 0 && pred.test(this.values[0]);
+    //-RAC@   old boolean b1 = this.values.length > 1 && pred.test(this.values[1]);
+    //-RAC@   old boolean b2 = this.values.length > 2 && pred.test(this.values[2]);
+    //-RAC@   old boolean b3 = this.values.length > 3 && pred.test(this.values[3]);
+    //-RAC@   old boolean b4 = this.values.length > 4 && pred.test(this.values[4]);
+    //-RAC@   ensures b0 ==> \result.values.length > 0 && \result.values[0] == this.values[0];
+    //-RAC@   ensures !b0 & b1 ==> \result.values.length > 0 && \result.values[0] == this.values[1];
+    //-RAC@   ensures !b0 & !b1 & b2 ==> \result.values.length > 0 && \result.values[0] == this.values[2];
 
-    //@   ensures b0 & b1 ==> \result.values.length > 1 && \result.values[1] == this.values[1];
-    //@   ensures ((b0 & !b1)|(!b0 & b1)) & b2 ==> \result.values.length > 1 && \result.values[1] == this.values[2];
+    //-RAC@   ensures b0 & b1 ==> \result.values.length > 1 && \result.values[1] == this.values[1];
+    //-RAC@   ensures ((b0 & !b1)|(!b0 & b1)) & b2 ==> \result.values.length > 1 && \result.values[1] == this.values[2];
 
-    //@   ensures b0 & b1 & b2 ==> \result.values.length > 2 && \result.values[2] == this.values[2];
-    //@   ensures b0 & !b1 & b2 & b3 ==> \result.values.length > 2 && \result.values[2] == this.values[3];
+    //-RAC@   ensures b0 & b1 & b2 ==> \result.values.length > 2 && \result.values[2] == this.values[2];
+    //-RAC@   ensures b0 & !b1 & b2 & b3 ==> \result.values.length > 2 && \result.values[2] == this.values[3];
 
-    //@   ensures b0 & b1 & b2 & b3 ==> \result.values.length > 3 && \result.values[3] == this.values[3];
+    //-RAC@   ensures b0 & b1 & b2 & b3 ==> \result.values.length > 3 && \result.values[3] == this.values[3];
 
-    //@   ensures b0 & b1 & b2 & b3 & !b4 & this.values.length == 5 ==> \result.values.length == 4;
-    //@   ensures b0 & !b1 & b2 & b3 & this.values.length == 4 ==> \result.values.length == 3;
-    //@   ensures b0 & b1 & b2 & this.values.length == 3 ==> \result.values.length == 3;
-    //@   ensures !b0 & b1 & b2 & this.values.length == 3 ==> \result.values.length == 2;
-    //@   ensures b0 & b1 & this.values.length == 2 ==> \result.values.length == 2;
+    //-RAC@   ensures b0 & b1 & b2 & b3 & !b4 & this.values.length == 5 ==> \result.values.length == 4;
+    //-RAC@   ensures b0 & !b1 & b2 & b3 & this.values.length == 4 ==> \result.values.length == 3;
+    //-RAC@   ensures b0 & b1 & b2 & this.values.length == 3 ==> \result.values.length == 3;
+    //-RAC@   ensures !b0 & b1 & b2 & this.values.length == 3 ==> \result.values.length == 2;
+    //-RAC@   ensures b0 & b1 & this.values.length == 2 ==> \result.values.length == 2;
     //@ pure
     Stream<T> filter(Predicate<? super T> pred);
 
@@ -67,7 +67,7 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     //@   requires func != null;
     //@   ensures \result != null;
     //-RAC@   ensures \fresh(\result);
-    //@   ensures \result.values.length == this.values.length;
+    //-RAC@   ensures \result.values.length == this.values.length;
     // FIXME @   ensures func instanceof Function.NoNulls ==> \forall int i; 0 <= i < values.length; \result.values[i] != null;
     //@   // ensures \forall int i; 0 <= i < values.length; \result.values[i] == func.apply(values[i]); // FIXME - not translated properly yet
     //@ pure
@@ -111,7 +111,7 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
 
     //@ public normal_behavior
     //@   ensures \result != null;
-    //@   ensures \result.length == values.length;
+    //-RAC@   ensures \result.length == values.length;
     //@   ensures \typeof(\result) == \type(T[]);
     // @   ensures array.equals(array.<Object>of(\result),values); // FIXME
     //@ pure
@@ -119,7 +119,7 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     
     //@ public normal_behavior
     //@   ensures \result != null;
-    //@   ensures \result.length == values.length;
+    //-RAC@   ensures \result.length == values.length;
     // @   ensures array.equals(array.<A>of(\result),values); // FIXME
     //@ pure
     <A> A[] toArray(IntFunction<A[]> generator);
@@ -154,8 +154,8 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     //@ pure // not spec_pure: consumes the stream (#1392)
     long count();
     
-    //@ public normal_behavior
-    /*@ {
+    //-RAC@ public normal_behavior
+    /*-RAC@ {
         loop_invariant 0<=i<= values.length;
         loop_invariant (\forall int j; 0<=j<i; !pred.test(values[j]));
         decreases values.length - i;
@@ -165,24 +165,24 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
         return false;
         }
      */
-    //@   { return !(\forall int j; 0<=j<values.length; !pred.test(values[j]));}
+    //-RAC@   { return !(\forall int j; 0<=j<values.length; !pred.test(values[j]));}
     //@ pure // not spec_pure: consumes the stream (#1392)
     boolean anyMatch(Predicate<? super T> pred);
 
     //@ public normal_behavior
-    //@   ensures \result == (\forall int j; 0<=j<values.length; pred.test(values[j]) == true);
+    //-RAC@   ensures \result == (\forall int j; 0<=j<values.length; pred.test(values[j]) == true);
     //@ pure // not spec_pure: consumes the stream (#1392)
     boolean allMatch(Predicate<? super T> pred);
 
     //@ public normal_behavior
-    //@   ensures \result == (\forall int j; 0<=j<values.length; pred.test(values[j]) == false);
+    //-RAC@   ensures \result == (\forall int j; 0<=j<values.length; pred.test(values[j]) == false);
     //@ pure // not spec_pure: consumes the stream (#1392)
     boolean noneMatch(Predicate<? super T> pred);
 
     //@ public normal_behavior
     //@   ensures \result != null;
-    //@   ensures (\result.value == null) <==> (values.length == 0); 
-    //@   ensures \result.value != null ==> (\result.value == values[0]);
+    //-RAC@   ensures (\result.value == null) <==> (values.length == 0); 
+    //-RAC@   ensures \result.value != null ==> (\result.value == values[0]);
     //@ pure
     java.util.Optional<T> findFirst();
 
@@ -197,23 +197,23 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
 
     //@ public normal_behavior
     //@   ensures \result != null;
-    //@   ensures \result.values.length == 0;
+    //-RAC@   ensures \result.values.length == 0;
     //@ pure
     public static <T> Stream<T> empty();
 
     //@ public normal_behavior
     //@   ensures \result != null;
     //-RAC@   ensures \fresh(\result);
-    //@   ensures \result.values.length == 1;
-    //@   ensures \result.values[0] == t;
+    //-RAC@   ensures \result.values.length == 1;
+    //-RAC@   ensures \result.values[0] == t;
     //@ pure
     public static <T> Stream<T> of(T t);
 
     //@ public normal_behavior
     //@   ensures \result != null;
     //-RAC@   ensures \fresh(\result);
-    //@   ensures \result.values.length == elements.length;
-    //@   ensures (\forall int i; 0 <= i < elements.length; \result.values[i] == elements[i]);
+    //-RAC@   ensures \result.values.length == elements.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < elements.length; \result.values[i] == elements[i]);
     //@ pure
     @SuppressWarnings("unchecked")
     public static <T> Stream<T> of(T... elements);
