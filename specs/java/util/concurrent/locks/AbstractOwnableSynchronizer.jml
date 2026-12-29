@@ -1,0 +1,23 @@
+package java.util.concurrent.locks;
+
+//@ non_null_by_default
+public abstract class AbstractOwnableSynchronizer implements java.io.Serializable {
+
+    //@ spec_public
+    private transient /*@ nullable */ Thread exclusiveOwnerThread; //@ in objectState;
+
+    //@ protected normal_behavior
+    //-RAC@   ensures exclusiveOwnerThread == null;
+    //@ pure
+    protected AbstractOwnableSynchronizer();
+
+    //@ protected normal_behavior
+    //-RAC@   assignable exclusiveOwnerThread;
+    //-RAC@   ensures exclusiveOwnerThread == thread;
+    protected final void setExclusiveOwnerThread(/*@ nullable */ Thread thread);
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == exclusiveOwnerThread;
+    //@ pure // not spec_pure: other threads change the owner (#1392)
+    protected final /*@ nullable */ Thread getExclusiveOwnerThread();
+}

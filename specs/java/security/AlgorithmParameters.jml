@@ -2,54 +2,138 @@ package java.security;
 
 //@ model import javax.crypto.spec.DHParameterSpec;
 
+import java.security.spec.AlgorithmParameterSpec;
+import java.security.spec.InvalidParameterSpecException;
+
 //@ non_null_by_default
 public class AlgorithmParameters {
 
-    //@ model public int N;
-    
-//      private java.security.Provider provider;
-//      private java.security.AlgorithmParametersSpi paramSpi;
-//      private java.lang.String algorithm;
-//      private boolean initialized;
-//      protected AlgorithmParameters(java.security.AlgorithmParametersSpi, java.security.Provider, java.lang.String);
-//      public final java.lang.String getAlgorithm();
+    //@ model public \datagroup content; in objectState;
 
-      //@ public behavior
-      //@   ensures \fresh(\result);
-      //@   signals_only NoSuchAlgorithmException;
-      //@ pure
-      public static java.security.AlgorithmParameters getInstance(java.lang.String algorithm) throws java.security.NoSuchAlgorithmException;
-      //@ public behavior
-      //@   ensures \fresh(\result);
-      //@   signals_only NoSuchAlgorithmException, NoSuchProviderException, IllegalArgumentException;
-      //@ pure
-      public static java.security.AlgorithmParameters getInstance(java.lang.String algorithm, java.lang.String provider) throws java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException;
-      //@ public behavior
-      //@   ensures \fresh(\result);
-      //@   signals_only NoSuchAlgorithmException;
-      //@ pure
-      public static java.security.AlgorithmParameters getInstance(java.lang.String algorithm, java.security.Provider provider) throws java.security.NoSuchAlgorithmException;
+    //@ model public int N; in content;
 
-      //      public final java.security.Provider getProvider();
-//      public final void init(java.security.spec.AlgorithmParameterSpec) throws java.security.spec.InvalidParameterSpecException;
-//      public final void init(byte[]) throws java.io.IOException;
-//      public final void init(byte[], java.lang.String) throws java.io.IOException;
+    //@ spec_public
+    private final Provider provider;
+    //@ spec_public
+    private final AlgorithmParametersSpi paramSpi; //@ maps paramSpi.objectState \into content;
+    //@ spec_public
+    private final String algorithm;
+    //@ spec_public
+    private boolean initialized; //@ in content;
 
-      //@ model public final pure <T extends java.security.spec.AlgorithmParameterSpec> boolean supportedParameterSpec(java.lang.Class<T> clazz);
+    //@ protected normal_behavior
+    //-RAC@   ensures this.algorithm == algorithm && this.provider == provider && this.paramSpi == paramSpi;
+    //-RAC@   ensures !initialized;
+    //@ pure
+    protected AlgorithmParameters(AlgorithmParametersSpi paramSpi, Provider provider, String algorithm);
 
-      //@ public normal_behavior
-      //@   requires supportedParameterSpec(paramSpec);
-      //@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getP().signum() >= 0;
-      //@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getG().signum() >= 0;
-      //-RAC@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getP().value < java.math.BigInteger.pow256(N/8);
-      //-RAC@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getG().value < java.math.BigInteger.pow256(N/8);
-      //@ also public exceptional_behavior
-      //@   requires !supportedParameterSpec(paramSpec);
-      //@   signals_only java.security.spec.InvalidParameterSpecException;
-      //@ pure
-      public final <T extends java.security.spec.AlgorithmParameterSpec> T getParameterSpec(java.lang.Class<T> paramSpec) throws java.security.spec.InvalidParameterSpecException;
+    //@ public normal_behavior
+    //-RAC@   ensures \result == algorithm;
+    //@ spec_pure
+    public final String getAlgorithm();
 
-//      public final byte[] getEncoded() throws java.io.IOException;
-//      public final byte[] getEncoded(java.lang.String) throws java.io.IOException;
-//      public final java.lang.String toString();
+    //@ public normal_behavior
+    //-RAC@   ensures \result == provider;
+    //@ spec_pure
+    public final Provider getProvider();
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.algorithm == algorithm;
+    //-RAC@   ensures !\result.initialized;
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static AlgorithmParameters getInstance(String algorithm) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.algorithm == algorithm;
+    //-RAC@   ensures !\result.initialized;
+    //@   signals_only NoSuchAlgorithmException, NoSuchProviderException, IllegalArgumentException;
+    //@ pure
+    public static AlgorithmParameters getInstance(String algorithm, String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.algorithm == algorithm;
+    //-RAC@   ensures \result.provider == provider;
+    //-RAC@   ensures !\result.initialized;
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static AlgorithmParameters getInstance(String algorithm, Provider provider) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //-RAC@   requires !initialized;
+    //@   assignable content;
+    //-RAC@   ensures initialized;
+    //@   signals_only InvalidParameterSpecException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires initialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only InvalidParameterSpecException;
+    public final void init(AlgorithmParameterSpec paramSpec) throws InvalidParameterSpecException;
+
+    //@ public behavior
+    //-RAC@   requires !initialized;
+    //@   assignable content;
+    //-RAC@   ensures initialized;
+    //@   signals_only java.io.IOException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires initialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only java.io.IOException;
+    public final void init(byte[] params) throws java.io.IOException;
+
+    //@ public behavior
+    //-RAC@   requires !initialized;
+    //@   assignable content;
+    //-RAC@   ensures initialized;
+    //@   signals_only java.io.IOException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires initialized;
+    //-RAC@   assignable \nothing;
+    //-RAC@   signals_only java.io.IOException;
+    public final void init(byte[] params, /*@ nullable */ String format) throws java.io.IOException;
+
+    //@ public behavior
+    //-RAC@   requires initialized;
+    //@   ensures paramSpec.isInstance(\result);
+    //@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getP().signum() >= 0;
+    //@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getG().signum() >= 0;
+    //-RAC@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getP().value < java.math.BigInteger.pow256(N/8);
+    //-RAC@   ensures \result instanceof DHParameterSpec ==> ((DHParameterSpec)\result).getG().value < java.math.BigInteger.pow256(N/8);
+    //@   signals_only InvalidParameterSpecException; // if the type of parameters is not supported
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !initialized;
+    //-RAC@   signals_only InvalidParameterSpecException;
+    //@ pure
+    public final <T extends AlgorithmParameterSpec> T getParameterSpec(Class<T> paramSpec) throws InvalidParameterSpecException;
+
+    //@ public behavior
+    //-RAC@   requires initialized;
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !initialized;
+    //-RAC@   signals_only java.io.IOException;
+    //@ pure
+    public final byte[] getEncoded() throws java.io.IOException;
+
+    //@ public behavior
+    //-RAC@   requires initialized;
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException;
+    //-RAC@ also public exceptional_behavior
+    //-RAC@   requires !initialized;
+    //-RAC@   signals_only java.io.IOException;
+    //@ pure
+    public final byte[] getEncoded(/*@ nullable */ String format) throws java.io.IOException;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // Java returns null if this object is not initialized, contrary to the specs of Object.toString()
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires initialized;
+    //@ pure
+    public final String toString();
 }
