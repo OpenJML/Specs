@@ -1,0 +1,313 @@
+package java.net.http;
+
+import java.io.InputStream;
+import java.net.URI;
+import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
+import java.nio.file.OpenOption;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.Flow;
+import java.util.concurrent.Flow.Publisher;
+import java.util.concurrent.Flow.Subscriber;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import javax.net.ssl.SSLSession;
+
+// Not specified: what the handlers and subscribers do with a body
+//@ non_null_by_default
+public interface HttpResponse<T> {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public int statusCode();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public HttpRequest request();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Optional<HttpResponse<T>> previousResponse();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public HttpHeaders headers();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ T body();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Optional<SSLSession> sslSession();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public URI uri();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public HttpClient.Version version();
+
+    //@ non_null_by_default
+    public interface ResponseInfo {
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ spec_pure
+        public int statusCode();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ spec_pure
+        public HttpHeaders headers();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ spec_pure
+        public HttpClient.Version version();
+    }
+
+    //@ non_null_by_default
+    @FunctionalInterface
+    public interface BodyHandler<T> {
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        public BodySubscriber<T> apply(ResponseInfo responseInfo);
+    }
+
+    //@ non_null_by_default
+    public static class BodyHandlers {
+
+        //@ private normal_behavior
+        //@ pure
+        private BodyHandlers();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<Void> fromSubscriber(Subscriber<? super List<ByteBuffer>> subscriber);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static <S extends Subscriber<? super List<ByteBuffer>>,T> BodyHandler<T> fromSubscriber(S subscriber, Function<? super S,? extends T> finisher);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<Void> fromLineSubscriber(Subscriber<? super String> subscriber);
+
+        // Without a separator, lines end as for BufferedReader.readLine
+        //@ public normal_behavior
+        //@   recommends lineSeparator == null || lineSeparator.length() > 0 else IllegalArgumentException;
+        //@   ensures true;
+        //@ pure
+        public static <S extends Subscriber<? super String>,T> BodyHandler<T> fromLineSubscriber(S subscriber, Function<? super S,? extends T> finisher, /*@ nullable */ String lineSeparator);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<Void> discarding();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static <U> BodyHandler<U> replacing(/*@ nullable */ U value);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<String> ofString(Charset charset);
+
+        //@ public behavior
+        //@   recommends (\forall int i; 0 <= i < openOptions.length; openOptions[i] != StandardOpenOption.DELETE_ON_CLOSE & openOptions[i] != StandardOpenOption.READ) else IllegalArgumentException;
+        //@   assignable \nothing;
+        //@   signals_only IllegalArgumentException;
+        //@ pure
+        public static BodyHandler<Path> ofFile(Path file, OpenOption... openOptions);
+
+        //@ public behavior
+        //@   assignable \nothing;
+        //@   signals_only IllegalArgumentException;
+        //@ pure
+        public static BodyHandler<Path> ofFile(Path file);
+
+        // IllegalArgumentException also if it is not a writable directory of the default file system
+        //@ public behavior
+        //@   recommends (\forall int i; 0 <= i < openOptions.length; openOptions[i] != StandardOpenOption.DELETE_ON_CLOSE) else IllegalArgumentException;
+        //@   assignable \nothing;
+        //@   signals_only IllegalArgumentException;
+        //@ pure
+        public static BodyHandler<Path> ofFileDownload(Path directory, OpenOption... openOptions);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<InputStream> ofInputStream();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<Stream<String>> ofLines();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<Void> ofByteArrayConsumer(Consumer<Optional<byte[]>> consumer);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<byte[]> ofByteArray();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<String> ofString();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodyHandler<Publisher<List<ByteBuffer>>> ofPublisher();
+
+        //@ public normal_behavior
+        //@   recommends bufferSize > 0 else IllegalArgumentException;
+        //@   ensures true;
+        //@ pure
+        public static <T> BodyHandler<T> buffering(BodyHandler<T> downstreamHandler, int bufferSize);
+    }
+
+    //@ non_null_by_default
+    public interface PushPromiseHandler<T> {
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        public void applyPushPromise(HttpRequest initiatingRequest, HttpRequest pushPromiseRequest, Function<HttpResponse.BodyHandler<T>,CompletableFuture<HttpResponse<T>>> acceptor);
+
+        //@ public normal_behavior
+        //-RAC@   ensures \fresh(\result);
+        //@ pure
+        public static <T> PushPromiseHandler<T> of(Function<HttpRequest,BodyHandler<T>> pushPromiseHandler, ConcurrentMap<HttpRequest,CompletableFuture<HttpResponse<T>>> pushPromisesMap);
+    }
+
+    //@ non_null_by_default
+    public interface BodySubscriber<T> extends Flow.Subscriber<List<ByteBuffer>> {
+
+        //@ public normal_behavior
+        //@   assignable objectState;
+        public CompletionStage<T> getBody();
+    }
+
+    //@ non_null_by_default
+    public static class BodySubscribers {
+
+        //@ private normal_behavior
+        //@ pure
+        private BodySubscribers();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodySubscriber<Void> fromSubscriber(Subscriber<? super List<ByteBuffer>> subscriber);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static <S extends Subscriber<? super List<ByteBuffer>>,T> BodySubscriber<T> fromSubscriber(S subscriber, Function<? super S,? extends T> finisher);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodySubscriber<Void> fromLineSubscriber(Subscriber<? super String> subscriber);
+
+        // Without a separator, lines end as for BufferedReader.readLine
+        //@ public normal_behavior
+        //@   recommends lineSeparator == null || lineSeparator.length() > 0 else IllegalArgumentException;
+        //@   ensures true;
+        //@ pure
+        public static <S extends Subscriber<? super String>,T> BodySubscriber<T> fromLineSubscriber(S subscriber, Function<? super S,? extends T> finisher, Charset charset, /*@ nullable */ String lineSeparator);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodySubscriber<Void> discarding();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static <U> BodySubscriber<U> replacing(/*@ nullable */ U value);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodySubscriber<String> ofString(Charset charset);
+
+        //@ public behavior
+        //@   recommends (\forall int i; 0 <= i < openOptions.length; openOptions[i] != StandardOpenOption.DELETE_ON_CLOSE & openOptions[i] != StandardOpenOption.READ) else IllegalArgumentException;
+        //@   assignable \nothing;
+        //@   signals_only IllegalArgumentException;
+        //@ pure
+        public static BodySubscriber<Path> ofFile(Path file, OpenOption... openOptions);
+
+        //@ public behavior
+        //@   assignable \nothing;
+        //@   signals_only IllegalArgumentException;
+        //@ pure
+        public static BodySubscriber<Path> ofFile(Path file);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodySubscriber<InputStream> ofInputStream();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodySubscriber<Stream<String>> ofLines(Charset charset);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodySubscriber<Void> ofByteArrayConsumer(Consumer<Optional<byte[]>> consumer);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodySubscriber<byte[]> ofByteArray();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static BodySubscriber<Publisher<List<ByteBuffer>>> ofPublisher();
+
+        //@ public normal_behavior
+        //@   recommends bufferSize > 0 else IllegalArgumentException;
+        //@   ensures true;
+        //@ pure
+        public static <T> BodySubscriber<T> buffering(BodySubscriber<T> downstream, int bufferSize);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static <T,U> BodySubscriber<U> mapping(BodySubscriber<T> upstream, Function<? super T, ? extends U> mapper);
+    }
+}
