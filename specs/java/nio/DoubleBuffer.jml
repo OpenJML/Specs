@@ -1,0 +1,396 @@
+package java.nio;
+
+// The specs correspond to those of ByteBuffer. The field hb is used as the content of every buffer, also of
+// one without an accessible array; hasArray says whether there is one.
+// FIXME - a buffer made by ByteBuffer.asDoubleBuffer shares its content with the ByteBuffer; that is not specified
+//@ non_null_by_default
+public abstract class DoubleBuffer extends Buffer implements Comparable<DoubleBuffer> {
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ model public boolean _isDirect;
+
+    //@ spec_public
+    final double[] hb;
+
+    //@ spec_public
+    final int offset; //@ in _offset;
+    //-RAC@ public represents _offset = offset;
+
+    //@ spec_public
+    boolean isReadOnly; //@ in _isReadOnly;
+    //-RAC@ public represents _isReadOnly = isReadOnly;
+
+    // ESC only: RAC cannot read these package-private and private fields
+    //-RAC@ public invariant 0 <= offset <= hb.length - capacity;
+
+    //@ public normal_behavior
+    //@   recommends capacity >= 0 else IllegalArgumentException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.offset == 0 & \result.mark == -1;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == capacity;
+    //+RAC@   ensures \result.limit() == capacity;
+    //-RAC@   ensures \result.capacity == capacity;
+    //+RAC@   ensures \result.capacity() == capacity;
+    //-RAC@   ensures \result.isReadOnly == false;
+    //+RAC@   ensures \result.isReadOnly() == false;
+    //@   ensures \result.hasArray() & !\result.isDirect();
+    //-RAC@   ensures \fresh(\result.hb) & \result.hb.length == capacity;
+    //-RAC@   ensures (\forall int i; 0 <= i < capacity; \result.hb[i] == 0 | (\result.hb[i] != \result.hb[i] & 0 != 0));
+    //@ pure
+    public static DoubleBuffer allocate(int capacity);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= offset & 0 <= length <= array.length - offset else IndexOutOfBoundsException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.offset == 0 & \result.mark == -1 & \result.hb == array;
+    //-RAC@   ensures \result.position == offset;
+    //+RAC@   ensures \result.position() == offset;
+    //-RAC@   ensures \result.limit == offset + length;
+    //+RAC@   ensures \result.limit() == offset + length;
+    //-RAC@   ensures \result.capacity == array.length;
+    //+RAC@   ensures \result.capacity() == array.length;
+    //-RAC@   ensures \result.isReadOnly == false;
+    //+RAC@   ensures \result.isReadOnly() == false;
+    //@   ensures \result.hasArray() & !\result.isDirect();
+    //@ pure
+    public static DoubleBuffer wrap(double[] array, int offset, int length);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.offset == 0 & \result.mark == -1 & \result.hb == array;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == array.length;
+    //+RAC@   ensures \result.limit() == array.length;
+    //-RAC@   ensures \result.capacity == array.length;
+    //+RAC@   ensures \result.capacity() == array.length;
+    //-RAC@   ensures \result.isReadOnly == false;
+    //+RAC@   ensures \result.isReadOnly() == false;
+    //@   ensures \result.hasArray() & !\result.isDirect();
+    //@ pure
+    public static DoubleBuffer wrap(double[] array);
+
+    //@ also public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.offset == offset + position & \result.mark == -1 & \result.hb == hb;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == limit - position;
+    //+RAC@   ensures \result.limit() == limit() - position();
+    //-RAC@   ensures \result.capacity == limit - position;
+    //+RAC@   ensures \result.capacity() == limit() - position();
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@   ensures \result.hasArray() == hasArray() & \result.isDirect() == isDirect();
+    //@ pure
+    public abstract DoubleBuffer slice();
+
+    //@ also public normal_behavior
+    //-RAC@   recommends 0 <= index & 0 <= length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & 0 <= length <= limit() - index else IndexOutOfBoundsException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.offset == offset + index & \result.mark == -1 & \result.hb == hb;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == length;
+    //+RAC@   ensures \result.limit() == length;
+    //-RAC@   ensures \result.capacity == length;
+    //+RAC@   ensures \result.capacity() == length;
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@   ensures \result.hasArray() == hasArray() & \result.isDirect() == isDirect();
+    //@ pure
+    public abstract DoubleBuffer slice(int index, int length);
+
+    //@ also public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.offset == offset & \result.mark == mark & \result.hb == hb;
+    //-RAC@   ensures \result.position == position;
+    //+RAC@   ensures \result.position() == position();
+    //-RAC@   ensures \result.limit == limit;
+    //+RAC@   ensures \result.limit() == limit();
+    //-RAC@   ensures \result.capacity == capacity;
+    //+RAC@   ensures \result.capacity() == capacity();
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@   ensures \result.hasArray() == hasArray() & \result.isDirect() == isDirect();
+    //@ pure
+    public abstract DoubleBuffer duplicate();
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.offset == offset & \result.mark == mark & \result.hb == hb;
+    //-RAC@   ensures \result.position == position;
+    //+RAC@   ensures \result.position() == position();
+    //-RAC@   ensures \result.limit == limit;
+    //+RAC@   ensures \result.limit() == limit();
+    //-RAC@   ensures \result.capacity == capacity;
+    //+RAC@   ensures \result.capacity() == capacity();
+    //-RAC@   ensures \result.isReadOnly == true;
+    //+RAC@   ensures \result.isReadOnly() == true;
+    //@   ensures !\result.hasArray() & \result.isDirect() == isDirect();
+    //@ pure
+    public abstract DoubleBuffer asReadOnlyBuffer();
+
+    //@ public normal_behavior
+    //-RAC@   recommends 1 <= limit - position else BufferUnderflowException;
+    //+RAC@   recommends 1 <= limit() - position() else BufferUnderflowException;
+    //-RAC@   assignable position;
+    //-RAC@   ensures position == \old(position) + 1;
+    //+RAC@   ensures position() == \old(position()) + 1;
+    //-RAC@   ensures Double.identical(\result, hb[offset + \old(position)]);
+    public abstract double get();
+
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 1 <= limit - position else BufferOverflowException;
+    //+RAC@   recommends 1 <= limit() - position() else BufferOverflowException;
+    //-RAC@   assignable position, hb[offset + position];
+    //-RAC@   ensures position == \old(position) + 1;
+    //+RAC@   ensures position() == \old(position()) + 1;
+    //-RAC@   ensures Double.identical(hb[offset + \old(position)], d);
+    //@   ensures \result == this;
+    public abstract DoubleBuffer put(double d);
+
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= index < limit else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index < limit() else IndexOutOfBoundsException;
+    //-RAC@   ensures Double.identical(\result, hb[offset + index]);
+    //@ spec_pure
+    public abstract double get(int index);
+
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 0 <= index < limit else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index < limit() else IndexOutOfBoundsException;
+    //-RAC@   assignable hb[offset + index];
+    //-RAC@   ensures Double.identical(hb[offset + index], d);
+    //@   ensures \result == this;
+    public abstract DoubleBuffer put(int index, double d);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= offset & 0 <= length <= dst.length - offset else IndexOutOfBoundsException;
+    //-RAC@   recommends length <= limit - position else BufferUnderflowException;
+    //+RAC@   recommends length <= limit() - position() else BufferUnderflowException;
+    //-RAC@   assignable position, dst[*];
+    //+RAC@   assignable objectState, dst[*];
+    //-RAC@   ensures position == \old(position) + length;
+    //+RAC@   ensures position() == \old(position()) + length;
+    //-RAC@   ensures (\forall int i; offset <= i < offset + length; dst[i] == \old(hb[this.offset + position + (i - offset)]) | (dst[i] != dst[i] & \old(hb[this.offset + position + (i - offset)]) != \old(hb[this.offset + position + (i - offset)])));
+    //-RAC@   ensures (\forall int i; 0 <= i < offset; dst[i] == \old(dst[i]) | (dst[i] != dst[i] & \old(dst[i]) != \old(dst[i])));
+    //-RAC@   ensures (\forall int i; offset + length <= i < dst.length; dst[i] == \old(dst[i]) | (dst[i] != dst[i] & \old(dst[i]) != \old(dst[i])));
+    //@   ensures \result == this;
+    public DoubleBuffer get(double[] dst, int offset, int length);
+
+    //@ public normal_behavior
+    //-RAC@   recommends dst.length <= limit - position else BufferUnderflowException;
+    //+RAC@   recommends dst.length <= limit() - position() else BufferUnderflowException;
+    //-RAC@   assignable position, dst[*];
+    //+RAC@   assignable objectState, dst[*];
+    //-RAC@   ensures position == \old(position) + dst.length;
+    //+RAC@   ensures position() == \old(position()) + dst.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < dst.length; dst[i] == \old(hb[this.offset + position + i]) | (dst[i] != dst[i] & \old(hb[this.offset + position + i]) != \old(hb[this.offset + position + i])));
+    //@   ensures \result == this;
+    public DoubleBuffer get(double[] dst);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= offset & 0 <= length <= dst.length - offset else IndexOutOfBoundsException;
+    //-RAC@   recommends 0 <= index & length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & length <= limit() - index else IndexOutOfBoundsException;
+    //@   assignable dst[*];
+    //-RAC@   ensures (\forall int i; offset <= i < offset + length; dst[i] == \old(hb[this.offset + index + (i - offset)]) | (dst[i] != dst[i] & \old(hb[this.offset + index + (i - offset)]) != \old(hb[this.offset + index + (i - offset)])));
+    //-RAC@   ensures (\forall int i; 0 <= i < offset; dst[i] == \old(dst[i]) | (dst[i] != dst[i] & \old(dst[i]) != \old(dst[i])));
+    //-RAC@   ensures (\forall int i; offset + length <= i < dst.length; dst[i] == \old(dst[i]) | (dst[i] != dst[i] & \old(dst[i]) != \old(dst[i])));
+    //@   ensures \result == this;
+    public DoubleBuffer get(int index, double[] dst, int offset, int length);
+
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= index & dst.length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & dst.length <= limit() - index else IndexOutOfBoundsException;
+    //@   assignable dst[*];
+    //-RAC@   ensures (\forall int i; 0 <= i < dst.length; dst[i] == \old(hb[this.offset + index + i]) | (dst[i] != dst[i] & \old(hb[this.offset + index + i]) != \old(hb[this.offset + index + i])));
+    //@   ensures \result == this;
+    public DoubleBuffer get(int index, double[] dst);
+
+    //@ public normal_behavior
+    //@   recommends src != this else IllegalArgumentException;
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends src.limit - src.position <= limit - position else BufferOverflowException;
+    //+RAC@   recommends src.limit() - src.position() <= limit() - position() else BufferOverflowException;
+    //-RAC@   old int n = src.limit - src.position;
+    //-RAC@   assignable position, src.position, hb[this.offset + position .. this.offset + position + (n - 1)];
+    //-RAC@   ensures position == \old(position) + n;
+    //-RAC@   ensures src.position == src.limit;
+    //+RAC@   ensures src.position() == src.limit();
+    //-RAC@   ensures (\forall int i; \old(this.offset + position) <= i < \old(this.offset + position) + n; hb[i] == \old(src.hb[src.offset + src.position + (i - (this.offset + position))]) | (hb[i] != hb[i] & \old(src.hb[src.offset + src.position + (i - (this.offset + position))]) != \old(src.hb[src.offset + src.position + (i - (this.offset + position))])));
+    //@   ensures \result == this;
+    public DoubleBuffer put(DoubleBuffer src);
+
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= index & 0 <= length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & 0 <= length <= limit() - index else IndexOutOfBoundsException;
+    //-RAC@   recommends 0 <= offset & length <= src.limit - offset else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= offset & length <= src.limit() - offset else IndexOutOfBoundsException;
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   assignable hb[this.offset + index .. this.offset + index + (length - 1)];
+    //-RAC@   ensures (\forall int i; \old(this.offset + index) <= i < \old(this.offset + index) + length; hb[i] == \old(src.hb[src.offset + offset + (i - (this.offset + index))]) | (hb[i] != hb[i] & \old(src.hb[src.offset + offset + (i - (this.offset + index))]) != \old(src.hb[src.offset + offset + (i - (this.offset + index))])));
+    //@   ensures \result == this;
+    public DoubleBuffer put(int index, DoubleBuffer src, int offset, int length);
+
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //@   recommends 0 <= offset & 0 <= length <= src.length - offset else IndexOutOfBoundsException;
+    //-RAC@   recommends length <= limit - position else BufferOverflowException;
+    //+RAC@   recommends length <= limit() - position() else BufferOverflowException;
+    //-RAC@   assignable position, hb[this.offset + position .. this.offset + position + (length - 1)];
+    //-RAC@   ensures position == \old(position) + length;
+    //+RAC@   ensures position() == \old(position()) + length;
+    //-RAC@   ensures (\forall int i; \old(this.offset + position) <= i < \old(this.offset + position) + length; hb[i] == \old(src[offset + (i - (this.offset + position))]) | (hb[i] != hb[i] & \old(src[offset + (i - (this.offset + position))]) != \old(src[offset + (i - (this.offset + position))])));
+    //@   ensures \result == this;
+    public DoubleBuffer put(double[] src, int offset, int length);
+
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends src.length <= limit - position else BufferOverflowException;
+    //+RAC@   recommends src.length <= limit() - position() else BufferOverflowException;
+    //-RAC@   old int n = src.length;
+    //-RAC@   assignable position, hb[this.offset + position .. this.offset + position + (n - 1)];
+    //-RAC@   ensures position == \old(position) + src.length;
+    //+RAC@   ensures position() == \old(position()) + src.length;
+    //-RAC@   ensures (\forall int i; \old(this.offset + position) <= i < \old(this.offset + position) + n; hb[i] == \old(src[i - (this.offset + position)]) | (hb[i] != hb[i] & \old(src[i - (this.offset + position)]) != \old(src[i - (this.offset + position)])));
+    //@   ensures \result == this;
+    public final DoubleBuffer put(double[] src);
+
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 0 <= index & length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & length <= limit() - index else IndexOutOfBoundsException;
+    //@   recommends 0 <= offset & 0 <= length <= src.length - offset else IndexOutOfBoundsException;
+    //-RAC@   assignable hb[this.offset + index .. this.offset + index + (length - 1)];
+    //-RAC@   ensures (\forall int i; \old(this.offset + index) <= i < \old(this.offset + index) + length; hb[i] == \old(src[offset + (i - (this.offset + index))]) | (hb[i] != hb[i] & \old(src[offset + (i - (this.offset + index))]) != \old(src[offset + (i - (this.offset + index))])));
+    //@   ensures \result == this;
+    public DoubleBuffer put(int index, double[] src, int offset, int length);
+
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 0 <= index & src.length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & src.length <= limit() - index else IndexOutOfBoundsException;
+    //-RAC@   old int n = src.length;
+    //-RAC@   assignable hb[this.offset + index .. this.offset + index + (n - 1)];
+    //-RAC@   ensures (\forall int i; \old(this.offset + index) <= i < \old(this.offset + index) + n; hb[i] == \old(src[i - (this.offset + index)]) | (hb[i] != hb[i] & \old(src[i - (this.offset + index)]) != \old(src[i - (this.offset + index)])));
+    //@   ensures \result == this;
+    public DoubleBuffer put(int index, double[] src);
+
+    // inherits specs
+    //@ spec_pure helper
+    public final boolean hasArray();
+
+    //@ also public normal_behavior
+    //@   requires hasArray();
+    //@   assignable \nothing;
+    //-RAC@   ensures \result == hb;
+    public final double[] array();
+
+    // inherits specs
+    //@ spec_pure helper
+    public final int arrayOffset();
+
+    //@ also public normal_behavior
+    //-RAC@   requires 0 <= newPosition <= limit;
+    //+RAC@   requires 0 <= newPosition <= limit();
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public final DoubleBuffer position(int newPosition);
+
+    //@ also public normal_behavior
+    //-RAC@   requires 0 <= newLimit <= capacity;
+    //+RAC@   requires 0 <= newLimit <= capacity();
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public final DoubleBuffer limit(int newLimit);
+
+    //@ also public normal_behavior
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public final DoubleBuffer mark();
+
+    //@ also public normal_behavior
+    //-RAC@   requires mark >= 0;
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public final DoubleBuffer reset();
+
+    //@ also public normal_behavior
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public final DoubleBuffer clear();
+
+    //@ also public normal_behavior
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public final DoubleBuffer flip();
+
+    //@ also public normal_behavior
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public final DoubleBuffer rewind();
+
+    // Moves the remaining elements to the beginning
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   old int n = limit - position;
+    //+RAC@   old int n = limit() - position();
+    //-RAC@   assignable position, limit, mark, hb[offset .. offset + (n - 1)];
+    //-RAC@   ensures position == n & limit == capacity;
+    //+RAC@   ensures position() == n & limit() == capacity();
+    //-RAC@   ensures mark == -1;
+    //-RAC@   ensures (\forall int i; offset <= i < offset + n; hb[i] == \old(hb[i + position]) | (hb[i] != hb[i] & \old(hb[i + position]) != \old(hb[i + position])));
+    //@   ensures \result == this;
+    public abstract DoubleBuffer compact();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == _isDirect;
+    //@ spec_pure
+    public abstract boolean isDirect();
+
+    //@ pure
+    public String toString();
+
+    // inherits specs
+    public int hashCode();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //-RAC@   ensures \result == isEqualTo(ob);
+    public boolean equals(/*@ nullable */ Object ob);
+
+    // Every two buffers can be compared, whatever their dynamic types
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public int compareTo(DoubleBuffer that);
+
+    // The first index, relative to the positions, at which the remaining elements differ, or -1
+    //@ public normal_behavior
+    //-RAC@   ensures -1 <= \result <= Math.max(limit - position, that.limit - that.position);
+    //+RAC@   ensures -1 <= \result <= Math.max(limit() - position(), that.limit() - that.position());
+    //@ pure
+    public int mismatch(DoubleBuffer that);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract java.nio.ByteOrder order();
+}

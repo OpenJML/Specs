@@ -8,10 +8,10 @@ public abstract class Buffer {
     private int mark;
 
     //@ spec_public
-    private int position;
+    private int position; //-RAC@ in chars; // for CharBuffer
 
     //@ spec_public
-    private int limit;
+    private int limit; //-RAC@ in chars;
 
     //@ spec_public
     private final int capacity;
@@ -154,6 +154,12 @@ public abstract class Buffer {
     //@   requires true;
     //@ pure
     public abstract Buffer slice();
+
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= index & 0 <= length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & 0 <= length <= limit() - index else IndexOutOfBoundsException;
+    //@ pure
+    public abstract Buffer slice(int index, int length);
     
     //@ public normal_behavior
     //@   requires true;
