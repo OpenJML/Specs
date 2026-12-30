@@ -1,0 +1,72 @@
+package java.net;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Enumeration;
+
+// Not modeled: which classes and resources there are.
+//@ non_null_by_default
+public class URLClassLoader extends java.security.SecureClassLoader implements java.io.Closeable {
+
+    //@ public normal_behavior
+    //@   requires \nonnullelements(urls);
+    //@ pure
+    public URLClassLoader(URL[] urls, /*@ nullable */ ClassLoader parent);
+
+    //@ public normal_behavior
+    //@   requires \nonnullelements(urls);
+    //@ pure
+    public URLClassLoader(URL[] urls);
+
+    //@ public normal_behavior
+    //@   requires \nonnullelements(urls);
+    //@ pure
+    public URLClassLoader(URL[] urls, /*@ nullable */ ClassLoader parent, /*@ nullable */ URLStreamHandlerFactory factory);
+
+    //@ public normal_behavior
+    //@   requires \nonnullelements(urls);
+    //@ pure
+    public URLClassLoader(/*@ nullable */ String name, URL[] urls, /*@ nullable */ ClassLoader parent);
+
+    //@ public normal_behavior
+    //@   requires \nonnullelements(urls);
+    //@ pure
+    public URLClassLoader(/*@ nullable */ String name, URL[] urls, /*@ nullable */ ClassLoader parent, /*@ nullable */ URLStreamHandlerFactory factory);
+
+    //@ public normal_behavior
+    //@   requires \nonnullelements(urls);
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static URLClassLoader newInstance(URL[] urls, /*@ nullable */ ClassLoader parent);
+
+    //@ public normal_behavior
+    //@   requires \nonnullelements(urls);
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static URLClassLoader newInstance(URL[] urls);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \nonnullelements(\result);
+    //@ pure
+    public URL[] getURLs();
+
+    // null if there is no such resource
+    public /*@ nullable */ InputStream getResourceAsStream(String name);
+
+    public /*@ nullable */ URL findResource(String name);
+
+    public Enumeration<URL> findResources(String name) throws IOException;
+
+    // inherits specs
+    public void close() throws IOException;
+
+    // A null argument has no effect
+    //@ protected normal_behavior
+    //@   assignable objectState;
+    protected void addURL(/*@ nullable */ URL url);
+
+    //@ protected behavior
+    //@   assignable \everything;
+    protected Class<?> findClass(String name) throws ClassNotFoundException;
+}

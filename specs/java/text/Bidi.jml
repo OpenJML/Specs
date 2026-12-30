@@ -1,0 +1,119 @@
+package java.text;
+
+// The levels are not modeled.
+//@ non_null_by_default
+public final class Bidi {
+
+    public static final int DIRECTION_LEFT_TO_RIGHT = 0;
+    public static final int DIRECTION_RIGHT_TO_LEFT = 1;
+    public static final int DIRECTION_DEFAULT_LEFT_TO_RIGHT = -2;
+    public static final int DIRECTION_DEFAULT_RIGHT_TO_LEFT = -1;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // The flags are one of the constants
+    //@ public normal_behavior
+    //@   ensures getLength() == paragraph.length();
+    //@ pure
+    public Bidi(String paragraph, int flags);
+
+    //@ public normal_behavior
+    //@   assignable paragraph.objectState;
+    //@   ensures getLength() == paragraph.getEndIndex() - paragraph.getBeginIndex();
+    public Bidi(AttributedCharacterIterator paragraph);
+
+    //@ public normal_behavior
+    //@   recommends paragraphLength >= 0 else IllegalArgumentException;
+    //@   recommends 0 <= textStart <= text.length - paragraphLength else IllegalArgumentException;
+    //@   recommends embeddings == null || 0 <= embStart <= embeddings.length - paragraphLength else IllegalArgumentException;
+    //@   ensures getLength() == paragraphLength;
+    //@ pure
+    public Bidi(char[] text, int textStart, byte /*@ nullable */ [] embeddings, int embStart, int paragraphLength, int flags);
+
+    // The line from lineStart up to lineLimit
+    //@ public normal_behavior
+    //@   requires 0 <= lineStart < lineLimit <= getLength();
+    //@   ensures \result.getLength() == lineLimit - lineStart;
+    //@ also public behavior
+    //@   requires !(0 <= lineStart < lineLimit <= getLength());
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public Bidi createLineBidi(int lineStart, int lineLimit);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isMixed();
+
+    //@ public normal_behavior
+    //@   ensures \result ==> !isMixed();
+    //@ spec_pure
+    public boolean isLeftToRight();
+
+    //@ public normal_behavior
+    //@   ensures \result ==> !isMixed() & !isLeftToRight();
+    //@ spec_pure
+    public boolean isRightToLeft();
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public int getLength();
+
+    //@ public normal_behavior
+    //@   ensures \result == (getBaseLevel() % 2 == 0);
+    //@ spec_pure
+    public boolean baseIsLeftToRight();
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public int getBaseLevel();
+
+    // The base level if the offset is not in the text
+    //@ public normal_behavior
+    //@   ensures \result >= 0 & (!(0 <= offset < getLength()) ==> \result == getBaseLevel());
+    //@ spec_pure
+    public int getLevelAt(int offset);
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public int getRunCount();
+
+    // The base level if there is no such run
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public int getRunLevel(int run);
+
+    //@ public normal_behavior
+    //@   requires 0 <= run < getRunCount();
+    //@   ensures 0 <= \result <= getLength();
+    //@ spec_pure
+    public int getRunStart(int run);
+
+    //@ public normal_behavior
+    //@   requires 0 <= run < getRunCount();
+    //@   ensures 0 <= \result <= getLength();
+    //@ spec_pure
+    public int getRunLimit(int run);
+
+    // Whether the text has characters that are written from right to left
+    //@ public normal_behavior
+    //@   recommends 0 <= start <= limit <= text.length else IllegalArgumentException;
+    //@ pure
+    public static boolean requiresBidi(char[] text, int start, int limit);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= levelStart < levels.length & 0 <= objectStart < objects.length else IllegalArgumentException;
+    //@   recommends 0 <= count <= levels.length - levelStart & count <= objects.length - objectStart else IllegalArgumentException;
+    //@   requires levels.length > 0 & objects.length > 0;
+    //@   assignable objects[*];
+    public static void reorderVisually(byte[] levels, int levelStart, /*@ nullable */ Object[] objects, int objectStart, int count);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+}

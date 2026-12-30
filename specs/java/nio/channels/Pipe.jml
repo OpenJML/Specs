@@ -1,0 +1,58 @@
+package java.nio.channels;
+
+import java.nio.channels.spi.SelectorProvider;
+
+// What is written to the sink can be read from the source; not modeled.
+//@ non_null_by_default
+public abstract class Pipe {
+
+    public abstract static class SourceChannel extends java.nio.channels.spi.AbstractSelectableChannel implements ReadableByteChannel, ScatteringByteChannel {
+
+        //@ protected normal_behavior
+        //@   ensures provider() == provider;
+        //@ pure
+        protected SourceChannel(SelectorProvider provider);
+
+        // SelectionKey.OP_READ
+        //@ also public normal_behavior
+        //@   ensures \result == 1;
+        //@ spec_pure
+        public final int validOps();
+    }
+
+    public abstract static class SinkChannel extends java.nio.channels.spi.AbstractSelectableChannel implements WritableByteChannel, GatheringByteChannel {
+
+        //@ protected normal_behavior
+        //@   ensures provider() == provider;
+        //@ pure
+        protected SinkChannel(SelectorProvider provider);
+
+        // SelectionKey.OP_WRITE
+        //@ also public normal_behavior
+        //@   ensures \result == 4;
+        //@ spec_pure
+        public final int validOps();
+    }
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected Pipe();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract SourceChannel source();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract SinkChannel sink();
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.source().isOpen() & \result.sink().isOpen();
+    //@   signals_only java.io.IOException;
+    //@ pure
+    public static Pipe open() throws java.io.IOException;
+}

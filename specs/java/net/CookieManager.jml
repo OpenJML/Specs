@@ -7,6 +7,11 @@ import java.util.Map;
 //@ non_null_by_default
 public class CookieManager extends CookieHandler {
 
+    //@ spec_public
+    private CookiePolicy policyCallback; //@ in objectState;
+    //@ spec_public
+    private CookieStore cookieJar;
+
     //@ public normal_behavior
     //@   ensures true;
     //@ pure
@@ -22,10 +27,11 @@ public class CookieManager extends CookieHandler {
     //@ public normal_behavior
     //@   assignable objectState;
     //@   ensures getCookieStore() == \old(getCookieStore());
+    //-RAC@   ensures policyCallback == (cookiePolicy == null ? \old(policyCallback) : cookiePolicy);
     public void setCookiePolicy(/*@ nullable */ CookiePolicy cookiePolicy);
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures \result == cookieJar;
     //@ spec_pure
     public CookieStore getCookieStore();
 
