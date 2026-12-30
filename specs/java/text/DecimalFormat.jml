@@ -1,0 +1,219 @@
+package java.text;
+
+import java.math.RoundingMode;
+import java.util.Currency;
+
+// Not specified: which patterns are valid, and the texts and numbers produced.
+//@ non_null_by_default
+public class DecimalFormat extends NumberFormat {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public DecimalFormat();
+
+    // IllegalArgumentException if the pattern is not valid
+    //@ public behavior
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public DecimalFormat(String pattern);
+
+    // Makes a copy of symbols
+    //@ public behavior
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public DecimalFormat(String pattern, DecimalFormatSymbols symbols);
+
+    // inherits specs
+    public final StringBuffer format(/*@ nullable */ Object number, StringBuffer toAppendTo, FieldPosition pos);
+
+    // inherits specs
+    public StringBuffer format(double number, StringBuffer result, FieldPosition fieldPosition);
+
+    // inherits specs
+    public StringBuffer format(long number, StringBuffer result, FieldPosition fieldPosition);
+
+    // inherits specs
+    public AttributedCharacterIterator formatToCharacterIterator(Object obj);
+
+    // inherits specs
+    public /*@ nullable */ Number parse(String text, ParsePosition pos);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public DecimalFormatSymbols getDecimalFormatSymbols();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void setDecimalFormatSymbols(DecimalFormatSymbols newSymbols);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getPositivePrefix();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getPositivePrefix() == newValue;
+    public void setPositivePrefix(String newValue);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getNegativePrefix();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getNegativePrefix() == newValue;
+    public void setNegativePrefix(String newValue);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getPositiveSuffix();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getPositiveSuffix() == newValue;
+    public void setPositiveSuffix(String newValue);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getNegativeSuffix();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getNegativeSuffix() == newValue;
+    public void setNegativeSuffix(String newValue);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public int getMultiplier();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getMultiplier() == newValue;
+    public void setMultiplier(int newValue);
+
+    // inherits specs
+    public void setGroupingUsed(boolean newValue);
+
+    // The number of digits between grouping separators, 0 for none
+    //@ public normal_behavior
+    //@   ensures 0 <= \result <= 127;
+    //@ spec_pure
+    public int getGroupingSize();
+
+    //@ public normal_behavior
+    //@   recommends 0 <= newValue <= 127 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures getGroupingSize() == newValue;
+    public void setGroupingSize(int newValue);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isDecimalSeparatorAlwaysShown();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures isDecimalSeparatorAlwaysShown() == newValue;
+    public void setDecimalSeparatorAlwaysShown(boolean newValue);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isParseBigDecimal();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures isParseBigDecimal() == newValue;
+    public void setParseBigDecimal(boolean newValue);
+
+    // inherits specs
+    public Object clone();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures obj == null ==> !\result;
+    //@   ensures this == obj ==> \result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toPattern();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toLocalizedPattern();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IllegalArgumentException;
+    public void applyPattern(String pattern);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IllegalArgumentException;
+    public void applyLocalizedPattern(String pattern);
+
+    // inherits specs
+    public void setMaximumIntegerDigits(int newValue);
+
+    // inherits specs
+    public void setMinimumIntegerDigits(int newValue);
+
+    // inherits specs
+    public void setMaximumFractionDigits(int newValue);
+
+    // inherits specs
+    public void setMinimumFractionDigits(int newValue);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == ((NumberFormat)this).getMaximumIntegerDigits(); // FIXME - remove when #1469 is fixed
+    //@ spec_pure
+    public int getMaximumIntegerDigits();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == ((NumberFormat)this).getMinimumIntegerDigits(); // FIXME - remove when #1469 is fixed
+    //@ spec_pure
+    public int getMinimumIntegerDigits();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == ((NumberFormat)this).getMaximumFractionDigits(); // FIXME - remove when #1469 is fixed
+    //@ spec_pure
+    public int getMaximumFractionDigits();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == ((NumberFormat)this).getMinimumFractionDigits(); // FIXME - remove when #1469 is fixed
+    //@ spec_pure
+    public int getMinimumFractionDigits();
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ Currency getCurrency();
+
+    //@ also public normal_behavior
+    //@   assignable objectState;
+    public void setCurrency(Currency currency);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public RoundingMode getRoundingMode();
+
+    //@ also public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getRoundingMode() == roundingMode;
+    public void setRoundingMode(RoundingMode roundingMode);
+}

@@ -1,0 +1,334 @@
+package java.net;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.security.Permission;
+import java.util.List;
+import java.util.Map;
+
+// Not specified: the header fields and the content. Asking for them connects, if necessary.
+// The deprecated members are omitted.
+//@ non_null_by_default
+public abstract class URLConnection {
+
+    //@ spec_public
+    protected URL url;
+
+    //@ spec_public
+    protected boolean doInput; //-RAC@ in objectState;
+
+    //@ spec_public
+    protected boolean doOutput; //-RAC@ in objectState;
+
+    //@ spec_public
+    protected boolean allowUserInteraction; //-RAC@ in objectState;
+
+    //@ spec_public
+    protected boolean useCaches; //-RAC@ in objectState;
+
+    //@ spec_public
+    protected long ifModifiedSince; //-RAC@ in objectState;
+
+    //@ spec_public
+    protected boolean connected; //-RAC@ in objectState;
+
+    //@ spec_public
+    private int connectTimeout; //-RAC@ in objectState;
+
+    //@ spec_public
+    private int readTimeout; //-RAC@ in objectState;
+
+    //@ spec_public
+    private static boolean defaultAllowUserInteraction;
+
+    //@ spec_public
+    private static volatile boolean defaultUseCaches;
+
+    //-RAC@ public invariant connectTimeout >= 0 & readTimeout >= 0;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static FileNameMap getFileNameMap();
+
+    //@ public normal_behavior
+    //@   assignable \everything;
+    public static void setFileNameMap(/*@ nullable */ FileNameMap map);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //-RAC@   ensures connected;
+    //@   signals_only IOException;
+    public abstract void connect() throws IOException;
+
+    // 0 is no timeout
+    //@ public normal_behavior
+    //@   recommends timeout >= 0 else IllegalArgumentException;
+    //-RAC@   assignable connectTimeout;
+    //@   ensures getConnectTimeout() == timeout;
+    public void setConnectTimeout(int timeout);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == connectTimeout;
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public int getConnectTimeout();
+
+    // 0 is no timeout
+    //@ public normal_behavior
+    //@   recommends timeout >= 0 else IllegalArgumentException;
+    //-RAC@   assignable readTimeout;
+    //@   ensures getReadTimeout() == timeout;
+    public void setReadTimeout(int timeout);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == readTimeout;
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public int getReadTimeout();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures this.url == url;
+    //-RAC@   ensures doInput & !doOutput & !connected & ifModifiedSince == 0 & connectTimeout == 0 & readTimeout == 0;
+    //-RAC@   ensures allowUserInteraction == defaultAllowUserInteraction;
+    //@ pure
+    protected URLConnection(URL url);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == url;
+    //@ spec_pure
+    public URL getURL();
+
+    // -1 if the length is not known or too large
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public int getContentLength();
+
+    // -1 if the length is not known
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public long getContentLengthLong();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public /*@ nullable */ String getContentType();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public /*@ nullable */ String getContentEncoding();
+
+    // In milliseconds since 1970; 0 if it is not known
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public long getExpiration();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public long getDate();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public long getLastModified();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public /*@ nullable */ String getHeaderField(/*@ nullable */ String name);
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public Map<String,List<String>> getHeaderFields();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public int getHeaderFieldInt(/*@ nullable */ String name, int defaultValue);
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public long getHeaderFieldLong(/*@ nullable */ String name, long defaultValue);
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public long getHeaderFieldDate(/*@ nullable */ String name, long defaultValue);
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public /*@ nullable */ String getHeaderFieldKey(int n);
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public /*@ nullable */ String getHeaderField(int n);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public /*@ nullable */ Object getContent() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public /*@ nullable */ Object getContent(Class<?>[] classes) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public /*@ nullable */ Permission getPermission() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public InputStream getInputStream() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public OutputStream getOutputStream() throws IOException;
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected else IllegalStateException;
+    //-RAC@   assignable doInput;
+    //-RAC@   ensures doInput == doinput;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    public void setDoInput(boolean doinput);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == doInput;
+    //@ spec_pure
+    public boolean getDoInput();
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected else IllegalStateException;
+    //-RAC@   assignable doOutput;
+    //-RAC@   ensures doOutput == dooutput;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    public void setDoOutput(boolean dooutput);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == doOutput;
+    //@ spec_pure
+    public boolean getDoOutput();
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected else IllegalStateException;
+    //-RAC@   assignable allowUserInteraction;
+    //-RAC@   ensures allowUserInteraction == allowuserinteraction;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    public void setAllowUserInteraction(boolean allowuserinteraction);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == allowUserInteraction;
+    //@ spec_pure
+    public boolean getAllowUserInteraction();
+
+    //@ public normal_behavior
+    //-RAC@   assignable defaultAllowUserInteraction;
+    //-RAC@   ensures defaultAllowUserInteraction == defaultallowuserinteraction;
+    public static void setDefaultAllowUserInteraction(boolean defaultallowuserinteraction);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == defaultAllowUserInteraction;
+    //@ spec_pure
+    public static boolean getDefaultAllowUserInteraction();
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected else IllegalStateException;
+    //-RAC@   assignable useCaches;
+    //-RAC@   ensures useCaches == usecaches;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    public void setUseCaches(boolean usecaches);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == useCaches;
+    //@ spec_pure
+    public boolean getUseCaches();
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected else IllegalStateException;
+    //-RAC@   assignable ifModifiedSince;
+    //-RAC@   ensures ifModifiedSince == ifmodifiedsince;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    public void setIfModifiedSince(long ifmodifiedsince);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == ifModifiedSince;
+    //@ spec_pure
+    public long getIfModifiedSince();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == defaultUseCaches;
+    //@ spec_pure
+    public boolean getDefaultUseCaches();
+
+    // For all connections
+    //@ public normal_behavior
+    //-RAC@   assignable defaultUseCaches;
+    //-RAC@   ensures defaultUseCaches == defaultusecaches;
+    public void setDefaultUseCaches(boolean defaultusecaches);
+
+    //@ public normal_behavior
+    //@   assignable \everything;
+    public static void setDefaultUseCaches(String protocol, boolean defaultVal);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static boolean getDefaultUseCaches(String protocol);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures !connected;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    public void setRequestProperty(String key, /*@ nullable */ String value);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures !connected;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    public void addRequestProperty(String key, /*@ nullable */ String value);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected else IllegalStateException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    //@ pure
+    public /*@ nullable */ String getRequestProperty(/*@ nullable */ String key);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected else IllegalStateException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    //@ pure
+    public Map<String,List<String>> getRequestProperties();
+
+    // Can be called only once: otherwise it throws an Error
+    //@ public behavior
+    //@   assignable \everything;
+    public static synchronized void setContentHandlerFactory(/*@ nullable */ ContentHandlerFactory fac);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static /*@ nullable */ String guessContentTypeFromName(String fname);
+
+    // Marks and resets the stream; null if it does not support that
+    //@ public behavior
+    //@   assignable is.objectState;
+    //@   signals_only IOException;
+    public static /*@ nullable */ String guessContentTypeFromStream(InputStream is) throws IOException;
+}

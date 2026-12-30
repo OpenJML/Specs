@@ -1,0 +1,92 @@
+package java.net;
+
+//@ non_null_by_default
+public final class Inet6Address extends InetAddress {
+
+    //-RAC@ public invariant addressBytes.length == 16;
+
+    // Looks for the scope of the address in nif
+    //@ public behavior
+    //@   ensures addr != null && addr.length == 16;
+    //-RAC@   ensures (\forall int i; 0 <= i < 16; \result.addressBytes[i] == addr[i]);
+    //@   signals_only UnknownHostException;
+    //@ pure
+    public static Inet6Address getByAddress(/*@ nullable */ String host, byte /*@ nullable */ [] addr, /*@ nullable */ NetworkInterface nif) throws UnknownHostException;
+
+    // A negative scope_id is ignored
+    //@ public behavior
+    //@   ensures addr != null && addr.length == 16;
+    //@   ensures scope_id >= 0 ==> \result.getScopeId() == scope_id;
+    //-RAC@   ensures (\forall int i; 0 <= i < 16; \result.addressBytes[i] == addr[i]);
+    //@   signals_only UnknownHostException;
+    //@ pure
+    public static Inet6Address getByAddress(/*@ nullable */ String host, byte /*@ nullable */ [] addr, int scope_id) throws UnknownHostException;
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == (addressBytes[0] == -1);
+    //@ spec_pure
+    public boolean isMulticastAddress();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == ((\forall int i; 0 <= i < 16; addressBytes[i] == 0));
+    //@ spec_pure
+    public boolean isAnyLocalAddress();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == ((\forall int i; 0 <= i < 15; addressBytes[i] == 0) && addressBytes[15] == 1);
+    //@ spec_pure
+    public boolean isLoopbackAddress();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == (addressBytes[0] == -2 & addressBytes[1] < -64);
+    //@ spec_pure
+    public boolean isLinkLocalAddress();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == (addressBytes[0] == -2 & -64 <= addressBytes[1] < 0);
+    //@ spec_pure
+    public boolean isSiteLocalAddress();
+
+    // inherits specs
+    public boolean isMCGlobal();
+
+    // inherits specs
+    public boolean isMCNodeLocal();
+
+    // inherits specs
+    public boolean isMCLinkLocal();
+
+    // inherits specs
+    public boolean isMCSiteLocal();
+
+    // inherits specs
+    public boolean isMCOrgLocal();
+
+    // inherits specs
+    public byte[] getAddress();
+
+    // inherits specs
+    public String getHostAddress();
+
+    // inherits specs
+    public int hashCode();
+
+    // inherits specs
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // 0 if there is no scope
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public int getScopeId();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ NetworkInterface getScopedInterface();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (\forall int i; 0 <= i < 12; addressBytes[i] == 0);
+    //@ spec_pure
+    public boolean isIPv4CompatibleAddress();
+}

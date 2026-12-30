@@ -1,25 +1,77 @@
 package java.nio.file;
 
+import java.io.Closeable;
+import java.io.IOException;
+import java.nio.file.attribute.UserPrincipalLookupService;
+import java.nio.file.spi.FileSystemProvider;
+import java.util.Set;
+
 //@ non_null_by_default
-public abstract class FileSystem implements java.io.Closeable {
+public abstract class FileSystem implements Closeable {
+
     //@ protected normal_behavior
+    //@   ensures true;
     //@ pure
     protected FileSystem();
-    
-//  public abstract java.nio.file.spi.FileSystemProvider provider();
-//  public abstract void close() throws java.io.IOException;
-//  public abstract boolean isOpen();
-//  public abstract boolean isReadOnly();
-//  public abstract java.lang.String getSeparator();
-//  public abstract java.lang.Iterable<java.nio.file.Path> getRootDirectories();
-//  public abstract java.lang.Iterable<java.nio.file.FileStore> getFileStores();
-//  public abstract java.util.Set<java.lang.String> supportedFileAttributeViews();
 
     //@ public normal_behavior
-    //@ pure
-    public abstract java.nio.file.Path getPath(java.lang.String s, java.lang.String... ss);
+    //@   ensures true;
+    //@ spec_pure
+    public abstract FileSystemProvider provider();
 
-    //  public abstract java.nio.file.PathMatcher getPathMatcher(java.lang.String);
-//  public abstract java.nio.file.attribute.UserPrincipalLookupService getUserPrincipalLookupService();
-//  public abstract java.nio.file.WatchService newWatchService() throws java.io.IOException;
+    // The default file system cannot be closed: it throws an UnsupportedOperationException
+    // inherits specs
+    public abstract void close() throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isOpen();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isReadOnly();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract String getSeparator();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract Iterable<Path> getRootDirectories();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract Iterable<FileStore> getFileStores();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract Set<String> supportedFileAttributeViews();
+
+    //@ public behavior
+    //@   signals_only InvalidPathException;
+    //@ pure
+    public abstract Path getPath(String first, String... more);
+
+    // The argument is glob:pattern or regex:pattern, or perhaps has another syntax
+    //@ public behavior
+    //@   signals_only IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public abstract PathMatcher getPathMatcher(String syntaxAndPattern);
+
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public abstract UserPrincipalLookupService getUserPrincipalLookupService();
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public abstract WatchService newWatchService() throws IOException;
 }
