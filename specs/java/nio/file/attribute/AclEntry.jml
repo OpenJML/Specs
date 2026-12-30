@@ -1,0 +1,114 @@
+package java.nio.file.attribute;
+
+import java.util.Set;
+
+// Not specified: which permissions and flags an entry has, and the text of toString.
+//@ non_null_by_default
+// Not declared immutable: it caches the hash code
+public final class AclEntry {
+
+    //@ spec_public
+    private final AclEntryType type;
+    //@ spec_public
+    private final UserPrincipal who;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    public static final class Builder {
+
+        //@ spec_public
+        private /*@ nullable */ AclEntryType type;
+        //@ spec_public
+        private /*@ nullable */ UserPrincipal who;
+        private Set<AclEntryPermission> perms; //@ in privateState;
+        private Set<AclEntryFlag> flags; //@ in privateState;
+
+        //-RAC@ public normal_behavior
+        //-RAC@   recommends type != null & who != null else IllegalStateException;
+        //-RAC@   ensures \fresh(\result) && \result.type == type & \result.who == who;
+        //+RAC@ public behavior
+        //+RAC@   signals_only IllegalStateException;
+        //@ pure
+        public AclEntry build();
+
+        //@ public normal_behavior
+        //-RAC@   assigns this.type;
+        //-RAC@   ensures this.type == type;
+        //@   ensures \result == this;
+        public Builder setType(AclEntryType type);
+
+        //@ public normal_behavior
+        //-RAC@   assigns this.who;
+        //-RAC@   ensures this.who == who;
+        //@   ensures \result == this;
+        public Builder setPrincipal(UserPrincipal who);
+
+        //@ public normal_behavior
+        //-RAC@   assigns privateState;
+        //@   ensures \result == this;
+        public Builder setPermissions(Set<AclEntryPermission> perms);
+
+        //@ public normal_behavior
+        //-RAC@   assigns privateState;
+        //@   ensures \result == this;
+        public Builder setPermissions(AclEntryPermission... perms);
+
+        //@ public normal_behavior
+        //-RAC@   assigns privateState;
+        //@   ensures \result == this;
+        public Builder setFlags(Set<AclEntryFlag> flags);
+
+        //@ public normal_behavior
+        //-RAC@   assigns privateState;
+        //@   ensures \result == this;
+        public Builder setFlags(AclEntryFlag... flags);
+    }
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.type == null & \result.who == null;
+    //@ pure
+    public static Builder newBuilder();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.type == entry.type & \result.who == entry.who;
+    //@ pure
+    public static Builder newBuilder(AclEntry entry);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == type;
+    //@ spec_pure
+    public AclEntryType type();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == who;
+    //@ spec_pure
+    public UserPrincipal principal();
+
+    // A copy
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public Set<AclEntryPermission> permissions();
+
+    // A copy
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public Set<AclEntryFlag> flags();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(ob instanceof AclEntry) ==> !\result;
+    //-RAC@   ensures ob instanceof AclEntry && ((AclEntry)ob).type != type ==> !\result;
+    //@   ensures ob == this ==> \result;
+    //-RAC@   ensures \result == isEqualTo(ob);
+    public boolean equals(/*@ nullable */ Object ob);
+
+    // inherits specs
+    public int hashCode();
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+}

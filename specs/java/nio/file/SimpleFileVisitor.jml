@@ -1,0 +1,41 @@
+package java.nio.file;
+
+import java.io.IOException;
+import java.nio.file.attribute.BasicFileAttributes;
+
+/** Visits all files, and throws any exception. A subclass may do anything, so the behaviors are 'code' behaviors. */
+//@ non_null_by_default
+public class SimpleFileVisitor<T> implements FileVisitor<T> {
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected SimpleFileVisitor();
+
+    //@ also public code normal_behavior
+    //@   assignable \nothing;
+    //@   ensures \result == FileVisitResult.CONTINUE;
+    public FileVisitResult preVisitDirectory(T dir, BasicFileAttributes attrs) throws IOException;
+
+    //@ also public code normal_behavior
+    //@   assignable \nothing;
+    //@   ensures \result == FileVisitResult.CONTINUE;
+    public FileVisitResult visitFile(T file, BasicFileAttributes attrs) throws IOException;
+
+    //@ also public code exceptional_behavior
+    //@   assignable \nothing;
+    //@   signals_only IOException;
+    //-RAC@   signals (IOException e) e == exc;
+    public FileVisitResult visitFileFailed(T file, IOException exc) throws IOException;
+
+    //@ also public code normal_behavior
+    //@   requires exc == null;
+    //@   assignable \nothing;
+    //@   ensures \result == FileVisitResult.CONTINUE;
+    //@ also public code exceptional_behavior
+    //@   requires exc != null;
+    //@   assignable \nothing;
+    //@   signals_only IOException;
+    //-RAC@   signals (IOException e) e == exc;
+    public FileVisitResult postVisitDirectory(T dir, /*@ nullable */ IOException exc) throws IOException;
+}

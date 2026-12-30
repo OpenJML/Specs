@@ -1,0 +1,74 @@
+package java.nio.file;
+
+import java.io.IOException;
+import java.nio.file.attribute.FileAttributeView;
+import java.nio.file.attribute.FileStoreAttributeView;
+
+//@ non_null_by_default
+public abstract class FileStore {
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected FileStore();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract String name();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract String type();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract boolean isReadOnly();
+
+    //@ public behavior
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    public abstract long getTotalSpace() throws IOException;
+
+    //@ public behavior
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    public abstract long getUsableSpace() throws IOException;
+
+    //@ public behavior
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    public abstract long getUnallocatedSpace() throws IOException;
+
+    //@ public behavior
+    //@   ensures \result > 0;
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public long getBlockSize() throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract boolean supportsFileAttributeView(Class<? extends FileAttributeView> type);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract boolean supportsFileAttributeView(String name);
+
+    // null if it is not available
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract <V extends FileStoreAttributeView> /*@ nullable */ V getFileStoreAttributeView(Class<V> type);
+
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public abstract Object getAttribute(String attribute) throws IOException;
+}

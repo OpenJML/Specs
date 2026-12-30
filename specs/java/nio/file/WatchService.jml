@@ -1,0 +1,28 @@
+package java.nio.file;
+
+import java.io.IOException;
+import java.util.concurrent.TimeUnit;
+
+// All but close throw a ClosedWatchServiceException if the service is closed, even while they wait
+//@ non_null_by_default
+public interface WatchService extends java.io.Closeable {
+
+    // inherits specs
+    void close() throws IOException;
+
+    // null if no key is queued
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only ClosedWatchServiceException;
+    /*@ nullable */ WatchKey poll();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only ClosedWatchServiceException, InterruptedException;
+    /*@ nullable */ WatchKey poll(long timeout, TimeUnit unit) throws InterruptedException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only ClosedWatchServiceException, InterruptedException;
+    WatchKey take() throws InterruptedException;
+}
