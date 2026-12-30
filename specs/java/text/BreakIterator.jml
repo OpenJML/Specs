@@ -1,0 +1,130 @@
+package java.text;
+
+import java.util.Locale;
+
+// Specified through current, the current boundary. Not specified: where the boundaries are.
+//@ non_null_by_default
+public abstract class BreakIterator implements Cloneable {
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected BreakIterator();
+
+    // The value that means that there are no more boundaries
+    public static final int DONE = -1;
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \typeof(\result) == \typeof(this);
+    //@ pure
+    public Object clone();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == current();
+    public abstract int first();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == current();
+    public abstract int last();
+
+    // The nth boundary from the current one, backwards if n is negative
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == DONE | \result == current();
+    public abstract int next(int n);
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == DONE | \result == current();
+    public abstract int next();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == DONE | \result == current();
+    public abstract int previous();
+
+    // IllegalArgumentException if offset is outside the text
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == DONE | \result > offset;
+    //@   signals_only IllegalArgumentException;
+    public abstract int following(int offset);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == DONE | \result < offset;
+    //@   signals_only IllegalArgumentException;
+    public int preceding(int offset);
+
+    // Moves to the boundary at or after offset
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result ==> offset >= 0;
+    //@   signals_only IllegalArgumentException;
+    public boolean isBoundary(int offset);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract int current();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract CharacterIterator getText();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void setText(String newText);
+
+    //@ public normal_behavior
+    //@   assignable objectState, newText.objectState;
+    public abstract void setText(CharacterIterator newText);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BreakIterator getWordInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BreakIterator getWordInstance(Locale locale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BreakIterator getLineInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BreakIterator getLineInstance(Locale locale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BreakIterator getCharacterInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BreakIterator getCharacterInstance(Locale locale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BreakIterator getSentenceInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BreakIterator getSentenceInstance(Locale locale);
+
+    //@ public normal_behavior
+    //@   ensures \nonnullelements(\result);
+    //@ pure
+    public static synchronized Locale[] getAvailableLocales();
+}

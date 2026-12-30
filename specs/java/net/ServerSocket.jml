@@ -1,50 +1,180 @@
 package java.net;
 
+import java.io.IOException;
+import java.nio.channels.ServerSocketChannel;
+import java.util.Set;
+
+// Specified through isBound and isClosed; the values of the options are not specified. Using a closed socket results
+// in a SocketException. The deprecated setSocketFactory is omitted.
 //@ non_null_by_default
 public class ServerSocket implements java.io.Closeable {
-//      private boolean created;
-//      private boolean bound;
-//      private boolean closed;
-//      private java.lang.Object closeLock;
-//      private SocketImpl impl;
-//      private boolean oldImpl;
-//      private static SocketImplFactory factory;
-//      ServerSocket(SocketImpl);
-//      public ServerSocket() throws java.io.IOException;
-//      public ServerSocket(int) throws java.io.IOException;
-//      public ServerSocket(int, int) throws java.io.IOException;
-//      public ServerSocket(int, int, InetAddress) throws java.io.IOException;
-//      SocketImpl getImpl() throws SocketException;
-//      private void checkOldImpl();
-//      private void setImpl();
-//      void createImpl() throws SocketException;
-//      public void bind(SocketAddress) throws java.io.IOException;
-//      public void bind(SocketAddress, int) throws java.io.IOException;
-//      public InetAddress getInetAddress();
-    
-    //-RAC@ model public int _port;
-    
+
+    // The local port, once the socket is bound
+    //-RAC@ model public int _port; in objectState;
+
+    //@ public behavior
+    //@   ensures !isBound() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public ServerSocket() throws IOException;
+
+    // Port 0 means any free port
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public ServerSocket(int port) throws IOException;
+
+    // backlog <= 0 means the default
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public ServerSocket(int port, int backlog) throws IOException;
+
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public ServerSocket(int port, int backlog, /*@ nullable */ InetAddress bindAddr) throws IOException;
+
+    // To any free local address if endpoint is null
+    //@ public behavior
+    //@   recommends endpoint == null || endpoint instanceof InetSocketAddress else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed() & !isBound());
+    //@   ensures isBound();
+    //@   signals_only IOException;
+    public void bind(/*@ nullable */ SocketAddress endpoint) throws IOException;
+
+    //@ public behavior
+    //@   recommends endpoint == null || endpoint instanceof InetSocketAddress else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed() & !isBound());
+    //@   ensures isBound();
+    //@   signals_only IOException;
+    public void bind(/*@ nullable */ SocketAddress endpoint, int backlog) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures !isBound() ==> \result == null;
+    //@ pure
+    public /*@ nullable */ InetAddress getInetAddress();
+
     //@ public normal_behavior
     //-RAC@   ensures \result == _port;
+    //@   ensures !isBound() ==> \result == -1;
+    //@   ensures -1 <= \result <= 65535;
     //@ spec_pure
     public int getLocalPort();
-      
-//      public SocketAddress getLocalSocketAddress();
-//      public Socket accept() throws java.io.IOException;
-//      protected final void implAccept(Socket) throws java.io.IOException;
-//      public void close() throws java.io.IOException;
-//      public java.nio.channels.ServerSocketChannel getChannel();
-//      public boolean isBound();
-//      public boolean isClosed();
-//      public synchronized void setSoTimeout(int) throws SocketException;
-//      public synchronized int getSoTimeout() throws java.io.IOException;
-//      public void setReuseAddress(boolean) throws SocketException;
-//      public boolean getReuseAddress() throws SocketException;
-//      public java.lang.String toString();
-//      void setBound();
-//      void setCreated();
-//      public static synchronized void setSocketFactory(SocketImplFactory) throws java.io.IOException;
-//      public synchronized void setReceiveBufferSize(int) throws SocketException;
-//      public synchronized int getReceiveBufferSize() throws SocketException;
-//      public void setPerformancePreferences(int, int, int);
-    }
+
+    //@ public normal_behavior
+    //@   ensures isBound() <==> \result != null;
+    //@ pure
+    public /*@ nullable */ SocketAddress getLocalSocketAddress();
+
+    // Waits for a connection
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \old(isBound() & !isClosed());
+    //@   ensures \result.isConnected();
+    //@   signals_only IOException;
+    public Socket accept() throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState, s.objectState;
+    //@   signals_only IOException;
+    protected final void implAccept(Socket s) throws IOException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures isClosed();
+    //@   signals_only IOException;
+    public void close() throws IOException;
+
+    // null unless the socket was made by a ServerSocketChannel
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ ServerSocketChannel getChannel();
+
+    // Also after close, if the socket was bound before
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isBound();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isClosed();
+
+    // 0 is no timeout
+    //@ public behavior
+    //@   recommends timeout >= 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setSoTimeout(int timeout) throws SocketException;
+
+    //@ public behavior
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    public int getSoTimeout() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setReuseAddress(boolean on) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean getReuseAddress() throws SocketException;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    //@ public behavior
+    //@   recommends size > 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setReceiveBufferSize(int size) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public int getReceiveBufferSize() throws SocketException;
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void setPerformancePreferences(int connectionTime, int latency, int bandwidth);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this & !isClosed();
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException;
+    public <T> ServerSocket setOption(SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public <T> /*@ nullable */ T getOption(SocketOption<T> name) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Set<SocketOption<?>> supportedOptions();
+}

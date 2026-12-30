@@ -1,0 +1,331 @@
+package java.net;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.channels.SocketChannel;
+import java.util.Set;
+
+// Specified through isBound, isConnected, isClosed, isInputShutdown and isOutputShutdown; the data that is
+// transferred and the values of the options are not. Using a closed socket results in a SocketException.
+// The deprecated members are omitted.
+//@ non_null_by_default
+public class Socket implements java.io.Closeable {
+
+    //@ public normal_behavior
+    //@   ensures !isBound() & !isConnected() & !isClosed() & !isInputShutdown() & !isOutputShutdown();
+    //@ pure
+    public Socket();
+
+    // IllegalArgumentException also for a kind of proxy that is not supported
+    //@ public behavior
+    //@   recommends proxy != null else IllegalArgumentException;
+    //@   ensures !isBound() & !isConnected() & !isClosed();
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public Socket(/*@ nullable */ Proxy proxy);
+
+    // Connects; the loopback address if host is null
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & isConnected() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public Socket(/*@ nullable */ String host, int port) throws UnknownHostException, IOException;
+
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & isConnected() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public Socket(InetAddress address, int port) throws IOException;
+
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 & 0 <= localPort <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & isConnected() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public Socket(/*@ nullable */ String host, int port, /*@ nullable */ InetAddress localAddr, int localPort) throws IOException;
+
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 & 0 <= localPort <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & isConnected() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public Socket(InetAddress address, int port, /*@ nullable */ InetAddress localAddr, int localPort) throws IOException;
+
+    //@ public behavior
+    //@   recommends endpoint instanceof InetSocketAddress else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed() & !isConnected());
+    //@   ensures isConnected() & isBound();
+    //@   signals_only IOException;
+    public void connect(/*@ nullable */ SocketAddress endpoint) throws IOException;
+
+    // A timeout of 0 is no timeout
+    //@ public behavior
+    //@   recommends endpoint instanceof InetSocketAddress else IllegalArgumentException;
+    //@   recommends timeout >= 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed() & !isConnected());
+    //@   ensures isConnected() & isBound();
+    //@   signals_only IOException;
+    public void connect(/*@ nullable */ SocketAddress endpoint, int timeout) throws IOException;
+
+    // To any free local address if bindpoint is null
+    //@ public behavior
+    //@   recommends bindpoint == null || bindpoint instanceof InetSocketAddress else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed() & !isBound());
+    //@   ensures isBound() & isConnected() == \old(isConnected());
+    //@   signals_only IOException;
+    public void bind(/*@ nullable */ SocketAddress bindpoint) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures !isConnected() ==> \result == null;
+    //@ pure
+    public /*@ nullable */ InetAddress getInetAddress();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public InetAddress getLocalAddress();
+
+    // -1 if the socket is closed while this method runs
+    //@ public normal_behavior
+    //@   ensures !isConnected() ==> \result == 0;
+    //@   ensures -1 <= \result <= 65535;
+    //@ pure
+    public int getPort();
+
+    //@ public normal_behavior
+    //@   ensures !isBound() ==> \result == -1;
+    //@   ensures -1 <= \result <= 65535;
+    //@ pure
+    public int getLocalPort();
+
+    //@ public normal_behavior
+    //@   ensures isConnected() <==> \result != null;
+    //@ pure
+    public /*@ nullable */ SocketAddress getRemoteSocketAddress();
+
+    //@ public normal_behavior
+    //@   ensures isBound() <==> \result != null;
+    //@ pure
+    public /*@ nullable */ SocketAddress getLocalSocketAddress();
+
+    // null unless the socket was made by a SocketChannel
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ SocketChannel getChannel();
+
+    // Closing the stream closes the socket
+    //@ public behavior
+    //@   ensures isConnected() & !isClosed() & !isInputShutdown();
+    //@   signals_only IOException;
+    //@ pure
+    public InputStream getInputStream() throws IOException;
+
+    // Closing the stream closes the socket
+    //@ public behavior
+    //@   ensures isConnected() & !isClosed() & !isOutputShutdown();
+    //@   signals_only IOException;
+    //@ pure
+    public OutputStream getOutputStream() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setTcpNoDelay(boolean on) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean getTcpNoDelay() throws SocketException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setOOBInline(boolean on) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean getOOBInline() throws SocketException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setKeepAlive(boolean on) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean getKeepAlive() throws SocketException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setReuseAddress(boolean on) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean getReuseAddress() throws SocketException;
+
+    //@ public behavior
+    //@   recommends on ==> linger >= 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setSoLinger(boolean on, int linger) throws SocketException;
+
+    // -1 if the option is off
+    //@ public behavior
+    //@   ensures \result >= -1;
+    //@   signals_only SocketException;
+    //@ pure
+    public int getSoLinger() throws SocketException;
+
+    // Sends the low-order byte
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public void sendUrgentData(int data) throws IOException;
+
+    // 0 is no timeout
+    //@ public behavior
+    //@   recommends timeout >= 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setSoTimeout(int timeout) throws SocketException;
+
+    //@ public behavior
+    //@   ensures \result >= 0;
+    //@   signals_only SocketException;
+    //@ pure
+    public int getSoTimeout() throws SocketException;
+
+    //@ public behavior
+    //@   recommends size > 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setSendBufferSize(int size) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public int getSendBufferSize() throws SocketException;
+
+    //@ public behavior
+    //@   recommends size > 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setReceiveBufferSize(int size) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public int getReceiveBufferSize() throws SocketException;
+
+    //@ public behavior
+    //@   recommends 0 <= tc <= 255 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    public void setTrafficClass(int tc) throws SocketException;
+
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public int getTrafficClass() throws SocketException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures isClosed();
+    //@   signals_only IOException;
+    public void close() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \old(isConnected() & !isClosed() & !isInputShutdown());
+    //@   ensures isInputShutdown();
+    //@   signals_only IOException;
+    public void shutdownInput() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \old(isConnected() & !isClosed() & !isOutputShutdown());
+    //@   ensures isOutputShutdown();
+    //@   signals_only IOException;
+    public void shutdownOutput() throws IOException;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    // Also after close, if the socket was connected before
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isConnected();
+
+    // Also after close, if the socket was bound before
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isBound();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isClosed();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isInputShutdown();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isOutputShutdown();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void setPerformancePreferences(int connectionTime, int latency, int bandwidth);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this & !isClosed();
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException;
+    public <T> Socket setOption(SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public <T> /*@ nullable */ T getOption(SocketOption<T> name) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Set<SocketOption<?>> supportedOptions();
+}

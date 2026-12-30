@@ -1,0 +1,135 @@
+package java.text;
+
+import java.util.Locale;
+
+// Not specified: which pattern gives which formats, and the text produced.
+//@ non_null_by_default
+public class MessageFormat extends Format {
+
+    // For the default locale; IllegalArgumentException if the pattern is not valid
+    //@ public behavior
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public MessageFormat(String pattern);
+
+    //@ public behavior
+    //@   ensures getLocale() == locale;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public MessageFormat(String pattern, /*@ nullable */ Locale locale);
+
+    // Used by later calls of applyPattern
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getLocale() == locale;
+    public void setLocale(/*@ nullable */ Locale locale);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ Locale getLocale();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures getLocale() == \old(getLocale());
+    //@   signals_only IllegalArgumentException;
+    public void applyPattern(String pattern);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toPattern();
+
+    // Extra formats are ignored
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getLocale() == \old(getLocale());
+    public void setFormatsByArgumentIndex(/*@ nullable */ Format[] newFormats);
+
+    // Extra formats are ignored
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getLocale() == \old(getLocale());
+    public void setFormats(/*@ nullable */ Format[] newFormats);
+
+    // Does nothing if no element of the pattern has that index
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getLocale() == \old(getLocale());
+    public void setFormatByArgumentIndex(int argumentIndex, /*@ nullable */ Format newFormat);
+
+    // ArrayIndexOutOfBoundsException if the pattern has no such element
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures getLocale() == \old(getLocale());
+    //@   signals_only ArrayIndexOutOfBoundsException;
+    public void setFormat(int formatElementIndex, /*@ nullable */ Format newFormat);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public /*@ nullable */ Format[] getFormatsByArgumentIndex();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public /*@ nullable */ Format[] getFormats();
+
+    //@ public behavior
+    //@   assignable result.objectState, pos.objectState;
+    //@   ensures \result == result;
+    //@   signals_only IllegalArgumentException;
+    public final StringBuffer format(/*@ nullable */ Object /*@ nullable */ [] arguments, StringBuffer result, /*@ nullable */ FieldPosition pos);
+
+    // IllegalArgumentException for a bad pattern, or an argument that its format does not accept
+    //@ public behavior
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static String format(String pattern, /*@ nullable */ Object /*@ nullable */ ... arguments);
+
+    // The argument must be null or an Object[], else ClassCastException
+    // inherits specs
+    public final StringBuffer format(/*@ nullable */ Object arguments, StringBuffer result, FieldPosition pos);
+
+    // inherits specs
+    public AttributedCharacterIterator formatToCharacterIterator(Object arguments);
+
+    // null if the text cannot be parsed
+    //@ public normal_behavior
+    //@   assignable objectState, pos.objectState;
+    //@   ensures source == null ==> \result != null && \result.length == 0;
+    public /*@ nullable */ Object /*@ nullable */ [] parse(/*@ nullable */ String source, ParsePosition pos);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only ParseException;
+    public /*@ nullable */ Object[] parse(String source) throws ParseException;
+
+    // inherits specs
+    public /*@ nullable */ Object parseObject(String source, ParsePosition pos);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Object clone();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures obj == null ==> !\result;
+    //@   ensures this == obj ==> \result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+
+    public static class Field extends Format.Field {
+
+        //@ protected normal_behavior
+        //-RAC@   ensures this.name == name;
+        //@ pure
+        protected Field(String name);
+
+        public static final Field ARGUMENT;
+    }
+}
