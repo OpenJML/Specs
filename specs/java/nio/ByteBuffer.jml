@@ -46,6 +46,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //-RAC@   ensures \result.hb.length == n;
     //-RAC@   ensures \result.isReadOnly == false;
     //+RAC@   ensures \result.isReadOnly() == false;
+    //@   ensures \result.isDirect();
     //@ pure
     public static ByteBuffer allocateDirect(int n);
     
@@ -334,6 +335,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@ public normal_behavior
     //-RAC@   recommends 0 <= i <= limit - Character.BYTES else IndexOutOfBoundsException;
     //+RAC@   recommends 0 <= i <= limit() - Character.BYTES else IndexOutOfBoundsException;
+    //-RAC@   ensures bigEndian ==> \result == Byte.toUnsignedInt(hb[this.offset+i])*0x100 + Byte.toUnsignedInt(hb[this.offset+i+1]);
     //@ spec_pure
     public abstract char getChar(int i);
     //@ public normal_behavior
@@ -563,6 +565,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@ public normal_behavior
     //-RAC@   recommends 0 <= i <= limit - 4 else IndexOutOfBoundsException;
     //+RAC@   recommends 0 <= i <= limit() - 4 else IndexOutOfBoundsException;
+    //-RAC@   ensures bigEndian ==> Float.identical(\result, Float.intBitsToFloat(asInt(hb[this.offset+i],hb[this.offset+i+1],hb[this.offset+i+2],hb[this.offset+i+3])));
     //@ spec_pure
     public abstract float getFloat(int i);
     //@ public normal_behavior
@@ -610,6 +613,10 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@ public normal_behavior
     //-RAC@   recommends 0 <= i <= limit - 8 else IndexOutOfBoundsException;
     //+RAC@   recommends 0 <= i <= limit() - 8 else IndexOutOfBoundsException;
+    //-RAC@   ensures bigEndian ==> Double.identical(\result, Double.longBitsToDouble(Long.asLong(hb[this.offset+i], hb[this.offset+i+1],
+    //-RAC@                                   hb[this.offset+i+2],hb[this.offset+i+3],
+    //-RAC@                                   hb[this.offset+i+4],hb[this.offset+i+5],
+    //-RAC@                                   hb[this.offset+i+6],hb[this.offset+i+7])));
     //@ spec_pure
     public abstract double getDouble(int i);
     //@ public normal_behavior
@@ -730,10 +737,11 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@   ensures \result == this;
     public ByteBuffer mark();
 
-    //@ also public normal_behavior
+    // ESC only: RAC cannot tell whether there is a mark
+    //-RAC@ also public normal_behavior
     //-RAC@   requires mark >= 0;
     //-RAC@   assignable position, mark, limit;
-    //@   ensures \result == this;
+    //-RAC@   ensures \result == this;
     public ByteBuffer reset();
 
     //@ also public normal_behavior

@@ -328,10 +328,11 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
     //@   ensures \result == this;
     public final CharBuffer mark();
 
-    //@ also public normal_behavior
+    // ESC only: RAC cannot tell whether there is a mark
+    //-RAC@ also public normal_behavior
     //-RAC@   requires mark >= 0;
     //-RAC@   assignable position, mark, limit;
-    //@   ensures \result == this;
+    //-RAC@   ensures \result == this;
     public final CharBuffer reset();
 
     //@ also public normal_behavior
@@ -450,7 +451,7 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
     //@   recommends end - start <= remaining() else BufferOverflowException;
     //-RAC@   assignable position, hb[*];
     //@   ensures position() == \old(position()) + (end - start);
-    //-RAC@   ensures (\forall int i; 0 <= i < end - start; hb[offset + \old(position) + i] == src.charAt(start + i));
+    //-RAC@   ensures (\forall int k; offset + \old(position) <= k < offset + position; hb[k] == src.charAt(start + (k - offset - \old(position))));
     //@   ensures \result == this;
     public CharBuffer put(String src, int start, int end);
 

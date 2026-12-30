@@ -19,7 +19,7 @@ public final class Bidi {
 
     //@ public normal_behavior
     //@   assignable paragraph.objectState;
-    //@   ensures getLength() == paragraph.getEndIndex() - paragraph.getBeginIndex();
+    //@   ensures getLength() == \old(paragraph.getEndIndex() - paragraph.getBeginIndex());
     public Bidi(AttributedCharacterIterator paragraph);
 
     //@ public normal_behavior
@@ -107,7 +107,8 @@ public final class Bidi {
 
     //@ public normal_behavior
     //@   recommends 0 <= levelStart < levels.length & 0 <= objectStart < objects.length else IllegalArgumentException;
-    //@   recommends 0 <= count <= levels.length - levelStart & count <= objects.length - objectStart else IllegalArgumentException;
+    //@   recommends 0 <= count <= objects.length - objectStart else IllegalArgumentException;
+    //@   recommends count <= levels.length - levelStart else ArrayIndexOutOfBoundsException;
     //@   requires levels.length > 0 & objects.length > 0;
     //@   assignable objects[*];
     public static void reorderVisually(byte[] levels, int levelStart, /*@ nullable */ Object[] objects, int objectStart, int count);

@@ -57,12 +57,14 @@ public final class Files {
 
     
     //@ public behavior
-    //@   ensures true;
+    //@   ensures \result == path;
+    //@   signals_only IOException, UnsupportedOperationException;
     //@ pure
     public static Path createFile(Path path, FileAttribute<?>... attrs) throws IOException;
 
     //@ public behavior
-    //@   ensures true;
+    //@   ensures \result == dir;
+    //@   signals_only IOException, UnsupportedOperationException;
     //@ pure
     public static Path createDirectory(Path dir, FileAttribute<?>... attrs) throws IOException;
     
@@ -122,24 +124,27 @@ public final class Files {
     public static byte[] readAllBytes(Path path) throws IOException;
 
     //@ public behavior
-    //@  requires true;
+    //@   ensures \result == path;
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
     //@ pure  // FIXME - need to model the file system
     public static Path write(Path path, byte[] bytes, OpenOption... options) throws IOException;
 
     //@ public behavior
-    //@  requires true;
+    //@   ensures \result == path;
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
     //@ pure  // FIXME - need to model the file system
     public static Path write(Path path, Iterable<? extends CharSequence> lines, Charset cs, OpenOption... options) throws IOException;
 
     //@ public behavior
-    //@  requires true;
+    //@   ensures \result == path;
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
     //@ pure  // FIXME - need to model the file system
     public static Path write(Path path, Iterable<? extends CharSequence> lines, OpenOption... options) throws IOException;
 
       //@ public behavior
       //@   requires true; // FIXME - model well-constructed paths
       //-RAC@   ensures \fresh(\result);
-      //@   ensures \nonnullelements(\result.values);
+      //-RAC@   ensures (\forall int i; 0 <= i < \result.values.length; \result.values[i] != null);
       //@   signals_only IOException;
       //@ pure
       public static Stream<Path> list(Path dir) throws java.io.IOException;
