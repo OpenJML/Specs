@@ -28,6 +28,8 @@ package java.lang;
  */
 //+OPENJML@ immutable
 //@ non_null_by_default
+// FIXME - the source also implements java.lang.constant.Constable and ConstantDesc. SpecsVerify needs them declared here,
+// but with them in both Double and Float the feasibility check of gitbug1350's sortStringsRangeNaturalOrder times out
 public /*@ pure @*/ final class Float extends Number implements Comparable<Float> {
     
     //@ public model final float theFloat;
@@ -83,6 +85,9 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
     public static final float MAX_VALUE;// = 0x1.fffffeP+127f;
     public static final float MIN_VALUE;// = 0x0.000002P-126f;
     public static final float MIN_NORMAL;// = 0x1.0p-126f;
+    public static final int SIZE;// = 32; // Number of bits
+    public static final int PRECISION;// = 24; // Number of bits of the significand
+    public static final int BYTES;// = 4;
     public static final int MAX_EXPONENT;// = 127;
     public static final int MIN_EXPONENT;// = -126;
 
@@ -152,7 +157,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
     //@ public normal_behavior
     //@   ensures true;
     //@ no_state helper
-    public static boolean isFinite(float v);
+    public static boolean isFinite(float f);
     
     /*-RAC@ public normal_behavior
       @   ensures identical(theFloat, value);
@@ -357,17 +362,6 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @*/
     public int compareTo(/*@ non_null @*/ Float anotherFloat);
 
-    /*@ 
-      @   public normal_behavior
-      @     requires o != null && (o instanceof Float);
-      @     ensures \result == compareTo((Float) o);
-      @  also
-      @   public exceptional_behavior
-      @     requires o == null || !(o instanceof Float);
-      @     signals_only ClassCastException;
-      @*/
-    public int compareTo(Object o);
-
     /*@ public normal_behavior
       @    assignable \nothing;
       @    { return Float.valueOf(f1).compareTo(Float.valueOf(f2)); }
@@ -434,5 +428,72 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
                  (isNegativeZero(a) == isNegativeZero(b)) &&
                  (isNaN(a) || isNaN(b) || (a==b));
         }        
-    */           
+    */
+
+    //@ public normal_behavior
+    //@   ensures \result.isPresent() && \result.get() == this;
+    //@ pure
+    public java.util.Optional<Float> describeConstable();
+
+    //@ public normal_behavior
+    //@   ensures \result == this;
+    //@ spec_pure
+    public Float resolveConstantDesc(/*@ nullable */ java.lang.invoke.MethodHandles.Lookup lookup);
+
+    // The binary16 encodings: 0 and up are the nonnegative values in increasing order, then 31744 is infinity and above it are NaNs;
+    // from Short.MIN_VALUE (-0.0) up are the negative values in decreasing order, then -1024 is -infinity and above it are NaNs.
+    // INCOMPLETE: the exact finite values, which need the bits of the encoding, are not specified
+
+    /*@ public normal_behavior
+      @ {|
+      @   requires floatBinary16 > 31744 || -1024 < floatBinary16 < 0;
+      @   ensures isNaN(\result);
+      @ also
+      @   requires floatBinary16 == 31744;
+      @   ensures \result == POSITIVE_INFINITY;
+      @ also
+      @   requires floatBinary16 == -1024;
+      @   ensures \result == NEGATIVE_INFINITY;
+      @ also
+      @   requires floatBinary16 == 0;
+      @   ensures isPositiveZero(\result);
+      @ also
+      @   requires floatBinary16 == Short.MIN_VALUE;
+      @   ensures isNegativeZero(\result);
+      @ also
+      @   requires 0 < floatBinary16 < 31744;
+      @   ensures 0.0f < \result <= 65504.0f;
+      @ also
+      @   requires Short.MIN_VALUE < floatBinary16 < -1024;
+      @   ensures -65504.0f <= \result < 0.0f;
+      @ |}
+      @*/
+    public static /*@ no_state @*/ float float16ToFloat(short floatBinary16);
+
+    // Rounds to the nearest binary16 value: from 65520 up to infinity, and up to 2^-25 (2.9802322E-8f) to zero
+    /*@ public normal_behavior
+      @ {|
+      @   requires isNaN(f);
+      @   ensures \result > 31744 || -1024 < \result < 0;
+      @ also
+      @   requires f >= 65520.0f;
+      @   ensures \result == 31744;
+      @ also
+      @   requires f <= -65520.0f;
+      @   ensures \result == -1024;
+      @ also
+      @   requires isPositiveZero(f) || 0.0f < f <= 2.9802322E-8f;
+      @   ensures \result == 0;
+      @ also
+      @   requires isNegativeZero(f) || -2.9802322E-8f <= f < 0.0f;
+      @   ensures \result == Short.MIN_VALUE;
+      @ also
+      @   requires 2.9802322E-8f < f < 65520.0f;
+      @   ensures 0 < \result < 31744;
+      @ also
+      @   requires -65520.0f < f < -2.9802322E-8f;
+      @   ensures Short.MIN_VALUE < \result < -1024;
+      @ |}
+      @*/
+    public static /*@ no_state @*/ short floatToFloat16(float f);
 }
