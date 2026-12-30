@@ -1,0 +1,125 @@
+package java.nio.channels;
+
+import java.io.IOException;
+
+// The data that is transferred and the options are not modeled.
+//@ non_null_by_default
+public abstract class DatagramChannel extends java.nio.channels.spi.AbstractSelectableChannel implements ByteChannel, ScatteringByteChannel, GatheringByteChannel, MulticastChannel {
+
+    //@ protected normal_behavior
+    //@   ensures provider() == provider;
+    //@ pure
+    protected DatagramChannel(java.nio.channels.spi.SelectorProvider provider);
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   ensures !\result.isConnected() & \result.isBlocking();
+    //@   signals_only IOException;
+    //@ pure
+    public static DatagramChannel open() throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   ensures !\result.isConnected() & \result.isBlocking();
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public static DatagramChannel open(java.net.ProtocolFamily family) throws IOException;
+
+    // OP_READ + OP_WRITE
+    //@ also public normal_behavior
+    //@   ensures \result == 5;
+    //@ spec_pure
+    public final int validOps();
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, AlreadyBoundException, UnsupportedAddressTypeException, SecurityException;
+    public abstract DatagramChannel bind(/*@ nullable */ java.net.SocketAddress local) throws IOException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException, ClassCastException;
+    public abstract <T> DatagramChannel setOption(java.net.SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract java.net.DatagramSocket socket();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isConnected();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   ensures isConnected();
+    //@   signals_only IOException, AlreadyConnectedException, UnresolvedAddressException, UnsupportedAddressTypeException, SecurityException;
+    public abstract DatagramChannel connect(java.net.SocketAddress remote) throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   ensures !isConnected();
+    //@   signals_only IOException;
+    public abstract DatagramChannel disconnect() throws IOException;
+
+    // null if the channel is not connected
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public abstract /*@ nullable */ java.net.SocketAddress getRemoteAddress() throws IOException;
+
+    // The address of the sender, or null if the channel is non-blocking and there is no datagram
+    //@ public behavior
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //-RAC@   assignable objectState, dst.position, dst.hb[*];
+    //@   ensures dst.position() >= \old(dst.position()) & dst.limit() == \old(dst.limit());
+    //@   ensures \result == null ==> dst.position() == \old(dst.position());
+    //@   signals_only IOException, IllegalArgumentException, SecurityException;
+    public abstract /*@ nullable */ java.net.SocketAddress receive(java.nio.ByteBuffer dst) throws IOException;
+
+    // Returns the number of bytes in the datagram, or 0 if there was no room in the output buffer
+    //@ public behavior
+    //-RAC@   assignable objectState, src.position;
+    //@   ensures \result == 0 | \result == \old(src.remaining());
+    //@   ensures src.position() == \old(src.position()) + \result;
+    //@   signals_only IOException, AlreadyConnectedException, UnresolvedAddressException, UnsupportedAddressTypeException, SecurityException;
+    public abstract int send(java.nio.ByteBuffer src, java.net.SocketAddress target) throws IOException;
+
+    // inherits specs
+    public abstract int read(java.nio.ByteBuffer dst) throws IOException;
+
+    //@ also public behavior
+    //@   recommends 0 <= offset & 0 <= length <= dsts.length - offset else IndexOutOfBoundsException;
+    //@   assignable \everything;
+    //@   ensures \result >= -1;
+    public abstract long read(java.nio.ByteBuffer[] dsts, int offset, int length) throws IOException;
+
+    //@ also public behavior
+    //@   assignable \everything;
+    //@   ensures \result >= -1;
+    public final long read(java.nio.ByteBuffer[] dsts) throws IOException;
+
+    // inherits specs
+    public abstract int write(java.nio.ByteBuffer src) throws IOException;
+
+    //@ also public behavior
+    //@   recommends 0 <= offset & 0 <= length <= srcs.length - offset else IndexOutOfBoundsException;
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    public abstract long write(java.nio.ByteBuffer[] srcs, int offset, int length) throws IOException;
+
+    //@ also public behavior
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    public final long write(java.nio.ByteBuffer[] srcs) throws IOException;
+
+    // inherits specs
+    public abstract /*@ nullable */ java.net.SocketAddress getLocalAddress() throws IOException;
+}

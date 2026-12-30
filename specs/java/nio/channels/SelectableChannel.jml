@@ -1,21 +1,67 @@
 package java.nio.channels;
 
+import java.io.IOException;
+
+// Not modeled: the registrations with selectors.
 //@ non_null_by_default
 public abstract class SelectableChannel extends java.nio.channels.spi.AbstractInterruptibleChannel implements Channel {
-
 
     //@ protected normal_behavior
     //@   requires true;
     //@ pure
     protected SelectableChannel();
-//    public abstract java.nio.channels.spi.SelectorProvider provider();
-//    public abstract int validOps();
-//    public abstract boolean isRegistered();
-//    public abstract java.nio.channels.SelectionKey keyFor(java.nio.channels.Selector);
-//    public abstract java.nio.channels.SelectionKey register(java.nio.channels.Selector, int, java.lang.Object) throws java.nio.channels.ClosedChannelException;
-//    public final java.nio.channels.SelectionKey register(java.nio.channels.Selector, int) throws java.nio.channels.ClosedChannelException;
-//    public abstract java.nio.channels.SelectableChannel configureBlocking(boolean) throws java.io.IOException;
-//    public abstract boolean isBlocking();
-//    public abstract java.lang.Object blockingLock();
 
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract java.nio.channels.spi.SelectorProvider provider();
+
+    // A sum of SelectionKey.OP_ constants
+    //@ public normal_behavior
+    //@   ensures \result > 0;
+    //@ spec_pure
+    public abstract int validOps();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract boolean isRegistered();
+
+    // null if the channel is not registered with the selector
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract /*@ nullable */ SelectionKey keyFor(Selector sel);
+
+    // The channel must be in non-blocking mode
+    //@ public behavior
+    //@   assignable objectState, sel.objectState;
+    //@   ensures \result.channel() == this & \result.selector() == sel;
+    //@   ensures \result.attachment() == att;
+    //@   signals_only ClosedChannelException, ClosedSelectorException, IllegalBlockingModeException, IllegalSelectorException, CancelledKeyException, IllegalArgumentException;
+    public abstract SelectionKey register(Selector sel, int ops, /*@ nullable */ Object att) throws ClosedChannelException;
+
+    //@ public behavior
+    //@   assignable objectState, sel.objectState;
+    //@   ensures \result.channel() == this & \result.selector() == sel;
+    //@   ensures \result.attachment() == null;
+    //@   signals_only ClosedChannelException, ClosedSelectorException, IllegalBlockingModeException, IllegalSelectorException, CancelledKeyException, IllegalArgumentException;
+    public final SelectionKey register(Selector sel, int ops) throws ClosedChannelException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   ensures isBlocking() == block;
+    //@   signals_only IOException, IllegalBlockingModeException;
+    public abstract SelectableChannel configureBlocking(boolean block) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isBlocking();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Object blockingLock();
 }

@@ -1,0 +1,59 @@
+package java.net;
+
+import java.io.IOException;
+
+// The deprecated members are omitted.
+//@ non_null_by_default
+public class MulticastSocket extends DatagramSocket {
+
+    // Bound to a free port
+    //@ public behavior
+    //@   ensures isBound();
+    //@   ensures !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public MulticastSocket() throws IOException;
+
+    //@ public behavior
+    //@   ensures isBound();
+    //@   ensures !isClosed();
+    //@   signals_only IOException, IllegalArgumentException;
+    //@ pure
+    public MulticastSocket(int port) throws IOException;
+
+    // Unbound if the address is null
+    //@ public behavior
+    //@   ensures isBound() == (bindaddr != null);
+    //@   ensures !isClosed();
+    //@   signals_only IOException, IllegalArgumentException;
+    //@ pure
+    public MulticastSocket(/*@ nullable */ SocketAddress bindaddr) throws IOException;
+
+    //@ public behavior
+    //@   recommends 0 <= ttl <= 255 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public void setTimeToLive(int ttl) throws IOException;
+
+    //@ public behavior
+    //@   ensures 0 <= \result <= 255;
+    //@   signals_only IOException;
+    //@ pure
+    public int getTimeToLive() throws IOException;
+
+    // inherits specs
+    public void joinGroup(SocketAddress mcastaddr, /*@ nullable */ NetworkInterface netIf) throws IOException;
+
+    // inherits specs
+    public void leaveGroup(SocketAddress mcastaddr, /*@ nullable */ NetworkInterface netIf) throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only SocketException;
+    public void setNetworkInterface(NetworkInterface netIf) throws SocketException;
+
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public NetworkInterface getNetworkInterface() throws SocketException;
+}

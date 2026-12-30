@@ -1,0 +1,56 @@
+package java.nio.channels;
+
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+
+//@ non_null_by_default
+public abstract class MembershipKey {
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected MembershipKey();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isValid();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures !isValid();
+    public abstract void drop();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only java.io.IOException, IllegalArgumentException, IllegalStateException, UnsupportedOperationException;
+    public abstract MembershipKey block(InetAddress source) throws java.io.IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalStateException;
+    public abstract MembershipKey unblock(InetAddress source);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract MulticastChannel channel();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract InetAddress group();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract NetworkInterface networkInterface();
+
+    // null if the membership is not for one source
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract /*@ nullable */ InetAddress sourceAddress();
+}

@@ -3,7 +3,7 @@ package java.nio.channels.spi;
 //@ non_null_by_default
 public abstract class AbstractSelectableChannel extends java.nio.channels.SelectableChannel {
 
-    //@ model public instance \datagroup state; //@ in channelCloseContent;
+    //@ model public instance \datagroup state; in objectState;
 
     //@ spec_public
     private final java.nio.channels.spi.SelectorProvider provider;
@@ -28,7 +28,7 @@ public abstract class AbstractSelectableChannel extends java.nio.channels.Select
 
     //@ also public normal_behavior
     //-RAC@   ensures \result == !nonBlocking;
-    //@ pure // not spec_pure: other threads change the mode (#1392)
+    //@ spec_pure
     public final boolean isBlocking();
 
     //@ also public normal_behavior
@@ -63,4 +63,12 @@ public abstract class AbstractSelectableChannel extends java.nio.channels.Select
     //@   signals_only java.io.IOException;
     protected abstract void implCloseSelectableChannel() throws java.io.IOException;
 
+    // inherits specs
+    public final /*@ nullable */ java.nio.channels.SelectionKey keyFor(java.nio.channels.Selector sel);
+
+    // inherits specs
+    public final java.nio.channels.SelectionKey register(java.nio.channels.Selector sel, int ops, /*@ nullable */ Object att) throws java.nio.channels.ClosedChannelException;
+
+    // inherits specs
+    protected final void implCloseChannel() throws java.io.IOException;
 }

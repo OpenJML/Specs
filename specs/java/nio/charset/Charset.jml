@@ -81,12 +81,15 @@ public abstract class Charset implements Comparable<Charset> {
     public abstract boolean contains(Charset cs);
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures \fresh(\result) & \result.state == CharsetDecoder.ST_RESET;
+    //@   ensures \result.charset() == this;
     //@ pure
     public abstract CharsetDecoder newDecoder();
 
     // UnsupportedOperationException if the charset does not support encoding
     //@ public behavior
+    //-RAC@   ensures \fresh(\result) & \result.state == CharsetEncoder.ST_RESET;
+    //@   ensures \result.charset() == this;
     //@   signals_only UnsupportedOperationException;
     //@ pure
     public abstract CharsetEncoder newEncoder();
