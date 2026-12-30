@@ -212,10 +212,10 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   requires contains(o);
       @   ensures \result;
       @   ensures size() == \old(size())-1;
-      @   ensures (\exists \bigint i; 0 <= i <= values.length && Objects.isEqualTo(o, \old(_get(i))) &&
-      @               (\forall \bigint j; 0 <= j < i; !Objects.isEqualTo(o, \old(_get(j))));
-      @               (\forall \bigint j; 0 <= j < i; _get(j)==\old(_get(j))) &&
-      @               (\forall \bigint j; i < j <= values.length; _get(j-1)==\old(_get(j))));
+      @   ensures (\exists \bigint i; 0 <= i <= values.length && Objects.isEqualTo(o, \old(values[i])) &&
+      @               (\forall \bigint j; 0 <= j < i; !Objects.isEqualTo(o, \old(values[j])));
+      @               (\forall \bigint j; 0 <= j < i; values[j]==\old(values[j])) &&
+      @               (\forall \bigint j; i < j <= values.length; values[j-1]==\old(values[j])));
       @   assignable values;
       @ also
       @ public behavior
@@ -229,10 +229,10 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   requires contains(o);
       @   ensures \result;
       @   ensures size() == \old(size())-1;
-      @   ensures (\exists \bigint i; 0 <= i <= values.length && Objects.isEqualTo(o, \old(_get(i))) &&
-      @               (\forall \bigint j; 0 <= j < i; !Objects.isEqualTo(o, \old(_get(j))));
-      @               (\forall \bigint j; 0 <= j < i; _get(j)==\old(_get(j))) &&
-      @               (\forall \bigint j; i < j <= values.length; _get(j-1)==\old(_get(j))));
+      @   ensures (\exists \bigint i; 0 <= i <= values.length && Objects.isEqualTo(o, \old(values[i])) &&
+      @               (\forall \bigint j; 0 <= j < i; !Objects.isEqualTo(o, \old(values[j])));
+      @               (\forall \bigint j; 0 <= j < i; values[j]==\old(values[j])) &&
+      @               (\forall \bigint j; i < j <= values.length; values[j-1]==\old(values[j])));
       @   assignable values;
       @ also
       @ public behavior
@@ -258,10 +258,10 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   requires contains(o);
       @   ensures \result;
       @   ensures size() == \old(size())-1;
-      @   ensures (\exists \bigint i; 0 <= i <= values.length && Objects.isEqualTo(o, \old(_get(i))) &&
-      @               (\forall \bigint j; i < j <= values.length; !Objects.isEqualTo(o, \old(_get(j))));
-      @               (\forall \bigint j; 0 <= j < i; _get(j)==\old(_get(j))) &&
-      @               (\forall \bigint j; i < j <= values.length; _get(j-1)==\old(_get(j))));
+      @   ensures (\exists \bigint i; 0 <= i <= values.length && Objects.isEqualTo(o, \old(values[i])) &&
+      @               (\forall \bigint j; i < j <= values.length; !Objects.isEqualTo(o, \old(values[j])));
+      @               (\forall \bigint j; 0 <= j < i; values[j]==\old(values[j])) &&
+      @               (\forall \bigint j; i < j <= values.length; values[j-1]==\old(values[j])));
       @   assignable values;
       @ also
       @ public behavior
@@ -272,6 +272,27 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public boolean removeLastOccurrence(/*@ nullable @*/ Object o) throws ClassCastException, NullPointerException;
     
     //@ helper // specification inherited
-    public int size(); 
-    
+    public int size();
+
+    // The elements of c are added at the end, in the order of its iterator
+    /*-RAC@ also public behavior
+      @   requires c != null && c != this;
+      @   requires !containsNull ==> !c.containsNull;
+      @   assignable values;
+      @   ensures values.length == \old(values.length) + \old(c.values.length);
+      @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+      @   ensures (\forall \bigint i; \old(values.length) <= i < values.length; values[i] == \old(c.values[i - values.length]));
+      @*/
+    public boolean addAll(/*@ nullable */ Collection<? extends E> c);
+
+    // A view: a change to the result changes this deque, and the reverse
+    /*-RAC@ also public normal_behavior
+      @   ensures \result.values.length == values.length;
+      @   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[values.length-1-i]);
+      @   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows;
+      @   ensures viewed == null ==> \result != this && \result.viewed == this;
+      @   ensures viewed != null ==> \result == viewed || \result.viewed == viewed; // the reverse of a reversed view is the original
+      @*/
+    //@ pure
+    public default Deque<E> reversed();
 }

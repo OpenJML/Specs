@@ -108,7 +108,11 @@ public class ArrayList<E> extends AbstractList<E>
     // specification inherited from Object
     //@ also
     //@  public normal_behavior
-    //@   ensures \result != this;
+    //@   ensures \result != this && \result instanceof ArrayList;
+    //-RAC@   ensures \fresh(\result);
+    //      The invariants, which are not known for a result of type Object (#1462)
+    //-RAC@   ensures ((ArrayList<E>)\result).viewed == null && ((ArrayList<E>)\result).viewedArray == null && ((ArrayList<E>)\result).viewedMap == null;
+    //-RAC@   ensures !((ArrayList<E>)\result).nullQueryThrows && !((ArrayList<E>)\result).typedQueries;
     //-RAC@   ensures ((List<E>)\result).isEqualTo(this);
     //-RAC@   ensures ((List<E>)\result).containsNull == this.containsNull;
     //-RAC@   ensures ((ArrayList<E>)\result).values.length == this.values.length;
@@ -124,7 +128,7 @@ public class ArrayList<E> extends AbstractList<E>
     public /*@ pure @*/ Object[] toArray();
 
     // specification inherited from List
-    // FIXME - when we can match generic methods public <T> T[] toArray(T[] a);
+    public <T> T[] toArray(T[] a);
 
     // specification inherited from List
     public /*@ spec_pure @*/ E get(int index);
@@ -148,8 +152,75 @@ public class ArrayList<E> extends AbstractList<E>
     public boolean addAll(Collection<? extends E> c);
 
     // specification inherited from List
-    public boolean addAll(int index, Collection<? extends E> c);
+    /*-RAC@ also public normal_behavior
+      @   requires 0 <= index <= values.length && c != null;
+      @   requires !containsNull ==> !c.containsNull;
+      @   assignable values;
+      @   ensures true;
+      @*/
+    public boolean addAll(int index, /*@ nullable */ Collection<? extends E> c);
 
     // specification inherited from AbstractList
     protected void removeRange(int fromIndex, int toIndex);
-} 
+
+    // specification inherited from List
+    public /*@ spec_pure @*/ E getFirst();
+
+    // specification inherited from List
+    public /*@ spec_pure @*/ E getLast();
+
+    // specification inherited from List
+    public void addFirst(E element);
+
+    // specification inherited from List
+    public void addLast(E element);
+
+    // specification inherited from List
+    public E removeFirst();
+
+    // specification inherited from List
+    public E removeLast();
+
+    // specification inherited from List
+    public boolean remove(/*@ nullable */ Object o);
+
+    // specification inherited from List
+    public boolean removeAll(/*@ nullable */ Collection<?> c);
+
+    // specification inherited from List
+    public boolean retainAll(/*@ nullable */ Collection<?> c);
+
+    // specification inherited from List
+    public void replaceAll(/*@ nullable */ java.util.function.UnaryOperator<E> operator);
+
+    // specification inherited from List
+    public void sort(/*@ nullable */ Comparator<? super E> c);
+
+    // specification inherited from List
+    public boolean equals(/*@ nullable */ Object o);
+
+    // specification inherited from List
+    public int hashCode();
+
+    // specification inherited from List
+    public /*@ pure @*/ Iterator<E> iterator();
+
+    // specification inherited from List
+    public /*@ pure @*/ ListIterator<E> listIterator();
+
+    // specification inherited from List
+    public /*@ pure @*/ ListIterator<E> listIterator(int index);
+
+    // specification inherited from List
+    public /*@ pure @*/ List<E> subList(int fromIndex, int toIndex);
+
+    // specification inherited from Iterable
+    public void forEach(java.util.function.Consumer<? super E> action);
+
+    /*-RAC@ also public normal_behavior
+      @   requires filter != null;
+      @   assignable values;
+      @   ensures true;
+      @*/
+    public boolean removeIf(/*@ nullable */ java.util.function.Predicate<? super E> filter);
+}
