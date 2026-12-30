@@ -6,8 +6,8 @@ import java.time.temporal.TemporalUnit;
 // A Duration is a whole number of nanoseconds, getSeconds() * 10^9 + getNano(), with 0 <= getNano() < 10^9;
 // the specifications state results by that exact (\bigint) value. Arithmetic throws ArithmeticException when the
 // result does not fit, and also when the implementation's multiplication by a unit length overflows (plusDays etc.).
-// Not specified: of(long,TemporalUnit), from, parse, between, plus/minus(long,TemporalUnit), multipliedBy, dividedBy,
-// addTo, subtractFrom, truncatedTo, getUnits, toString.
+// Not specified: of(long,TemporalUnit), from, parse, between, plus/minus(long,TemporalUnit), addTo,
+// subtractFrom, truncatedTo, getUnits, toString.
 //@ non_null_by_default
 public final class Duration implements java.time.temporal.TemporalAmount, Comparable<Duration>, java.io.Serializable {
 
@@ -212,6 +212,28 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
     //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - nanosToSubtract;
     //@ pure
     public Duration minusNanos(long nanosToSubtract);
+
+    //@ public normal_behavior
+    //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) * multiplicand <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
+    //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) * multiplicand;
+    //@ pure
+    public Duration multipliedBy(long multiplicand);
+
+    // Rounded toward zero to a whole number of nanoseconds; only the division of the least durations by -1 overflows
+    //@ public normal_behavior
+    //@   recommends divisor != 0 else ArithmeticException;
+    //@   requires divisor == 0 || (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) / divisor <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
+    //@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) / divisor;
+    //@ pure
+    public Duration dividedBy(long divisor);
+
+    // The number of whole times that divisor goes into this duration, rounded toward zero
+    //@ public normal_behavior
+    //@   recommends !divisor.isZero() else ArithmeticException;
+    //@   requires divisor.isZero() || Long.MIN_VALUE <= ((\bigint)getSeconds() * 1000000000 + getNano()) / ((\bigint)divisor.getSeconds() * 1000000000 + divisor.getNano()) <= Long.MAX_VALUE else ArithmeticException;
+    //@   ensures \result == ((\bigint)getSeconds() * 1000000000 + getNano()) / ((\bigint)divisor.getSeconds() * 1000000000 + divisor.getNano());
+    //@ spec_pure
+    public long dividedBy(Duration divisor);
 
     //@ public normal_behavior
     //@   requires (\bigint)Long.MIN_VALUE * 1000000000 <= -((\bigint)getSeconds() * 1000000000 + getNano()) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;

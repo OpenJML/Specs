@@ -148,4 +148,115 @@ public class AtomicInteger extends java.lang.Number implements java.io.Serializa
   //@   ensures \result == (double)get();
   //@ spec_pure helper
   public double doubleValue();
+
+  // The access modes (plain, opaque, acquire, release) are specified as the volatile ones: their weaker
+  // memory-ordering guarantees toward other threads are not modeled
+
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \result == value;
+  //@ strictly_pure helper
+  public final int getPlain();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \result == value;
+  //@ strictly_pure helper
+  public final int getOpaque();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \result == value;
+  //@ strictly_pure helper
+  public final int getAcquire();
+
+  //@ public normal_behavior
+  //-RAC@   assignable value;
+  //-RAC@   ensures value == newValue;
+  //+RAC@   ensures get() == newValue;
+  public final void setPlain(int newValue);
+
+  //@ public normal_behavior
+  //-RAC@   assignable value;
+  //-RAC@   ensures value == newValue;
+  //+RAC@   ensures get() == newValue;
+  public final void setOpaque(int newValue);
+
+  //@ public normal_behavior
+  //-RAC@   assignable value;
+  //-RAC@   ensures value == newValue;
+  //+RAC@   ensures get() == newValue;
+  public final void setRelease(int newValue);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires value == expectedValue;
+  //-RAC@   assignable value;
+  //-RAC@   ensures \result == expectedValue;
+  //-RAC@   ensures value == newValue;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires value != expectedValue;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures \result == value;
+  public final int compareAndExchange(int expectedValue, int newValue);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires value == expectedValue;
+  //-RAC@   assignable value;
+  //-RAC@   ensures \result == expectedValue;
+  //-RAC@   ensures value == newValue;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires value != expectedValue;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures \result == value;
+  public final int compareAndExchangeAcquire(int expectedValue, int newValue);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires value == expectedValue;
+  //-RAC@   assignable value;
+  //-RAC@   ensures \result == expectedValue;
+  //-RAC@   ensures value == newValue;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires value != expectedValue;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures \result == value;
+  public final int compareAndExchangeRelease(int expectedValue, int newValue);
+
+  // The weak forms may fail (return false) even if the value is the expected one
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires value == expectedValue;
+  //-RAC@   assignable value;
+  //-RAC@   ensures value == (\result ? newValue : \old(value));
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires value != expectedValue;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures !\result;
+  public final boolean weakCompareAndSetPlain(int expectedValue, int newValue);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires value == expectedValue;
+  //-RAC@   assignable value;
+  //-RAC@   ensures value == (\result ? newValue : \old(value));
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires value != expectedValue;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures !\result;
+  public final boolean weakCompareAndSetVolatile(int expectedValue, int newValue);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires value == expectedValue;
+  //-RAC@   assignable value;
+  //-RAC@   ensures value == (\result ? newValue : \old(value));
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires value != expectedValue;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures !\result;
+  public final boolean weakCompareAndSetAcquire(int expectedValue, int newValue);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires value == expectedValue;
+  //-RAC@   assignable value;
+  //-RAC@   ensures value == (\result ? newValue : \old(value));
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires value != expectedValue;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures !\result;
+  public final boolean weakCompareAndSetRelease(int expectedValue, int newValue);
 }

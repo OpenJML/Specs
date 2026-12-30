@@ -1041,6 +1041,147 @@ public /*@ pure @*/ final class StrictMath {
       @*/
     public static /*@ spec_pure @*/ long floorMod(long x, long y);
 
+    // The least value not less than x/y (exact), except that ceilDiv(Integer.MIN_VALUE, -1) overflows to Integer.MIN_VALUE
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Integer.MIN_VALUE & y == -1);
+      @   ensures \result == ((x % y != 0 & ((x < 0) == (y < 0))) ? x / y + 1 : x / y);
+      @ also public normal_behavior
+      @   requires x == Integer.MIN_VALUE & y == -1;
+      @   ensures \result == Integer.MIN_VALUE;
+      @*/
+    public static /*@ spec_pure @*/ int ceilDiv(int x, int y);
+
+    // The least value not less than x/y (exact), except that ceilDiv(Long.MIN_VALUE, -1) overflows to Long.MIN_VALUE
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Long.MIN_VALUE & y == -1);
+      @   ensures \result == ((x % y != 0 & ((x < 0) == (y < 0))) ? x / y + 1 : x / y);
+      @ also public normal_behavior
+      @   requires x == Long.MIN_VALUE & y == -1;
+      @   ensures \result == Long.MIN_VALUE;
+      @*/
+    public static /*@ spec_pure @*/ long ceilDiv(long x, int y);
+
+    // The least value not less than x/y (exact), except that ceilDiv(Long.MIN_VALUE, -1) overflows to Long.MIN_VALUE
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Long.MIN_VALUE & y == -1);
+      @   ensures \result == ((x % y != 0 & ((x < 0) == (y < 0))) ? x / y + 1 : x / y);
+      @ also public normal_behavior
+      @   requires x == Long.MIN_VALUE & y == -1;
+      @   ensures \result == Long.MIN_VALUE;
+      @*/
+    public static /*@ spec_pure @*/ long ceilDiv(long x, long y);
+
+    // x - ceilDiv(x, y) * y: zero or of the opposite sign to y, with magnitude less than |y|
+    /*@ public normal_behavior
+      @   recommends y != 0 else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) == (y < 0))) ? x % y - y : x % y);
+      @*/
+    public static /*@ spec_pure @*/ int ceilMod(int x, int y);
+
+    // x - ceilDiv(x, y) * y: zero or of the opposite sign to y, with magnitude less than |y|
+    /*@ public normal_behavior
+      @   recommends y != 0 else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) == (y < 0))) ? x % y - y : x % y);
+      @*/
+    public static /*@ spec_pure @*/ int ceilMod(long x, int y);
+
+    // x - ceilDiv(x, y) * y: zero or of the opposite sign to y, with magnitude less than |y|
+    /*@ public normal_behavior
+      @   recommends y != 0 else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) == (y < 0))) ? x % y - y : x % y);
+      @*/
+    public static /*@ spec_pure @*/ long ceilMod(long x, long y);
+
+    // The quotient, or ArithmeticException when it does not fit the type
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Integer.MIN_VALUE & y == -1) else ArithmeticException;
+      @   ensures \result == x / y;
+      @*/
+    public static /*@ spec_pure @*/ int divideExact(int x, int y);
+
+    // The quotient, or ArithmeticException when it does not fit the type
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Long.MIN_VALUE & y == -1) else ArithmeticException;
+      @   ensures \result == x / y;
+      @*/
+    public static /*@ spec_pure @*/ long divideExact(long x, long y);
+
+    // As floorDiv, but with ArithmeticException on overflow
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Integer.MIN_VALUE & y == -1) else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x / y - 1 : x / y);
+      @*/
+    public static /*@ spec_pure @*/ int floorDivExact(int x, int y);
+
+    // As floorDiv, but with ArithmeticException on overflow
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Long.MIN_VALUE & y == -1) else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) != (y < 0))) ? x / y - 1 : x / y);
+      @*/
+    public static /*@ spec_pure @*/ long floorDivExact(long x, long y);
+
+    // As ceilDiv, but with ArithmeticException on overflow
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Integer.MIN_VALUE & y == -1) else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) == (y < 0))) ? x / y + 1 : x / y);
+      @*/
+    public static /*@ spec_pure @*/ int ceilDivExact(int x, int y);
+
+    // As ceilDiv, but with ArithmeticException on overflow
+    /*@ public normal_behavior
+      @   recommends 0 != y else ArithmeticException;
+      @   requires !(x == Long.MIN_VALUE & y == -1) else ArithmeticException;
+      @   ensures \result == ((x % y != 0 & ((x < 0) == (y < 0))) ? x / y + 1 : x / y);
+      @*/
+    public static /*@ spec_pure @*/ long ceilDivExact(long x, long y);
+
+    /*@ public normal_behavior
+      @   requires a != Integer.MIN_VALUE else ArithmeticException;
+      @   ensures \result == (0 <= a ? a : -a);
+      @*/
+    public static /*@ spec_pure @*/ int absExact(int a);
+
+    /*@ public normal_behavior
+      @   requires a != Long.MIN_VALUE else ArithmeticException;
+      @   ensures \result == (0 <= a ? a : -a);
+      @*/
+    public static /*@ spec_pure @*/ long absExact(long a);
+
+    /*@ public normal_behavior
+      @   ensures \result == (\bigint)x * y;
+      @*/
+    public static /*@ no_state @*/ long multiplyFull(int x, int y);
+
+    /*@ public normal_behavior
+      @   ensures \result == Math.multiplyHigh(x, y);
+      @*/
+    public static /*@ no_state @*/ long multiplyHigh(long x, long y);
+
+    /*@ public normal_behavior
+      @   ensures \result == Math.unsignedMultiplyHigh(x, y);
+      @*/
+    public static /*@ no_state @*/ long unsignedMultiplyHigh(long x, long y);
+
+    /*@ public normal_behavior
+      @   recommends min <= max else IllegalArgumentException;
+      @   ensures \result == (value < min ? min : value > max ? max : value);
+      @*/
+    public static /*@ spec_pure @*/ int clamp(long value, int min, int max);
+
+    /*@ public normal_behavior
+      @   recommends min <= max else IllegalArgumentException;
+      @   ensures \result == (value < min ? min : value > max ? max : value);
+      @*/
+    public static /*@ spec_pure @*/ long clamp(long value, long min, long max);
+
     // These call the methods of Math; the results are identical, also for NaN and the signs of zeros
 
     /*@ public normal_behavior
@@ -1112,6 +1253,44 @@ public /*@ pure @*/ final class StrictMath {
       @   ensures Float.identical(\result, Math.scalb(f, scaleFactor));
       @*/
     public static /*@ no_state @*/ float scalb(float f, int scaleFactor);
+
+    /*@ public normal_behavior
+      @   recommends !Double.isNaN(min) else IllegalArgumentException;
+      @   recommends !Double.isNaN(max) else IllegalArgumentException;
+      @   recommends Double.compare(min, max) <= 0 else IllegalArgumentException; // so not min = 0.0, max = -0.0
+      @   ensures Double.identical(\result, Math.clamp(value, min, max));
+      @*/
+    public static /*@ spec_pure @*/ double clamp(double value, double min, double max);
+
+    /*@ public normal_behavior
+      @   recommends !Float.isNaN(min) else IllegalArgumentException;
+      @   recommends !Float.isNaN(max) else IllegalArgumentException;
+      @   recommends Float.compare(min, max) <= 0 else IllegalArgumentException; // so not min = 0.0, max = -0.0
+      @   ensures Float.identical(\result, Math.clamp(value, min, max));
+      @*/
+    public static /*@ spec_pure @*/ float clamp(float value, float min, float max);
+
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.nextDown(d));
+      @*/
+    public static /*@ no_state @*/ double nextDown(double d);
+
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.nextDown(f));
+      @*/
+    public static /*@ no_state @*/ float nextDown(float f);
+
+    // a * b + c, rounded once
+    /*@ public normal_behavior
+      @   ensures Double.identical(\result, Math.fma(a, b, c));
+      @*/
+    public static /*@ spec_pure @*/ double fma(double a, double b, double c);
+
+    // a * b + c, rounded once
+    /*@ public normal_behavior
+      @   ensures Float.identical(\result, Math.fma(a, b, c));
+      @*/
+    public static /*@ spec_pure @*/ float fma(float a, float b, float c);
 
     // inline, so that ESC uses the bodies
     /*@ public static model inline no_state boolean isPositiveZero( double a) {

@@ -27,15 +27,82 @@ package java.lang;
 //@ non_null_by_default
 public final class StackTraceElement implements java.io.Serializable {
 
-    public /*@ spec_pure @*/ String getFileName();
+    private transient /*@ nullable @*/ Class<?> declaringClassObject;
+    //@ spec_public
+    private /*@ nullable @*/ String classLoaderName;
+    //@ spec_public
+    private /*@ nullable @*/ String moduleName;
+    //@ spec_public
+    private /*@ nullable @*/ String moduleVersion;
+    //@ spec_public
+    private String declaringClass;
+    //@ spec_public
+    private String methodName;
+    //@ spec_public
+    private /*@ nullable @*/ String fileName;
+    //@ spec_public
+    private int lineNumber;
 
-    public /*@ spec_pure @*/ int getLineNumber();
+    //@ public normal_behavior
+    //@   recommends declaringClass != null else NullPointerException;
+    //@   recommends methodName != null else NullPointerException;
+    //@   ensures getClassLoaderName() == null && getModuleName() == null && getModuleVersion() == null;
+    //@   ensures getClassName() == declaringClass && getMethodName() == methodName;
+    //@   ensures getFileName() == fileName && getLineNumber() == lineNumber;
+    //@ pure
+    public StackTraceElement(/*@ nullable @*/ String declaringClass, /*@ nullable @*/ String methodName, /*@ nullable @*/ String fileName, int lineNumber);
 
-    public /*@ spec_pure @*/ String getClassName();
+    //@ public normal_behavior
+    //@   recommends declaringClass != null else NullPointerException;
+    //@   recommends methodName != null else NullPointerException;
+    //@   ensures getClassLoaderName() == classLoaderName && getModuleName() == moduleName && getModuleVersion() == moduleVersion;
+    //@   ensures getClassName() == declaringClass && getMethodName() == methodName;
+    //@   ensures getFileName() == fileName && getLineNumber() == lineNumber;
+    //@ pure
+    public StackTraceElement(/*@ nullable @*/ String classLoaderName, /*@ nullable @*/ String moduleName, /*@ nullable @*/ String moduleVersion, /*@ nullable @*/ String declaringClass, /*@ nullable @*/ String methodName, /*@ nullable @*/ String fileName, int lineNumber);
 
-    public /*@ spec_pure @*/ String getMethodName();
+    // The names other than those of the class and method may be unknown, that is, null
 
-    public /*@ spec_pure @*/ boolean isNativeMethod();
+    //@ public normal_behavior
+    //-RAC@   ensures \result == classLoaderName;
+    //@ spec_pure helper
+    public /*@ nullable @*/ String getClassLoaderName();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == moduleName;
+    //@ spec_pure helper
+    public /*@ nullable @*/ String getModuleName();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == moduleVersion;
+    //@ spec_pure helper
+    public /*@ nullable @*/ String getModuleVersion();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == declaringClass;
+    //@ spec_pure helper
+    public String getClassName();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == methodName;
+    //@ spec_pure helper
+    public String getMethodName();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == fileName;
+    //@ spec_pure helper
+    public /*@ nullable @*/ String getFileName();
+
+    // Negative if unknown; -2 for a native method
+    //@ public normal_behavior
+    //-RAC@   ensures \result == lineNumber;
+    //@ spec_pure helper
+    public int getLineNumber();
+
+    //@ public normal_behavior
+    //@   ensures \result == (getLineNumber() == -2);
+    //@ spec_pure
+    public boolean isNativeMethod();
 
     public String toString();
 
