@@ -1,0 +1,86 @@
+package java.nio.channels;
+
+//@ non_null_by_default
+public abstract class FileLock implements AutoCloseable {
+
+    //@ spec_public
+    private final Channel channel;
+    //@ spec_public
+    private final long position;
+    //@ spec_public
+    private final long size;
+    //@ spec_public
+    private final boolean shared;
+
+    //-RAC@ public invariant 0 <= position & 0 <= size <= Long.MAX_VALUE - position;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ protected normal_behavior
+    //@   recommends position >= 0 & size >= 0 else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - position else IllegalArgumentException;
+    //@   ensures acquiredBy() == channel & position() == position & size() == size & isShared() == shared;
+    //@ pure
+    protected FileLock(FileChannel channel, long position, long size, boolean shared);
+
+    //@ protected normal_behavior
+    //@   recommends position >= 0 & size >= 0 else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - position else IllegalArgumentException;
+    //@   ensures acquiredBy() == channel & position() == position & size() == size & isShared() == shared;
+    //@ pure
+    protected FileLock(AsynchronousFileChannel channel, long position, long size, boolean shared);
+
+    //@ public normal_behavior
+    //@   ensures \result == (acquiredBy() instanceof FileChannel ? acquiredBy() : null);
+    //@ spec_pure
+    public final /*@ nullable */ FileChannel channel();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == channel;
+    //@ spec_pure
+    public Channel acquiredBy();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == position & \result >= 0;
+    //@ spec_pure
+    public final long position();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == size & \result >= 0;
+    //@ spec_pure
+    public final long size();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == shared;
+    //@ spec_pure
+    public final boolean isShared();
+
+    // An empty range is taken to be a position
+    //@ public normal_behavior
+    //@   ensures \result == (size >= 0 & this.position() + this.size() > position & (size == 0 | position + size > this.position()));
+    //@ spec_pure
+    public final boolean overlaps(long position, long size);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isValid();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures !isValid();
+    //@   signals_only java.io.IOException;
+    public abstract void release() throws java.io.IOException;
+
+    // Releases the lock
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures !isValid();
+    //@   signals_only java.io.IOException;
+    public final void close() throws java.io.IOException;
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final String toString();
+}

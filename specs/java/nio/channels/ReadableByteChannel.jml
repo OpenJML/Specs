@@ -1,10 +1,17 @@
 package java.nio.channels;
 
+import java.io.IOException;
+
+// The bytes read are not modeled.
 //@ non_null_by_default
 public interface ReadableByteChannel extends Channel {
-    // FIXME - needs to model the buffer of source content
-    
+
+    // Returns -1 at the end
     //@ public behavior
-    //@   requires false;
-    public abstract int read(java.nio.ByteBuffer dst) throws java.io.IOException;
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //-RAC@   assignable objectState, dst.position, dst.hb[*];
+    //@   ensures -1 <= \result <= \old(dst.remaining());
+    //@   ensures dst.position() == \old(dst.position()) + (\result == -1 ? 0 : \result) & dst.limit() == \old(dst.limit());
+    //@   signals_only IOException, IllegalArgumentException, NonReadableChannelException;
+    int read(java.nio.ByteBuffer dst) throws IOException;
 }

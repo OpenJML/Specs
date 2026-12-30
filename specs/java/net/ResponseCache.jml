@@ -1,0 +1,39 @@
+package java.net;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+//@ non_null_by_default
+public abstract class ResponseCache {
+
+    //@ spec_public
+    private static /*@ nullable */ ResponseCache theResponseCache;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public ResponseCache();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == theResponseCache;
+    //@ spec_pure
+    public static synchronized /*@ nullable */ ResponseCache getDefault();
+
+    //@ public normal_behavior
+    //-RAC@   assigns theResponseCache;
+    //@   ensures getDefault() == responseCache;
+    public static synchronized void setDefault(/*@ nullable */ ResponseCache responseCache);
+
+    // null if the response is not in the cache
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException, IllegalArgumentException;
+    public abstract /*@ nullable */ CacheResponse get(URI uri, String rqstMethod, Map<String, List<String>> rqstHeaders) throws IOException;
+
+    // null if the response is not to be cached
+    //@ public behavior
+    //@   assignable objectState, conn.objectState;
+    //@   signals_only IOException, IllegalArgumentException;
+    public abstract /*@ nullable */ CacheRequest put(URI uri, URLConnection conn) throws IOException;
+}

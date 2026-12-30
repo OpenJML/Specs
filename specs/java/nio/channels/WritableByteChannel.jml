@@ -1,14 +1,15 @@
 package java.nio.channels;
 
+import java.io.IOException;
+
+// The bytes written are not modeled.
 //@ non_null_by_default
 public interface WritableByteChannel extends Channel {
-    // FIXME - needs to model the buffer of content
-    
+
     //@ public behavior
-    //@   requires true;
-    //       OPENJML - the buffer of content is changed
-    //@   assignable b.position, b.hb[*];
-    //@   ensures \result >= 0;
-    //@   ensures b.position == \old(b.position) + \result;
-    public abstract int write(java.nio.ByteBuffer b) throws java.io.IOException;
+    //-RAC@   assignable objectState, src.position;
+    //@   ensures 0 <= \result <= \old(src.remaining());
+    //@   ensures src.position() == \old(src.position()) + \result & src.limit() == \old(src.limit());
+    //@   signals_only IOException, NonWritableChannelException;
+    int write(java.nio.ByteBuffer src) throws IOException;
 }

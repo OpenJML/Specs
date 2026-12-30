@@ -1,0 +1,88 @@
+package java.nio.channels;
+
+import java.io.IOException;
+import java.util.Set;
+import java.util.function.Consumer;
+
+// The key sets are not modeled. ClosedSelectorException if the selector is closed, also by another thread.
+//@ non_null_by_default
+public abstract class Selector implements java.io.Closeable {
+
+    //-RAC@ protected normal_behavior
+    //-RAC@   ensures isOpen;
+    //@ pure
+    protected Selector();
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException;
+    //@ pure
+    public static Selector open() throws IOException;
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == isOpen;
+    //@ spec_pure
+    public abstract boolean isOpen();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract java.nio.channels.spi.SelectorProvider provider();
+
+    //@ public behavior
+    //@   signals_only ClosedSelectorException;
+    //@ spec_pure
+    public abstract Set<SelectionKey> keys();
+
+    //@ public behavior
+    //@   signals_only ClosedSelectorException;
+    //@ spec_pure
+    public abstract Set<SelectionKey> selectedKeys();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result >= 0;
+    //@   signals_only IOException, ClosedSelectorException;
+    public abstract int selectNow() throws IOException;
+
+    // Waits for at most timeout milliseconds, or indefinitely if it is 0
+    //@ public behavior
+    //@   recommends timeout >= 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result >= 0;
+    //@   signals_only IOException, ClosedSelectorException;
+    public abstract int select(long timeout) throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result >= 0;
+    //@   signals_only IOException, ClosedSelectorException;
+    public abstract int select() throws IOException;
+
+    // Applies action to each selected key; the exceptions are also those of action
+    //@ public behavior
+    //@   recommends timeout >= 0 else IllegalArgumentException;
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    public int select(Consumer<SelectionKey> action, long timeout) throws IOException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    public int select(Consumer<SelectionKey> action) throws IOException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    public int selectNow(Consumer<SelectionKey> action) throws IOException;
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //-RAC@   ensures isOpen() == \old(isOpen());
+    public abstract Selector wakeup();
+
+    // inherits specs
+    public abstract void close() throws IOException;
+}
