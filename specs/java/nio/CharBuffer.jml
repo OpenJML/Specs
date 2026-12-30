@@ -29,7 +29,7 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
 
     //@ public normal_behavior
     //@   recommends capacity >= 0 else IllegalArgumentException;
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.offset == 0 & \result.mark == -1;
     //-RAC@   ensures \result.position == 0;
     //+RAC@   ensures \result.position() == 0;
@@ -47,7 +47,7 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
 
     //@ public normal_behavior
     //@   recommends 0 <= offset & 0 <= length <= array.length - offset else IndexOutOfBoundsException;
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.offset == 0 & \result.mark == -1 & \result.hb == array;
     //-RAC@   ensures \result.position == offset;
     //+RAC@   ensures \result.position() == offset;
@@ -62,7 +62,7 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
     public static CharBuffer wrap(char[] array, int offset, int length);
 
     //@ public normal_behavior
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.offset == 0 & \result.mark == -1 & \result.hb == array;
     //-RAC@   ensures \result.position == 0;
     //+RAC@   ensures \result.position() == 0;
@@ -77,7 +77,7 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
     public static CharBuffer wrap(char[] array);
 
     //@ also public normal_behavior
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.offset == offset + position & \result.mark == -1 & \result.hb == hb;
     //-RAC@   ensures \result.position == 0;
     //+RAC@   ensures \result.position() == 0;
@@ -94,7 +94,7 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
     //@ also public normal_behavior
     //-RAC@   recommends 0 <= index & 0 <= length <= limit - index else IndexOutOfBoundsException;
     //+RAC@   recommends 0 <= index & 0 <= length <= limit() - index else IndexOutOfBoundsException;
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.offset == offset + index & \result.mark == -1 & \result.hb == hb;
     //-RAC@   ensures \result.position == 0;
     //+RAC@   ensures \result.position() == 0;
@@ -109,7 +109,7 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
     public abstract CharBuffer slice(int index, int length);
 
     //@ also public normal_behavior
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.offset == offset & \result.mark == mark & \result.hb == hb;
     //-RAC@   ensures \result.position == position;
     //+RAC@   ensures \result.position() == position();
@@ -124,7 +124,7 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
     public abstract CharBuffer duplicate();
 
     //@ public normal_behavior
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
     //-RAC@   ensures \result.offset == offset & \result.mark == mark & \result.hb == hb;
     //-RAC@   ensures \result.position == position;
     //+RAC@   ensures \result.position() == position();
@@ -394,7 +394,8 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
 
     //@ also public normal_behavior
     //@   recommends 0 <= start <= end <= remaining() else IndexOutOfBoundsException;
-    //@   ensures \fresh(\result) & \result.remaining() == end - start;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.remaining() == end - start;
     //-RAC@   ensures \result.capacity == capacity & \result.position == position + start & \result.limit == position + end;
     //-RAC@   ensures \result.hb == hb & \result.offset == offset & \result.isReadOnly == isReadOnly;
     //@ pure
@@ -403,13 +404,15 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
     // Returns a read-only buffer
     //@ public normal_behavior
     //@   recommends 0 <= start <= end <= csq.length() else IndexOutOfBoundsException;
-    //@   ensures \fresh(\result) & \result.isReadOnly() & !\result.hasArray();
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.isReadOnly() & !\result.hasArray();
     //@   ensures \result.position() == start & \result.limit() == end & \result.capacity() == csq.length();
     //@ pure
     public static CharBuffer wrap(CharSequence csq, int start, int end);
 
     //@ public normal_behavior
-    //@   ensures \fresh(\result) & \result.isReadOnly() & !\result.hasArray();
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.isReadOnly() & !\result.hasArray();
     //@   ensures \result.position() == 0 & \result.limit() == csq.length() & \result.capacity() == csq.length();
     //@ pure
     public static CharBuffer wrap(CharSequence csq);
