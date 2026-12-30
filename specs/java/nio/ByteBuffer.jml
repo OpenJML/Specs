@@ -761,5 +761,13 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@ pure
     public final int alignmentOffset(int index, int unitSize);
 
+    // A slice from the first aligned position up to the last aligned limit; unitSize as for alignmentOffset
+    //@ public behavior
+    //@   recommends unitSize == 1 | unitSize == 2 | unitSize == 4 | unitSize == 8 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.position() == 0 & \result.limit() == \result.capacity() & \result.capacity() <= remaining();
+    //@   ensures \result.isReadOnly() == isReadOnly() & \result.isDirect() == isDirect();
+    //@   signals_only UnsupportedOperationException, IllegalArgumentException;
+    //@ pure
     public final ByteBuffer alignedSlice(int unitSize);
 }

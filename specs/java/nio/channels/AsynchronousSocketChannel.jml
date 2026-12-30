@@ -1,0 +1,115 @@
+package java.nio.channels;
+
+import java.io.IOException;
+
+// The operations go on after the methods return, and may then change the buffer; the handler is called by another
+// thread. This is not modeled, except that a method with a handler can change everything.
+// A timeout that is not positive means none.
+//@ non_null_by_default
+public abstract class AsynchronousSocketChannel implements AsynchronousByteChannel, NetworkChannel {
+
+    //@ protected normal_behavior
+    //@   ensures provider() == provider;
+    //@ pure
+    protected AsynchronousSocketChannel(java.nio.channels.spi.AsynchronousChannelProvider provider);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public final java.nio.channels.spi.AsynchronousChannelProvider provider();
+
+    // null means the default group
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, ShutdownChannelGroupException;
+    //@ pure
+    public static AsynchronousSocketChannel open(/*@ nullable */ AsynchronousChannelGroup group) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException;
+    //@ pure
+    public static AsynchronousSocketChannel open() throws IOException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, AlreadyBoundException, UnsupportedAddressTypeException, SecurityException;
+    public abstract AsynchronousSocketChannel bind(/*@ nullable */ java.net.SocketAddress local) throws IOException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException, ClassCastException;
+    public abstract <T> AsynchronousSocketChannel setOption(java.net.SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, NotYetConnectedException;
+    public abstract AsynchronousSocketChannel shutdownInput() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, NotYetConnectedException;
+    public abstract AsynchronousSocketChannel shutdownOutput() throws IOException;
+
+    // null if not connected
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public abstract /*@ nullable */ java.net.SocketAddress getRemoteAddress() throws IOException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only UnresolvedAddressException, UnsupportedAddressTypeException, AlreadyConnectedException, ConnectionPendingException, ShutdownChannelGroupException, SecurityException;
+    public abstract <A> void connect(java.net.SocketAddress remote, /*@ nullable */ A attachment, CompletionHandler<Void,? super A> handler);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only UnresolvedAddressException, UnsupportedAddressTypeException, AlreadyConnectedException, ConnectionPendingException, SecurityException;
+    public abstract java.util.concurrent.Future<Void> connect(java.net.SocketAddress remote);
+
+    //@ public behavior
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, ReadPendingException, NotYetConnectedException, ShutdownChannelGroupException;
+    public abstract <A> void read(java.nio.ByteBuffer dst, long timeout, java.util.concurrent.TimeUnit unit, /*@ nullable */ A attachment, CompletionHandler<Integer,? super A> handler);
+
+    // inherits specs
+    public final <A> void read(java.nio.ByteBuffer dst, /*@ nullable */ A attachment, CompletionHandler<Integer,? super A> handler);
+
+    // inherits specs
+    public abstract java.util.concurrent.Future<Integer> read(java.nio.ByteBuffer dst);
+
+    //@ public behavior
+    //@   recommends offset >= 0 & length >= 0 & length <= dsts.length - offset else IndexOutOfBoundsException;
+    //@   requires \nonnullelements(dsts);
+    //@   assignable \everything;
+    //@   signals_only IndexOutOfBoundsException, IllegalArgumentException, ReadPendingException, NotYetConnectedException, ShutdownChannelGroupException;
+    public abstract <A> void read(java.nio.ByteBuffer[] dsts, int offset, int length, long timeout, java.util.concurrent.TimeUnit unit, /*@ nullable */ A attachment, CompletionHandler<Long,? super A> handler);
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only WritePendingException, NotYetConnectedException, ShutdownChannelGroupException;
+    public abstract <A> void write(java.nio.ByteBuffer src, long timeout, java.util.concurrent.TimeUnit unit, /*@ nullable */ A attachment, CompletionHandler<Integer,? super A> handler);
+
+    // inherits specs
+    public final <A> void write(java.nio.ByteBuffer src, /*@ nullable */ A attachment, CompletionHandler<Integer,? super A> handler);
+
+    // inherits specs
+    public abstract java.util.concurrent.Future<Integer> write(java.nio.ByteBuffer src);
+
+    //@ public behavior
+    //@   recommends offset >= 0 & length >= 0 & length <= srcs.length - offset else IndexOutOfBoundsException;
+    //@   requires \nonnullelements(srcs);
+    //@   assignable \everything;
+    //@   signals_only IndexOutOfBoundsException, WritePendingException, NotYetConnectedException, ShutdownChannelGroupException;
+    public abstract <A> void write(java.nio.ByteBuffer[] srcs, int offset, int length, long timeout, java.util.concurrent.TimeUnit unit, /*@ nullable */ A attachment, CompletionHandler<Long,? super A> handler);
+
+    // inherits specs
+    public abstract /*@ nullable */ java.net.SocketAddress getLocalAddress() throws IOException;
+}

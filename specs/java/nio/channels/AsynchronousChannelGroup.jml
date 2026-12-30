@@ -1,0 +1,69 @@
+package java.nio.channels;
+
+import java.io.IOException;
+
+//@ non_null_by_default
+public abstract class AsynchronousChannelGroup {
+
+    //@ protected normal_behavior
+    //@   ensures provider() == provider;
+    //@ pure
+    protected AsynchronousChannelGroup(java.nio.channels.spi.AsynchronousChannelProvider provider);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public final java.nio.channels.spi.AsynchronousChannelProvider provider();
+
+    //@ public behavior
+    //@   recommends nThreads > 0 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.isShutdown();
+    //@   signals_only IOException, IllegalArgumentException;
+    //@ pure
+    public static AsynchronousChannelGroup withFixedThreadPool(int nThreads, java.util.concurrent.ThreadFactory threadFactory) throws IOException;
+
+    // A negative initialSize means a default
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.isShutdown();
+    //@   signals_only IOException;
+    //@ pure
+    public static AsynchronousChannelGroup withCachedThreadPool(java.util.concurrent.ExecutorService executor, int initialSize) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.isShutdown();
+    //@   signals_only IOException;
+    //@ pure
+    public static AsynchronousChannelGroup withThreadPool(java.util.concurrent.ExecutorService executor) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isShutdown();
+
+    // After a shutdown, true once all channels are closed: it can change at any time
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract boolean isTerminated();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures isShutdown();
+    public abstract void shutdown();
+
+    // Also closes the channels
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures isShutdown();
+    //@   signals_only IOException;
+    public abstract void shutdownNow() throws IOException;
+
+    // Whether the group has terminated
+    //@ public behavior
+    //@   signals_only InterruptedException;
+    //@ pure
+    public abstract boolean awaitTermination(long timeout, java.util.concurrent.TimeUnit unit) throws InterruptedException;
+}
