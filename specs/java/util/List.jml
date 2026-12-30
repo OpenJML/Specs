@@ -146,8 +146,34 @@ public interface List<E> extends SequencedCollection<E> {
     //@ spec_pure
     boolean containsAll(Collection<?> c);
 
-    // FIXME
+    // The elements of c are added at the end, in the order of its iterator
+    /*-RAC@ also public behavior
+      @   requires c != null;
+      @   requires !containsNull ==> !c.containsNull;
+      @   assignable values;
+      @   ensures values.length == \old(values.length) + \old(c.values.length);
+      @   ensures \result <==> \old(c.values.length) > 0;
+      @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+      @   ensures (\forall \bigint i; \old(values.length) <= i < values.length; values[i] == \old(c.values[i - values.length]));
+      @*/
     boolean addAll(Collection<? extends E> c);
+
+    // The elements of c are inserted at index, in the order of its iterator
+    /*-RAC@ public behavior
+      @   recommends 0 <= index <= values.length else IndexOutOfBoundsException;
+      @   recommends c != null else NullPointerException;
+      @   requires !containsNull ==> !c.containsNull;
+      @   assignable values;
+      @   ensures values.length == \old(values.length) + \old(c.values.length);
+      @   ensures \result <==> \old(c.values.length) > 0;
+      @   ensures (\forall \bigint i; 0 <= i < index; values[i] == \old(values[i]));
+      @   ensures (\forall \bigint i; index <= i < index + \old(c.values.length); values[i] == \old(c.values[i - index]));
+      @   ensures (\forall \bigint i; index + \old(c.values.length) <= i < values.length; values[i] == \old(values[i - c.values.length]));
+      @   ensures \not_modified(containsNull);
+      @   signals_only UnsupportedOperationException;
+      @*/
+    /*+RAC@ public behavior requires true; */
+    boolean addAll(int index, /*@ nullable */ Collection<? extends E> c);
 
     // inherited spec
     // FIXME - retains order

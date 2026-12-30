@@ -165,7 +165,11 @@ public class ArrayDeque<E> extends AbstractCollection<E> implements Deque<E>, Cl
     // specification inherited from Deque
     public boolean remove(/*@ nullable @*/ Object o);
 
-    // specification inherited from Collection
+    /*-RAC@ also public normal_behavior
+      @   requires c != null && c != this && !c.containsNull;
+      @   assignable values;
+      @   ensures true;
+      @*/
     public boolean addAll(/*@ nullable @*/ Collection<? extends E> c);
 
     // specification inherited from Collection
@@ -182,4 +186,19 @@ public class ArrayDeque<E> extends AbstractCollection<E> implements Deque<E>, Cl
 
     // specification inherited from Deque
     public Iterator<E> iterator();
+
+    // specification inherited from Iterable
+    public void forEach(java.util.function.Consumer<? super E> action);
+
+    /*-RAC@ also public normal_behavior
+      @   requires filter != null;
+      @   assignable values;
+      @   ensures true;
+      @*/
+    public boolean removeIf(/*@ nullable */ java.util.function.Predicate<? super E> filter);
+
+    //@ also public normal_behavior
+    //@   ensures \result != this;
+    //-RAC@   ensures \result.values == this.values;
+    public /*@ pure @*/ ArrayDeque<E> clone();
 }

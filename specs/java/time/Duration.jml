@@ -6,8 +6,7 @@ import java.time.temporal.TemporalUnit;
 // A Duration is a whole number of nanoseconds, getSeconds() * 10^9 + getNano(), with 0 <= getNano() < 10^9;
 // the specifications state results by that exact (\bigint) value. Arithmetic throws ArithmeticException when the
 // result does not fit, and also when the implementation's multiplication by a unit length overflows (plusDays etc.).
-// Not specified: of(long,TemporalUnit), from, parse, between, plus/minus(long,TemporalUnit), addTo,
-// subtractFrom, truncatedTo, getUnits, toString.
+// A TemporalUnit argument is specified for the units of ChronoUnit up to DAYS (see nanosIn).
 //@ non_null_by_default
 public final class Duration implements java.time.temporal.TemporalAmount, Comparable<Duration>, java.io.Serializable {
 
@@ -337,6 +336,96 @@ public final class Duration implements java.time.temporal.TemporalAmount, Compar
     //@   ensures \result == ((int) (getSeconds() ^ (getSeconds() >>> 32))) + (51 * getNano());
     //@ spec_pure code_java_math spec_java_math
     public int hashCode();
+
+    // The exact length of the units that have one, in nanoseconds; 0 for other units, for which results are not specified
+    //-RAC@ public normal_behavior
+    //-RAC@   ensures \result == (unit == ChronoUnit.NANOS ? 1 : unit == ChronoUnit.MICROS ? 1000 : unit == ChronoUnit.MILLIS ? 1000000
+    //-RAC@       : unit == ChronoUnit.SECONDS ? 1000000000 : unit == ChronoUnit.MINUTES ? 60000000000L : unit == ChronoUnit.HOURS ? 3600000000000L
+    //-RAC@       : unit == ChronoUnit.HALF_DAYS ? 43200000000000L : unit == ChronoUnit.DAYS ? 86400000000000L : 0);
+    //-RAC@ public static model spec_pure long nanosIn(TemporalUnit unit);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires nanosIn(unit) > 0;
+    //-RAC@   requires Long.MIN_VALUE <= (\bigint)amount * nanosIn(unit) / 1000000000 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= (\bigint)amount * nanosIn(unit) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
+    //-RAC@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == (\bigint)amount * nanosIn(unit);
+    //-RAC@ also public behavior
+    //-RAC@   requires nanosIn(unit) == 0;
+    //-RAC@   signals_only DateTimeException, ArithmeticException;
+    //+RAC@ public behavior signals_only DateTimeException, ArithmeticException;
+    //@ pure
+    public static Duration of(long amount, TemporalUnit unit);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires nanosIn(unit) > 0;
+    //-RAC@   requires Long.MIN_VALUE <= (\bigint)amountToAdd * nanosIn(unit) / 1000000000 <= Long.MAX_VALUE & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)amountToAdd * nanosIn(unit) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
+    //-RAC@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) + (\bigint)amountToAdd * nanosIn(unit);
+    //-RAC@ also public behavior
+    //-RAC@   requires nanosIn(unit) == 0;
+    //-RAC@   signals_only DateTimeException, ArithmeticException;
+    //+RAC@ public behavior signals_only DateTimeException, ArithmeticException;
+    //@ pure
+    public Duration plus(long amountToAdd, TemporalUnit unit);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires nanosIn(unit) > 0;
+    //-RAC@   requires Long.MIN_VALUE <= -(\bigint)amountToSubtract * nanosIn(unit) / 1000000000 <= (\bigint)Long.MAX_VALUE + 1 & (\bigint)Long.MIN_VALUE * 1000000000 <= ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)amountToSubtract * nanosIn(unit) <= (\bigint)Long.MAX_VALUE * 1000000000 + 999999999 else ArithmeticException;
+    //-RAC@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - (\bigint)amountToSubtract * nanosIn(unit);
+    //-RAC@ also public behavior
+    //-RAC@   requires nanosIn(unit) == 0;
+    //-RAC@   signals_only DateTimeException, ArithmeticException;
+    //+RAC@ public behavior signals_only DateTimeException, ArithmeticException;
+    //@ pure
+    public Duration minus(long amountToSubtract, TemporalUnit unit);
+
+    // Truncates the time within the day (the remainder of the seconds by 86400, and the nanoseconds) toward zero
+    //-RAC@ public normal_behavior
+    //-RAC@   requires nanosIn(unit) > 0;
+    //-RAC@   ensures ((\bigint)\result.getSeconds() * 1000000000 + \result.getNano()) == ((\bigint)getSeconds() * 1000000000 + getNano()) - ((\bigint)(getSeconds() % 86400) * 1000000000 + getNano()) % nanosIn(unit);
+    //-RAC@ also public behavior
+    //-RAC@   requires nanosIn(unit) == 0;
+    //-RAC@   signals_only DateTimeException, ArithmeticException;
+    //+RAC@ public behavior signals_only DateTimeException, ArithmeticException;
+    //@ pure
+    public Duration truncatedTo(TemporalUnit unit);
+
+    //@ also public normal_behavior
+    //@   ensures \result.size() == 2 && \result.get(0) == ChronoUnit.SECONDS && \result.get(1) == ChronoUnit.NANOS;
+    //@ spec_pure
+    public java.util.List<TemporalUnit> getUnits();
+
+    // INCOMPLETE: the results of the following methods are not specified. They depend on the text format, or on
+    // TemporalAmount and Temporal, which have no specifications
+
+    //@ public behavior
+    //@   signals_only java.time.format.DateTimeParseException;
+    //@ pure
+    public static Duration parse(CharSequence text);
+
+    //@ public behavior
+    //@   signals_only DateTimeException, ArithmeticException;
+    //@ pure
+    public static Duration from(java.time.temporal.TemporalAmount amount);
+
+    //@ public behavior
+    //@   signals_only DateTimeException, ArithmeticException;
+    //@ pure
+    public static Duration between(java.time.temporal.Temporal startInclusive, java.time.temporal.Temporal endExclusive);
+
+    //@ also public behavior
+    //@   signals_only DateTimeException, ArithmeticException;
+    //@ pure
+    public java.time.temporal.Temporal addTo(java.time.temporal.Temporal temporal);
+
+    //@ also public behavior
+    //@   signals_only DateTimeException, ArithmeticException;
+    //@ pure
+    public java.time.temporal.Temporal subtractFrom(java.time.temporal.Temporal temporal);
+
+    // An ISO-8601 text, such as PT8H6M12.345S; the shortest are like PT0S
+    //@ also public normal_behavior
+    //@   ensures \result.length() >= 4;
+    //@ pure
+    public String toString();
 
     private static class Lazy {
         static final java.util.regex.Pattern PATTERN;

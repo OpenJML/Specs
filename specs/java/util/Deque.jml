@@ -272,6 +272,16 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     public boolean removeLastOccurrence(/*@ nullable @*/ Object o) throws ClassCastException, NullPointerException;
     
     //@ helper // specification inherited
-    public int size(); 
-    
+    public int size();
+
+    // The elements of c are added at the end, in the order of its iterator
+    /*-RAC@ also public behavior
+      @   requires c != null && c != this;
+      @   requires !containsNull ==> !c.containsNull;
+      @   assignable values;
+      @   ensures values.length == \old(values.length) + \old(c.values.length);
+      @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+      @   ensures (\forall \bigint i; \old(values.length) <= i < values.length; values[i] == \old(c.values[i - values.length]));
+      @*/
+    public boolean addAll(/*@ nullable */ Collection<? extends E> c);
 }

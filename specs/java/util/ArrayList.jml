@@ -124,7 +124,7 @@ public class ArrayList<E> extends AbstractList<E>
     public /*@ pure @*/ Object[] toArray();
 
     // specification inherited from List
-    // FIXME - when we can match generic methods public <T> T[] toArray(T[] a);
+    public <T> T[] toArray(T[] a);
 
     // specification inherited from List
     public /*@ spec_pure @*/ E get(int index);
@@ -148,7 +148,13 @@ public class ArrayList<E> extends AbstractList<E>
     public boolean addAll(Collection<? extends E> c);
 
     // specification inherited from List
-    public boolean addAll(int index, Collection<? extends E> c);
+    /*-RAC@ also public normal_behavior
+      @   requires 0 <= index <= values.length && c != null;
+      @   requires !containsNull ==> !c.containsNull;
+      @   assignable values;
+      @   ensures true;
+      @*/
+    public boolean addAll(int index, /*@ nullable */ Collection<? extends E> c);
 
     // specification inherited from AbstractList
     protected void removeRange(int fromIndex, int toIndex);
@@ -203,4 +209,14 @@ public class ArrayList<E> extends AbstractList<E>
 
     // specification inherited from List
     public /*@ pure @*/ List<E> subList(int fromIndex, int toIndex);
+
+    // specification inherited from Iterable
+    public void forEach(java.util.function.Consumer<? super E> action);
+
+    /*-RAC@ also public normal_behavior
+      @   requires filter != null;
+      @   assignable values;
+      @   ensures true;
+      @*/
+    public boolean removeIf(/*@ nullable */ java.util.function.Predicate<? super E> filter);
 }

@@ -314,4 +314,17 @@ public interface Collection<E> extends Iterable<E> {
 //    //@   requires true;
 //    //@ pure
 //    public String toString();
+
+    // INCOMPLETE: which elements remain is not specified, because Predicate.test need not be deterministic
+    /*-RAC@ public behavior
+      @   recommends filter != null else NullPointerException;
+      @   assignable values;
+      @   ensures values.length <= \old(values.length);
+      @   ensures \result <==> values.length < \old(values.length);
+      @   ensures (\forall \bigint i; 0 <= i < values.length; (\exists \bigint j; i <= j < \old(values.length); values[i] == \old(values[j])));
+      @   ensures \not_modified(containsNull);
+      @   signals_only UnsupportedOperationException;
+      @*/
+    /*+RAC@ public behavior requires true; */
+    public default boolean removeIf(/*@ nullable */ java.util.function.Predicate<? super E> filter);
 }
