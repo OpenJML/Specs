@@ -198,14 +198,12 @@ public class Object {
     //@ pure
     protected /*@ non_null */ Object clone() throws CloneNotSupportedException;
 
-    /*-RAC@   public normal_behavior
-    @     ensures toStringModeled ==> \result.chars == modelString; // Overrides: represent modelString, or toStringModeled = false
-    @     ensures (* \result is a string representation of this object *);
-    @ also public code normal_behavior
-    @     assignable \nothing;
-    @ // Ignore the case of what an Object actually produces as a String
-    @*/
-    /*+RAC@ public code normal_behavior requires true; */
+    //@ public behavior // An override may throw exceptions (#1457)
+    //-RAC@   ensures toStringModeled ==> \result.chars == modelString; // Overrides: represent modelString, or toStringModeled = false
+    //@   ensures (* \result is a string representation of this object *);
+    //@ also public code normal_behavior
+    //@   assignable \nothing;
+    // What an Object actually produces as a String is not specified
     public /*@ non_null @*/ String toString();
 
     // Whether toString's result is modelString. A class whose toString output is too complex to model
