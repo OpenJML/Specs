@@ -115,54 +115,247 @@ public interface Set<E> extends Collection<E> {
     // specification inherited
     int hashCode();
     
+    // The sets made by of and copyOf are unmodifiable and have no null elements; their queries reject null.
+    // An element equal to an earlier one is an error in of (#1460), but is dropped by copyOf. The elements are checked in order: a null
+    // after a duplicate is not reported. The condition is requires-else, not recommends, because ESC often cannot prove that
+    // elements differ (#1118), and would warn at valid calls.
+    // INCOMPLETE: that the methods that modify the set throw UnsupportedOperationException is not specified (#1451)
     //@ public normal_behavior
-    //@ ensures \result.size() == 0;
+    //@   ensures \result.size() == 0;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
     //@ pure
-    public static <E> java.util.Set<E> of();
-    //@ public normal_behavior
-    //@ ensures \result.size() == 1;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0);
-    //@ public normal_behavior
-    //@ ensures \result.size() <= 2;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0, E e1);
-    //@ public normal_behavior
-    //@ ensures \result.size() <= 3;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0, E e1, E e2);
-    //@ public normal_behavior
-    //@ ensures \result.size() <= 4;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0, E e1, E e2, E e3);
-    //@ public normal_behavior
-    //@ ensures \result.size() <= 5;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0, E e1, E e2, E e3, E e4);
-    //@ public normal_behavior
-    //@ ensures \result.size() <= 6;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0, E e1, E e2, E e3, E e4, E e5);
-    //@ public normal_behavior
-    //@ ensures \result.size() <= 7;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0, E e1, E e2, E e3, E e4, E e5, E e6);
-    //@ public normal_behavior
-    //@ ensures \result.size() <= 8;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0, E e1, E e2, E e3, E e4, E e5, E e6, E e7);
-    //@ public normal_behavior
-    //@ ensures \result.size() <= 9;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0, E e1, E e2, E e3, E e4, E e5, E e6, E e7, E e8);
-    //@ public normal_behavior
-    //@ ensures \result.size() <= 10;
-    //@ pure
-    public static <E> java.util.Set<E> of(E e0, E e1, E e2, E e3, E e4, E e5, E e6, E e7, E e8, E e9);
-    //@ public normal_behavior
-    //@ ensures elements != null ==> \result.size() <= elements.length;
-    //@ pure
-    @SuppressWarnings("unchecked")
-    public static <E> java.util.Set<E> of(E... elements);
+    public static <E> Set<E> of();
 
+    //@ public normal_behavior
+    //@   recommends e1 != null else NullPointerException;
+    //@   ensures \result.size() == 1;
+    //@   ensures \result.contains(e1);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   old boolean dup2 = Objects.isEqualTo(e1, e2);
+    //-RAC@   recommends e1 != null && e2 != null else NullPointerException;
+    //-RAC@   requires !dup2 else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == 2;
+    //-RAC@   ensures \result.contains(e1) && \result.contains(e2);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1) || Objects.isEqualTo(o, e2));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == 2 && \result.contains(e1) && \result.contains(e2);
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   old boolean dup2 = Objects.isEqualTo(e1, e2);
+    //-RAC@   old boolean dup3 = dup2 || Objects.isEqualTo(e1, e3) || Objects.isEqualTo(e2, e3);
+    //-RAC@   recommends e1 != null && e2 != null else NullPointerException;
+    //-RAC@   recommends e3 != null || dup2 else NullPointerException;
+    //-RAC@   requires !dup3 else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == 3;
+    //-RAC@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1) || Objects.isEqualTo(o, e2) || Objects.isEqualTo(o, e3));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == 3 && \result.contains(e1) && \result.contains(e2) && \result.contains(e3);
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   old boolean dup2 = Objects.isEqualTo(e1, e2);
+    //-RAC@   old boolean dup3 = dup2 || Objects.isEqualTo(e1, e3) || Objects.isEqualTo(e2, e3);
+    //-RAC@   old boolean dup4 = dup3 || Objects.isEqualTo(e1, e4) || Objects.isEqualTo(e2, e4) || Objects.isEqualTo(e3, e4);
+    //-RAC@   recommends e1 != null && e2 != null else NullPointerException;
+    //-RAC@   recommends e3 != null || dup2 else NullPointerException;
+    //-RAC@   recommends e4 != null || dup3 else NullPointerException;
+    //-RAC@   requires !dup4 else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == 4;
+    //-RAC@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1) || Objects.isEqualTo(o, e2) || Objects.isEqualTo(o, e3) || Objects.isEqualTo(o, e4));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == 4 && \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4);
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   old boolean dup2 = Objects.isEqualTo(e1, e2);
+    //-RAC@   old boolean dup3 = dup2 || Objects.isEqualTo(e1, e3) || Objects.isEqualTo(e2, e3);
+    //-RAC@   old boolean dup4 = dup3 || Objects.isEqualTo(e1, e4) || Objects.isEqualTo(e2, e4) || Objects.isEqualTo(e3, e4);
+    //-RAC@   old boolean dup5 = dup4 || Objects.isEqualTo(e1, e5) || Objects.isEqualTo(e2, e5) || Objects.isEqualTo(e3, e5) || Objects.isEqualTo(e4, e5);
+    //-RAC@   recommends e1 != null && e2 != null else NullPointerException;
+    //-RAC@   recommends e3 != null || dup2 else NullPointerException;
+    //-RAC@   recommends e4 != null || dup3 else NullPointerException;
+    //-RAC@   recommends e5 != null || dup4 else NullPointerException;
+    //-RAC@   requires !dup5 else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == 5;
+    //-RAC@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1) || Objects.isEqualTo(o, e2) || Objects.isEqualTo(o, e3) || Objects.isEqualTo(o, e4) || Objects.isEqualTo(o, e5));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == 5 && \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5);
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   old boolean dup2 = Objects.isEqualTo(e1, e2);
+    //-RAC@   old boolean dup3 = dup2 || Objects.isEqualTo(e1, e3) || Objects.isEqualTo(e2, e3);
+    //-RAC@   old boolean dup4 = dup3 || Objects.isEqualTo(e1, e4) || Objects.isEqualTo(e2, e4) || Objects.isEqualTo(e3, e4);
+    //-RAC@   old boolean dup5 = dup4 || Objects.isEqualTo(e1, e5) || Objects.isEqualTo(e2, e5) || Objects.isEqualTo(e3, e5) || Objects.isEqualTo(e4, e5);
+    //-RAC@   old boolean dup6 = dup5 || Objects.isEqualTo(e1, e6) || Objects.isEqualTo(e2, e6) || Objects.isEqualTo(e3, e6) || Objects.isEqualTo(e4, e6) || Objects.isEqualTo(e5, e6);
+    //-RAC@   recommends e1 != null && e2 != null else NullPointerException;
+    //-RAC@   recommends e3 != null || dup2 else NullPointerException;
+    //-RAC@   recommends e4 != null || dup3 else NullPointerException;
+    //-RAC@   recommends e5 != null || dup4 else NullPointerException;
+    //-RAC@   recommends e6 != null || dup5 else NullPointerException;
+    //-RAC@   requires !dup6 else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == 6;
+    //-RAC@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1) || Objects.isEqualTo(o, e2) || Objects.isEqualTo(o, e3) || Objects.isEqualTo(o, e4) || Objects.isEqualTo(o, e5) || Objects.isEqualTo(o, e6));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == 6 && \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6);
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   old boolean dup2 = Objects.isEqualTo(e1, e2);
+    //-RAC@   old boolean dup3 = dup2 || Objects.isEqualTo(e1, e3) || Objects.isEqualTo(e2, e3);
+    //-RAC@   old boolean dup4 = dup3 || Objects.isEqualTo(e1, e4) || Objects.isEqualTo(e2, e4) || Objects.isEqualTo(e3, e4);
+    //-RAC@   old boolean dup5 = dup4 || Objects.isEqualTo(e1, e5) || Objects.isEqualTo(e2, e5) || Objects.isEqualTo(e3, e5) || Objects.isEqualTo(e4, e5);
+    //-RAC@   old boolean dup6 = dup5 || Objects.isEqualTo(e1, e6) || Objects.isEqualTo(e2, e6) || Objects.isEqualTo(e3, e6) || Objects.isEqualTo(e4, e6) || Objects.isEqualTo(e5, e6);
+    //-RAC@   old boolean dup7 = dup6 || Objects.isEqualTo(e1, e7) || Objects.isEqualTo(e2, e7) || Objects.isEqualTo(e3, e7) || Objects.isEqualTo(e4, e7) || Objects.isEqualTo(e5, e7) || Objects.isEqualTo(e6, e7);
+    //-RAC@   recommends e1 != null && e2 != null else NullPointerException;
+    //-RAC@   recommends e3 != null || dup2 else NullPointerException;
+    //-RAC@   recommends e4 != null || dup3 else NullPointerException;
+    //-RAC@   recommends e5 != null || dup4 else NullPointerException;
+    //-RAC@   recommends e6 != null || dup5 else NullPointerException;
+    //-RAC@   recommends e7 != null || dup6 else NullPointerException;
+    //-RAC@   requires !dup7 else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == 7;
+    //-RAC@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6) && \result.contains(e7);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1) || Objects.isEqualTo(o, e2) || Objects.isEqualTo(o, e3) || Objects.isEqualTo(o, e4) || Objects.isEqualTo(o, e5) || Objects.isEqualTo(o, e6) || Objects.isEqualTo(o, e7));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == 7 && \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6) && \result.contains(e7);
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6, /*@ nullable */ E e7);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   old boolean dup2 = Objects.isEqualTo(e1, e2);
+    //-RAC@   old boolean dup3 = dup2 || Objects.isEqualTo(e1, e3) || Objects.isEqualTo(e2, e3);
+    //-RAC@   old boolean dup4 = dup3 || Objects.isEqualTo(e1, e4) || Objects.isEqualTo(e2, e4) || Objects.isEqualTo(e3, e4);
+    //-RAC@   old boolean dup5 = dup4 || Objects.isEqualTo(e1, e5) || Objects.isEqualTo(e2, e5) || Objects.isEqualTo(e3, e5) || Objects.isEqualTo(e4, e5);
+    //-RAC@   old boolean dup6 = dup5 || Objects.isEqualTo(e1, e6) || Objects.isEqualTo(e2, e6) || Objects.isEqualTo(e3, e6) || Objects.isEqualTo(e4, e6) || Objects.isEqualTo(e5, e6);
+    //-RAC@   old boolean dup7 = dup6 || Objects.isEqualTo(e1, e7) || Objects.isEqualTo(e2, e7) || Objects.isEqualTo(e3, e7) || Objects.isEqualTo(e4, e7) || Objects.isEqualTo(e5, e7) || Objects.isEqualTo(e6, e7);
+    //-RAC@   old boolean dup8 = dup7 || Objects.isEqualTo(e1, e8) || Objects.isEqualTo(e2, e8) || Objects.isEqualTo(e3, e8) || Objects.isEqualTo(e4, e8) || Objects.isEqualTo(e5, e8) || Objects.isEqualTo(e6, e8) || Objects.isEqualTo(e7, e8);
+    //-RAC@   recommends e1 != null && e2 != null else NullPointerException;
+    //-RAC@   recommends e3 != null || dup2 else NullPointerException;
+    //-RAC@   recommends e4 != null || dup3 else NullPointerException;
+    //-RAC@   recommends e5 != null || dup4 else NullPointerException;
+    //-RAC@   recommends e6 != null || dup5 else NullPointerException;
+    //-RAC@   recommends e7 != null || dup6 else NullPointerException;
+    //-RAC@   recommends e8 != null || dup7 else NullPointerException;
+    //-RAC@   requires !dup8 else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == 8;
+    //-RAC@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6) && \result.contains(e7) && \result.contains(e8);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1) || Objects.isEqualTo(o, e2) || Objects.isEqualTo(o, e3) || Objects.isEqualTo(o, e4) || Objects.isEqualTo(o, e5) || Objects.isEqualTo(o, e6) || Objects.isEqualTo(o, e7) || Objects.isEqualTo(o, e8));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == 8 && \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6) && \result.contains(e7) && \result.contains(e8);
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6, /*@ nullable */ E e7, /*@ nullable */ E e8);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   old boolean dup2 = Objects.isEqualTo(e1, e2);
+    //-RAC@   old boolean dup3 = dup2 || Objects.isEqualTo(e1, e3) || Objects.isEqualTo(e2, e3);
+    //-RAC@   old boolean dup4 = dup3 || Objects.isEqualTo(e1, e4) || Objects.isEqualTo(e2, e4) || Objects.isEqualTo(e3, e4);
+    //-RAC@   old boolean dup5 = dup4 || Objects.isEqualTo(e1, e5) || Objects.isEqualTo(e2, e5) || Objects.isEqualTo(e3, e5) || Objects.isEqualTo(e4, e5);
+    //-RAC@   old boolean dup6 = dup5 || Objects.isEqualTo(e1, e6) || Objects.isEqualTo(e2, e6) || Objects.isEqualTo(e3, e6) || Objects.isEqualTo(e4, e6) || Objects.isEqualTo(e5, e6);
+    //-RAC@   old boolean dup7 = dup6 || Objects.isEqualTo(e1, e7) || Objects.isEqualTo(e2, e7) || Objects.isEqualTo(e3, e7) || Objects.isEqualTo(e4, e7) || Objects.isEqualTo(e5, e7) || Objects.isEqualTo(e6, e7);
+    //-RAC@   old boolean dup8 = dup7 || Objects.isEqualTo(e1, e8) || Objects.isEqualTo(e2, e8) || Objects.isEqualTo(e3, e8) || Objects.isEqualTo(e4, e8) || Objects.isEqualTo(e5, e8) || Objects.isEqualTo(e6, e8) || Objects.isEqualTo(e7, e8);
+    //-RAC@   old boolean dup9 = dup8 || Objects.isEqualTo(e1, e9) || Objects.isEqualTo(e2, e9) || Objects.isEqualTo(e3, e9) || Objects.isEqualTo(e4, e9) || Objects.isEqualTo(e5, e9) || Objects.isEqualTo(e6, e9) || Objects.isEqualTo(e7, e9) || Objects.isEqualTo(e8, e9);
+    //-RAC@   recommends e1 != null && e2 != null else NullPointerException;
+    //-RAC@   recommends e3 != null || dup2 else NullPointerException;
+    //-RAC@   recommends e4 != null || dup3 else NullPointerException;
+    //-RAC@   recommends e5 != null || dup4 else NullPointerException;
+    //-RAC@   recommends e6 != null || dup5 else NullPointerException;
+    //-RAC@   recommends e7 != null || dup6 else NullPointerException;
+    //-RAC@   recommends e8 != null || dup7 else NullPointerException;
+    //-RAC@   recommends e9 != null || dup8 else NullPointerException;
+    //-RAC@   requires !dup9 else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == 9;
+    //-RAC@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6) && \result.contains(e7) && \result.contains(e8) && \result.contains(e9);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1) || Objects.isEqualTo(o, e2) || Objects.isEqualTo(o, e3) || Objects.isEqualTo(o, e4) || Objects.isEqualTo(o, e5) || Objects.isEqualTo(o, e6) || Objects.isEqualTo(o, e7) || Objects.isEqualTo(o, e8) || Objects.isEqualTo(o, e9));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == 9 && \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6) && \result.contains(e7) && \result.contains(e8) && \result.contains(e9);
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6, /*@ nullable */ E e7, /*@ nullable */ E e8, /*@ nullable */ E e9);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   old boolean dup2 = Objects.isEqualTo(e1, e2);
+    //-RAC@   old boolean dup3 = dup2 || Objects.isEqualTo(e1, e3) || Objects.isEqualTo(e2, e3);
+    //-RAC@   old boolean dup4 = dup3 || Objects.isEqualTo(e1, e4) || Objects.isEqualTo(e2, e4) || Objects.isEqualTo(e3, e4);
+    //-RAC@   old boolean dup5 = dup4 || Objects.isEqualTo(e1, e5) || Objects.isEqualTo(e2, e5) || Objects.isEqualTo(e3, e5) || Objects.isEqualTo(e4, e5);
+    //-RAC@   old boolean dup6 = dup5 || Objects.isEqualTo(e1, e6) || Objects.isEqualTo(e2, e6) || Objects.isEqualTo(e3, e6) || Objects.isEqualTo(e4, e6) || Objects.isEqualTo(e5, e6);
+    //-RAC@   old boolean dup7 = dup6 || Objects.isEqualTo(e1, e7) || Objects.isEqualTo(e2, e7) || Objects.isEqualTo(e3, e7) || Objects.isEqualTo(e4, e7) || Objects.isEqualTo(e5, e7) || Objects.isEqualTo(e6, e7);
+    //-RAC@   old boolean dup8 = dup7 || Objects.isEqualTo(e1, e8) || Objects.isEqualTo(e2, e8) || Objects.isEqualTo(e3, e8) || Objects.isEqualTo(e4, e8) || Objects.isEqualTo(e5, e8) || Objects.isEqualTo(e6, e8) || Objects.isEqualTo(e7, e8);
+    //-RAC@   old boolean dup9 = dup8 || Objects.isEqualTo(e1, e9) || Objects.isEqualTo(e2, e9) || Objects.isEqualTo(e3, e9) || Objects.isEqualTo(e4, e9) || Objects.isEqualTo(e5, e9) || Objects.isEqualTo(e6, e9) || Objects.isEqualTo(e7, e9) || Objects.isEqualTo(e8, e9);
+    //-RAC@   old boolean dup10 = dup9 || Objects.isEqualTo(e1, e10) || Objects.isEqualTo(e2, e10) || Objects.isEqualTo(e3, e10) || Objects.isEqualTo(e4, e10) || Objects.isEqualTo(e5, e10) || Objects.isEqualTo(e6, e10) || Objects.isEqualTo(e7, e10) || Objects.isEqualTo(e8, e10) || Objects.isEqualTo(e9, e10);
+    //-RAC@   recommends e1 != null && e2 != null else NullPointerException;
+    //-RAC@   recommends e3 != null || dup2 else NullPointerException;
+    //-RAC@   recommends e4 != null || dup3 else NullPointerException;
+    //-RAC@   recommends e5 != null || dup4 else NullPointerException;
+    //-RAC@   recommends e6 != null || dup5 else NullPointerException;
+    //-RAC@   recommends e7 != null || dup6 else NullPointerException;
+    //-RAC@   recommends e8 != null || dup7 else NullPointerException;
+    //-RAC@   recommends e9 != null || dup8 else NullPointerException;
+    //-RAC@   recommends e10 != null || dup9 else NullPointerException;
+    //-RAC@   requires !dup10 else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == 10;
+    //-RAC@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6) && \result.contains(e7) && \result.contains(e8) && \result.contains(e9) && \result.contains(e10);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) ==> Objects.isEqualTo(o, e1) || Objects.isEqualTo(o, e2) || Objects.isEqualTo(o, e3) || Objects.isEqualTo(o, e4) || Objects.isEqualTo(o, e5) || Objects.isEqualTo(o, e6) || Objects.isEqualTo(o, e7) || Objects.isEqualTo(o, e8) || Objects.isEqualTo(o, e9) || Objects.isEqualTo(o, e10));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == 10 && \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5) && \result.contains(e6) && \result.contains(e7) && \result.contains(e8) && \result.contains(e9) && \result.contains(e10);
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    public static <E> Set<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6, /*@ nullable */ E e7, /*@ nullable */ E e8, /*@ nullable */ E e9, /*@ nullable */ E e10);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends elements != null else NullPointerException;
+    //-RAC@   recommends (\forall int i; 0 <= i < elements.length; elements[i] != null || (\exists int j, k; 0 <= j < k < i; Objects.isEqualTo(elements[j], elements[k]))) else NullPointerException;
+    //-RAC@   requires (\forall int i, j; 0 <= i < j < elements.length; !Objects.isEqualTo(elements[i], elements[j])) else IllegalArgumentException;
+    //-RAC@   ensures \result.size() == elements.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < elements.length; \result.contains(elements[i]));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //+RAC@ public behavior
+    //+RAC@   ensures \result.size() == elements.length;
+    //+RAC@   ensures (\forall int i; 0 <= i < elements.length; \result.contains(elements[i]));
+    //+RAC@   signals_only NullPointerException, IllegalArgumentException;
+    //@ pure
+    @SafeVarargs
+    @SuppressWarnings("varargs")
+    public static <E> Set<E> of(/*@ nullable */ E /*@ nullable */ ... elements);
+
+    //@ public normal_behavior
+    //@   recommends coll != null else NullPointerException;
+    //-RAC@   recommends (\forall \bigint i; 0 <= i < coll.values.length; coll.values[i] != null) else NullPointerException;
+    //@   ensures \result.size() <= coll.size();
+    //@   ensures (\result.size() == 0) == (coll.size() == 0);
+    //-RAC@   ensures (\forall Object o; \result.contains(o) <==> (\exists \bigint i; 0 <= i < coll.values.length; Objects.isEqualTo(o, coll.values[i])));
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
+    //@ pure
+    public static <E> Set<E> copyOf(/*@ nullable */ Collection<? extends E> coll);
 }
