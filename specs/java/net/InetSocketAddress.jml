@@ -1,31 +1,86 @@
 package java.net;
 
+// Not specified: the text of toString.
 //@ non_null_by_default
+//@ immutable
 public class InetSocketAddress extends SocketAddress {
-//  private final transient InetSocketAddress$InetSocketAddressHolder holder;
-//  private static final long serialVersionUID;
-//  private static final java.io.ObjectStreamField[] serialPersistentFields;
-//  private static final long FIELDS_OFFSET;
-//  private static final sun.misc.Unsafe UNSAFE;
-//  private static int checkPort(int);
-//  private static java.lang.String checkHost(java.lang.String);
-  //@ public normal_behavior
-  //@   recommends 0 <= port <= Short.MAX_UNSIGNED_VALUE else IllegalArgumentException;
-  //@ pure
-  public InetSocketAddress(int port);
-//  public InetSocketAddress(InetAddress, int);
-//  public InetSocketAddress(java.lang.String, int);
-//  private InetSocketAddress(int, java.lang.String);
-//  public static InetSocketAddress createUnresolved(java.lang.String, int);
-//  private void writeObject(java.io.ObjectOutputStream) throws java.io.IOException;
-//  private void readObject(java.io.ObjectInputStream) throws java.io.IOException, java.lang.ClassNotFoundException;
-//  private void readObjectNoData() throws java.io.ObjectStreamException;
-//  public final int getPort();
-//  public final InetAddress getAddress();
-//  public final java.lang.String getHostName();
-//  public final java.lang.String getHostString();
-//  public final boolean isUnresolved();
-//  public java.lang.String toString();
-//  public final boolean equals(java.lang.Object);
-//  public final int hashCode();
+
+    // An unresolved address has a host name but no InetAddress
+    //-RAC@ model public final nullable InetAddress _address;
+    //-RAC@ model public final int _port;
+    //-RAC@ public invariant 0 <= _port <= 65535;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // With the wildcard address
+    //@ public normal_behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //-RAC@   ensures _address != null & _port == port;
+    //@ pure
+    public InetSocketAddress(int port);
+
+    // With the wildcard address if addr is null
+    //@ public normal_behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //-RAC@   ensures addr != null ==> _address == addr;
+    //-RAC@   ensures _address != null & _port == port;
+    //@ pure
+    public InetSocketAddress(/*@ nullable */ InetAddress addr, int port);
+
+    // Unresolved if the host name is not found
+    //@ public normal_behavior
+    //@   recommends hostname != null & 0 <= port <= 65535 else IllegalArgumentException;
+    //-RAC@   ensures _port == port;
+    //@ pure
+    public InetSocketAddress(/*@ nullable */ String hostname, int port);
+
+    //@ public normal_behavior
+    //@   recommends host != null & 0 <= port <= 65535 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result) && \result._address == null & \result._port == port;
+    //@   ensures \result.isUnresolved();
+    //@ pure
+    public static InetSocketAddress createUnresolved(/*@ nullable */ String host, int port);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _port;
+    //@   ensures 0 <= \result <= 65535;
+    //@ spec_pure
+    public final int getPort();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == _address;
+    //@ spec_pure
+    public final /*@ nullable */ InetAddress getAddress();
+
+    // May look up the name
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final String getHostName();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final String getHostString();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (_address == null);
+    //@ spec_pure
+    public final boolean isUnresolved();
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof InetSocketAddress) ==> !\result;
+    //@   ensures obj instanceof InetSocketAddress && ((InetSocketAddress)obj).getPort() != getPort() ==> !\result;
+    //@   ensures obj instanceof InetSocketAddress && ((InetSocketAddress)obj).isUnresolved() != isUnresolved() ==> !\result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public final boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public final int hashCode();
 }

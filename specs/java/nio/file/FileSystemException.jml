@@ -1,0 +1,46 @@
+package java.nio.file;
+
+//@ nullable_by_default
+public class FileSystemException extends java.io.IOException {
+
+    //@ spec_public
+    private final String file;
+    //@ spec_public
+    private final String other;
+
+    // The reason is the message given to the superclass; getMessage() combines it with the file names
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (this.file == file & this.other == other & detailMessage == reason
+    //-RAC@                      & (file == null & other == null ==> messageIs(reason))
+    //-RAC@                      & (file != null & other == null & reason == null ==> messageIs(file))
+    //-RAC@                      & (file != null | other != null ==> _hasMessage));
+    //@ public spec_pure helper model boolean describes(nullable String file, nullable String other, nullable String reason);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures describes(file, null, null);
+    //@ pure
+    public FileSystemException(String file);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures describes(file, other, reason);
+    //@ pure
+    public FileSystemException(String file, String other, String reason);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == file;
+    public /*@ spec_pure */ String getFile();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == other;
+    public /*@ spec_pure */ String getOtherFile();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == detailMessage;
+    public /*@ spec_pure */ String getReason();
+
+    // inherits specs
+    public /*@ pure helper */ String getMessage();
+}

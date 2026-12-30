@@ -1,0 +1,102 @@
+package java.nio.charset;
+
+//@ non_null_by_default
+//@ immutable
+public class CoderResult {
+
+    //@ spec_public
+    private static final int CR_UNDERFLOW  = 0;
+    //@ spec_public
+    private static final int CR_OVERFLOW   = 1;
+    //@ spec_public
+    private static final int CR_ERROR_MIN  = 2;
+    //@ spec_public
+    private static final int CR_MALFORMED  = 2;
+    //@ spec_public
+    private static final int CR_UNMAPPABLE = 3;
+
+    //@ spec_public
+    private final int type;
+    //@ spec_public
+    private final int length;
+
+    //-RAC@ public invariant 0 <= type <= 3;
+
+    public static final CoderResult UNDERFLOW;
+    public static final CoderResult OVERFLOW;
+    //-RAC@ public static final invariant UNDERFLOW.type == CR_UNDERFLOW & OVERFLOW.type == CR_OVERFLOW;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //-RAC@ private normal_behavior
+    //-RAC@   requires 0 <= type <= 3;
+    //-RAC@   ensures this.type == type & this.length == length;
+    //@ pure
+    private CoderResult(int type, int length);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (type == CR_UNDERFLOW);
+    //@ spec_pure
+    public boolean isUnderflow();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (type == CR_OVERFLOW);
+    //@ spec_pure
+    public boolean isOverflow();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (type >= CR_ERROR_MIN);
+    //@ spec_pure
+    public boolean isError();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (type == CR_MALFORMED);
+    //@ spec_pure
+    public boolean isMalformed();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (type == CR_UNMAPPABLE);
+    //@ spec_pure
+    public boolean isUnmappable();
+
+    //@ public normal_behavior
+    //@   recommends isError() else UnsupportedOperationException;
+    //-RAC@   ensures \result == length;
+    //@ spec_pure
+    public int length();
+
+    //@ public normal_behavior
+    //@   recommends length > 0 else IllegalArgumentException;
+    //@   ensures \result.isMalformed() && \result.length() == length;
+    //@ pure
+    public static CoderResult malformedForLength(int length);
+
+    //@ public normal_behavior
+    //@   recommends length > 0 else IllegalArgumentException;
+    //@   ensures \result.isUnmappable() && \result.length() == length;
+    //@ pure
+    public static CoderResult unmappableForLength(int length);
+
+    // Never returns normally
+    //@ public exceptional_behavior
+    //@   requires isUnderflow();
+    //@   signals_only java.nio.BufferUnderflowException;
+    //@ also public exceptional_behavior
+    //@   requires isOverflow();
+    //@   signals_only java.nio.BufferOverflowException;
+    //@ also public exceptional_behavior
+    //@   requires isMalformed();
+    //@   signals_only MalformedInputException;
+    //-RAC@   signals (MalformedInputException e) e.getInputLength() == length();
+    //@ also public exceptional_behavior
+    //@   requires isUnmappable();
+    //@   signals_only UnmappableCharacterException;
+    //-RAC@   signals (UnmappableCharacterException e) e.getInputLength() == length();
+    //@ pure
+    public void throwException() throws CharacterCodingException;
+}

@@ -1,0 +1,47 @@
+package java.io;
+
+//@ non_null_by_default
+public abstract class FilterReader extends Reader {
+
+    // Reading, repositioning and closing this reader do the same to the underlying reader
+    /*@ spec_public */ protected Reader in;
+    //-RAC@ maps in.readerState \into readerState;
+    //-RAC@ maps in.isOpen \into isOpen;
+
+    /*-RAC@ protected normal_behavior
+      @   ensures isOpen & this.in == in;
+      @   ensures throwsIfClosed == in.throwsIfClosed; // a derived class may differ, if it overrides read
+      @   ensures _markSupported == in._markSupported;
+      @*/
+    //@ pure
+    protected FilterReader(Reader in);
+
+    // inherits specs
+    public int read() throws IOException;
+
+    // inherits specs
+    public int read(char[] cbuf, int off, int len) throws IOException;
+
+    // inherits specs
+    public long skip(long n) throws IOException;
+
+    // inherits specs
+    public boolean ready() throws IOException;
+
+    // inherits specs
+    public boolean markSupported();
+
+    // inherits specs
+    public void mark(int readAheadLimit) throws IOException;
+
+    // inherits specs
+    public void reset() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns readerState, isOpen;
+      @   ensures !in.isOpen;
+      @   signals_only IOException;
+      @*/
+    public void close() throws IOException;
+}

@@ -1,0 +1,164 @@
+package java.net;
+
+import java.io.IOException;
+
+// Not specified: which addresses are in each category, and the text of toString.
+//@ non_null_by_default
+//@ immutable
+public class InetAddress implements java.io.Serializable {
+
+    // The bytes of the address, 4 for IPv4 or 16 for IPv6, high-order byte first
+    //-RAC@ model public final byte[] addressBytes;
+    //-RAC@ public invariant addressBytes.length == 4 | addressBytes.length == 16;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isMulticastAddress();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isAnyLocalAddress();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isLoopbackAddress();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isLinkLocalAddress();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isSiteLocalAddress();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isMCGlobal();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isMCNodeLocal();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isMCLinkLocal();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isMCSiteLocal();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isMCOrgLocal();
+
+    //@ public behavior
+    //@   recommends timeout >= 0 else IllegalArgumentException;
+    //@   assignable \nothing;
+    //@   signals_only IOException;
+    public boolean isReachable(int timeout) throws IOException;
+
+    //@ public behavior
+    //@   recommends ttl >= 0 & timeout >= 0 else IllegalArgumentException;
+    //@   assignable \nothing;
+    //@   signals_only IOException;
+    public boolean isReachable(/*@ nullable */ NetworkInterface netif, int ttl, int timeout) throws IOException;
+
+    // May look up the name, which can take time; not a function of the object, since the answer may change
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String getHostName();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String getCanonicalHostName();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.length == addressBytes.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < \result.length; \result[i] == addressBytes[i]);
+    //@ pure
+    public byte[] getAddress();
+
+    //@ public normal_behavior
+    //@   ensures \result.length() > 0;
+    //@ pure
+    public String getHostAddress();
+
+    // inherits specs
+    public int hashCode();
+
+    // Addresses are equal if their bytes are
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof InetAddress) ==> !\result;
+    //-RAC@   ensures \result ==> addressBytes.length == ((InetAddress)obj).addressBytes.length;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    // A 16-byte array that holds an IPv4-mapped IPv6 address gives an IPv4 address
+    //@ public behavior
+    //@   requires addr.length == 4;
+    //-RAC@   ensures \result.addressBytes.length == 4;
+    //-RAC@   ensures (\forall int i; 0 <= i < 4; \result.addressBytes[i] == addr[i]);
+    //@   signals_only UnknownHostException; // from an invalid host name
+    //@ also public behavior
+    //@   requires addr.length == 16;
+    //@   signals_only UnknownHostException;
+    //@ also public exceptional_behavior
+    //@   requires addr.length != 4 & addr.length != 16;
+    //@   signals_only UnknownHostException;
+    //@ pure
+    public static InetAddress getByAddress(/*@ nullable */ String host, byte[] addr) throws UnknownHostException;
+
+    // The loopback address if host is null or empty
+    //@ public behavior
+    //@   signals_only UnknownHostException;
+    //@ pure
+    public static InetAddress getByName(/*@ nullable */ String host) throws UnknownHostException;
+
+    //@ public behavior
+    //@   ensures \result.length > 0;
+    //@   signals_only UnknownHostException;
+    //@ pure
+    public static InetAddress[] getAllByName(/*@ nullable */ String host) throws UnknownHostException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static InetAddress getLoopbackAddress();
+
+    //@ public normal_behavior
+    //@   requires addr.length == 4;
+    //-RAC@   ensures \result.addressBytes.length == 4;
+    //-RAC@   ensures (\forall int i; 0 <= i < 4; \result.addressBytes[i] == addr[i]);
+    //@ also public normal_behavior
+    //@   requires addr.length == 16;
+    //@ also public exceptional_behavior
+    //@   requires addr.length != 4 & addr.length != 16;
+    //@   signals_only UnknownHostException;
+    //@ pure
+    public static InetAddress getByAddress(byte[] addr) throws UnknownHostException;
+
+    //@ public behavior
+    //@   signals_only UnknownHostException;
+    //@ pure
+    public static InetAddress getLocalHost() throws UnknownHostException;
+}

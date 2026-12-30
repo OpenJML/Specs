@@ -1,0 +1,133 @@
+package java.io;
+
+//@ non_null_by_default
+public class PushbackReader extends FilterReader {
+
+    // The characters pushed back and not yet read again are buf[pos .. buf.length-1]; close() sets buf to null
+    /*@ spec_public */ private char /*@ nullable */ [] buf; //-RAC@ in isOpen;
+    //-RAC@ maps buf[*] \into readerState;
+    /*@ spec_public */ private int pos; //-RAC@ in readerState;
+
+    //-RAC@ public invariant throwsIfClosed; // whatever the underlying reader does
+    //-RAC@ public invariant !_markSupported;
+    //-RAC@ public invariant isOpen <==> buf != null;
+    //-RAC@ public invariant 0 <= pos;
+    //-RAC@ public invariant buf != null ==> pos <= buf.length;
+
+    /*-RAC@ public normal_behavior
+      @   recommends size > 0 else IllegalArgumentException;
+      @   ensures isOpen & this.in == in & \fresh(buf) & buf.length == size & pos == size;
+      @*/
+    //@ pure
+    public PushbackReader(Reader in, int size);
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & this.in == in & \fresh(buf) & buf.length == 1 & pos == 1;
+      @*/
+    //@ pure
+    public PushbackReader(Reader in);
+
+    /*-RAC@ private normal_behavior
+      @   requires buf != null;
+      @   assigns \nothing;
+      @ also private exceptional_behavior
+      @   requires buf == null;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    private void ensureOpen() throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen && pos < buf.length;
+      @   assigns pos;
+      @   ensures \result == buf[\old(pos)] & pos == \old(pos) + 1;
+      @ also public behavior
+      @   requires isOpen && pos == buf.length;
+      @   assigns readerState;
+      @   ensures pos == \old(pos);
+      @   signals_only IOException;
+      @*/
+    public int read() throws IOException;
+
+    /*-RAC@ also public normal_behavior // if there are enough pushed back characters, the underlying reader is not read
+      @   requires isOpen && len <= buf.length - pos;
+      @   recommends off >= 0 & len >= 0 & len <= cbuf.length - off else IndexOutOfBoundsException;
+      @   assigns pos, cbuf[off .. off+len-1];
+      @   ensures \result == len & pos == \old(pos) + len;
+      @   ensures (\forall int i; off <= i < off + len; cbuf[i] == \old(buf[i - off + pos]));
+      @*/
+    public int read(char[] cbuf, int off, int len) throws IOException;
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen & pos > 0;
+      @   assigns pos, buf[pos-1];
+      @   ensures pos == \old(pos) - 1 && pos < buf.length && buf[pos] == (char)c;
+      @ also public exceptional_behavior // the buffer is full, or this reader is closed
+      @   requires !isOpen | pos == 0;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void unread(int c) throws IOException;
+
+    // The range is a precondition: the JDK leaves this object in an inconsistent state if it is wrong
+    /*-RAC@ public normal_behavior
+      @   requires isOpen & 0 <= len <= pos;
+      @   requires 0 <= off <= cbuf.length - len;
+      @   assigns pos, buf[pos-len .. pos-1];
+      @   ensures pos == \old(pos) - len;
+      @   ensures (\forall int i; pos <= i < \old(pos); buf[i] == \old(cbuf[i - pos + len + off]));
+      @ also public exceptional_behavior
+      @   requires !isOpen | len > pos;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void unread(char[] cbuf, int off, int len) throws IOException;
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen & cbuf.length <= pos;
+      @   assigns pos, buf[pos-cbuf.length .. pos-1];
+      @   ensures pos == \old(pos) - cbuf.length;
+      @   ensures (\forall int i; pos <= i < \old(pos); buf[i] == \old(cbuf[i - pos + cbuf.length]));
+      @ also public exceptional_behavior
+      @   requires !isOpen | cbuf.length > pos;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void unread(char[] cbuf) throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen && pos < buf.length;
+      @   assigns \nothing;
+      @   ensures \result;
+      @*/
+    public boolean ready() throws IOException;
+
+    /*-RAC@ also public exceptional_behavior // mark and reset are not supported
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void mark(int readAheadLimit) throws IOException;
+
+    /*-RAC@ also public exceptional_behavior
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void reset() throws IOException;
+
+    // inherits specs
+    public boolean markSupported();
+
+    // inherits specs
+    public void close() throws IOException;
+
+    /*-RAC@ also public exceptional_behavior
+      @   requires n < 0;
+      @   assigns \nothing;
+      @   signals_only IllegalArgumentException;
+      @ also public normal_behavior
+      @   requires isOpen && 0 <= n < buf.length - pos;
+      @   assigns pos;
+      @   ensures \result == n & pos == \old(pos) + n;
+      @*/
+    public long skip(long n) throws IOException;
+}

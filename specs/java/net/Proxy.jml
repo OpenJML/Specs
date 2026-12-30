@@ -1,0 +1,57 @@
+package java.net;
+
+//@ non_null_by_default
+public class Proxy {
+
+    public enum Type {
+        DIRECT,
+        HTTP,
+        SOCKS;
+    }
+
+    //@ spec_public
+    private Type type; //@ in equalityState;
+    //@ spec_public
+    private /*@ nullable */ SocketAddress sa; //@ in equalityState;
+
+    public static final Proxy NO_PROXY;
+
+    //-RAC@ public static final invariant NO_PROXY.type == Type.DIRECT & NO_PROXY.sa == null;
+    //-RAC@ public invariant type == Type.DIRECT <==> sa == null;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public normal_behavior
+    //@   recommends type != Type.DIRECT & sa instanceof InetSocketAddress else IllegalArgumentException;
+    //-RAC@   ensures this.type == type & this.sa == sa;
+    //@ pure
+    public Proxy(Type type, /*@ nullable */ SocketAddress sa);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == type;
+    //@ spec_pure
+    public Type type();
+
+    // null for a direct connection
+    //@ public normal_behavior
+    //-RAC@   ensures \result == sa;
+    //@ spec_pure
+    public /*@ nullable */ SocketAddress address();
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    // Proxies are equal if their types and addresses are
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //-RAC@   ensures !(obj instanceof Proxy) ==> !\result;
+    //-RAC@   ensures obj instanceof Proxy && ((Proxy)obj).type != type ==> !\result;
+    //-RAC@   ensures obj instanceof Proxy && ((Proxy)obj).type == type && ((Proxy)obj).sa == sa ==> \result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public final boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public final int hashCode();
+}
