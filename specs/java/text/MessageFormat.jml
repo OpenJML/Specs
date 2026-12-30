@@ -6,6 +6,10 @@ import java.util.Locale;
 //@ non_null_by_default
 public class MessageFormat extends Format {
 
+    // The formats of the elements of the pattern, null for an element without one
+    //-RAC@ model public nullable Format[] _formats; in objectState;
+    //-RAC@ public invariant _formats != null;
+
     // For the default locale; IllegalArgumentException if the pattern is not valid
     //@ public behavior
     //@   signals_only IllegalArgumentException;
@@ -44,25 +48,32 @@ public class MessageFormat extends Format {
     //@ public normal_behavior
     //@   assignable objectState;
     //@   ensures getLocale() == \old(getLocale());
+    //-RAC@   ensures _formats.length == \old(_formats.length);
     public void setFormatsByArgumentIndex(/*@ nullable */ Format[] newFormats);
 
     // Extra formats are ignored
     //@ public normal_behavior
     //@   assignable objectState;
     //@   ensures getLocale() == \old(getLocale());
+    //-RAC@   ensures _formats.length == \old(_formats.length);
+    //-RAC@   ensures (\forall int i; 0 <= i < _formats.length; _formats[i] == \old(i < newFormats.length ? newFormats[i] : _formats[i]));
     public void setFormats(/*@ nullable */ Format[] newFormats);
 
     // Does nothing if no element of the pattern has that index
     //@ public normal_behavior
     //@   assignable objectState;
     //@   ensures getLocale() == \old(getLocale());
+    //-RAC@   ensures _formats.length == \old(_formats.length);
     public void setFormatByArgumentIndex(int argumentIndex, /*@ nullable */ Format newFormat);
 
-    // ArrayIndexOutOfBoundsException if the pattern has no such element
-    //@ public behavior
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends 0 <= formatElementIndex < _formats.length else ArrayIndexOutOfBoundsException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only ArrayIndexOutOfBoundsException;
     //@   assignable objectState;
     //@   ensures getLocale() == \old(getLocale());
-    //@   signals_only ArrayIndexOutOfBoundsException;
+    //-RAC@   ensures _formats.length == \old(_formats.length) && _formats[formatElementIndex] == newFormat;
+    //-RAC@   ensures (\forall int i; 0 <= i < _formats.length & i != formatElementIndex; _formats[i] == \old(_formats[i]));
     public void setFormat(int formatElementIndex, /*@ nullable */ Format newFormat);
 
     //@ public normal_behavior
@@ -72,6 +83,8 @@ public class MessageFormat extends Format {
 
     //@ public normal_behavior
     //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.length == _formats.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < _formats.length; \result[i] == _formats[i]);
     //@ pure
     public /*@ nullable */ Format[] getFormats();
 
@@ -132,5 +145,8 @@ public class MessageFormat extends Format {
         protected Field(String name);
 
         public static final Field ARGUMENT;
+
+        // inherits specs
+        protected Object readResolve() throws java.io.InvalidObjectException;
     }
 }

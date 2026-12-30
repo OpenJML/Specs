@@ -7,6 +7,9 @@ import java.util.Locale;
 //@ non_null_by_default
 public class SimpleDateFormat extends DateFormat {
 
+    // The time of the start of the 100 years of a two-digit year
+    //-RAC@ model public long _centuryStart; in objectState;
+
     //@ public normal_behavior
     //-RAC@   ensures calendar != null & numberFormat != null;
     //@ pure
@@ -15,12 +18,14 @@ public class SimpleDateFormat extends DateFormat {
     // IllegalArgumentException if the pattern is not valid
     //@ public behavior
     //-RAC@   ensures calendar != null & numberFormat != null;
+    //@   ensures toPattern() == pattern;
     //@   signals_only IllegalArgumentException;
     //@ pure
     public SimpleDateFormat(String pattern);
 
     //@ public behavior
     //-RAC@   ensures calendar != null & numberFormat != null;
+    //@   ensures toPattern() == pattern;
     //@   signals_only IllegalArgumentException;
     //@ pure
     public SimpleDateFormat(String pattern, Locale locale);
@@ -28,17 +33,19 @@ public class SimpleDateFormat extends DateFormat {
     // Makes a copy of formatSymbols
     //@ public behavior
     //-RAC@   ensures calendar != null & numberFormat != null;
+    //@   ensures toPattern() == pattern;
     //@   signals_only IllegalArgumentException;
     //@ pure
     public SimpleDateFormat(String pattern, DateFormatSymbols formatSymbols);
 
     //@ public normal_behavior
     //@   assignable calendar.objectState, objectState;
+    //-RAC@   ensures _centuryStart == startDate.getTime() & startDate.getTime() == \old(startDate.getTime());
     //-RAC@   ensures calendar == \old(calendar) & numberFormat == \old(numberFormat);
     public void set2DigitYearStart(Date startDate);
 
     //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result) && \result.getTime() == _centuryStart;
     //@ pure
     public Date get2DigitYearStart();
 
@@ -53,7 +60,7 @@ public class SimpleDateFormat extends DateFormat {
 
     //@ public normal_behavior
     //@   ensures true;
-    //@ pure
+    //@ spec_pure
     public String toPattern();
 
     //@ public normal_behavior
@@ -64,6 +71,7 @@ public class SimpleDateFormat extends DateFormat {
     //@ public behavior
     //@   assignable objectState;
     //-RAC@   ensures calendar == \old(calendar) & numberFormat == \old(numberFormat);
+    //@   ensures toPattern() == pattern;
     //@   signals_only IllegalArgumentException;
     public void applyPattern(String pattern);
 

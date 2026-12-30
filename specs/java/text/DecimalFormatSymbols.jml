@@ -45,6 +45,11 @@ public class DecimalFormatSymbols implements Cloneable, java.io.Serializable {
     private /*@ nullable */ transient Currency currency; //@ in privateState;
     private transient volatile boolean currencyInitialized; //@ in privateState;
 
+    // The currency properties, which are computed from the locale when first needed
+    //-RAC@ model public String _currencySymbol; in equalityState;
+    //-RAC@ model public String _currencyCode; in equalityState;
+    //-RAC@ model public nullable Currency _currency; in equalityState;
+
     //@ public normal_behavior
     //@   ensures true;
     //@ pure
@@ -207,32 +212,44 @@ public class DecimalFormatSymbols implements Cloneable, java.io.Serializable {
 
     //@ public normal_behavior
     //@   assignable privateState;
+    //-RAC@   ensures \result == _currencySymbol;
     public String getCurrencySymbol();
 
     //@ public normal_behavior
-    //@   assignable privateState;
+    //-RAC@   assignable _currencySymbol, privateState;
+    //-RAC@   ensures _currencySymbol == currency;
     public void setCurrencySymbol(String currency);
 
     //@ public normal_behavior
     //@   assignable privateState;
+    //-RAC@   ensures \result == _currencyCode;
     public String getInternationalCurrencySymbol();
 
     // Also sets the currency and its symbol, if currencyCode is valid
     //@ public normal_behavior
-    //@   assignable privateState;
+    //-RAC@   assignable _currencyCode, _currencySymbol, _currency, privateState;
+    //-RAC@   ensures _currencyCode == currencyCode;
+    //-RAC@   ensures _currency == null ==> _currencySymbol == \old(_currencySymbol);
     public void setInternationalCurrencySymbol(String currencyCode);
 
     //@ public normal_behavior
     //@   assignable privateState;
+    //-RAC@   ensures \result == _currency;
     public /*@ nullable */ Currency getCurrency();
 
     // Also sets the currency's code and symbol
     //@ public normal_behavior
-    //@   assignable privateState;
+    //-RAC@   assignable _currency, _currencyCode, _currencySymbol, privateState;
+    //-RAC@   ensures _currency == currency;
     public void setCurrency(Currency currency);
 
     //@ also public normal_behavior
     //-RAC@   ensures \fresh(\result) && \typeof(\result) == \typeof(this);
+    //-RAC@   ensures ((DecimalFormatSymbols)\result).zeroDigit == zeroDigit & ((DecimalFormatSymbols)\result).groupingSeparator == groupingSeparator & ((DecimalFormatSymbols)\result).decimalSeparator == decimalSeparator;
+    //-RAC@   ensures ((DecimalFormatSymbols)\result).perMill == perMill & ((DecimalFormatSymbols)\result).percent == percent & ((DecimalFormatSymbols)\result).digit == digit;
+    //-RAC@   ensures ((DecimalFormatSymbols)\result).patternSeparator == patternSeparator & ((DecimalFormatSymbols)\result).minusSign == minusSign & ((DecimalFormatSymbols)\result).monetarySeparator == monetarySeparator;
+    //-RAC@   ensures ((DecimalFormatSymbols)\result).monetaryGroupingSeparator == monetaryGroupingSeparator & ((DecimalFormatSymbols)\result).infinity == infinity & ((DecimalFormatSymbols)\result).NaN == NaN;
+    //-RAC@   ensures ((DecimalFormatSymbols)\result).exponentialSeparator == exponentialSeparator & ((DecimalFormatSymbols)\result).locale == locale;
     //@ pure
     public Object clone();
 

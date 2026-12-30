@@ -164,12 +164,13 @@ public abstract class CharsetEncoder {
     //@   signals_only CharacterCodingException, IllegalStateException, CoderMalfunctionError;
     public final java.nio.ByteBuffer encode(java.nio.CharBuffer in) throws CharacterCodingException;
 
+    // The encoders of many charsets override this method; those do not reset the encoder, and do not throw
     //@ public behavior
-    //-RAC@   recommends state == ST_RESET | state == ST_FLUSHED else IllegalStateException;
     //@   assignable objectState;
     //@   ensures malformedInputAction() == \old(malformedInputAction()) & unmappableCharacterAction() == \old(unmappableCharacterAction());
-    //-RAC@   ensures state == ST_RESET;
+    //-RAC@   ensures state == ST_RESET | state == \old(state);
     //@   signals_only IllegalStateException;
+    //-RAC@   signals (IllegalStateException) \old(state != ST_RESET & state != ST_FLUSHED);
     public boolean canEncode(char c);
 
     //@ public behavior

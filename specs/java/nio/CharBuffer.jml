@@ -6,6 +6,9 @@ package java.nio;
 //@ non_null_by_default
 public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer>, Appendable, CharSequence, Readable {
 
+    // The result of toString changes without a change of modelString
+    //-RAC@ public represents toStringModeled = false;
+
 
     //@ model public boolean _isDirect;
 
@@ -428,14 +431,14 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
 
     // Every two buffers can be compared, whatever their dynamic types
     //@ also public normal_behavior
-    //@   ensures true;
+    //@   ensures that == this ==> \result == 0;
     //@ pure
     public int compareTo(CharBuffer that);
 
     // The first index, relative to the positions, at which the remaining elements differ, or -1
     //@ public normal_behavior
-    //-RAC@   ensures -1 <= \result <= Math.max(limit - position, that.limit - that.position);
-    //+RAC@   ensures -1 <= \result <= Math.max(limit() - position(), that.limit() - that.position());
+    //-RAC@   ensures -1 <= \result & (\result <= limit - position | \result <= that.limit - that.position);
+    //+RAC@   ensures -1 <= \result & (\result <= limit() - position() | \result <= that.limit() - that.position());
     //@ pure
     public int mismatch(CharBuffer that);
 
@@ -495,7 +498,7 @@ public abstract class CharBuffer extends Buffer implements Comparable<CharBuffer
     //@   recommends target != this else IllegalArgumentException;
     //@   recommends !target.isReadOnly() else ReadOnlyBufferException;
     //-RAC@   assignable position, target.position, target.hb[*];
-    //@   ensures \result == (\old(remaining()) == 0 ? -1 : Math.min(\old(remaining()), \old(target.remaining())));
+    //@   ensures \result == (\old(remaining()) == 0 ? -1 : \old(remaining()) <= \old(target.remaining()) ? \old(remaining()) : \old(target.remaining()));
     //@   signals_only java.io.IOException, IllegalArgumentException, ReadOnlyBufferException;
     public int read(CharBuffer target) throws java.io.IOException;
 

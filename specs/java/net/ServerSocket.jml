@@ -9,6 +9,10 @@ import java.util.Set;
 //@ non_null_by_default
 public class ServerSocket implements java.io.Closeable {
 
+    // Options
+    //-RAC@ model public boolean _reuseAddress; in objectState;
+    //-RAC@ model public int _soTimeout; in objectState;
+
     // The local port, once the socket is bound
     //-RAC@ model public int _port; in objectState;
 
@@ -114,25 +118,29 @@ public class ServerSocket implements java.io.Closeable {
     // 0 is no timeout
     //@ public behavior
     //@   recommends timeout >= 0 else IllegalArgumentException;
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _soTimeout;
+    //-RAC@   ensures _soTimeout == timeout;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setSoTimeout(int timeout) throws SocketException;
 
     //@ public behavior
     //@   ensures \result >= 0;
+    //-RAC@   ensures \result == _soTimeout;
     //@   signals_only IOException;
     //@ pure
     public int getSoTimeout() throws IOException;
 
     //@ public behavior
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _reuseAddress;
+    //-RAC@   ensures _reuseAddress == on;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setReuseAddress(boolean on) throws SocketException;
 
     //@ public behavior
     //@   ensures !isClosed();
+    //-RAC@   ensures \result == _reuseAddress;
     //@   signals_only SocketException;
     //@ pure
     public boolean getReuseAddress() throws SocketException;
@@ -147,7 +155,7 @@ public class ServerSocket implements java.io.Closeable {
     //@ public behavior
     //@   recommends size > 0 else IllegalArgumentException;
     //@   assignable objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setReceiveBufferSize(int size) throws SocketException;
 
@@ -183,4 +191,10 @@ public class ServerSocket implements java.io.Closeable {
     //@   signals_only SecurityException;
     //@ pure
     protected ServerSocket(SocketImpl impl);
+
+    // Deprecated. A factory can be set only once
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only IOException, SecurityException;
+    public static synchronized void setSocketFactory(/*@ nullable */ SocketImplFactory fac) throws IOException;
 }

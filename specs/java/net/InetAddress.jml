@@ -13,53 +13,56 @@ public class InetAddress implements java.io.Serializable {
 
     //-RAC@ public represents toStringModeled = false;
 
+    // The kinds of IPv4 addresses are stated for their signed bytes: for instance, -32 is 224
+
+    // 224.0.0.0 to 239.255.255.255
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == (-32 <= addressBytes[0] <= -17);
     //@ spec_pure
     public boolean isMulticastAddress();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == (addressBytes[0] == 0 & addressBytes[1] == 0 & addressBytes[2] == 0 & addressBytes[3] == 0);
     //@ spec_pure
     public boolean isAnyLocalAddress();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == (addressBytes[0] == 127);
     //@ spec_pure
     public boolean isLoopbackAddress();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == (addressBytes[0] == -87 & addressBytes[1] == -2);
     //@ spec_pure
     public boolean isLinkLocalAddress();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == (addressBytes[0] == 10 | (addressBytes[0] == -84 & 16 <= addressBytes[1] <= 31) | (addressBytes[0] == -64 & addressBytes[1] == -88));
     //@ spec_pure
     public boolean isSiteLocalAddress();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == (-32 <= addressBytes[0] <= -18 & !(addressBytes[0] == -32 & addressBytes[1] == 0 & addressBytes[2] == 0));
     //@ spec_pure
     public boolean isMCGlobal();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == false;
     //@ spec_pure
     public boolean isMCNodeLocal();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == (addressBytes[0] == -32 & addressBytes[1] == 0 & addressBytes[2] == 0);
     //@ spec_pure
     public boolean isMCLinkLocal();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == (addressBytes[0] == -17 & addressBytes[1] == -1);
     //@ spec_pure
     public boolean isMCSiteLocal();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures this instanceof Inet4Address && addressBytes.length == 4 ==> \result == (addressBytes[0] == -17 & -64 <= addressBytes[1] <= -61);
     //@ spec_pure
     public boolean isMCOrgLocal();
 
@@ -131,6 +134,7 @@ public class InetAddress implements java.io.Serializable {
 
     // The loopback address if host is null or empty
     //@ public behavior
+    //@   ensures host == null ==> \result.isLoopbackAddress();
     //@   signals_only UnknownHostException;
     //@ pure
     public static InetAddress getByName(/*@ nullable */ String host) throws UnknownHostException;
@@ -142,7 +146,7 @@ public class InetAddress implements java.io.Serializable {
     public static InetAddress[] getAllByName(/*@ nullable */ String host) throws UnknownHostException;
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures \result.isLoopbackAddress();
     //@ pure
     public static InetAddress getLoopbackAddress();
 

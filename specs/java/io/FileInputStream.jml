@@ -5,6 +5,9 @@ package java.io;
 //@ non_null_by_default
 public class FileInputStream extends InputStream {
 
+    //@ spec_public
+    private final FileDescriptor fd;
+
     // CLASS SPECIFICATIONS
     //-RAC@ public invariant throwsIfClosed;
 
@@ -21,7 +24,7 @@ public class FileInputStream extends InputStream {
     /*@
       @ public behavior
       @   requires fdObj != null;
-      @   //-RAC@ ensures initialInputStream() & !_markSupported;
+      @   //-RAC@ ensures initialInputStream() & !_markSupported & fd == fdObj;
       @ pure
       @*/
     public FileInputStream(FileDescriptor fdObj);
@@ -71,7 +74,7 @@ public class FileInputStream extends InputStream {
     public long transferTo(java.io.OutputStream out) throws java.io.IOException;
 
     /*-RAC@ public normal_behavior
-      @   ensures (* no longer valid once the stream is closed *);
+      @   ensures \result == fd; // no longer valid once the stream is closed
       @*/
     //@ pure
     public final FileDescriptor getFD() throws IOException;

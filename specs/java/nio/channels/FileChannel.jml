@@ -138,6 +138,15 @@ public abstract class FileChannel extends java.nio.channels.spi.AbstractInterrup
     //@ pure
     public abstract java.nio.MappedByteBuffer map(MapMode mode, long position, long size) throws IOException;
 
+    // Not all kinds of file channels support this
+    //@ public behavior
+    //@   recommends offset >= 0 & size >= 0 else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - offset else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, NonReadableChannelException, NonWritableChannelException, UnsupportedOperationException, IllegalStateException, WrongThreadException;
+    //@ pure
+    public java.lang.foreign.MemorySegment map(MapMode mode, long offset, long size, java.lang.foreign.Arena arena) throws IOException;
+
     // Blocks until the region can be locked
     //@ public behavior
     //@   recommends position >= 0 & size >= 0 else IllegalArgumentException;

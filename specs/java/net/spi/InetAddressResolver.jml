@@ -1,0 +1,44 @@
+package java.net.spi;
+
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.stream.Stream;
+
+//@ non_null_by_default
+public interface InetAddressResolver {
+
+    //@ public behavior
+    //@   signals_only UnknownHostException;
+    //@ pure
+    Stream<InetAddress> lookupByName(String host, LookupPolicy lookupPolicy) throws UnknownHostException;
+
+    // addr is an IPv4 or IPv6 address, of 4 or 16 bytes
+    //@ public behavior
+    //@   recommends addr.length == 4 | addr.length == 16 else IllegalArgumentException;
+    //@   signals_only UnknownHostException;
+    //@ pure
+    String lookupByAddress(byte[] addr) throws UnknownHostException;
+
+    //@ non_null_by_default
+    public static final class LookupPolicy {
+
+        public static final int IPV4 = 1;
+        public static final int IPV6 = 2;
+        public static final int IPV4_FIRST = 4;
+        public static final int IPV6_FIRST = 8;
+
+        // At least one kind of address, and an order only if that kind is included
+        //@ public normal_behavior
+        //@   recommends (characteristics & 3) != 0 && (characteristics & 12) != 12 else IllegalArgumentException;
+        //@   recommends (characteristics & 5) != 4 && (characteristics & 10) != 8 else IllegalArgumentException;
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.characteristics() == characteristics;
+        //@ pure
+        public static LookupPolicy of(int characteristics);
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ spec_pure
+        public int characteristics();
+    }
+}

@@ -31,7 +31,7 @@ public class File implements Serializable, Comparable<File> {
     public File(/*@ nullable */ String parent, String child);
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures parent != null && parent.isAbsolute() ==> isAbsolute();
     //@ pure
     public File(/*@ nullable */ File parent, String child);
 
@@ -43,7 +43,7 @@ public class File implements Serializable, Comparable<File> {
 
     // The last name of the path, or an empty string
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures \result.length() <= getPath().length();
     //@ pure
     public String getName();
 
@@ -68,12 +68,13 @@ public class File implements Serializable, Comparable<File> {
     public boolean isAbsolute();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures isAbsolute() ==> \result.equals(getPath());
     //@ pure
     public String getAbsolutePath();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures \result.isAbsolute();
+    //@   ensures isAbsolute() ==> \result.getPath().equals(getPath());
     //@ pure
     public File getAbsoluteFile();
 
@@ -83,6 +84,7 @@ public class File implements Serializable, Comparable<File> {
     public String getCanonicalPath() throws IOException;
 
     //@ public behavior
+    //@   ensures \result.isAbsolute();
     //@   signals_only IOException;
     //@ pure
     public File getCanonicalFile() throws IOException;
@@ -312,6 +314,7 @@ public class File implements Serializable, Comparable<File> {
     public String toString();
 
     //@ public behavior
+    //@   ensures \result.isAbsolute() == isAbsolute();
     //@   signals_only java.nio.file.InvalidPathException;
     //@ pure
     public Path toPath();

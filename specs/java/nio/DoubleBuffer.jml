@@ -379,14 +379,14 @@ public abstract class DoubleBuffer extends Buffer implements Comparable<DoubleBu
 
     // Every two buffers can be compared, whatever their dynamic types
     //@ also public normal_behavior
-    //@   ensures true;
+    //@   ensures that == this ==> \result == 0;
     //@ pure
     public int compareTo(DoubleBuffer that);
 
     // The first index, relative to the positions, at which the remaining elements differ, or -1
     //@ public normal_behavior
-    //-RAC@   ensures -1 <= \result <= Math.max(limit - position, that.limit - that.position);
-    //+RAC@   ensures -1 <= \result <= Math.max(limit() - position(), that.limit() - that.position());
+    //-RAC@   ensures -1 <= \result & (\result <= limit - position | \result <= that.limit - that.position);
+    //+RAC@   ensures -1 <= \result & (\result <= limit() - position() | \result <= that.limit() - that.position());
     //@ pure
     public int mismatch(DoubleBuffer that);
 

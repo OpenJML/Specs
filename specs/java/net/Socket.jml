@@ -7,10 +7,17 @@ import java.nio.channels.SocketChannel;
 import java.util.Set;
 
 // Specified through isBound, isConnected, isClosed, isInputShutdown and isOutputShutdown; the data that is
-// transferred and the values of the options are not. Using a closed socket results in a SocketException.
-// The deprecated members are omitted.
+// transferred is not. A buffer size or traffic class is only a hint. Using a closed socket results in a SocketException.
 //@ non_null_by_default
 public class Socket implements java.io.Closeable {
+
+    // Options
+    //-RAC@ model public int _soTimeout; in objectState;
+    //-RAC@ model public int _soLinger; in objectState;
+    //-RAC@ model public boolean _reuseAddress; in objectState;
+    //-RAC@ model public boolean _keepAlive; in objectState;
+    //-RAC@ model public boolean _oobInline; in objectState;
+    //-RAC@ model public boolean _tcpNoDelay; in objectState;
 
     //@ public normal_behavior
     //@   ensures !isBound() & !isConnected() & !isClosed() & !isInputShutdown() & !isOutputShutdown();
@@ -135,63 +142,73 @@ public class Socket implements java.io.Closeable {
     public OutputStream getOutputStream() throws IOException;
 
     //@ public behavior
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _tcpNoDelay;
+    //-RAC@   ensures _tcpNoDelay == on;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setTcpNoDelay(boolean on) throws SocketException;
 
     //@ public behavior
     //@   ensures !isClosed();
+    //-RAC@   ensures \result == _tcpNoDelay;
     //@   signals_only SocketException;
     //@ pure
     public boolean getTcpNoDelay() throws SocketException;
 
     //@ public behavior
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _oobInline;
+    //-RAC@   ensures _oobInline == on;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setOOBInline(boolean on) throws SocketException;
 
     //@ public behavior
     //@   ensures !isClosed();
+    //-RAC@   ensures \result == _oobInline;
     //@   signals_only SocketException;
     //@ pure
     public boolean getOOBInline() throws SocketException;
 
     //@ public behavior
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _keepAlive;
+    //-RAC@   ensures _keepAlive == on;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setKeepAlive(boolean on) throws SocketException;
 
     //@ public behavior
     //@   ensures !isClosed();
+    //-RAC@   ensures \result == _keepAlive;
     //@   signals_only SocketException;
     //@ pure
     public boolean getKeepAlive() throws SocketException;
 
     //@ public behavior
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _reuseAddress;
+    //-RAC@   ensures _reuseAddress == on;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setReuseAddress(boolean on) throws SocketException;
 
     //@ public behavior
     //@   ensures !isClosed();
+    //-RAC@   ensures \result == _reuseAddress;
     //@   signals_only SocketException;
     //@ pure
     public boolean getReuseAddress() throws SocketException;
 
     //@ public behavior
     //@   recommends on ==> linger >= 0 else IllegalArgumentException;
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _soLinger;
+    //-RAC@   ensures _soLinger == (!on ? -1 : linger <= 65535 ? linger : 65535);
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setSoLinger(boolean on, int linger) throws SocketException;
 
     // -1 if the option is off
     //@ public behavior
     //@   ensures \result >= -1;
+    //-RAC@   ensures \result == _soLinger;
     //@   signals_only SocketException;
     //@ pure
     public int getSoLinger() throws SocketException;
@@ -205,13 +222,15 @@ public class Socket implements java.io.Closeable {
     // 0 is no timeout
     //@ public behavior
     //@   recommends timeout >= 0 else IllegalArgumentException;
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _soTimeout;
+    //-RAC@   ensures _soTimeout == timeout;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setSoTimeout(int timeout) throws SocketException;
 
     //@ public behavior
     //@   ensures \result >= 0;
+    //-RAC@   ensures \result == _soTimeout;
     //@   signals_only SocketException;
     //@ pure
     public int getSoTimeout() throws SocketException;
@@ -219,7 +238,7 @@ public class Socket implements java.io.Closeable {
     //@ public behavior
     //@   recommends size > 0 else IllegalArgumentException;
     //@   assignable objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setSendBufferSize(int size) throws SocketException;
 
@@ -232,7 +251,7 @@ public class Socket implements java.io.Closeable {
     //@ public behavior
     //@   recommends size > 0 else IllegalArgumentException;
     //@   assignable objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setReceiveBufferSize(int size) throws SocketException;
 
@@ -245,7 +264,7 @@ public class Socket implements java.io.Closeable {
     //@ public behavior
     //@   recommends 0 <= tc <= 255 else IllegalArgumentException;
     //@   assignable objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setTrafficClass(int tc) throws SocketException;
 
@@ -334,4 +353,26 @@ public class Socket implements java.io.Closeable {
     //@   signals_only SecurityException, SocketException;
     //@ pure
     protected Socket(/*@ nullable */ SocketImpl impl) throws SocketException;
+
+    // Deprecated. A datagram socket if !stream
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & isConnected() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public Socket(/*@ nullable */ String host, int port, boolean stream) throws IOException;
+
+    // Deprecated. A datagram socket if !stream
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & isConnected() & !isClosed();
+    //@   signals_only IOException;
+    //@ pure
+    public Socket(InetAddress host, int port, boolean stream) throws IOException;
+
+    // Deprecated. A factory can be set only once
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only IOException, SecurityException;
+    public static synchronized void setSocketImplFactory(/*@ nullable */ SocketImplFactory fac) throws IOException;
 }

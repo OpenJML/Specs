@@ -30,7 +30,8 @@ public interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
     boolean isAbsolute();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures isAbsolute() ==> \result != null;
+    //@   ensures \result != null ==> \result.getNameCount() == 0;
     //@ pure
     /*@ nullable */ Path getRoot();
 
@@ -40,7 +41,10 @@ public interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
     /*@ nullable */ Path getFileName();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures getNameCount() == 0 ==> \result == null;
+    //@   ensures isAbsolute() & getNameCount() > 0 ==> \result != null;
+    //@   ensures getNameCount() > 1 ==> \result != null;
+    //@   ensures \result != null ==> \result.getNameCount() == getNameCount() - 1 & \result.isAbsolute() == isAbsolute();
     //@ pure
     /*@ nullable */ Path getParent();
 
@@ -65,7 +69,9 @@ public interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
     Path subpath(int beginIndex, int endIndex);
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures other == this ==> \result;
+    //@   ensures other.getNameCount() > getNameCount() ==> !\result;
+    //@   ensures other.isAbsolute() != isAbsolute() ==> !\result;
     //@ spec_pure
     boolean startsWith(Path other);
 
@@ -75,7 +81,9 @@ public interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
     default boolean startsWith(String other);
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures other == this ==> \result;
+    //@   ensures other.getNameCount() > getNameCount() ==> !\result;
+    //@   ensures other.isAbsolute() & !isAbsolute() ==> !\result;
     //@ spec_pure
     boolean endsWith(Path other);
 
@@ -85,7 +93,8 @@ public interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
     default boolean endsWith(String other);
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures \result.isAbsolute() == isAbsolute();
+    //@   ensures \result.getNameCount() <= getNameCount();
     //@ pure
     Path normalize();
 
@@ -112,7 +121,7 @@ public interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
 
     // Resolved against the parent of this path; other if there is no parent
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures other.isAbsolute() ==> \result == other;
     //@ pure
     default Path resolveSibling(Path other);
 
@@ -147,6 +156,7 @@ public interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
 
     // UnsupportedOperationException if this path is not of the default file system
     //@ public behavior
+    //@   ensures \result.isAbsolute() == isAbsolute();
     //@   signals_only UnsupportedOperationException;
     //@ pure
     default File toFile();

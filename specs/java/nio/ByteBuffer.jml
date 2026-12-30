@@ -2,6 +2,10 @@ package java.nio;
 
 //@ non_null_by_default
 public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer> {
+
+    // The result of toString changes without a change of modelString
+    //-RAC@ public represents toStringModeled = false;
+
     //@ model public instance boolean _isDirect;
     
     //@ spec_public  
@@ -761,15 +765,15 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
 
     // The first index, relative to the positions, at which the remaining elements differ, or -1
     //@ public normal_behavior
-    //-RAC@   ensures -1 <= \result <= Math.max(limit - position, that.limit - that.position);
-    //+RAC@   ensures -1 <= \result <= Math.max(limit() - position(), that.limit() - that.position());
+    //-RAC@   ensures -1 <= \result & (\result <= limit - position | \result <= that.limit - that.position);
+    //+RAC@   ensures -1 <= \result & (\result <= limit() - position() | \result <= that.limit() - that.position());
     //@ pure
     public int mismatch(ByteBuffer that);
 
-    // unitSize is a power of 2; the larger ones are not specified. For a buffer that is not direct, it is at most 8.
+    // unitSize is a power of 2; whether one over 8 is valid is not specified. For a buffer that is not direct, it is at most 8.
     //@ public behavior
     //@   recommends index >= 0 else IllegalArgumentException;
-    //@   recommends unitSize == 1 | unitSize == 2 | unitSize == 4 | unitSize == 8 else IllegalArgumentException;
+    //@   recommends unitSize == 1 | unitSize == 2 | unitSize == 4 | unitSize >= 8 else IllegalArgumentException;
     //@   ensures 0 <= \result < unitSize;
     //@   signals_only UnsupportedOperationException, IllegalArgumentException;
     //@ pure
@@ -777,7 +781,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
 
     // A slice from the first aligned position up to the last aligned limit; unitSize as for alignmentOffset
     //@ public behavior
-    //@   recommends unitSize == 1 | unitSize == 2 | unitSize == 4 | unitSize == 8 else IllegalArgumentException;
+    //@   recommends unitSize == 1 | unitSize == 2 | unitSize == 4 | unitSize >= 8 else IllegalArgumentException;
     //-RAC@   ensures \fresh(\result);
     //@   ensures \result.position() == 0 & \result.limit() == \result.capacity() & \result.capacity() <= remaining();
     //@   ensures \result.isReadOnly() == isReadOnly() & \result.isDirect() == isDirect();

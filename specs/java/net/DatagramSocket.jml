@@ -9,6 +9,11 @@ import java.util.Set;
 //@ non_null_by_default
 public class DatagramSocket implements java.io.Closeable {
 
+    // Options
+    //-RAC@ model public boolean _broadcast; in objectState;
+    //-RAC@ model public boolean _reuseAddress; in objectState;
+    //-RAC@ model public int _soTimeout; in objectState;
+
     // Bound to any free port
     //@ public behavior
     //@   ensures isBound() & !isConnected() & !isClosed();
@@ -107,7 +112,7 @@ public class DatagramSocket implements java.io.Closeable {
     // IllegalArgumentException if the socket is connected to another address than that of p
     //@ public behavior
     //@   assignable objectState, p.objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only IOException, IllegalArgumentException, java.nio.channels.IllegalBlockingModeException;
     public void send(DatagramPacket p) throws IOException;
 
@@ -115,7 +120,7 @@ public class DatagramSocket implements java.io.Closeable {
     //@ public behavior
     //-RAC@   assignable objectState, p.objectState, p.buf[*];
     //-RAC@   ensures p.buf == \old(p.buf) & p.offset == \old(p.offset);
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only IOException, java.nio.channels.IllegalBlockingModeException;
     public void receive(DatagramPacket p) throws IOException;
 
@@ -134,14 +139,16 @@ public class DatagramSocket implements java.io.Closeable {
     // 0 is no timeout
     //@ public behavior
     //@   recommends timeout >= 0 else IllegalArgumentException;
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _soTimeout;
+    //-RAC@   ensures _soTimeout == timeout;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setSoTimeout(int timeout) throws SocketException;
 
     //@ public behavior
     //@   ensures !isClosed();
     //@   ensures \result >= 0;
+    //-RAC@   ensures \result == _soTimeout;
     //@   signals_only SocketException;
     //@ pure
     public int getSoTimeout() throws SocketException;
@@ -149,7 +156,7 @@ public class DatagramSocket implements java.io.Closeable {
     //@ public behavior
     //@   recommends size > 0 else IllegalArgumentException;
     //@   assignable objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setSendBufferSize(int size) throws SocketException;
 
@@ -162,7 +169,7 @@ public class DatagramSocket implements java.io.Closeable {
     //@ public behavior
     //@   recommends size > 0 else IllegalArgumentException;
     //@   assignable objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setReceiveBufferSize(int size) throws SocketException;
 
@@ -173,25 +180,29 @@ public class DatagramSocket implements java.io.Closeable {
     public int getReceiveBufferSize() throws SocketException;
 
     //@ public behavior
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _reuseAddress;
+    //-RAC@   ensures _reuseAddress == on;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setReuseAddress(boolean on) throws SocketException;
 
     //@ public behavior
     //@   ensures !isClosed();
+    //-RAC@   ensures \result == _reuseAddress;
     //@   signals_only SocketException;
     //@ pure
     public boolean getReuseAddress() throws SocketException;
 
     //@ public behavior
-    //@   assignable objectState;
-    //@   ensures !isClosed();
+    //-RAC@   assignable _broadcast;
+    //-RAC@   ensures _broadcast == on;
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setBroadcast(boolean on) throws SocketException;
 
     //@ public behavior
     //@   ensures !isClosed();
+    //-RAC@   ensures \result == _broadcast;
     //@   signals_only SocketException;
     //@ pure
     public boolean getBroadcast() throws SocketException;
@@ -199,7 +210,7 @@ public class DatagramSocket implements java.io.Closeable {
     //@ public behavior
     //@   recommends 0 <= tc <= 255 else IllegalArgumentException;
     //@   assignable objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only SocketException;
     public void setTrafficClass(int tc) throws SocketException;
 
@@ -245,13 +256,13 @@ public class DatagramSocket implements java.io.Closeable {
     // IllegalArgumentException if mcastaddr is null or not an InetSocketAddress
     //@ public behavior
     //@   assignable objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
     public void joinGroup(/*@ nullable */ SocketAddress mcastaddr, /*@ nullable */ NetworkInterface netIf) throws IOException;
 
     //@ public behavior
     //@   assignable objectState;
-    //@   ensures !isClosed();
+    //@   ensures \old(!isClosed()) & !isClosed();
     //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
     public void leaveGroup(/*@ nullable */ SocketAddress mcastaddr, /*@ nullable */ NetworkInterface netIf) throws IOException;
 
@@ -260,4 +271,10 @@ public class DatagramSocket implements java.io.Closeable {
     //@   signals_only SecurityException;
     //@ pure
     protected DatagramSocket(DatagramSocketImpl impl);
+
+    // Deprecated. A factory can be set only once
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only IOException, SecurityException;
+    public static synchronized void setDatagramSocketImplFactory(/*@ nullable */ DatagramSocketImplFactory fac) throws IOException;
 }

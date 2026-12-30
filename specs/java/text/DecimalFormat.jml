@@ -7,6 +7,14 @@ import java.util.Currency;
 //@ non_null_by_default
 public class DecimalFormat extends NumberFormat {
 
+    // The characters of the format's own copy of the symbols. The other symbols are not modeled, and a field
+    // for the copy itself makes proofs much slower.
+    //-RAC@ model public char _zeroDigit; in objectState;
+    //-RAC@ model public char _groupingSeparator; in objectState;
+    //-RAC@ model public char _decimalSeparator; in objectState;
+    //-RAC@ model public char _minusSign; in objectState;
+    //-RAC@ model public nullable Currency _currency; in objectState;
+
     //@ public normal_behavior
     //@   ensures true;
     //@ pure
@@ -41,11 +49,15 @@ public class DecimalFormat extends NumberFormat {
 
     //@ public normal_behavior
     //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.zeroDigit == _zeroDigit & \result.groupingSeparator == _groupingSeparator;
+    //-RAC@   ensures \result.decimalSeparator == _decimalSeparator & \result.minusSign == _minusSign;
     //@ pure
     public DecimalFormatSymbols getDecimalFormatSymbols();
 
     //@ public normal_behavior
     //@   assignable objectState;
+    //-RAC@   ensures _zeroDigit == newSymbols.zeroDigit & _groupingSeparator == newSymbols.groupingSeparator;
+    //-RAC@   ensures _decimalSeparator == newSymbols.decimalSeparator & _minusSign == newSymbols.minusSign;
     public void setDecimalFormatSymbols(DecimalFormatSymbols newSymbols);
 
     //@ public normal_behavior
@@ -199,12 +211,13 @@ public class DecimalFormat extends NumberFormat {
     public int getMinimumFractionDigits();
 
     //@ also public normal_behavior
-    //@   ensures true;
+    //-RAC@   ensures \result == _currency;
     //@ pure
     public /*@ nullable */ Currency getCurrency();
 
     //@ also public normal_behavior
     //@   assignable objectState;
+    //-RAC@   ensures _currency == currency;
     public void setCurrency(Currency currency);
 
     //@ also public normal_behavior

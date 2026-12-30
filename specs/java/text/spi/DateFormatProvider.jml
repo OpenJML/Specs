@@ -1,0 +1,35 @@
+package java.text.spi;
+
+import java.text.DateFormat;
+import java.util.Locale;
+import java.util.spi.LocaleServiceProvider;
+
+// The locale must be one of getAvailableLocales()
+//@ non_null_by_default
+public abstract class DateFormatProvider extends LocaleServiceProvider {
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected DateFormatProvider();
+
+    // The styles are FULL, LONG, MEDIUM and SHORT of DateFormat, 0 to 3
+    //@ public behavior
+    //@   recommends 0 <= style <= 3 else IllegalArgumentException;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public abstract DateFormat getTimeInstance(int style, Locale locale);
+
+    //@ public behavior
+    //@   recommends 0 <= style <= 3 else IllegalArgumentException;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public abstract DateFormat getDateInstance(int style, Locale locale);
+
+    //@ public behavior
+    //@   recommends 0 <= dateStyle <= 3 else IllegalArgumentException;
+    //@   recommends 0 <= timeStyle <= 3 else IllegalArgumentException;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public abstract DateFormat getDateTimeInstance(int dateStyle, int timeStyle, Locale locale);
+}
