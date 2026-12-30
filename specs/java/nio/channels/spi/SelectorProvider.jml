@@ -1,0 +1,79 @@
+package java.nio.channels.spi;
+
+import java.io.IOException;
+
+//@ non_null_by_default
+public abstract class SelectorProvider {
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected SelectorProvider();
+
+    // The default one
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public static SelectorProvider provider();
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException;
+    //@ pure
+    public abstract java.nio.channels.DatagramChannel openDatagramChannel() throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public abstract java.nio.channels.DatagramChannel openDatagramChannel(java.net.ProtocolFamily family) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException;
+    //@ pure
+    public abstract java.nio.channels.Pipe openPipe() throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException;
+    //@ pure
+    public abstract AbstractSelector openSelector() throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException;
+    //@ pure
+    public abstract java.nio.channels.ServerSocketChannel openServerSocketChannel() throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException;
+    //@ pure
+    public abstract java.nio.channels.SocketChannel openSocketChannel() throws IOException;
+
+    // null if the virtual machine was not started with a channel
+    //@ public behavior
+    //@   signals_only IOException, SecurityException;
+    //@ pure
+    public /*@ nullable */ java.nio.channels.Channel inheritedChannel() throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public java.nio.channels.SocketChannel openSocketChannel(java.net.ProtocolFamily family) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public java.nio.channels.ServerSocketChannel openServerSocketChannel(java.net.ProtocolFamily family) throws IOException;
+}

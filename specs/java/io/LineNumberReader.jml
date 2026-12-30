@@ -1,0 +1,88 @@
+package java.io;
+
+//@ non_null_by_default
+public class LineNumberReader extends BufferedReader {
+
+    /*@ spec_public */ private int lineNumber; //-RAC@ in readerState;
+    /*@ spec_public */ private int markedLineNumber; //-RAC@ in readerState;
+
+    private int prevChar; //-RAC@ in readerState;
+    private boolean skipLF; //-RAC@ in readerState;
+    private boolean markedSkipLF; //-RAC@ in readerState;
+    private char /*@ nullable */ [] skipBuffer; //-RAC@ in readerState;
+    //-RAC@ maps skipBuffer[*] \into readerState;
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & lineNumber == 0 & markedLineNumber == 0;
+      @*/
+    //@ pure
+    public LineNumberReader(Reader in);
+
+    /*-RAC@ public normal_behavior
+      @   recommends sz > 0 else IllegalArgumentException;
+      @   ensures isOpen & lineNumber == 0 & markedLineNumber == 0;
+      @*/
+    //@ pure
+    public LineNumberReader(Reader in, int sz);
+
+    /*-RAC@ public normal_behavior // does not change the position in the input
+      @   assigns this.lineNumber;
+      @   ensures this.lineNumber == lineNumber;
+      @*/
+    public void setLineNumber(int lineNumber);
+
+    /*-RAC@ public normal_behavior
+      @   ensures \result == lineNumber;
+      @*/
+    //@ spec_pure
+    public int getLineNumber();
+
+    // A line terminator is read as one '\n'. The end of the input also ends a line, if there are characters in it.
+    /*-RAC@ also public behavior
+      @   requires isOpen & lineNumber < Integer.MAX_VALUE;
+      @   assigns readerState;
+      @   ensures \result != '\r';
+      @   ensures \result == '\n' ==> lineNumber == \old(lineNumber) + 1;
+      @   ensures \result != '\n' & \result != -1 ==> lineNumber == \old(lineNumber);
+      @   ensures \result == -1 ==> \old(lineNumber) <= lineNumber <= \old(lineNumber) + 1;
+      @   ensures markedLineNumber == \old(markedLineNumber);
+      @   signals_only IOException;
+      @*/
+    public int read() throws IOException;
+
+    // inherits specs. Line terminators are not converted to '\n'
+    public int read(char[] cbuf, int off, int len) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & lineNumber < Integer.MAX_VALUE;
+      @   assigns readerState;
+      @   ensures \result != null ==> lineNumber == \old(lineNumber) + 1;
+      @   ensures \result == null ==> \old(lineNumber) <= lineNumber <= \old(lineNumber) + 1;
+      @   ensures markedLineNumber == \old(markedLineNumber);
+      @   signals_only IOException;
+      @*/
+    public /*@ nullable */ String readLine() throws IOException;
+
+    /*-RAC@ also public exceptional_behavior
+      @   requires n < 0;
+      @   assigns \nothing;
+      @   signals_only IllegalArgumentException;
+      @*/
+    public long skip(long n) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & readAheadLimit >= 0;
+      @   assigns readerState;
+      @   ensures markedLineNumber == \old(lineNumber) & lineNumber == \old(lineNumber);
+      @   signals_only IOException;
+      @*/
+    public void mark(int readAheadLimit) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns readerState;
+      @   ensures lineNumber == \old(markedLineNumber) & markedLineNumber == \old(markedLineNumber);
+      @   signals_only IOException;
+      @*/
+    public void reset() throws IOException;
+}

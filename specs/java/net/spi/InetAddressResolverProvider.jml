@@ -1,0 +1,35 @@
+package java.net.spi;
+
+//@ non_null_by_default
+public abstract class InetAddressResolverProvider {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract InetAddressResolver get(Configuration configuration);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract String name();
+
+    // SecurityException only if there is a security manager
+    //@ protected behavior
+    //@   signals_only SecurityException;
+    //@ pure
+    protected InetAddressResolverProvider();
+
+    //@ non_null_by_default
+    public sealed interface Configuration permits sun.net.ResolverProviderConfiguration {
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        InetAddressResolver builtinResolver();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        String lookupLocalHostName();
+    }
+}

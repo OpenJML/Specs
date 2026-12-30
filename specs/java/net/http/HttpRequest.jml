@@ -1,0 +1,319 @@
+package java.net.http;
+
+import java.io.FileNotFoundException;
+import java.io.InputStream;
+import java.net.URI;
+import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.concurrent.Flow;
+import java.util.function.BiPredicate;
+import java.util.function.Supplier;
+
+// Not specified: the headers
+//@ non_null_by_default
+public abstract class HttpRequest {
+
+    // The settings, which do not change; a subclass puts the fields that hold them in this group
+    //-RAC@ model public \datagroup settings;
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected HttpRequest();
+
+    /*@ public normal_behavior
+      @   ensures \result == (uri.getScheme() != null && (uri.getScheme().equalsIgnoreCase("http") || uri.getScheme().equalsIgnoreCase("https"))
+      @                       && uri.getHost() != null);
+      @ public model static spec_pure boolean supportedURI(URI uri);
+      @*/
+
+    //@ non_null_by_default
+    public interface Builder {
+
+        // The settings; null if not set
+        //-RAC@ model public instance nullable URI _uri; in objectState;
+        //-RAC@ model public instance nullable String _method; in objectState;
+        //-RAC@ model public instance nullable BodyPublisher _body; in objectState;
+        //-RAC@ model public instance nullable Duration _timeout; in objectState;
+        //-RAC@ model public instance nullable HttpClient.Version _version; in objectState;
+        //-RAC@ model public instance boolean _expectContinue; in objectState;
+        //-RAC@ model public instance \datagroup _headers; in objectState;
+
+        // IllegalArgumentException if the URI has no host or its scheme is not http or https
+        //-RAC@ public normal_behavior
+        //-RAC@   recommends HttpRequest.supportedURI(uri) else IllegalArgumentException;
+        //-RAC@   assignable _uri;
+        //-RAC@   ensures \result == this & _uri == uri;
+        //+RAC@ public behavior
+        //+RAC@   ensures \result == this;
+        //+RAC@   signals_only IllegalArgumentException;
+        public Builder uri(URI uri);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _expectContinue;
+        //@   ensures \result == this;
+        //-RAC@   ensures _expectContinue == enable;
+        public Builder expectContinue(boolean enable);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _version;
+        //@   ensures \result == this;
+        //-RAC@   ensures _version == version;
+        public Builder version(HttpClient.Version version);
+
+        // IllegalArgumentException if a name or value is not valid, or the name is restricted
+        //@ public behavior
+        //-RAC@   assignable _headers;
+        //@   ensures \result == this;
+        //@   signals_only IllegalArgumentException;
+        public Builder header(String name, String value);
+
+        // Name, value, name, value ...
+        // IllegalArgumentException if a name or value is not valid, or the name is restricted
+        //@ public behavior
+        //@   recommends headers.length > 0 && headers.length % 2 == 0 else IllegalArgumentException;
+        //-RAC@   assignable _headers;
+        //@   ensures \result == this;
+        //@   signals_only IllegalArgumentException;
+        public Builder headers(String... headers);
+
+        //@ public normal_behavior
+        //@   recommends !duration.isNegative() & !duration.isZero() else IllegalArgumentException;
+        //-RAC@   assignable _timeout;
+        //@   ensures \result == this;
+        //-RAC@   ensures _timeout == duration;
+        public abstract Builder timeout(Duration duration);
+
+        // IllegalArgumentException if a name or value is not valid, or the name is restricted
+        //@ public behavior
+        //-RAC@   assignable _headers;
+        //@   ensures \result == this;
+        //@   signals_only IllegalArgumentException;
+        public Builder setHeader(String name, String value);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _method, _body;
+        //@   ensures \result == this;
+        //-RAC@   ensures _method == "GET" & _body == null;
+        public Builder GET();
+
+        //@ public normal_behavior
+        //-RAC@   assignable _method, _body;
+        //@   ensures \result == this;
+        //-RAC@   ensures _method == "POST" & _body == bodyPublisher;
+        public Builder POST(BodyPublisher bodyPublisher);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _method, _body;
+        //@   ensures \result == this;
+        //-RAC@   ensures _method == "PUT" & _body == bodyPublisher;
+        public Builder PUT(BodyPublisher bodyPublisher);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _method, _body;
+        //@   ensures \result == this;
+        //-RAC@   ensures _method == "DELETE" & _body == null;
+        public Builder DELETE();
+
+        // The body is null or that of BodyPublishers.noBody()
+        //@ public normal_behavior
+        //-RAC@   assignable _method, _body;
+        //@   ensures \result == this;
+        //-RAC@   ensures _method == "HEAD";
+        default public Builder HEAD();
+
+        // IllegalArgumentException also if the name is not valid
+        //@ public behavior
+        //@   recommends method.length() > 0 else IllegalArgumentException;
+        //@   recommends !method.equals("CONNECT") else IllegalArgumentException;
+        //-RAC@   assignable _method, _body;
+        //@   ensures \result == this;
+        //-RAC@   ensures _method == method & _body == bodyPublisher;
+        //@   signals_only IllegalArgumentException;
+        public Builder method(String method, BodyPublisher bodyPublisher);
+
+        //-RAC@ public normal_behavior
+        //-RAC@   recommends _uri != null else IllegalStateException;
+        //-RAC@   ensures \fresh(\result);
+        //-RAC@   ensures \result.uri() == _uri & \result.method() == _method & \result.expectContinue() == _expectContinue;
+        //-RAC@   ensures \result.bodyPublisher().value == _body & \result.timeout().value == _timeout & \result.version().value == _version;
+        //+RAC@ public behavior
+        //+RAC@   signals_only IllegalStateException;
+        //@ pure
+        public HttpRequest build();
+
+        //@ public normal_behavior
+        //-RAC@   ensures \fresh(\result);
+        //-RAC@   ensures \result._uri == _uri & \result._method == _method & \result._body == _body;
+        //-RAC@   ensures \result._timeout == _timeout & \result._version == _version & \result._expectContinue == _expectContinue;
+        //@ pure
+        public Builder copy();
+    }
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends supportedURI(uri) else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result._uri == uri & \result._method == "GET" & \result._body == null;
+    //-RAC@   ensures \result._timeout == null & \result._version == null & !\result._expectContinue;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalArgumentException;
+    //@ pure
+    public static HttpRequest.Builder newBuilder(URI uri);
+
+    // Calls the filter
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public static Builder newBuilder(HttpRequest request, BiPredicate<String, String> filter);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result._uri == null & \result._method == "GET" & \result._body == null;
+    //-RAC@   ensures \result._timeout == null & \result._version == null & !\result._expectContinue;
+    //@ pure
+    public static HttpRequest.Builder newBuilder();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Optional<BodyPublisher> bodyPublisher();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract String method();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Optional<Duration> timeout();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean expectContinue();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract URI uri();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Optional<HttpClient.Version> version();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract HttpHeaders headers();
+
+    // Compares the URI, method and headers
+    //@ also public normal_behavior
+    //@   requires !(obj instanceof HttpRequest);
+    //@   ensures !\result;
+    public final boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public final int hashCode();
+
+    //@ non_null_by_default
+    public interface BodyPublisher extends Flow.Publisher<ByteBuffer> {
+
+        // Negative if it is not known
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ spec_pure
+        long contentLength();
+    }
+
+    //@ non_null_by_default
+    public static class BodyPublishers {
+
+        //@ private normal_behavior
+        //@ pure
+        private BodyPublishers();
+
+        //@ public normal_behavior
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() < 0;
+        //@ pure
+        public static BodyPublisher fromPublisher(Flow.Publisher<? extends ByteBuffer> publisher);
+
+        //@ public normal_behavior
+        //@   recommends contentLength >= 1 else IllegalArgumentException;
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() == contentLength;
+        //@ pure
+        public static BodyPublisher fromPublisher(Flow.Publisher<? extends ByteBuffer> publisher, long contentLength);
+
+        // The length is that of the encoded string
+        //@ public normal_behavior
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() >= body.length();
+        //@ pure
+        public static BodyPublisher ofString(String body);
+
+        //@ public normal_behavior
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() >= 0;
+        //@ pure
+        public static BodyPublisher ofString(String s, Charset charset);
+
+        //@ public normal_behavior
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() < 0;
+        //@ pure
+        public static BodyPublisher ofInputStream(Supplier<? extends InputStream> streamSupplier);
+
+        // The array is not copied
+        //@ public normal_behavior
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() == buf.length;
+        //@ pure
+        public static BodyPublisher ofByteArray(byte[] buf);
+
+        //@ public normal_behavior
+        //@   recommends 0 <= offset & 0 <= length & offset + length <= buf.length else IndexOutOfBoundsException;
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() == length;
+        //@ pure
+        public static BodyPublisher ofByteArray(byte[] buf, int offset, int length);
+
+        //@ public behavior
+        //@   assignable \nothing;
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() >= 0;
+        //@   signals_only FileNotFoundException, java.io.UncheckedIOException;
+        //@ pure
+        public static BodyPublisher ofFile(Path path) throws FileNotFoundException;
+
+        //@ public normal_behavior
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() < 0;
+        //@ pure
+        public static BodyPublisher ofByteArrays(Iterable<byte[]> iter);
+
+        //@ public normal_behavior
+        //-RAC@   ensures \fresh(\result);
+        //@   ensures \result.contentLength() == 0;
+        //@ pure
+        public static BodyPublisher noBody();
+
+        // The length is the sum of the lengths, unless one of them is not known
+        //@ public normal_behavior
+        //@   ensures publishers.length == 0 ==> \result.contentLength() == 0;
+        //@ pure
+        public static BodyPublisher concat(BodyPublisher... publishers);
+    }
+}

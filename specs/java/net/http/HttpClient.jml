@@ -1,0 +1,256 @@
+package java.net.http;
+
+import java.io.IOException;
+import java.net.Authenticator;
+import java.net.CookieHandler;
+import java.net.InetAddress;
+import java.net.ProxySelector;
+import java.net.http.HttpResponse.BodyHandler;
+import java.net.http.HttpResponse.PushPromiseHandler;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLParameters;
+
+// Not specified: the requests and responses
+//@ non_null_by_default
+public abstract class HttpClient implements AutoCloseable {
+
+    // The settings, which do not change; a subclass puts the fields that hold them in this group
+    //-RAC@ model public \datagroup settings;
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected HttpClient();
+
+    // With the default settings
+    //@ public behavior
+    //@   assignable \nothing;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.version() == Version.HTTP_2 & \result.followRedirects() == Redirect.NEVER;
+    //-RAC@   ensures \result.cookieHandler().value == null & \result.connectTimeout().value == null & \result.proxy().value == null;
+    //-RAC@   ensures \result.authenticator().value == null & \result.executor().value == null;
+    //@   signals_only java.io.UncheckedIOException;
+    //@ pure
+    public static HttpClient newHttpClient();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result._cookieHandler == null & \result._connectTimeout == null & \result._executor == null;
+    //-RAC@   ensures \result._followRedirects == null & \result._version == null & \result._proxy == null & \result._authenticator == null;
+    //@ pure
+    public static Builder newBuilder();
+
+    //@ non_null_by_default
+    public interface Builder {
+
+        // The settings; null if not set
+        //-RAC@ model public instance nullable CookieHandler _cookieHandler; in objectState;
+        //-RAC@ model public instance \datagroup _otherSettings; in objectState;
+        //-RAC@ model public instance nullable Duration _connectTimeout; in objectState;
+        //-RAC@ model public instance nullable Executor _executor; in objectState;
+        //-RAC@ model public instance nullable Redirect _followRedirects; in objectState;
+        //-RAC@ model public instance nullable Version _version; in objectState;
+        //-RAC@ model public instance nullable ProxySelector _proxy; in objectState;
+        //-RAC@ model public instance nullable Authenticator _authenticator; in objectState;
+
+        // NO_PROXY is not declared here: its initializer calls a method
+
+        //@ public normal_behavior
+        //-RAC@   assignable _cookieHandler;
+        //@   ensures \result == this;
+        //-RAC@   ensures _cookieHandler == cookieHandler;
+        public Builder cookieHandler(CookieHandler cookieHandler);
+
+        //@ public normal_behavior
+        //@   recommends !duration.isNegative() & !duration.isZero() else IllegalArgumentException;
+        //-RAC@   assignable _connectTimeout;
+        //@   ensures \result == this;
+        //-RAC@   ensures _connectTimeout == duration;
+        public Builder connectTimeout(Duration duration);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _otherSettings;
+        //@   ensures \result == this;
+        public Builder sslContext(SSLContext sslContext);
+
+        // The parameters are copied
+        //@ public normal_behavior
+        //-RAC@   assignable _otherSettings;
+        //@   ensures \result == this;
+        public Builder sslParameters(SSLParameters sslParameters);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _executor;
+        //@   ensures \result == this;
+        //-RAC@   ensures _executor == executor;
+        public Builder executor(Executor executor);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _followRedirects;
+        //@   ensures \result == this;
+        //-RAC@   ensures _followRedirects == policy;
+        public Builder followRedirects(Redirect policy);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _version;
+        //@   ensures \result == this;
+        //-RAC@   ensures _version == version;
+        public Builder version(HttpClient.Version version);
+
+        //@ public normal_behavior
+        //@   recommends 1 <= priority <= 256 else IllegalArgumentException;
+        //-RAC@   assignable _otherSettings;
+        //@   ensures \result == this;
+        public Builder priority(int priority);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _proxy;
+        //@   ensures \result == this;
+        //-RAC@   ensures _proxy == proxySelector;
+        public Builder proxy(ProxySelector proxySelector);
+
+        //@ public normal_behavior
+        //-RAC@   assignable _authenticator;
+        //@   ensures \result == this;
+        //-RAC@   ensures _authenticator == authenticator;
+        public Builder authenticator(Authenticator authenticator);
+
+        // null: chosen automatically
+        //@ public behavior
+        //-RAC@   assignable _otherSettings;
+        //@   ensures \result == this;
+        //@   signals_only UnsupportedOperationException;
+        default public Builder localAddress(/*@ nullable */ InetAddress localAddr);
+
+        // UncheckedIOException if there are not enough resources
+        //@ public behavior
+        //@   assignable \nothing;
+        //-RAC@   ensures \fresh(\result);
+        //-RAC@   ensures \result.version() == (_version == null ? Version.HTTP_2 : _version);
+        //-RAC@   ensures \result.followRedirects() == (_followRedirects == null ? Redirect.NEVER : _followRedirects);
+        //-RAC@   ensures \result.cookieHandler().value == _cookieHandler;
+        //-RAC@   ensures \result.connectTimeout().value == _connectTimeout;
+        //-RAC@   ensures \result.proxy().value == _proxy;
+        //-RAC@   ensures \result.authenticator().value == _authenticator;
+        //-RAC@   ensures \result.executor().value == _executor;
+        //@   signals_only java.io.UncheckedIOException;
+        //@ pure
+        public HttpClient build();
+    }
+
+    // The settings, which do not change
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Optional<CookieHandler> cookieHandler();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Optional<Duration> connectTimeout();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Redirect followRedirects();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Optional<ProxySelector> proxy();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract SSLContext sslContext();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract SSLParameters sslParameters();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Optional<Authenticator> authenticator();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract HttpClient.Version version();
+
+    //@ public normal_behavior
+    //-RAC@   reads this.settings;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Optional<Executor> executor();
+
+    public enum Version {
+        HTTP_1_1,
+        HTTP_2
+    }
+
+    public enum Redirect {
+        NEVER,
+        ALWAYS,
+        NORMAL
+    }
+
+    // Calls the handler, which may do anything
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only IOException, InterruptedException, RuntimeException;
+    public abstract <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler) throws IOException, InterruptedException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public abstract <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request, BodyHandler<T> responseBodyHandler);
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public abstract <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request, BodyHandler<T> responseBodyHandler, /*@ nullable */ PushPromiseHandler<T> pushPromiseHandler);
+
+    //@ public behavior
+    //@   assignable \nothing;
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public WebSocket.Builder newWebSocketBuilder();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void shutdown();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only InterruptedException;
+    public boolean awaitTermination(Duration duration) throws InterruptedException;
+
+    // May become true at any time after a shutdown
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public boolean isTerminated();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void shutdownNow();
+
+    // Waits for the requests that are being executed
+    //@ also public normal_behavior
+    //@   assignable objectState;
+    public void close();
+}

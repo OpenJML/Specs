@@ -1,0 +1,52 @@
+package java.io;
+
+// Reading before the reader is connected results in an IOException.
+//@ non_null_by_default
+public class PipedReader extends Reader {
+
+    //-RAC@ public invariant throwsIfClosed & !_markSupported;
+
+    // IOException if it is already connected
+    //@ public behavior
+    //@   assignable src.objectState;
+    //-RAC@   ensures isOpen;
+    //@   signals_only IOException;
+    public PipedReader(PipedWriter src) throws IOException;
+
+    //@ public behavior
+    //@   recommends pipeSize > 0 else IllegalArgumentException;
+    //@   assignable src.objectState;
+    //-RAC@   ensures isOpen;
+    //@   signals_only IOException;
+    public PipedReader(PipedWriter src, int pipeSize) throws IOException;
+
+    //@ public normal_behavior
+    //-RAC@   ensures isOpen;
+    //@ pure
+    public PipedReader();
+
+    //@ public normal_behavior
+    //@   recommends pipeSize > 0 else IllegalArgumentException;
+    //-RAC@   ensures isOpen;
+    //@ pure
+    public PipedReader(int pipeSize);
+
+    // IOException if one of the two is already connected
+    //@ public behavior
+    //@   assignable objectState, src.objectState;
+    //-RAC@   ensures isOpen == \old(isOpen) & src.isOpen == \old(src.isOpen);
+    //@   signals_only IOException;
+    public void connect(PipedWriter src) throws IOException;
+
+    // inherits specs
+    public synchronized int read() throws IOException;
+
+    // inherits specs
+    public synchronized int read(char[] cbuf, int off, int len) throws IOException;
+
+    // inherits specs
+    public synchronized boolean ready() throws IOException;
+
+    // inherits specs
+    public void close() throws IOException;
+}

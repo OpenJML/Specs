@@ -1,0 +1,23 @@
+package java.nio.file;
+
+import java.io.Closeable;
+import java.io.IOException;
+import java.util.Iterator;
+
+//@ non_null_by_default
+public interface DirectoryStream<T> extends Closeable, Iterable<T> {
+
+    @FunctionalInterface
+    public static interface Filter<T> {
+
+        // DirectoryIteratorException wraps the IOException when the iterator calls accept
+        //@ public behavior
+        //@   assignable \everything;
+        boolean accept(T entry) throws IOException;
+    }
+
+    // Can be called only once, and not after close: otherwise it throws an IllegalStateException, although the
+    // specification of Iterable.iterator says that it returns normally
+    // inherits specs
+    Iterator<T> iterator();
+}

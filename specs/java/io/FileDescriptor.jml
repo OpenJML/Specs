@@ -1,0 +1,35 @@
+package java.io;
+
+// The methods called only by the file and socket classes are not specified.
+//@ non_null_by_default
+public final class FileDescriptor {
+
+    //@ spec_public
+    private int fd;
+    //@ spec_public
+    private long handle;
+
+    public static final FileDescriptor in;
+    public static final FileDescriptor out;
+    public static final FileDescriptor err;
+
+    //@ public static final invariant in != out & in != err & out != err;
+
+    // Not valid
+    //@ public normal_behavior
+    //-RAC@   ensures fd == -1 & handle == -1;
+    //+RAC@   ensures !valid();
+    //@ pure
+    public FileDescriptor();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (handle != -1 | fd != -1);
+    //@ spec_pure
+    public boolean valid();
+
+    // The state of the device is not modeled
+    //@ public behavior
+    //@   signals_only SyncFailedException;
+    //@ pure
+    public native void sync() throws SyncFailedException;
+}

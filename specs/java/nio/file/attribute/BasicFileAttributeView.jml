@@ -1,0 +1,24 @@
+package java.nio.file.attribute;
+
+import java.io.IOException;
+
+//@ non_null_by_default
+public interface BasicFileAttributeView extends FileAttributeView {
+
+    //@ also public normal_behavior
+    //@   ensures \result.equals("basic") | \result.equals("posix") | \result.equals("dos");
+    //@ spec_pure
+    String name();
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    BasicFileAttributes readAttributes() throws IOException;
+
+    // A null argument leaves that time as it is
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    void setTimes(/*@ nullable */ FileTime lastModifiedTime, /*@ nullable */ FileTime lastAccessTime,
+                  /*@ nullable */ FileTime createTime) throws IOException;
+}

@@ -1,0 +1,280 @@
+package java.net;
+
+import java.io.IOException;
+import java.nio.channels.DatagramChannel;
+import java.util.Set;
+
+// Specified through isBound, isConnected and isClosed; the packets and the values of the options are not specified.
+// Using a closed socket results in a SocketException. The deprecated setDatagramSocketImplFactory is omitted.
+//@ non_null_by_default
+public class DatagramSocket implements java.io.Closeable {
+
+    // Options
+    //-RAC@ model public boolean _broadcast; in objectState;
+    //-RAC@ model public boolean _reuseAddress; in objectState;
+    //-RAC@ model public int _soTimeout; in objectState;
+
+    // Bound to any free port
+    //@ public behavior
+    //@   ensures isBound() & !isConnected() & !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public DatagramSocket() throws SocketException;
+
+    // Not bound if bindaddr is null
+    //@ public behavior
+    //@   recommends bindaddr == null || bindaddr instanceof InetSocketAddress else IllegalArgumentException;
+    //@   ensures isBound() == (bindaddr != null) & !isConnected() & !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public DatagramSocket(/*@ nullable */ SocketAddress bindaddr) throws SocketException;
+
+    // Port 0 means any free port
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & !isConnected() & !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public DatagramSocket(int port) throws SocketException;
+
+    //@ public behavior
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //@   ensures isBound() & !isConnected() & !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public DatagramSocket(int port, /*@ nullable */ InetAddress laddr) throws SocketException;
+
+    // To any free local address if addr is null
+    //@ public behavior
+    //@   recommends addr == null || addr instanceof InetSocketAddress else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed() & !isBound());
+    //@   ensures isBound();
+    //@   signals_only SocketException;
+    public void bind(/*@ nullable */ SocketAddress addr) throws SocketException;
+
+    // Receives and sends only packets of that address from now on; does nothing if the socket is closed
+    //@ public behavior
+    //@   recommends address != null & 0 <= port <= 65535 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed()) ==> isConnected() & isBound();
+    //@   ensures isClosed() == \old(isClosed());
+    //@   signals_only java.io.UncheckedIOException;
+    public void connect(/*@ nullable */ InetAddress address, int port);
+
+    //@ public behavior
+    //@   recommends addr instanceof InetSocketAddress else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures isConnected() & isBound();
+    //@   signals_only SocketException;
+    public void connect(/*@ nullable */ SocketAddress addr) throws SocketException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures !isConnected();
+    //@   ensures isClosed() == \old(isClosed());
+    //@   signals_only java.io.UncheckedIOException;
+    public void disconnect();
+
+    // Also after close, if the socket was bound before
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isBound();
+
+    // Also after close, if the socket was connected before
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isConnected();
+
+    //@ public normal_behavior
+    //@   ensures isConnected() <==> \result != null;
+    //@ pure
+    public /*@ nullable */ InetAddress getInetAddress();
+
+    //@ public normal_behavior
+    //@   ensures !isConnected() ==> \result == -1;
+    //@   ensures -1 <= \result <= 65535;
+    //@ pure
+    public int getPort();
+
+    //@ public normal_behavior
+    //@   ensures isConnected() <==> \result != null;
+    //@ pure
+    public /*@ nullable */ SocketAddress getRemoteSocketAddress();
+
+    //@ public normal_behavior
+    //@   ensures isClosed() | !isBound() ==> \result == null;
+    //@ pure
+    public /*@ nullable */ SocketAddress getLocalSocketAddress();
+
+    // IllegalArgumentException if the socket is connected to another address than that of p
+    //@ public behavior
+    //@   assignable objectState, p.objectState;
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only IOException, IllegalArgumentException, java.nio.channels.IllegalBlockingModeException;
+    public void send(DatagramPacket p) throws IOException;
+
+    // Waits for a packet. Bytes that do not fit into p are dropped.
+    //@ public behavior
+    //-RAC@   assignable objectState, p.objectState, p.buf[*];
+    //-RAC@   ensures p.buf == \old(p.buf) & p.offset == \old(p.offset);
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only IOException, java.nio.channels.IllegalBlockingModeException;
+    public void receive(DatagramPacket p) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures isClosed() ==> \result == null;
+    //@ pure
+    public /*@ nullable */ InetAddress getLocalAddress();
+
+    //@ public normal_behavior
+    //@   ensures isClosed() ==> \result == -1;
+    //@   ensures !isClosed() & !isBound() ==> \result == 0;
+    //@   ensures -1 <= \result <= 65535;
+    //@ pure
+    public int getLocalPort();
+
+    // 0 is no timeout
+    //@ public behavior
+    //@   recommends timeout >= 0 else IllegalArgumentException;
+    //-RAC@   assignable _soTimeout;
+    //-RAC@   ensures _soTimeout == timeout;
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only SocketException;
+    public void setSoTimeout(int timeout) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   ensures \result >= 0;
+    //-RAC@   ensures \result == _soTimeout;
+    //@   signals_only SocketException;
+    //@ pure
+    public int getSoTimeout() throws SocketException;
+
+    //@ public behavior
+    //@   recommends size > 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only SocketException;
+    public void setSendBufferSize(int size) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public int getSendBufferSize() throws SocketException;
+
+    //@ public behavior
+    //@   recommends size > 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only SocketException;
+    public void setReceiveBufferSize(int size) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public int getReceiveBufferSize() throws SocketException;
+
+    //@ public behavior
+    //-RAC@   assignable _reuseAddress;
+    //-RAC@   ensures _reuseAddress == on;
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only SocketException;
+    public void setReuseAddress(boolean on) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //-RAC@   ensures \result == _reuseAddress;
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean getReuseAddress() throws SocketException;
+
+    //@ public behavior
+    //-RAC@   assignable _broadcast;
+    //-RAC@   ensures _broadcast == on;
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only SocketException;
+    public void setBroadcast(boolean on) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //-RAC@   ensures \result == _broadcast;
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean getBroadcast() throws SocketException;
+
+    //@ public behavior
+    //@   recommends 0 <= tc <= 255 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only SocketException;
+    public void setTrafficClass(int tc) throws SocketException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only SocketException;
+    //@ pure
+    public int getTrafficClass() throws SocketException;
+
+    //@ also public normal_behavior
+    //@   assignable objectState;
+    //@   ensures isClosed();
+    public void close();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isClosed();
+
+    // null unless the socket was made by a DatagramChannel
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ DatagramChannel getChannel();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this & !isClosed();
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException;
+    public <T> DatagramSocket setOption(SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    //@ public behavior
+    //@   ensures !isClosed();
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public <T> /*@ nullable */ T getOption(SocketOption<T> name) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Set<SocketOption<?>> supportedOptions();
+
+    // IllegalArgumentException if mcastaddr is null or not an InetSocketAddress
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    public void joinGroup(/*@ nullable */ SocketAddress mcastaddr, /*@ nullable */ NetworkInterface netIf) throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \old(!isClosed()) & !isClosed();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    public void leaveGroup(/*@ nullable */ SocketAddress mcastaddr, /*@ nullable */ NetworkInterface netIf) throws IOException;
+
+    // For a subclass with its own implementation
+    //@ protected behavior
+    //@   signals_only SecurityException;
+    //@ pure
+    protected DatagramSocket(DatagramSocketImpl impl);
+
+    // Deprecated. A factory can be set only once
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only IOException, SecurityException;
+    public static synchronized void setDatagramSocketImplFactory(/*@ nullable */ DatagramSocketImplFactory fac) throws IOException;
+}

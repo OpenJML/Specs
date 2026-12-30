@@ -1,0 +1,105 @@
+package java.io;
+
+//@ non_null_by_default
+public class CharArrayReader extends Reader {
+
+    // The array given to the constructor, not a copy; close() sets it to null
+    /*@ spec_public */ protected char /*@ nullable */ [] buf; //-RAC@ in isOpen;
+    /*@ spec_public */ protected int pos; //-RAC@ in readerState;
+    /*@ spec_public */ protected int markedPos; //-RAC@ in readerState;
+    /*@ spec_public */ protected int count; //-RAC@ in readerState;
+
+    //-RAC@ public invariant throwsIfClosed;
+    //-RAC@ public invariant _markSupported;
+    //-RAC@ public invariant isOpen <==> buf != null;
+    //-RAC@ public invariant 0 <= pos <= count & 0 <= markedPos <= count;
+    //-RAC@ public invariant buf != null ==> count <= buf.length;
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & this.buf == buf & pos == 0 & markedPos == 0 & count == buf.length;
+      @*/
+    //@ pure
+    public CharArrayReader(char[] buf);
+
+    /*-RAC@ public normal_behavior
+      @   recommends 0 <= offset <= buf.length & 0 <= length <= Integer.MAX_VALUE - offset else IllegalArgumentException;
+      @   ensures isOpen & this.buf == buf & pos == offset & markedPos == offset;
+      @   ensures count == (length <= buf.length - offset ? offset + length : buf.length);
+      @*/
+    //@ pure
+    public CharArrayReader(char[] buf, int offset, int length);
+
+    /*-RAC@ private normal_behavior
+      @   requires buf != null;
+      @   assigns \nothing;
+      @ also private exceptional_behavior
+      @   requires buf == null;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    private void ensureOpen() throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen & pos < count;
+      @   assigns pos;
+      @   ensures \result == buf[\old(pos)] & pos == \old(pos) + 1;
+      @ also public normal_behavior
+      @   requires isOpen & pos == count;
+      @   assigns \nothing;
+      @   ensures \result == -1;
+      @*/
+    public int read() throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   recommends off >= 0 & len >= 0 & len <= cbuf.length - off else IndexOutOfBoundsException;
+      @   old int n = len <= count - pos ? len : count - pos;
+      @   assigns pos, cbuf[off .. off+len-1];
+      @   ensures \result == (len == 0 ? 0 : n == 0 ? -1 : n);
+      @   ensures pos == \old(pos) + n;
+      @   ensures (\forall int i; off <= i < off + n; cbuf[i] == \old(buf[i - off + pos]));
+      @   ensures (\forall int i; off + n <= i < off + len; cbuf[i] == \old(cbuf[i]));
+      @*/
+    public int read(char[] cbuf, int off, int len) throws IOException;
+
+    // inherits specs
+    public int read(java.nio.CharBuffer target) throws IOException;
+
+    /*-RAC@ also public normal_behavior // a negative n skips nothing
+      @   requires isOpen;
+      @   assigns pos;
+      @   ensures \result == (n < 0 ? 0 : n <= count - \old(pos) ? n : count - \old(pos));
+      @   ensures pos == \old(pos) + \result;
+      @*/
+    public long skip(long n) throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns \nothing;
+      @   ensures \result == (pos < count);
+      @*/
+    public boolean ready() throws IOException;
+
+    // inherits specs
+    public boolean markSupported();
+
+    /*-RAC@ also public normal_behavior // the argument is ignored, even if negative
+      @   requires isOpen;
+      @   assigns markedPos;
+      @   ensures markedPos == pos;
+      @*/
+    public void mark(int readAheadLimit) throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen;
+      @   assigns pos;
+      @   ensures pos == markedPos;
+      @*/
+    public void reset() throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   assigns isOpen;
+      @   ensures !isOpen;
+      @*/
+    public void close();
+}

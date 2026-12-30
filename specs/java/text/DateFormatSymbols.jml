@@ -1,0 +1,152 @@
+package java.text;
+
+import java.util.Locale;
+
+// Not specified: the texts of a locale. The arrays that are given and returned are copied.
+//@ non_null_by_default
+public class DateFormatSymbols implements java.io.Serializable, Cloneable {
+
+    // Each getter returns a copy, and each setter makes one
+    /*@ spec_public */ String eras[]; //-RAC@ in objectState;
+    /*@ spec_public */ String months[]; //-RAC@ in objectState;
+    /*@ spec_public */ String shortMonths[]; //-RAC@ in objectState;
+    /*@ spec_public */ String weekdays[]; //-RAC@ in objectState;
+    /*@ spec_public */ String shortWeekdays[]; //-RAC@ in objectState;
+    /*@ spec_public */ String ampms[]; //-RAC@ in objectState;
+    transient volatile int cachedHashCode; //-RAC@ in privateState;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public DateFormatSymbols();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public DateFormatSymbols(Locale locale);
+
+    //@ public normal_behavior
+    //@   ensures \nonnullelements(\result);
+    //@ pure
+    public static Locale[] getAvailableLocales();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static final DateFormatSymbols getInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static final DateFormatSymbols getInstance(Locale locale);
+
+    // BC and AD
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.length == eras.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < eras.length; \result[i] == eras[i]);
+    //@ pure
+    public String[] getEras();
+
+    //@ public normal_behavior
+    //-RAC@   assignable eras, privateState;
+    //-RAC@   ensures \fresh(eras) && eras.length == newEras.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < newEras.length; eras[i] == newEras[i]);
+    public void setEras(String[] newEras);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.length == months.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < months.length; \result[i] == months[i]);
+    //@ pure
+    public String[] getMonths();
+
+    //@ public normal_behavior
+    //-RAC@   assignable months, privateState;
+    //-RAC@   ensures \fresh(months) && months.length == newMonths.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < newMonths.length; months[i] == newMonths[i]);
+    public void setMonths(String[] newMonths);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.length == shortMonths.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < shortMonths.length; \result[i] == shortMonths[i]);
+    //@ pure
+    public String[] getShortMonths();
+
+    //@ public normal_behavior
+    //-RAC@   assignable shortMonths, privateState;
+    //-RAC@   ensures \fresh(shortMonths) && shortMonths.length == newShortMonths.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < newShortMonths.length; shortMonths[i] == newShortMonths[i]);
+    public void setShortMonths(String[] newShortMonths);
+
+    // Indexed by Calendar.SUNDAY etc.
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.length == weekdays.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < weekdays.length; \result[i] == weekdays[i]);
+    //@ pure
+    public String[] getWeekdays();
+
+    //@ public normal_behavior
+    //-RAC@   assignable weekdays, privateState;
+    //-RAC@   ensures \fresh(weekdays) && weekdays.length == newWeekdays.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < newWeekdays.length; weekdays[i] == newWeekdays[i]);
+    public void setWeekdays(String[] newWeekdays);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.length == shortWeekdays.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < shortWeekdays.length; \result[i] == shortWeekdays[i]);
+    //@ pure
+    public String[] getShortWeekdays();
+
+    //@ public normal_behavior
+    //-RAC@   assignable shortWeekdays, privateState;
+    //-RAC@   ensures \fresh(shortWeekdays) && shortWeekdays.length == newShortWeekdays.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < newShortWeekdays.length; shortWeekdays[i] == newShortWeekdays[i]);
+    public void setShortWeekdays(String[] newShortWeekdays);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.length == ampms.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < ampms.length; \result[i] == ampms[i]);
+    //@ pure
+    public String[] getAmPmStrings();
+
+    //@ public normal_behavior
+    //-RAC@   assignable ampms, privateState;
+    //-RAC@   ensures \fresh(ampms) && ampms.length == newAmpms.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < newAmpms.length; ampms[i] == newAmpms[i]);
+    public void setAmPmStrings(String[] newAmpms);
+
+    // Each row has the ID, and the long and short names in standard and in daylight saving time
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public String[][] getZoneStrings();
+
+    //@ public normal_behavior
+    //@   recommends (\forall int i; 0 <= i < newZoneStrings.length; newZoneStrings[i].length >= 5) else IllegalArgumentException;
+    //@   assignable objectState;
+    public void setZoneStrings(String[][] newZoneStrings);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getLocalPatternChars();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getLocalPatternChars() == newLocalPatternChars;
+    public void setLocalPatternChars(String newLocalPatternChars);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \typeof(\result) == \typeof(this);
+    //@ pure
+    public Object clone();
+
+    // inherits specs
+    public int hashCode();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures obj == null ==> !\result;
+    //@   ensures this == obj ==> \result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+}

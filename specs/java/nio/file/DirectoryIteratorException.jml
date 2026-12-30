@@ -1,0 +1,18 @@
+package java.nio.file;
+
+//@ nullable_by_default
+public final class DirectoryIteratorException extends java.util.ConcurrentModificationException {
+
+    // The cause is set by the constructor and so cannot be changed by initCause
+    //-RAC@ public invariant _causeSet && _cause instanceof java.io.IOException;
+
+    //@ public normal_behavior
+    //@   recommends cause != null else NullPointerException;
+    //-RAC@   ensures standardThrowable(cause);
+    //@ pure
+    public DirectoryIteratorException(java.io.IOException cause);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == _cause;
+    public /*@ spec_pure helper */ java.io.IOException getCause();
+}

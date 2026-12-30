@@ -1,44 +1,72 @@
 package java.nio.channels;
-import java.net.*;
+
+import java.io.IOException;
+
+// The connections and the options are not modeled.
 //@ non_null_by_default
 public abstract class ServerSocketChannel extends java.nio.channels.spi.AbstractSelectableChannel implements NetworkChannel {
-    
-    
-    protected ServerSocketChannel(java.nio.channels.spi.SelectorProvider provider);
-    
-    //@ public behavior
-    //@   ensures \fresh(\result);
-    //@   signals_only java.io.IOException;
-    //@ pure
-    public static ServerSocketChannel open() throws java.io.IOException;
 
+    //@ protected normal_behavior
+    //@   ensures provider() == provider;
+    //@ pure
+    protected ServerSocketChannel(java.nio.channels.spi.SelectorProvider provider);
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   ensures \result.isBlocking();
+    //@   signals_only IOException;
+    //@ pure
+    public static ServerSocketChannel open() throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   ensures \result.isBlocking();
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public static ServerSocketChannel open(java.net.ProtocolFamily family) throws IOException;
+
+    // OP_ACCEPT
+    //@ also public normal_behavior
+    //@   ensures \result == 16;
+    //@ spec_pure
     public final int validOps();
 
-    // A null address means an automatically assigned one
+    // null means an automatically assigned address
     //@ also public behavior
-    //@   assignable this.state;
+    //@   assignable objectState;
     //@   ensures \result == this;
-    //@   signals_only java.io.IOException, AlreadyBoundException, UnsupportedAddressTypeException, ClosedChannelException, SecurityException;
-    public final ServerSocketChannel bind(/*@ nullable */SocketAddress addr) throws java.io.IOException;
-    
-    // A null address means an automatically assigned one
+    //@   signals_only IOException, AlreadyBoundException, UnsupportedAddressTypeException, SecurityException;
+    public final ServerSocketChannel bind(/*@ nullable */ java.net.SocketAddress local) throws IOException;
+
+    // backlog is the maximum number of pending connections; if not positive, a default
     //@ public behavior
-    //@   assignable this.state;
+    //@   assignable objectState;
     //@   ensures \result == this;
-    //@   signals_only java.io.IOException, AlreadyBoundException, UnsupportedAddressTypeException, ClosedChannelException, SecurityException;
-    public abstract ServerSocketChannel bind(/*@ nullable */SocketAddress addr, int n) throws java.io.IOException;
+    //@   signals_only IOException, AlreadyBoundException, UnsupportedAddressTypeException, SecurityException;
+    public abstract ServerSocketChannel bind(/*@ nullable */ java.net.SocketAddress local, int backlog) throws IOException;
 
-    //public abstract <T> ServerSocketChannel setOption(java.net.SocketOption<T> opt, T t) throws java.io.IOException;
-    
-    //-RAC@ model public java.net.ServerSocket _socket;
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException, ClassCastException;
+    public abstract <T> ServerSocketChannel setOption(java.net.SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
     //@ public normal_behavior
-    //-RAC@   ensures \result == _socket;
-    //+RAC@   ensures true;
-    //@ pure
+    //@   ensures true;
+    //@ spec_pure
     public abstract java.net.ServerSocket socket();
-    public abstract SocketChannel accept() throws java.io.IOException;
-    public abstract java.net.SocketAddress getLocalAddress() throws java.io.IOException;
-    //public NetworkChannel setOption(java.net.SocketOption opt, java.lang.Object obj) throws java.io.IOException;
 
+    // null if the channel is non-blocking and no connection is waiting
+    //@ public behavior
+    //@   assignable privateState;
+    //@   ensures isBlocking() ==> \result != null;
+    //-RAC@   ensures \result != null ==> \fresh(\result);
+    //-RAC@   ensures \result != null ==> (\result.isOpen() & \result.isBlocking());
+    //@   signals_only IOException, NotYetBoundException, SecurityException;
+    public abstract /*@ nullable */ SocketChannel accept() throws IOException;
 
+    // inherits specs
+    public abstract /*@ nullable */ java.net.SocketAddress getLocalAddress() throws IOException;
 }

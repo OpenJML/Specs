@@ -1,0 +1,44 @@
+package java.net;
+
+import java.io.IOException;
+import java.util.List;
+
+//@ non_null_by_default
+public abstract class ProxySelector {
+
+    //@ spec_public
+    private static volatile /*@ nullable */ ProxySelector theProxySelector;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public ProxySelector();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == theProxySelector;
+    //@ spec_pure
+    public static /*@ nullable */ ProxySelector getDefault();
+
+    //@ public normal_behavior
+    //-RAC@   assigns theProxySelector;
+    //@   ensures getDefault() == ps;
+    public static void setDefault(/*@ nullable */ ProxySelector ps);
+
+    // A list with only Proxy.NO_PROXY means a direct connection
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures !\result.isEmpty();
+    //@   signals_only IllegalArgumentException;
+    public abstract List<Proxy> select(URI uri);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IllegalArgumentException;
+    public abstract void connectFailed(URI uri, SocketAddress sa, IOException ioe);
+
+    // A null address means a direct connection
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static ProxySelector of(/*@ nullable */ InetSocketAddress proxyAddress);
+}

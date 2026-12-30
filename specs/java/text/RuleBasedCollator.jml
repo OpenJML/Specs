@@ -1,0 +1,47 @@
+package java.text;
+
+// Not specified: the order.
+//@ non_null_by_default
+public class RuleBasedCollator extends Collator {
+
+    //@ public behavior
+    //-RAC@   ensures getStrength() == TERTIARY & getDecomposition() == CANONICAL_DECOMPOSITION;
+    //@   signals_only ParseException;
+    //@ pure
+    public RuleBasedCollator(String rules) throws ParseException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getRules();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public CollationElementIterator getCollationElementIterator(String source);
+
+    //@ public normal_behavior
+    //@   assignable source.objectState;
+    //-RAC@   ensures \fresh(\result);
+    public CollationElementIterator getCollationElementIterator(CharacterIterator source);
+
+    // inherits specs
+    //@ pure
+    public synchronized int compare(String source, String target);
+
+    // Returns null if source is null
+    // inherits specs
+    //@ pure
+    public synchronized CollationKey getCollationKey(String source);
+
+    //@ also public normal_behavior
+    //@   ensures ((RuleBasedCollator)\result).getRules().equals(getRules());
+    //@ pure
+    public Object clone();
+
+    // inherits specs
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+}

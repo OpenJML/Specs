@@ -1,0 +1,34 @@
+package java.net;
+
+//@ nullable_by_default
+public class HttpRetryException extends java.io.IOException {
+
+    //@ spec_public
+    private int responseCode;
+    //@ spec_public
+    private String location;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(detail);
+    //-RAC@   ensures this.responseCode == code & this.location == null;
+    //@ pure
+    public HttpRetryException(String detail, int code);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(detail);
+    //-RAC@   ensures this.responseCode == code & this.location == location;
+    //@ pure
+    public HttpRetryException(String detail, int code, String location);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == responseCode;
+    public /*@ spec_pure */ int responseCode();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == detailMessage;
+    public /*@ spec_pure */ String getReason();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == location;
+    public /*@ spec_pure */ String getLocation();
+}

@@ -1,0 +1,140 @@
+package java.nio.charset;
+
+import java.util.Locale;
+import java.util.Set;
+
+// Not specified: which names are legal and supported, and the bytes and chars that result from coding.
+// FIXME - ByteBuffer, CharBuffer and SortedMap are not imported: that breaks the loading of java.io.PrintWriter (#1470)
+//@ non_null_by_default
+public abstract class Charset implements Comparable<Charset> {
+
+    //@ spec_public
+    private final String name; //-RAC@ in modelString;
+
+    //-RAC@ public represents modelString = name.chars;
+
+    //@ public behavior
+    //@   recommends charsetName != null else IllegalArgumentException;
+    //@   signals_only IllegalCharsetNameException;
+    //@ pure
+    public static boolean isSupported(/*@ nullable */ String charsetName);
+
+    //@ public behavior
+    //@   recommends charsetName != null else IllegalArgumentException;
+    //@   signals_only IllegalCharsetNameException, UnsupportedCharsetException;
+    //@ pure
+    public static Charset forName(/*@ nullable */ String charsetName);
+
+    // fallback if the name is not legal or not supported
+    //@ public normal_behavior
+    //@   recommends charsetName != null else IllegalArgumentException;
+    //@   ensures fallback != null ==> \result != null;
+    //@ pure
+    public static /*@ nullable */ Charset forName(/*@ nullable */ String charsetName, /*@ nullable */ Charset fallback);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static java.util.SortedMap<String,Charset> availableCharsets();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public static Charset defaultCharset();
+
+    //@ protected behavior
+    //-RAC@   ensures name == canonicalName;
+    //@   signals_only IllegalCharsetNameException;
+    //@ pure
+    protected Charset(String canonicalName, String /*@ nullable */ [] aliases);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == name;
+    //@ spec_pure
+    public final String name();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final Set<String> aliases();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String displayName();
+
+    // In the IANA registry
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final boolean isRegistered();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String displayName(Locale locale);
+
+    // Whether every char that cs can represent can also be represented in this charset
+    //@ public normal_behavior
+    //@   ensures cs == this ==> \result;
+    //@ pure
+    public abstract boolean contains(Charset cs);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) & \result.state == CharsetDecoder.ST_RESET;
+    //@   ensures \result.charset() == this;
+    //@ pure
+    public abstract CharsetDecoder newDecoder();
+
+    // UnsupportedOperationException if the charset does not support encoding
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result) & \result.state == CharsetEncoder.ST_RESET;
+    //@   ensures \result.charset() == this;
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public abstract CharsetEncoder newEncoder();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public boolean canEncode();
+
+    // Uses up the bytes of bb, and replaces malformed input
+    //@ public normal_behavior
+    //@   assignable bb.objectState;
+    public final java.nio.CharBuffer decode(java.nio.ByteBuffer bb);
+
+    //@ public behavior
+    //@   assignable cb.objectState;
+    //@   signals_only UnsupportedOperationException;
+    public final java.nio.ByteBuffer encode(java.nio.CharBuffer cb);
+
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public final java.nio.ByteBuffer encode(String str);
+
+    // Ignores case
+    //@ also public normal_behavior
+    //-RAC@   ensures name == that.name ==> \result == 0;
+    //@ pure
+    public final int compareTo(Charset that);
+
+    //-RAC@ also public normal_behavior
+    //-RAC@   ensures \result == (ob instanceof Charset && name.equals(((Charset)ob).name));
+    //-RAC@ public model pure boolean isEqualTo(nullable Object ob);
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(ob instanceof Charset) ==> !\result;
+    //-RAC@   ensures \result == isEqualTo(ob);
+    public final boolean equals(/*@ nullable */ Object ob);
+
+    // inherits specs
+    public final int hashCode();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == name;
+    //@ spec_pure
+    public final String toString();
+}

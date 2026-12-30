@@ -1,0 +1,23 @@
+package java.net.http;
+
+//@ nullable_by_default
+public final class WebSocketHandshakeException extends java.io.IOException {
+
+    //@ spec_public
+    private final transient HttpResponse<?> response;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //-RAC@   ensures this.response == response;
+    //@ pure
+    public WebSocketHandshakeException(HttpResponse<?> response);
+
+    // null if this exception was serialized and deserialized
+    //@ public normal_behavior
+    //-RAC@   ensures \result == response;
+    //@ spec_pure
+    public HttpResponse<?> getResponse();
+
+    // inherits specs
+    public WebSocketHandshakeException initCause(Throwable cause);
+}

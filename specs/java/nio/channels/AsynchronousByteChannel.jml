@@ -1,0 +1,29 @@
+package java.nio.channels;
+
+// The operations go on after the methods return, and may then change the buffer; the handler is called by another
+// thread. This is not modeled, except that a method with a handler can change everything.
+//@ non_null_by_default
+public interface AsynchronousByteChannel extends AsynchronousChannel {
+
+    //@ public behavior
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, ReadPendingException, ShutdownChannelGroupException;
+    public <A> void read(java.nio.ByteBuffer dst, /*@ nullable */ A attachment, CompletionHandler<Integer,? super A> handler);
+
+    //@ public behavior
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //@   assignable objectState, dst.objectState;
+    //@   signals_only IllegalArgumentException, ReadPendingException;
+    public java.util.concurrent.Future<Integer> read(java.nio.ByteBuffer dst);
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only WritePendingException, ShutdownChannelGroupException;
+    public <A> void write(java.nio.ByteBuffer src, /*@ nullable */ A attachment, CompletionHandler<Integer,? super A> handler);
+
+    //@ public behavior
+    //@   assignable objectState, src.objectState;
+    //@   signals_only WritePendingException;
+    public java.util.concurrent.Future<Integer> write(java.nio.ByteBuffer src);
+}

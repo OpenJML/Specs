@@ -1,0 +1,108 @@
+package java.net;
+
+// requestPasswordAuthentication sets the requesting fields and calls getPasswordAuthentication, which subclasses
+// override; it returns null if there is no authenticator.
+//@ non_null_by_default
+public abstract class Authenticator {
+
+    public enum RequestorType { PROXY, SERVER }
+
+    //@ spec_public
+    private static volatile /*@ nullable */ Authenticator theAuthenticator;
+    //@ spec_protected
+    private /*@ nullable */ String requestingHost; //@ in objectState;
+    //@ spec_protected
+    private /*@ nullable */ InetAddress requestingSite; //@ in objectState;
+    //@ spec_protected
+    private int requestingPort; //@ in objectState;
+    //@ spec_protected
+    private /*@ nullable */ String requestingProtocol; //@ in objectState;
+    //@ spec_protected
+    private /*@ nullable */ String requestingPrompt; //@ in objectState;
+    //@ spec_protected
+    private /*@ nullable */ String requestingScheme; //@ in objectState;
+    //@ spec_protected
+    private /*@ nullable */ URL requestingURL; //@ in objectState;
+    //@ spec_protected
+    private /*@ nullable */ RequestorType requestingAuthType; //@ in objectState;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Authenticator();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == theAuthenticator;
+    //@ spec_pure
+    public static /*@ nullable */ Authenticator getDefault();
+
+    //@ public normal_behavior
+    //-RAC@   assigns theAuthenticator;
+    //@   ensures getDefault() == a;
+    public static synchronized void setDefault(/*@ nullable */ Authenticator a);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public static /*@ nullable */ PasswordAuthentication requestPasswordAuthentication(/*@ nullable */ InetAddress addr, int port, /*@ nullable */ String protocol, /*@ nullable */ String prompt, /*@ nullable */ String scheme);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public static /*@ nullable */ PasswordAuthentication requestPasswordAuthentication(/*@ nullable */ String host, /*@ nullable */ InetAddress addr, int port, /*@ nullable */ String protocol, /*@ nullable */ String prompt, /*@ nullable */ String scheme);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public static /*@ nullable */ PasswordAuthentication requestPasswordAuthentication(/*@ nullable */ String host, /*@ nullable */ InetAddress addr, int port, /*@ nullable */ String protocol, /*@ nullable */ String prompt, /*@ nullable */ String scheme, /*@ nullable */ URL url, /*@ nullable */ RequestorType reqType);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public static /*@ nullable */ PasswordAuthentication requestPasswordAuthentication(/*@ nullable */ Authenticator authenticator, /*@ nullable */ String host, /*@ nullable */ InetAddress addr, int port, /*@ nullable */ String protocol, /*@ nullable */ String prompt, /*@ nullable */ String scheme, /*@ nullable */ URL url, /*@ nullable */ RequestorType reqType);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public /*@ nullable */ PasswordAuthentication requestPasswordAuthenticationInstance(/*@ nullable */ String host, /*@ nullable */ InetAddress addr, int port, /*@ nullable */ String protocol, /*@ nullable */ String prompt, /*@ nullable */ String scheme, /*@ nullable */ URL url, /*@ nullable */ RequestorType reqType);
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == requestingHost;
+    //@ spec_pure
+    protected final /*@ nullable */ String getRequestingHost();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == requestingSite;
+    //@ spec_pure
+    protected final /*@ nullable */ InetAddress getRequestingSite();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == requestingPort;
+    //@ spec_pure
+    protected final int getRequestingPort();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == requestingProtocol;
+    //@ spec_pure
+    protected final /*@ nullable */ String getRequestingProtocol();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == requestingPrompt;
+    //@ spec_pure
+    protected final /*@ nullable */ String getRequestingPrompt();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == requestingScheme;
+    //@ spec_pure
+    protected final /*@ nullable */ String getRequestingScheme();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == requestingURL;
+    //@ spec_pure
+    protected /*@ nullable */ URL getRequestingURL();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures \result == requestingAuthType;
+    //@ spec_pure
+    protected /*@ nullable */ RequestorType getRequestorType();
+
+    // The implementation in this class returns null
+    //@ protected behavior
+    //@   assignable \everything;
+    protected /*@ nullable */ PasswordAuthentication getPasswordAuthentication();
+}

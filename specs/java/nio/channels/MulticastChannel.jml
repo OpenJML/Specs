@@ -1,0 +1,29 @@
+package java.nio.channels;
+
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+
+//@ non_null_by_default
+public interface MulticastChannel extends NetworkChannel {
+
+    // The membership keys become invalid
+    // inherits specs
+    void close() throws IOException;
+
+    // Joins the group for datagrams from every source
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result.channel() == this & \result.group() == group & \result.networkInterface() == interf & \result.isValid();
+    //@   ensures \result.sourceAddress() == null;
+    //@   signals_only IOException, IllegalArgumentException, IllegalStateException, UnsupportedOperationException, SecurityException;
+    MembershipKey join(InetAddress group, NetworkInterface interf) throws IOException;
+
+    // Joins the group for datagrams from the source
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result.channel() == this & \result.group() == group & \result.networkInterface() == interf & \result.isValid();
+    //@   ensures \result.sourceAddress() == source;
+    //@   signals_only IOException, IllegalArgumentException, IllegalStateException, UnsupportedOperationException, SecurityException;
+    MembershipKey join(InetAddress group, NetworkInterface interf, InetAddress source) throws IOException;
+}

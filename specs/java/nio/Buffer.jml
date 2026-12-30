@@ -8,10 +8,10 @@ public abstract class Buffer {
     private int mark;
 
     //@ spec_public
-    private int position;
+    private int position; //-RAC@ in chars; // for CharBuffer
 
     //@ spec_public
-    private int limit;
+    private int limit; //-RAC@ in chars;
 
     //@ spec_public
     private final int capacity;
@@ -45,12 +45,12 @@ public abstract class Buffer {
     public final int position();
 
     //@ public normal_behavior
-    //-RAC@   requires 0 <= i <= limit;
-    //+RAC@   requires 0 <= i <= limit();
+    //-RAC@   requires 0 <= newPosition <= limit;
+    //+RAC@   requires 0 <= newPosition <= limit();
     //-RAC@   assignable position, mark;
-    //-RAC@   ensures position == i;
-    //-RAC@   ensures mark == (\old(mark) > i ? -1 : \old(mark));
-    public Buffer position(int i);
+    //-RAC@   ensures position == newPosition;
+    //-RAC@   ensures mark == (\old(mark) > newPosition ? -1 : \old(mark));
+    public Buffer position(int newPosition);
 
     //@ public normal_behavior
     //-RAC@   ensures \result == limit;
@@ -58,13 +58,13 @@ public abstract class Buffer {
     public final int limit();
 
     //@ public normal_behavior
-    //-RAC@   requires 0 <= i <= this.capacity;
-    //+RAC@   requires 0 <= i <= this.capacity();
+    //-RAC@   requires 0 <= newLimit <= this.capacity;
+    //+RAC@   requires 0 <= newLimit <= this.capacity();
     //-RAC@   assignable this.limit, this.position, this.mark;
-    //-RAC@   ensures this.limit == i;
-    //-RAC@   ensures this.position == (\old(this.position) > i ? i : \old(this.position));
-    //-RAC@   ensures this.mark == (\old(this.mark) > i ? -1 : \old(this.mark));
-    public Buffer limit(int i);
+    //-RAC@   ensures this.limit == newLimit;
+    //-RAC@   ensures this.position == (\old(this.position) > newLimit ? newLimit : \old(this.position));
+    //-RAC@   ensures this.mark == (\old(this.mark) > newLimit ? -1 : \old(this.mark));
+    public Buffer limit(int newLimit);
 
     //@ public normal_behavior
     //-RAC@   assignable this.mark;
@@ -129,6 +129,7 @@ public abstract class Buffer {
     //-RAC@   recommends _hasBackingArray else UnsupportedOperationException;
     //-RAC@   recommends !_hasBackingArray || !_isReadOnly else ReadOnlyBufferException;
     //+RAC@   recommends hasArray() else UnsupportedOperationException; // ReadOnlyBufferException is a subclass
+    //@ pure
     public abstract java.lang.Object array();
 
     //@ public normal_behavior
@@ -139,24 +140,40 @@ public abstract class Buffer {
     //-RAC@   ensures \result == _offset;
     //@ spec_pure helper
     public abstract int arrayOffset();
-    
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
     public abstract boolean isDirect();
     final int nextGetIndex();
-    final int nextGetIndex(int i);
+    final int nextGetIndex(int nb);
     final int nextPutIndex();
-    final int nextPutIndex(int i);
+    final int nextPutIndex(int nb);
     final int checkIndex(int i);
-    final int checkIndex(int i, int j);
+    final int checkIndex(int i, int nb);
     final int markValue();
     final void discardMark();
     
     //@ public normal_behavior
-    //@   requires true;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.position() == 0 & \result.limit() == limit() - position() & \result.capacity() == limit() - position();
+    //@   ensures \result.isReadOnly() == isReadOnly() & \result.hasArray() == hasArray();
     //@ pure
     public abstract Buffer slice();
+
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= index & 0 <= length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & 0 <= length <= limit() - index else IndexOutOfBoundsException;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.position() == 0 & \result.limit() == length & \result.capacity() == length;
+    //@   ensures \result.isReadOnly() == isReadOnly() & \result.hasArray() == hasArray();
+    //@ pure
+    public abstract Buffer slice(int index, int length);
     
     //@ public normal_behavior
-    //@   requires true;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.position() == position() & \result.limit() == limit() & \result.capacity() == capacity();
+    //@   ensures \result.isReadOnly() == isReadOnly() & \result.hasArray() == hasArray();
     //@ pure
     public abstract Buffer duplicate();
 

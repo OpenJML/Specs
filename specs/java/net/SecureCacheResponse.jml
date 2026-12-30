@@ -1,0 +1,42 @@
+package java.net;
+
+//@ non_null_by_default
+public abstract class SecureCacheResponse extends CacheResponse {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public SecureCacheResponse();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract String getCipherSuite();
+
+    // null if no certificates were sent
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract /*@ nullable */ java.util.List<java.security.cert.Certificate> getLocalCertificateChain();
+
+    //@ public behavior
+    //@   signals_only javax.net.ssl.SSLPeerUnverifiedException;
+    //@ pure
+    public abstract java.util.List<java.security.cert.Certificate> getServerCertificateChain() throws javax.net.ssl.SSLPeerUnverifiedException;
+
+    //@ public behavior
+    //@   signals_only javax.net.ssl.SSLPeerUnverifiedException;
+    //@ pure
+    public abstract /*@ nullable */ java.security.Principal getPeerPrincipal() throws javax.net.ssl.SSLPeerUnverifiedException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract /*@ nullable */ java.security.Principal getLocalPrincipal();
+
+    // UnsupportedOperationException if not overridden
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public java.util.Optional<javax.net.ssl.SSLSession> getSSLSession();
+}

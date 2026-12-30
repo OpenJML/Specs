@@ -13,6 +13,7 @@ public class ObjectStreamField implements Comparable<Object> {
     //@   recommends name != null else NullPointerException;
     //@   ensures getName() == name & !isUnshared();
     //-RAC@ ensures hasType == (type != null);
+    //@   ensures getType() == type & getOffset() == 0;
     //@ pure
     public ObjectStreamField(/*@ nullable */ String name, /*@ nullable */ Class<?> type);
 
@@ -20,6 +21,7 @@ public class ObjectStreamField implements Comparable<Object> {
     //@   recommends name != null else NullPointerException;
     //@   ensures getName() == name & isUnshared() == unshared;
     //-RAC@ ensures hasType == (type != null);
+    //@   ensures getType() == type & getOffset() == 0;
     //@ pure
     public ObjectStreamField(/*@ nullable */ String name, /*@ nullable */ Class<?> type, boolean unshared);
 
@@ -37,6 +39,7 @@ public class ObjectStreamField implements Comparable<Object> {
 
     //-RAC@ public normal_behavior
     //-RAC@   requires hasType;
+    //-RAC@   ensures isPrimitive() <==> (\result != 'L' & \result != '[');
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires !hasType;
     //-RAC@   signals_only NullPointerException;
@@ -47,6 +50,7 @@ public class ObjectStreamField implements Comparable<Object> {
 
     //-RAC@ public normal_behavior
     //-RAC@   requires hasType;
+    //-RAC@   ensures \result == null <==> isPrimitive();
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires !hasType;
     //-RAC@   signals_only NullPointerException;
@@ -66,6 +70,7 @@ public class ObjectStreamField implements Comparable<Object> {
 
     //-RAC@ public normal_behavior
     //-RAC@   requires hasType;
+    //-RAC@   ensures \result == getType().isPrimitive();
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires !hasType;
     //-RAC@   signals_only NullPointerException;
@@ -81,7 +86,11 @@ public class ObjectStreamField implements Comparable<Object> {
 
     //-RAC@ also public normal_behavior
     //-RAC@   recommends obj == null || obj instanceof ObjectStreamField else ClassCastException;
+    // Primitive fields come first
     //-RAC@   requires obj != null && hasType && ((ObjectStreamField)obj).hasType;
+    //-RAC@   ensures obj == this ==> \result == 0;
+    //-RAC@   ensures isPrimitive() & !((ObjectStreamField)obj).isPrimitive() ==> \result < 0;
+    //-RAC@   ensures !isPrimitive() & ((ObjectStreamField)obj).isPrimitive() ==> \result > 0;
     //-RAC@ also public exceptional_behavior
     //-RAC@   requires obj == null || (obj instanceof ObjectStreamField && !(hasType && ((ObjectStreamField)obj).hasType));
     //-RAC@   signals_only NullPointerException;

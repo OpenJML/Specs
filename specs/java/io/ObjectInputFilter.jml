@@ -1,0 +1,98 @@
+package java.io;
+
+//@ non_null_by_default
+public interface ObjectInputFilter {
+
+    // Called when an ObjectInputStream reads an object
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    Status checkInput(FilterInfo filterInfo);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static ObjectInputFilter allowFilter(java.util.function.Predicate<Class<?>> predicate, Status otherStatus);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static ObjectInputFilter rejectFilter(java.util.function.Predicate<Class<?>> predicate, Status otherStatus);
+
+    // Rejects what one of them rejects
+    //@ public normal_behavior
+    //@   ensures anotherFilter == null ==> \result == filter;
+    //@ pure
+    public static ObjectInputFilter merge(ObjectInputFilter filter, /*@ nullable */ ObjectInputFilter anotherFilter);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static ObjectInputFilter rejectUndecidedClass(ObjectInputFilter filter);
+
+    // What is checked; -1 when a number is not relevant
+    public interface FilterInfo {
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public /*@ nullable */ Class<?> serialClass();
+
+        //@ public normal_behavior
+        //@   ensures \result >= -1;
+        //@ pure
+        public long arrayLength();
+
+        //@ public normal_behavior
+        //@   ensures \result >= 1;
+        //@ pure
+        public long depth();
+
+        //@ public normal_behavior
+        //@   ensures \result >= 0;
+        //@ pure
+        public long references();
+
+        //@ public normal_behavior
+        //@   ensures \result >= 0;
+        //@ pure
+        public long streamBytes();
+    }
+
+    public enum Status { UNDECIDED, ALLOWED, REJECTED; }
+
+    // The filter of the whole virtual machine; not modeled
+    public final class Config {
+
+        private Config();
+
+        // null if there is none
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public static /*@ nullable */ ObjectInputFilter getSerialFilter();
+
+        // IllegalStateException if the filter has been set before
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only SecurityException, IllegalStateException;
+        public static void setSerialFilter(ObjectInputFilter filter);
+
+        //@ public behavior
+        //@   signals_only IllegalStateException;
+        //@ pure
+        public static java.util.function.BinaryOperator<ObjectInputFilter> getSerialFilterFactory();
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only SecurityException, IllegalStateException;
+        public static void setSerialFilterFactory(java.util.function.BinaryOperator<ObjectInputFilter> filterFactory);
+
+        // null if the pattern contains no pattern
+        //@ public behavior
+        //@   ensures pattern.length() == 0 ==> \result == null;
+        //@   signals_only IllegalArgumentException;
+        //@ pure
+        public static /*@ nullable */ ObjectInputFilter createFilter(String pattern);
+    }
+}

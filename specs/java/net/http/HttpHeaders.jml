@@ -1,0 +1,54 @@
+package java.net.http;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
+import java.util.function.BiPredicate;
+
+// Not specified: the names and values
+//@ non_null_by_default immutable
+public final class HttpHeaders {
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // Empty if there is no header of that name
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ no_state
+    public Optional<String> firstValue(String name);
+
+    //@ public behavior
+    //@   assignable \nothing;
+    //@   signals_only NumberFormatException;
+    //@ no_state
+    public OptionalLong firstValueAsLong(String name);
+
+    // Empty if there is no header of that name
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ no_state
+    public List<String> allValues(String name);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ no_state
+    public Map<String,List<String>> map();
+
+    //@ also public normal_behavior
+    //@   requires !(obj instanceof HttpHeaders);
+    //@   ensures !\result;
+    public final boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public final int hashCode();
+
+    // inherits specs
+    public String toString();
+
+    // Calls the filter; IllegalArgumentException if a name is empty or occurs twice, ignoring case
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public static HttpHeaders of(Map<String,List<String>> headerMap, BiPredicate<String,String> filter);
+}

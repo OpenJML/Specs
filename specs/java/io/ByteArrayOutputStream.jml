@@ -8,9 +8,16 @@ package java.io;
 //@ non_null_by_default
 public class ByteArrayOutputStream extends java.io.OutputStream {
 
+    // The result of toString changes without a change of modelString
+    //-RAC@ public represents toStringModeled = false;
+
     // FIELDS
-    protected byte[] buf;
-    protected int count;
+    // The bytes written are the first 'count' elements of buf
+    /*@ spec_public */ protected byte[] buf; //-RAC@ in outputBytes;
+    //-RAC@ maps buf[*] \into outputBytes;
+    /*@ spec_public */ protected int count; //-RAC@ in outputBytes;
+
+    //-RAC@ public invariant 0 <= count <= buf.length;
 
     // close() has no effect on the operations of the stream
     //-RAC@ public invariant !throwsIfClosed;
@@ -18,21 +25,21 @@ public class ByteArrayOutputStream extends java.io.OutputStream {
     // METHODS AND CONSTRUCTORS
 
     /*-RAC@ public normal_behavior
-      @   ensures isOpen & !wasClosed;
+      @   ensures isOpen & !wasClosed & count == 0 & \fresh(buf);
       @*/
     //@ pure
     public ByteArrayOutputStream();
 
     /*-RAC@ public normal_behavior
       @   recommends size >= 0 else IllegalArgumentException;
-      @   ensures isOpen & !wasClosed;
+      @   ensures isOpen & !wasClosed & count == 0 & \fresh(buf);
       @*/
     //@ pure
     public ByteArrayOutputStream(int size);
 
     /*-RAC@ public normal_behavior
       @   assignable \nothing;
-      @   ensures \result >= 0;
+      @   ensures \result == count;
       @*/
     public synchronized int size();  // CHANGED IN 1.5
 
@@ -45,16 +52,26 @@ public class ByteArrayOutputStream extends java.io.OutputStream {
 
     /*-RAC@ public normal_behavior
       @   assignable outputBytes;
+      @   ensures count == 0 & buf == \old(buf);
       @*/
     public synchronized void reset();
 
     /*-RAC@ public normal_behavior
       @   assignable \nothing;
-      @   ensures \fresh(\result);
+      @   ensures \fresh(\result) && \result.length == count;
+      @   ensures (\forall int i; 0 <= i < count; \result[i] == buf[i]);
       @*/
     public synchronized byte[] toByteArray();
 
     /*-RAC@ also public normal_behavior
+      @   requires count < Integer.MAX_VALUE;
+      @   assignable outputBytes;
+      @   ensures count == \old(count) + 1 && count <= buf.length;
+      @   ensures (Param0 - buf[\old(count)]) % 256 == 0; // the byte is (byte)Param0
+      @   ensures (\forall int i; 0 <= i < \old(count); buf[i] == \old(buf[i]));
+      @   ensures buf == \old(buf) || \fresh(buf);
+      @ also public normal_behavior // an OutOfMemoryError
+      @   requires 1 > Integer.MAX_VALUE - count;
       @   assignable outputBytes;
       @*/
     public synchronized void write(int Param0);
@@ -62,11 +79,28 @@ public class ByteArrayOutputStream extends java.io.OutputStream {
     /*-RAC@ also public normal_behavior
       @   recommends 0 <= Param1 && 0 <= Param2 && Param2 <= Param0.length-Param1 else IndexOutOfBoundsException;
       @   requires Param0 != null && Param1 + Param2 <= Param0.length;
+      @   requires Param2 <= Integer.MAX_VALUE - count;
+      @   assignable outputBytes;
+      @   ensures count == \old(count) + Param2 && count <= buf.length;
+      @   ensures (\forall int i; \old(count) <= i < count; buf[i] == \old(Param0[i - count + Param1]));
+      @   ensures (\forall int i; 0 <= i < \old(count); buf[i] == \old(buf[i]));
+      @   ensures buf == \old(buf) || \fresh(buf);
+      @ also public normal_behavior // an OutOfMemoryError
+      @   requires 0 <= Param1 & 0 <= Param2 & Param2 <= Param0.length - Param1;
+      @   requires Param2 > Integer.MAX_VALUE - count;
       @   assignable outputBytes;
       @*/
     public synchronized void write(byte[] Param0, int Param1, int Param2);
 
     /*-RAC@ public normal_behavior
+      @   requires b.length <= Integer.MAX_VALUE - count;
+      @   assignable outputBytes;
+      @   ensures count == \old(count) + b.length && count <= buf.length;
+      @   ensures (\forall int i; \old(count) <= i < count; buf[i] == \old(b[i - count]));
+      @   ensures (\forall int i; 0 <= i < \old(count); buf[i] == \old(buf[i]));
+      @   ensures buf == \old(buf) || \fresh(buf);
+      @ also public normal_behavior // an OutOfMemoryError
+      @   requires b.length > Integer.MAX_VALUE - count;
       @   assignable outputBytes;
       @*/
     public void writeBytes(byte[] b);

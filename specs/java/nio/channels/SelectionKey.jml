@@ -1,0 +1,114 @@
+package java.nio.channels;
+
+// The interest set can be changed only through the key; the ready set changes when a selection is done.
+// Not specified: that a key can also become invalid at any time, by an action of another thread.
+//@ non_null_by_default
+public abstract class SelectionKey {
+
+    // Written without a shift: 1, 4, 8 and 16
+    public static final int OP_READ = 1;
+    public static final int OP_WRITE = 4;
+    public static final int OP_CONNECT = 8;
+    public static final int OP_ACCEPT = 16;
+
+    //@ spec_public
+    private volatile /*@ nullable */ Object attachment; //@ in objectState;
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected SelectionKey();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract SelectableChannel channel();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Selector selector();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isValid();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures !isValid();
+    public abstract void cancel();
+
+    //@ public normal_behavior
+    //@   recommends isValid() else CancelledKeyException;
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public abstract int interestOps();
+
+    //@ public behavior
+    //@   recommends isValid() else CancelledKeyException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   ensures isValid() && interestOps() == ops;
+    //@   signals_only IllegalArgumentException, CancelledKeyException;
+    public abstract SelectionKey interestOps(int ops);
+
+    // Adds operations; returns the old set
+    //@ public behavior
+    //@   recommends isValid() else CancelledKeyException;
+    //@   assignable objectState;
+    //@   ensures isValid();
+    //@   ensures \result == \old(interestOps());
+    //@   signals_only IllegalArgumentException, CancelledKeyException;
+    public int interestOpsOr(int ops);
+
+    // Keeps only the given operations; returns the old set
+    //@ public behavior
+    //@   recommends isValid() else CancelledKeyException;
+    //@   assignable objectState;
+    //@   ensures isValid();
+    //@   ensures \result == \old(interestOps());
+    //@   signals_only IllegalArgumentException, CancelledKeyException;
+    public int interestOpsAnd(int ops);
+
+    //@ public normal_behavior
+    //@   recommends isValid() else CancelledKeyException;
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public abstract int readyOps();
+
+    //@ public normal_behavior
+    //@   recommends isValid() else CancelledKeyException;
+    //-RAC@   ensures \result == ((readyOps() / OP_READ) % 2 == 1);
+    //@ spec_pure
+    public final boolean isReadable();
+
+    //@ public normal_behavior
+    //@   recommends isValid() else CancelledKeyException;
+    //-RAC@   ensures \result == ((readyOps() / OP_WRITE) % 2 == 1);
+    //@ spec_pure
+    public final boolean isWritable();
+
+    //@ public normal_behavior
+    //@   recommends isValid() else CancelledKeyException;
+    //-RAC@   ensures \result == ((readyOps() / OP_CONNECT) % 2 == 1);
+    //@ spec_pure
+    public final boolean isConnectable();
+
+    //@ public normal_behavior
+    //@   recommends isValid() else CancelledKeyException;
+    //-RAC@   ensures \result == ((readyOps() / OP_ACCEPT) % 2 == 1);
+    //@ spec_pure
+    public final boolean isAcceptable();
+
+    // Returns the previous attachment
+    //@ public normal_behavior
+    //-RAC@   assignable attachment;
+    //@   ensures \result == \old(attachment()) & attachment() == ob;
+    public final /*@ nullable */ Object attach(/*@ nullable */ Object ob);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == attachment;
+    //@ spec_pure
+    public final /*@ nullable */ Object attachment();
+}

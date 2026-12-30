@@ -1,0 +1,44 @@
+package java.net;
+
+import java.nio.file.Path;
+
+//@ non_null_by_default
+public final class UnixDomainSocketAddress extends SocketAddress {
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // InvalidPathException, a kind of IllegalArgumentException, if pathname is not a path
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static UnixDomainSocketAddress of(String pathname);
+
+    // IllegalArgumentException if path is not of the default file system
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.getPath() == path;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static UnixDomainSocketAddress of(Path path);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Path getPath();
+
+    // inherits specs
+    public int hashCode();
+
+    // Addresses are equal if their paths are
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(o instanceof UnixDomainSocketAddress) ==> !\result;
+    //-RAC@   ensures \result == isEqualTo(o);
+    public boolean equals(/*@ nullable */ Object o);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+}

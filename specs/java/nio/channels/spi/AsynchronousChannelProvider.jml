@@ -1,0 +1,47 @@
+package java.nio.channels.spi;
+
+import java.io.IOException;
+
+//@ non_null_by_default
+public abstract class AsynchronousChannelProvider {
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected AsynchronousChannelProvider();
+
+    // The default one
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public static AsynchronousChannelProvider provider();
+
+    //@ public behavior
+    //@   recommends nThreads > 0 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.isShutdown();
+    //@   signals_only IOException, IllegalArgumentException;
+    //@ pure
+    public abstract java.nio.channels.AsynchronousChannelGroup openAsynchronousChannelGroup(int nThreads, java.util.concurrent.ThreadFactory threadFactory) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.isShutdown();
+    //@   signals_only IOException;
+    //@ pure
+    public abstract java.nio.channels.AsynchronousChannelGroup openAsynchronousChannelGroup(java.util.concurrent.ExecutorService executor, int initialSize) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, java.nio.channels.ShutdownChannelGroupException, java.nio.channels.IllegalChannelGroupException;
+    //@ pure
+    public abstract java.nio.channels.AsynchronousServerSocketChannel openAsynchronousServerSocketChannel(/*@ nullable */ java.nio.channels.AsynchronousChannelGroup group) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, java.nio.channels.ShutdownChannelGroupException, java.nio.channels.IllegalChannelGroupException;
+    //@ pure
+    public abstract java.nio.channels.AsynchronousSocketChannel openAsynchronousSocketChannel(/*@ nullable */ java.nio.channels.AsynchronousChannelGroup group) throws IOException;
+}

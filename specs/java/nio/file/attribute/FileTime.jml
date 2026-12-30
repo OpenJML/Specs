@@ -1,0 +1,69 @@
+package java.nio.file.attribute;
+
+import java.time.Instant;
+import java.util.concurrent.TimeUnit;
+
+// Not specified: the values of times made from an Instant or in other units than milliseconds, and the text of toString.
+//@ non_null_by_default
+// Not declared immutable: it caches the results of toInstant and toString
+public final class FileTime implements Comparable<FileTime> {
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures unit == TimeUnit.MILLISECONDS ==> \result.toMillis() == value;
+    //@ pure
+    public static FileTime from(long value, TimeUnit unit);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.toMillis() == value;
+    //@ pure
+    public static FileTime fromMillis(long value);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static FileTime from(Instant instant);
+
+    // Rounds toward zero; Long.MIN_VALUE or Long.MAX_VALUE if the value is too large
+    //@ public normal_behavior
+    //@   ensures unit == TimeUnit.MILLISECONDS ==> \result == toMillis();
+    //@ pure
+    public long to(TimeUnit unit);
+
+    // Long.MIN_VALUE or Long.MAX_VALUE if the value is too large
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public long toMillis();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Instant toInstant();
+
+    // Equal if they are the same time, in whatever units they were given
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof FileTime) ==> !\result;
+    //@   ensures obj == this ==> \result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+
+    // Times may differ by less than a millisecond
+    //@ also public normal_behavior
+    //@   ensures toMillis() < other.toMillis() ==> \result < 0;
+    //@   ensures toMillis() > other.toMillis() ==> \result > 0;
+    //@ pure
+    public int compareTo(FileTime other);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+}

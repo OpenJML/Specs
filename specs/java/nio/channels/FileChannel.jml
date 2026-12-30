@@ -1,0 +1,181 @@
+package java.nio.channels;
+
+import java.io.IOException;
+import java.nio.file.OpenOption;
+import java.nio.file.Path;
+
+// The content is not modeled. The methods with a position argument do not change the position of the channel.
+//@ non_null_by_default
+public abstract class FileChannel extends java.nio.channels.spi.AbstractInterruptibleChannel implements SeekableByteChannel, GatheringByteChannel, ScatteringByteChannel {
+
+    // How a region of a file is mapped
+    public static class MapMode {
+        public static final MapMode READ_ONLY;
+        public static final MapMode READ_WRITE;
+        public static final MapMode PRIVATE;
+
+        //@ public static final invariant READ_ONLY != READ_WRITE & READ_ONLY != PRIVATE & READ_WRITE != PRIVATE;
+
+        //-RAC@ public represents toStringModeled = false;
+
+        //@ also public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public String toString();
+    }
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected FileChannel();
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException, SecurityException;
+    //@ pure
+    public static FileChannel open(Path path, java.util.Set<? extends OpenOption> options, java.nio.file.attribute.FileAttribute<?>... attrs) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException, SecurityException;
+    //@ pure
+    public static FileChannel open(Path path, OpenOption... options) throws IOException;
+
+    // inherits specs
+    public abstract int read(java.nio.ByteBuffer dst) throws IOException;
+
+    //@ also public behavior
+    //@   recommends 0 <= offset & 0 <= length <= dsts.length - offset else IndexOutOfBoundsException;
+    //@   assignable \everything;
+    //@   ensures \result >= -1;
+    public abstract long read(java.nio.ByteBuffer[] dsts, int offset, int length) throws IOException;
+
+    //@ also public behavior
+    //@   assignable \everything;
+    //@   ensures \result >= -1;
+    public final long read(java.nio.ByteBuffer[] dsts) throws IOException;
+
+    // inherits specs
+    public abstract int write(java.nio.ByteBuffer src) throws IOException;
+
+    //@ also public behavior
+    //@   recommends 0 <= offset & 0 <= length <= srcs.length - offset else IndexOutOfBoundsException;
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    public abstract long write(java.nio.ByteBuffer[] srcs, int offset, int length) throws IOException;
+
+    //@ also public behavior
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    public final long write(java.nio.ByteBuffer[] srcs) throws IOException;
+
+    // inherits specs
+    public abstract long position() throws IOException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, IllegalArgumentException;
+    public abstract FileChannel position(long newPosition) throws IOException;
+
+    // inherits specs
+    public abstract long size() throws IOException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, IllegalArgumentException, NonWritableChannelException;
+    public abstract FileChannel truncate(long size) throws IOException;
+
+    // Writes what has changed to the storage device
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public abstract void force(boolean metaData) throws IOException;
+
+    //@ public behavior
+    //@   recommends position >= 0 & count >= 0 else IllegalArgumentException;
+    //@   assignable target.objectState;
+    //@   ensures 0 <= \result <= count;
+    //@   signals_only IOException, NonReadableChannelException, NonWritableChannelException;
+    public abstract long transferTo(long position, long count, WritableByteChannel target) throws IOException;
+
+    //@ public behavior
+    //@   recommends position >= 0 & count >= 0 else IllegalArgumentException;
+    //@   assignable src.objectState;
+    //@   ensures 0 <= \result <= count;
+    //@   signals_only IOException, NonReadableChannelException, NonWritableChannelException;
+    public abstract long transferFrom(ReadableByteChannel src, long position, long count) throws IOException;
+
+    // Returns -1 if the position is at or beyond the end
+    //@ public behavior
+    //@   recommends position >= 0 else IllegalArgumentException;
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //-RAC@   assignable dst.position, dst.hb[*];
+    //@   ensures -1 <= \result <= \old(dst.remaining());
+    //@   ensures dst.position() == \old(dst.position()) + (\result == -1 ? 0 : \result) & dst.limit() == \old(dst.limit());
+    //@   signals_only IOException, IllegalArgumentException, NonReadableChannelException;
+    public abstract int read(java.nio.ByteBuffer dst, long position) throws IOException;
+
+    //@ public behavior
+    //@   recommends position >= 0 else IllegalArgumentException;
+    //-RAC@   assignable src.position;
+    //@   ensures 0 <= \result <= \old(src.remaining());
+    //@   ensures src.position() == \old(src.position()) + \result & src.limit() == \old(src.limit());
+    //@   signals_only IOException, IllegalArgumentException, NonWritableChannelException;
+    public abstract int write(java.nio.ByteBuffer src, long position) throws IOException;
+
+    // The mapping stays valid when the channel is closed
+    //@ public behavior
+    //@   recommends position >= 0 & 0 <= size <= Integer.MAX_VALUE else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - position else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.position() == 0 & \result.limit() == size & \result.capacity() == size;
+    //-RAC@   ensures \result.isReadOnly() == (mode == MapMode.READ_ONLY);
+    //@   signals_only IOException, NonReadableChannelException, NonWritableChannelException, UnsupportedOperationException;
+    //@ pure
+    public abstract java.nio.MappedByteBuffer map(MapMode mode, long position, long size) throws IOException;
+
+    // Not all kinds of file channels support this
+    //@ public behavior
+    //@   recommends offset >= 0 & size >= 0 else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - offset else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, NonReadableChannelException, NonWritableChannelException, UnsupportedOperationException, IllegalStateException, WrongThreadException;
+    //@ pure
+    public java.lang.foreign.MemorySegment map(MapMode mode, long offset, long size, java.lang.foreign.Arena arena) throws IOException;
+
+    // Blocks until the region can be locked
+    //@ public behavior
+    //@   recommends position >= 0 & size >= 0 else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - position else IllegalArgumentException;
+    //@   assignable privateState;
+    //@   ensures \result.acquiredBy() == this & \result.position() == position & \result.isShared() == shared & \result.isValid();
+    //@   ensures size > 0 ==> \result.size() == size;
+    //@   signals_only IOException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public abstract FileLock lock(long position, long size, boolean shared) throws IOException;
+
+    //@ public behavior
+    //@   assignable privateState;
+    //-RAC@   ensures \result.acquiredBy() == this & \result.position() == 0 & \result.size() == Long.MAX_VALUE & !\result.isShared() & \result.isValid();
+    //@   signals_only IOException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public final FileLock lock() throws IOException;
+
+    // null if another program has a lock on a part of the region
+    //@ public behavior
+    //@   recommends position >= 0 & size >= 0 else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - position else IllegalArgumentException;
+    //@   assignable privateState;
+    //@   ensures \result != null ==> (\result.acquiredBy() == this & \result.position() == position & \result.isShared() == shared & \result.isValid());
+    //@   ensures \result != null ==> (size > 0 ==> \result.size() == size);
+    //@   signals_only IOException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public abstract /*@ nullable */ FileLock tryLock(long position, long size, boolean shared) throws IOException;
+
+    //@ public behavior
+    //@   assignable privateState;
+    //-RAC@   ensures \result != null ==> (\result.acquiredBy() == this & \result.position() == 0 & \result.size() == Long.MAX_VALUE & !\result.isShared() & \result.isValid());
+    //@   signals_only IOException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public final /*@ nullable */ FileLock tryLock() throws IOException;
+}

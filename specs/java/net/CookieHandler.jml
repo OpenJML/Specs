@@ -1,0 +1,37 @@
+package java.net;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+//@ non_null_by_default
+public abstract class CookieHandler {
+
+    //@ spec_public
+    private static /*@ nullable */ CookieHandler cookieHandler;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public CookieHandler();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == cookieHandler;
+    //@ spec_pure
+    public static synchronized /*@ nullable */ CookieHandler getDefault();
+
+    //@ public normal_behavior
+    //-RAC@   assigns cookieHandler;
+    //@   ensures getDefault() == cHandler;
+    public static synchronized void setDefault(/*@ nullable */ CookieHandler cHandler);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public abstract Map<String, List<String>> get(URI uri, Map<String, List<String>> requestHeaders) throws IOException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only IOException;
+    public abstract void put(URI uri, Map<String, List<String>> responseHeaders) throws IOException;
+}

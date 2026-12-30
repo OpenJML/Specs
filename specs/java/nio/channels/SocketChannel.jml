@@ -1,30 +1,133 @@
 package java.nio.channels;
 
+import java.io.IOException;
+
+// The data that is transferred and the options are not modeled.
 //@ non_null_by_default
-public abstract class SocketChannel extends java.nio.channels.spi.AbstractSelectableChannel implements ByteChannel,ScatteringByteChannel,GatheringByteChannel,NetworkChannel {
-//  static final boolean $assertionsDisabled;
-//  protected SocketChannel(java.nio.channels.spi.SelectorProvider);
-//  public static SocketChannel open() throws java.io.IOException;
-//  public static SocketChannel open(java.net.SocketAddress) throws java.io.IOException;
-//  public final int validOps();
-//  public abstract SocketChannel bind(java.net.SocketAddress) throws java.io.IOException;
-//  public abstract <T> SocketChannel setOption(java.net.SocketOption<T>, T) throws java.io.IOException;
-//  public abstract SocketChannel shutdownInput() throws java.io.IOException;
-//  public abstract SocketChannel shutdownOutput() throws java.io.IOException;
-//  public abstract java.net.Socket socket();
-//  public abstract boolean isConnected();
-//  public abstract boolean isConnectionPending();
-//  public abstract boolean connect(java.net.SocketAddress) throws java.io.IOException;
-//  public abstract boolean finishConnect() throws java.io.IOException;
-//  public abstract java.net.SocketAddress getRemoteAddress() throws java.io.IOException;
-//  public abstract int read(java.nio.ByteBuffer) throws java.io.IOException;
-//  public abstract long read(java.nio.ByteBuffer[], int, int) throws java.io.IOException;
-//  public final long read(java.nio.ByteBuffer[]) throws java.io.IOException;
-//  public abstract int write(java.nio.ByteBuffer) throws java.io.IOException;
-//  public abstract long write(java.nio.ByteBuffer[], int, int) throws java.io.IOException;
-//  public final long write(java.nio.ByteBuffer[]) throws java.io.IOException;
-//  public abstract java.net.SocketAddress getLocalAddress() throws java.io.IOException;
-//  public java.nio.channels.NetworkChannel setOption(java.net.SocketOption, java.lang.Object) throws java.io.IOException;
-//  public java.nio.channels.NetworkChannel bind(java.net.SocketAddress) throws java.io.IOException;
-//  static {};
+public abstract class SocketChannel extends java.nio.channels.spi.AbstractSelectableChannel implements ByteChannel, ScatteringByteChannel, GatheringByteChannel, NetworkChannel {
+
+    //@ protected normal_behavior
+    //@   ensures provider() == provider;
+    //@ pure
+    protected SocketChannel(java.nio.channels.spi.SelectorProvider provider);
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   ensures !\result.isConnected() & !\result.isConnectionPending() & \result.isBlocking();
+    //@   signals_only IOException;
+    //@ pure
+    public static SocketChannel open() throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   ensures !\result.isConnected() & !\result.isConnectionPending() & \result.isBlocking();
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public static SocketChannel open(java.net.ProtocolFamily family) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   ensures \result.isConnected();
+    //@   signals_only IOException, UnresolvedAddressException, UnsupportedAddressTypeException, SecurityException;
+    //@ pure
+    public static SocketChannel open(java.net.SocketAddress remote) throws IOException;
+
+    // OP_READ + OP_WRITE + OP_CONNECT
+    //@ also public normal_behavior
+    //@   ensures \result == 13;
+    //@ spec_pure
+    public final int validOps();
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, AlreadyBoundException, UnsupportedAddressTypeException, SecurityException;
+    public abstract SocketChannel bind(/*@ nullable */ java.net.SocketAddress local) throws IOException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException, ClassCastException;
+    public abstract <T> SocketChannel setOption(java.net.SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, NotYetConnectedException;
+    public abstract SocketChannel shutdownInput() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, NotYetConnectedException;
+    public abstract SocketChannel shutdownOutput() throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract java.net.Socket socket();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isConnected();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract boolean isConnectionPending();
+
+    // false if the channel is non-blocking and the connection is not yet established: finishConnect must be called
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == isConnected();
+    //@   ensures isBlocking() == \old(isBlocking());
+    //@   signals_only IOException, AlreadyConnectedException, ConnectionPendingException, UnresolvedAddressException, UnsupportedAddressTypeException, SecurityException;
+    public abstract boolean connect(java.net.SocketAddress remote) throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == isConnected();
+    //@   signals_only IOException, NoConnectionPendingException;
+    public abstract boolean finishConnect() throws IOException;
+
+    // null if the channel is not connected
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public abstract /*@ nullable */ java.net.SocketAddress getRemoteAddress() throws IOException;
+
+    // inherits specs
+    public abstract int read(java.nio.ByteBuffer dst) throws IOException;
+
+    //@ also public behavior
+    //@   recommends 0 <= offset & 0 <= length <= dsts.length - offset else IndexOutOfBoundsException;
+    //@   assignable \everything;
+    //@   ensures \result >= -1;
+    public abstract long read(java.nio.ByteBuffer[] dsts, int offset, int length) throws IOException;
+
+    //@ also public behavior
+    //@   assignable \everything;
+    //@   ensures \result >= -1;
+    public final long read(java.nio.ByteBuffer[] dsts) throws IOException;
+
+    // inherits specs
+    public abstract int write(java.nio.ByteBuffer src) throws IOException;
+
+    //@ also public behavior
+    //@   recommends 0 <= offset & 0 <= length <= srcs.length - offset else IndexOutOfBoundsException;
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    public abstract long write(java.nio.ByteBuffer[] srcs, int offset, int length) throws IOException;
+
+    //@ also public behavior
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    public final long write(java.nio.ByteBuffer[] srcs) throws IOException;
+
+    // inherits specs
+    public abstract /*@ nullable */ java.net.SocketAddress getLocalAddress() throws IOException;
 }

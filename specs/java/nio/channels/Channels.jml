@@ -1,0 +1,92 @@
+package java.nio.channels;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.Charset;
+
+// The results read from, write to and close the argument. IllegalBlockingModeException, when reading or writing,
+// if the channel is in non-blocking mode. The names of java.nio are qualified: see Charset
+//@ non_null_by_default
+public final class Channels {
+
+    private Channels();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@ pure
+    public static InputStream newInputStream(ReadableByteChannel ch);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@ pure
+    public static OutputStream newOutputStream(WritableByteChannel ch);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@ pure
+    public static InputStream newInputStream(AsynchronousByteChannel ch);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@ pure
+    public static OutputStream newOutputStream(AsynchronousByteChannel ch);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@ pure
+    public static ReadableByteChannel newChannel(InputStream in);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@ pure
+    public static WritableByteChannel newChannel(OutputStream out);
+
+    // -1 for the size of the buffer means a default
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@ pure
+    public static Reader newReader(ReadableByteChannel ch, java.nio.charset.CharsetDecoder dec, int minBufferCap);
+
+    // IllegalArgumentException if there is no such charset
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@   signals_only IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public static Reader newReader(ReadableByteChannel ch, String csName);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@ pure
+    public static Reader newReader(ReadableByteChannel ch, Charset charset);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@ pure
+    public static Writer newWriter(WritableByteChannel ch, java.nio.charset.CharsetEncoder enc, int minBufferCap);
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@   signals_only IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public static Writer newWriter(WritableByteChannel ch, String csName);
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@   signals_only IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public static Writer newWriter(WritableByteChannel ch, Charset charset);
+}

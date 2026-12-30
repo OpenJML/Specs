@@ -1,18 +1,30 @@
 package java.nio.file.attribute;
 
+import java.util.Set;
+
 //@ non_null_by_default
 public final class PosixFilePermissions {
-//      private PosixFilePermissions();
-//      private static void writeBits(java.lang.StringBuilder, boolean, boolean, boolean);
-//      public static java.lang.String toString(java.util.Set<PosixFilePermission>);
-//      private static boolean isSet(char, char);
-//      private static boolean isR(char);
-//      private static boolean isW(char);
-//      private static boolean isX(char);
-//      public static java.util.Set<PosixFilePermission> fromString(java.lang.String);
+
+    private PosixFilePermissions();
 
     //@ public normal_behavior
-    //@   ensures true;
+    //@   ensures \result.length() == 9;
     //@ pure
-    public static FileAttribute<java.util.Set<PosixFilePermission>> asFileAttribute(java.util.Set<PosixFilePermission> permissions);
-    }
+    public static String toString(Set<PosixFilePermission> perms);
+
+    // For example "rwxr-x---": each character is the given letter or -
+    //@ public behavior
+    //@   requires perms.length() == 9;
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@ also public exceptional_behavior
+    //@   requires perms.length() != 9;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static Set<PosixFilePermission> fromString(String perms);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static FileAttribute<Set<PosixFilePermission>> asFileAttribute(Set<PosixFilePermission> perms);
+}

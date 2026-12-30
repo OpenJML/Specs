@@ -1,0 +1,55 @@
+package java.nio.channels.spi;
+
+import java.io.IOException;
+
+//@ non_null_by_default
+public abstract class AbstractSelector extends java.nio.channels.Selector {
+
+    //@ protected normal_behavior
+    //@   ensures provider() == provider;
+    //@ pure
+    protected AbstractSelector(SelectorProvider provider);
+
+    // inherits specs
+    public final void close() throws IOException;
+
+    // Called by close, once
+    //@ protected behavior
+    //@   assignable \everything;
+    //@   signals_only IOException;
+    protected abstract void implCloseSelector() throws IOException;
+
+    // inherits specs
+    //@ spec_pure
+    public final boolean isOpen();
+
+    // inherits specs
+    //@ spec_pure
+    public final SelectorProvider provider();
+
+    // To be used only while synchronized on the set
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    protected final java.util.Set<java.nio.channels.SelectionKey> cancelledKeys();
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   ensures \result.channel() == ch & \result.selector() == this & \result.attachment() == att;
+    //@   signals_only java.nio.channels.IllegalSelectorException, IllegalArgumentException;
+    protected abstract java.nio.channels.SelectionKey register(AbstractSelectableChannel ch, int ops, /*@ nullable */ Object att);
+
+    //@ protected normal_behavior
+    //@   requires key.channel() instanceof AbstractSelectableChannel;
+    //@   assignable key.channel().objectState;
+    protected final void deregister(AbstractSelectionKey key);
+
+    // begin and end are called before and after a blocking operation
+    //@ protected normal_behavior
+    //@   assignable privateState;
+    protected final void begin();
+
+    //@ protected normal_behavior
+    //@   assignable privateState;
+    protected final void end();
+}

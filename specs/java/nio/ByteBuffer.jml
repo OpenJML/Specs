@@ -2,6 +2,10 @@ package java.nio;
 
 //@ non_null_by_default
 public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer> {
+
+    // The result of toString changes without a change of modelString
+    //-RAC@ public represents toStringModeled = false;
+
     //@ model public instance boolean _isDirect;
     
     //@ spec_public  
@@ -32,7 +36,8 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
 
     //@ public normal_behavior
     //@   recommends n >= 0 else IllegalArgumentException;
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.bigEndian;
     //-RAC@   ensures \result.offset == 0;
     //-RAC@   ensures \result.mark == -1;
     //-RAC@   ensures \result.position == 0;
@@ -45,12 +50,14 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //-RAC@   ensures \result.hb.length == n;
     //-RAC@   ensures \result.isReadOnly == false;
     //+RAC@   ensures \result.isReadOnly() == false;
+    //@   ensures \result.isDirect();
     //@ pure
     public static ByteBuffer allocateDirect(int n);
     
     //@ public normal_behavior
     //@   recommends n >= 0 else IllegalArgumentException;
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.bigEndian;
     //-RAC@   ensures \result.offset == 0;
     //-RAC@   ensures \result.mark == -1;
     //-RAC@   ensures \result.position == 0;
@@ -72,7 +79,8 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
 
     //@ public normal_behavior
     //@   recommends 0 <= offset && 0 <= length <= b.length - offset else IndexOutOfBoundsException;
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.bigEndian;
     //-RAC@   ensures \result.offset == 0;
     //-RAC@   ensures \result.mark == -1;
     //-RAC@   ensures \result.position == offset;
@@ -90,7 +98,8 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     public static ByteBuffer wrap(byte[] b, int offset, int length);
     
     //@ public normal_behavior
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.bigEndian;
     //-RAC@   ensures \result.offset == 0;
     //-RAC@   ensures \result.mark == -1;
     //-RAC@   ensures \result.position == 0;
@@ -106,7 +115,8 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     public static ByteBuffer wrap(byte[] b);
     
     //@ also public normal_behavior
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.bigEndian;
     //-RAC@   ensures \result.offset == offset + position;
     //-RAC@   ensures \result.mark == -1;
     //-RAC@   ensures \result.position == 0;
@@ -122,7 +132,8 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     public abstract ByteBuffer slice();
     
     //@ also public normal_behavior
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.bigEndian;
     //-RAC@   ensures \result.offset == offset;
     //-RAC@   ensures \result.mark == mark;
     //-RAC@   ensures \result.position == position;
@@ -138,7 +149,8 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     public abstract ByteBuffer duplicate();
     
     //@ public normal_behavior
-    //@   ensures \fresh(\result);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.bigEndian;
     //-RAC@   ensures \result.offset == offset;
     //-RAC@   ensures \result.mark == mark;
     //-RAC@   ensures \result.position == position;
@@ -271,6 +283,18 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     @Override //@ helper
     public final int arrayOffset();
     
+    // Moves the remaining elements to the beginning
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   old int n = limit - position;
+    //+RAC@   old int n = limit() - position();
+    //-RAC@   assignable position, limit, mark, hb[offset .. offset + (n - 1)];
+    //-RAC@   ensures position == n & limit == capacity;
+    //+RAC@   ensures position() == n & limit() == capacity();
+    //-RAC@   ensures mark == -1;
+    //-RAC@   ensures (\forall int i; offset <= i < offset + n; hb[i] == \old(hb[i + position]));
+    //@   ensures \result == this;
     public abstract ByteBuffer compact();
     
     //@ also public normal_behavior
@@ -283,13 +307,64 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //private static boolean equals(byte b, byte bb);
     public int compareTo(ByteBuffer bbuf);
     //private static int compare(byte b, byte bb);
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (bigEndian ? ByteOrder.BIG_ENDIAN : ByteOrder.LITTLE_ENDIAN);
+    //@ spec_pure
     public final ByteOrder order();
+    //@ public normal_behavior
+    //-RAC@   assignable bigEndian, nativeByteOrder;
+    //-RAC@   ensures bigEndian == (order == ByteOrder.BIG_ENDIAN);
+    //@   ensures \result == this;
     public final ByteBuffer order(ByteOrder order);
     
+    //@ public normal_behavior
+    //-RAC@   recommends Character.BYTES <= limit - position else BufferUnderflowException;
+    //+RAC@   recommends Character.BYTES <= limit() - position() else BufferUnderflowException;
+    //-RAC@   assignable position;
+    //-RAC@   ensures position == \old(position) + Character.BYTES;
+    //+RAC@   ensures position() == \old(position()) + Character.BYTES;
+    //-RAC@   ensures \result == \old(getChar(position));
     public abstract char getChar();
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends Character.BYTES <= limit - position else BufferOverflowException;
+    //+RAC@   recommends Character.BYTES <= limit() - position() else BufferOverflowException;
+    //-RAC@   assignable position, hb[this.offset + position .. this.offset + position + (Character.BYTES - 1)];
+    //-RAC@   ensures position == \old(position) + Character.BYTES;
+    //+RAC@   ensures position() == \old(position()) + Character.BYTES;
+    //-RAC@   ensures getChar(\old(position)) == c;
+    //@   ensures \result == this;
     public abstract ByteBuffer putChar(char c);
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= i <= limit - Character.BYTES else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= i <= limit() - Character.BYTES else IndexOutOfBoundsException;
+    //-RAC@   ensures bigEndian ==> \result == Byte.toUnsignedInt(hb[this.offset+i])*0x100 + Byte.toUnsignedInt(hb[this.offset+i+1]);
+    //@ spec_pure
     public abstract char getChar(int i);
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 0 <= i <= limit - Character.BYTES else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= i <= limit() - Character.BYTES else IndexOutOfBoundsException;
+    //-RAC@   assignable hb[this.offset + i .. this.offset + i + (Character.BYTES - 1)];
+    //-RAC@   ensures getChar(i) == c;
+    //@   ensures \result == this;
     public abstract ByteBuffer putChar(int i, char c);
+    // FIXME - as..Buffer: not specified that the elements are those of this buffer, nor that they are shared
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.hasArray() & \result.isDirect() == isDirect();
+    //-RAC@   ensures \result.mark == -1;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == (limit - position) / 2;
+    //+RAC@   ensures \result.limit() == (limit() - position()) / 2;
+    //-RAC@   ensures \result.capacity == (limit - position) / 2;
+    //+RAC@   ensures \result.capacity() == (limit() - position()) / 2;
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@ pure
     public abstract CharBuffer asCharBuffer();
 
     //@ public normal_behavior
@@ -298,7 +373,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //-RAC@   assignable this.position;
     //-RAC@   ensures this.position == \old(this.position) + Short.BYTES;
     //+RAC@   ensures this.position() == \old(this.position()) + Short.BYTES;
-    //-RAC@   ensures \result == asShort(hb[\old(this.offset+position)],hb[\old(this.offset+position+1)]);
+    //-RAC@   ensures bigEndian ==> \result == asShort(hb[\old(this.offset+position)],hb[\old(this.offset+position+1)]);
     public abstract short getShort();
 
     //@ public normal_behavior
@@ -318,7 +393,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@ public normal_behavior
     //-RAC@   recommends 0 <= i <= limit - Short.BYTES else IndexOutOfBoundsException;
     //+RAC@   recommends 0 <= i <= limit() - Short.BYTES else IndexOutOfBoundsException;
-    //-RAC@   ensures \result == asShort(hb[this.offset+i],hb[this.offset+i+1]);
+    //-RAC@   ensures bigEndian ==> \result == asShort(hb[this.offset+i],hb[this.offset+i+1]);
     //@ spec_pure
     public abstract short getShort(int i);
 
@@ -332,6 +407,19 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@   ensures \result == this;
     public abstract ByteBuffer putShort(int i, short s);
     
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.hasArray() & \result.isDirect() == isDirect();
+    //-RAC@   ensures \result.mark == -1;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == (limit - position) / 2;
+    //+RAC@   ensures \result.limit() == (limit() - position()) / 2;
+    //-RAC@   ensures \result.capacity == (limit - position) / 2;
+    //+RAC@   ensures \result.capacity() == (limit() - position()) / 2;
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@ pure
     public abstract ShortBuffer asShortBuffer();
 
     //@ public normal_behavior
@@ -340,7 +428,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //-RAC@   assignable this.position;
     //-RAC@   ensures this.position == \old(this.position) + Integer.BYTES;
     //+RAC@   ensures this.position() == \old(this.position()) + Integer.BYTES;
-    //-RAC@   ensures \result == asInt(hb[\old(this.offset+position)],hb[\old(this.offset+position+1)],hb[\old(this.offset+position+2)],hb[\old(this.offset+position+3)]);
+    //-RAC@   ensures bigEndian ==> \result == asInt(hb[\old(this.offset+position)],hb[\old(this.offset+position+1)],hb[\old(this.offset+position+2)],hb[\old(this.offset+position+3)]);
     public abstract int getInt();
 
     //@ public normal_behavior
@@ -372,7 +460,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@ public normal_behavior
     //-RAC@   recommends 0 <= i <= limit - Integer.BYTES else IndexOutOfBoundsException;
     //+RAC@   recommends 0 <= i <= limit() - Integer.BYTES else IndexOutOfBoundsException;
-    //-RAC@   ensures \result == asInt(hb[this.offset+i],hb[this.offset+i+1],hb[this.offset+i+2],hb[this.offset+i+3]);
+    //-RAC@   ensures bigEndian ==> \result == asInt(hb[this.offset+i],hb[this.offset+i+1],hb[this.offset+i+2],hb[this.offset+i+3]);
     //@ spec_pure
     public abstract int getInt(int i);
 
@@ -386,6 +474,19 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@   ensures \result == this;
     public abstract ByteBuffer putInt(int index, int value);
     
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.hasArray() & \result.isDirect() == isDirect();
+    //-RAC@   ensures \result.mark == -1;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == (limit - position) / 4;
+    //+RAC@   ensures \result.limit() == (limit() - position()) / 4;
+    //-RAC@   ensures \result.capacity == (limit - position) / 4;
+    //+RAC@   ensures \result.capacity() == (limit() - position()) / 4;
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@ pure
     public abstract IntBuffer asIntBuffer();
     
     //@ public normal_behavior
@@ -394,7 +495,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //-RAC@    assignable this.position;
     //-RAC@    ensures this.position == \old(this.position) + Long.BYTES;
     //+RAC@    ensures this.position() == \old(this.position()) + Long.BYTES;
-    //-RAC@    ensures \result == Long.asLong(hb[\old(this.offset+position)],   hb[\old(this.offset+position+1)],
+    //-RAC@    ensures bigEndian ==> \result == Long.asLong(hb[\old(this.offset+position)],   hb[\old(this.offset+position+1)],
     //-RAC@                                   hb[\old(this.offset+position+2)], hb[\old(this.offset+position+3)],
     //-RAC@                                   hb[\old(this.offset+position+4)], hb[\old(this.offset+position+5)],
     //-RAC@                                   hb[\old(this.offset+position+6)], hb[\old(this.offset+position+7)]);
@@ -416,7 +517,7 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@ public normal_behavior
     //-RAC@    recommends 0 <= i <= limit - Long.BYTES else IndexOutOfBoundsException;
     //+RAC@    recommends 0 <= i <= limit() - Long.BYTES else IndexOutOfBoundsException;
-    //-RAC@    ensures \result == Long.asLong(hb[this.offset+i], hb[this.offset+i+1],
+    //-RAC@    ensures bigEndian ==> \result == Long.asLong(hb[this.offset+i], hb[this.offset+i+1],
     //-RAC@                                   hb[this.offset+i+2],hb[this.offset+i+3],
     //-RAC@                                   hb[this.offset+i+4],hb[this.offset+i+5],
     //-RAC@                                   hb[this.offset+i+6],hb[this.offset+i+7]);
@@ -432,18 +533,259 @@ public abstract class ByteBuffer extends Buffer implements Comparable<ByteBuffer
     //@   ensures getLong(i) == n;
     //@   ensures \result == this;
     public abstract ByteBuffer putLong(int i, long n);
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.hasArray() & \result.isDirect() == isDirect();
+    //-RAC@   ensures \result.mark == -1;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == (limit - position) / 8;
+    //+RAC@   ensures \result.limit() == (limit() - position()) / 8;
+    //-RAC@   ensures \result.capacity == (limit - position) / 8;
+    //+RAC@   ensures \result.capacity() == (limit() - position()) / 8;
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@ pure
     public abstract LongBuffer asLongBuffer();
+    //@ public normal_behavior
+    //-RAC@   recommends 4 <= limit - position else BufferUnderflowException;
+    //+RAC@   recommends 4 <= limit() - position() else BufferUnderflowException;
+    //-RAC@   assignable position;
+    //-RAC@   ensures position == \old(position) + 4;
+    //+RAC@   ensures position() == \old(position()) + 4;
+    //-RAC@   ensures Float.identical(\result, \old(getFloat(position)));
     public abstract float getFloat();
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 4 <= limit - position else BufferOverflowException;
+    //+RAC@   recommends 4 <= limit() - position() else BufferOverflowException;
+    //-RAC@   assignable position, hb[this.offset + position .. this.offset + position + (4 - 1)];
+    //-RAC@   ensures position == \old(position) + 4;
+    //+RAC@   ensures position() == \old(position()) + 4;
+    //-RAC@   ensures Float.identical(getFloat(\old(position)), f);
+    //@   ensures \result == this;
     public abstract ByteBuffer putFloat(float f);
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= i <= limit - 4 else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= i <= limit() - 4 else IndexOutOfBoundsException;
+    //-RAC@   ensures bigEndian ==> Float.identical(\result, Float.intBitsToFloat(asInt(hb[this.offset+i],hb[this.offset+i+1],hb[this.offset+i+2],hb[this.offset+i+3])));
+    //@ spec_pure
     public abstract float getFloat(int i);
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 0 <= i <= limit - 4 else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= i <= limit() - 4 else IndexOutOfBoundsException;
+    //-RAC@   assignable hb[this.offset + i .. this.offset + i + (4 - 1)];
+    //-RAC@   ensures Float.identical(getFloat(i), f);
+    //@   ensures \result == this;
     public abstract ByteBuffer putFloat(int i, float f);
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.hasArray() & \result.isDirect() == isDirect();
+    //-RAC@   ensures \result.mark == -1;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == (limit - position) / 4;
+    //+RAC@   ensures \result.limit() == (limit() - position()) / 4;
+    //-RAC@   ensures \result.capacity == (limit - position) / 4;
+    //+RAC@   ensures \result.capacity() == (limit() - position()) / 4;
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@ pure
     public abstract FloatBuffer asFloatBuffer();
+    //@ public normal_behavior
+    //-RAC@   recommends 8 <= limit - position else BufferUnderflowException;
+    //+RAC@   recommends 8 <= limit() - position() else BufferUnderflowException;
+    //-RAC@   assignable position;
+    //-RAC@   ensures position == \old(position) + 8;
+    //+RAC@   ensures position() == \old(position()) + 8;
+    //-RAC@   ensures Double.identical(\result, \old(getDouble(position)));
     public abstract double getDouble();
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 8 <= limit - position else BufferOverflowException;
+    //+RAC@   recommends 8 <= limit() - position() else BufferOverflowException;
+    //-RAC@   assignable position, hb[this.offset + position .. this.offset + position + (8 - 1)];
+    //-RAC@   ensures position == \old(position) + 8;
+    //+RAC@   ensures position() == \old(position()) + 8;
+    //-RAC@   ensures Double.identical(getDouble(\old(position)), d);
+    //@   ensures \result == this;
     public abstract ByteBuffer putDouble(double d);
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= i <= limit - 8 else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= i <= limit() - 8 else IndexOutOfBoundsException;
+    //-RAC@   ensures bigEndian ==> Double.identical(\result, Double.longBitsToDouble(Long.asLong(hb[this.offset+i], hb[this.offset+i+1],
+    //-RAC@                                   hb[this.offset+i+2],hb[this.offset+i+3],
+    //-RAC@                                   hb[this.offset+i+4],hb[this.offset+i+5],
+    //-RAC@                                   hb[this.offset+i+6],hb[this.offset+i+7])));
+    //@ spec_pure
     public abstract double getDouble(int i);
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 0 <= i <= limit - 8 else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= i <= limit() - 8 else IndexOutOfBoundsException;
+    //-RAC@   assignable hb[this.offset + i .. this.offset + i + (8 - 1)];
+    //-RAC@   ensures Double.identical(getDouble(i), d);
+    //@   ensures \result == this;
     public abstract ByteBuffer putDouble(int i, double d);
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures !\result.hasArray() & \result.isDirect() == isDirect();
+    //-RAC@   ensures \result.mark == -1;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == (limit - position) / 8;
+    //+RAC@   ensures \result.limit() == (limit() - position()) / 8;
+    //-RAC@   ensures \result.capacity == (limit - position) / 8;
+    //+RAC@   ensures \result.capacity() == (limit() - position()) / 8;
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@ pure
     public abstract DoubleBuffer asDoubleBuffer();
     
     // public int compareTo(java.lang.Object o);
-    
+
+    // ---- The members that the other buffers also have
+
+    //@ also public normal_behavior
+    //-RAC@   recommends 0 <= index & 0 <= length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & 0 <= length <= limit() - index else IndexOutOfBoundsException;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.bigEndian;
+    //-RAC@   ensures \result.offset == offset + index & \result.mark == -1 & \result.hb == hb;
+    //-RAC@   ensures \result.position == 0;
+    //+RAC@   ensures \result.position() == 0;
+    //-RAC@   ensures \result.limit == length;
+    //+RAC@   ensures \result.limit() == length;
+    //-RAC@   ensures \result.capacity == length;
+    //+RAC@   ensures \result.capacity() == length;
+    //-RAC@   ensures \result.isReadOnly == isReadOnly;
+    //+RAC@   ensures \result.isReadOnly() == isReadOnly();
+    //@   ensures \result.hasArray() == hasArray() & \result.isDirect() == isDirect();
+    //@ pure
+    public abstract ByteBuffer slice(int index, int length);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= offset & 0 <= length <= dst.length - offset else IndexOutOfBoundsException;
+    //-RAC@   recommends 0 <= index & length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & length <= limit() - index else IndexOutOfBoundsException;
+    //@   assignable dst[*];
+    //-RAC@   ensures (\forall int i; offset <= i < offset + length; dst[i] == \old(hb[this.offset + index + (i - offset)]));
+    //-RAC@   ensures (\forall int i; 0 <= i < offset; dst[i] == \old(dst[i]));
+    //-RAC@   ensures (\forall int i; offset + length <= i < dst.length; dst[i] == \old(dst[i]));
+    //@   ensures \result == this;
+    public ByteBuffer get(int index, byte[] dst, int offset, int length);
+
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= index & dst.length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & dst.length <= limit() - index else IndexOutOfBoundsException;
+    //@   assignable dst[*];
+    //-RAC@   ensures (\forall int i; 0 <= i < dst.length; dst[i] == \old(hb[this.offset + index + i]));
+    //@   ensures \result == this;
+    public ByteBuffer get(int index, byte[] dst);
+
+    //@ public normal_behavior
+    //-RAC@   recommends 0 <= index & 0 <= length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & 0 <= length <= limit() - index else IndexOutOfBoundsException;
+    //-RAC@   recommends 0 <= offset & length <= src.limit - offset else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= offset & length <= src.limit() - offset else IndexOutOfBoundsException;
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   assignable hb[this.offset + index .. this.offset + index + (length - 1)];
+    //-RAC@   ensures (\forall int i; \old(this.offset + index) <= i < \old(this.offset + index) + length; hb[i] == \old(src.hb[src.offset + offset + (i - (this.offset + index))]));
+    //@   ensures \result == this;
+    public ByteBuffer put(int index, ByteBuffer src, int offset, int length);
+
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 0 <= index & length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & length <= limit() - index else IndexOutOfBoundsException;
+    //@   recommends 0 <= offset & 0 <= length <= src.length - offset else IndexOutOfBoundsException;
+    //-RAC@   assignable hb[this.offset + index .. this.offset + index + (length - 1)];
+    //-RAC@   ensures (\forall int i; \old(this.offset + index) <= i < \old(this.offset + index) + length; hb[i] == \old(src[offset + (i - (this.offset + index))]));
+    //@   ensures \result == this;
+    public ByteBuffer put(int index, byte[] src, int offset, int length);
+
+    //@ public normal_behavior
+    //-RAC@   recommends !isReadOnly else ReadOnlyBufferException;
+    //+RAC@   recommends !isReadOnly() else ReadOnlyBufferException;
+    //-RAC@   recommends 0 <= index & src.length <= limit - index else IndexOutOfBoundsException;
+    //+RAC@   recommends 0 <= index & src.length <= limit() - index else IndexOutOfBoundsException;
+    //-RAC@   old int n = src.length;
+    //-RAC@   assignable hb[this.offset + index .. this.offset + index + (n - 1)];
+    //-RAC@   ensures (\forall int i; \old(this.offset + index) <= i < \old(this.offset + index) + n; hb[i] == \old(src[i - (this.offset + index)]));
+    //@   ensures \result == this;
+    public ByteBuffer put(int index, byte[] src);
+
+    //@ also public normal_behavior
+    //-RAC@   requires 0 <= newPosition <= limit;
+    //+RAC@   requires 0 <= newPosition <= limit();
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public ByteBuffer position(int newPosition);
+
+    //@ also public normal_behavior
+    //-RAC@   requires 0 <= newLimit <= capacity;
+    //+RAC@   requires 0 <= newLimit <= capacity();
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public ByteBuffer limit(int newLimit);
+
+    //@ also public normal_behavior
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public ByteBuffer mark();
+
+    // ESC only: RAC cannot tell whether there is a mark
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires mark >= 0;
+    //-RAC@   assignable position, mark, limit;
+    //-RAC@   ensures \result == this;
+    public ByteBuffer reset();
+
+    //@ also public normal_behavior
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public ByteBuffer clear();
+
+    //@ also public normal_behavior
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public ByteBuffer flip();
+
+    //@ also public normal_behavior
+    //-RAC@   assignable position, mark, limit;
+    //@   ensures \result == this;
+    public ByteBuffer rewind();
+
+    // The first index, relative to the positions, at which the remaining elements differ, or -1
+    //@ public normal_behavior
+    //-RAC@   ensures -1 <= \result & (\result <= limit - position | \result <= that.limit - that.position);
+    //+RAC@   ensures -1 <= \result & (\result <= limit() - position() | \result <= that.limit() - that.position());
+    //@ pure
+    public int mismatch(ByteBuffer that);
+
+    // unitSize is a power of 2; whether one over 8 is valid is not specified. For a buffer that is not direct, it is at most 8.
+    //@ public behavior
+    //@   recommends index >= 0 else IllegalArgumentException;
+    //@   recommends unitSize == 1 | unitSize == 2 | unitSize == 4 | unitSize >= 8 else IllegalArgumentException;
+    //@   ensures 0 <= \result < unitSize;
+    //@   signals_only UnsupportedOperationException, IllegalArgumentException;
+    //@ pure
+    public final int alignmentOffset(int index, int unitSize);
+
+    // A slice from the first aligned position up to the last aligned limit; unitSize as for alignmentOffset
+    //@ public behavior
+    //@   recommends unitSize == 1 | unitSize == 2 | unitSize == 4 | unitSize >= 8 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.position() == 0 & \result.limit() == \result.capacity() & \result.capacity() <= remaining();
+    //@   ensures \result.isReadOnly() == isReadOnly() & \result.isDirect() == isDirect();
+    //@   signals_only UnsupportedOperationException, IllegalArgumentException;
+    //@ pure
+    public final ByteBuffer alignedSlice(int unitSize);
 }

@@ -1,0 +1,44 @@
+package java.nio.file.attribute;
+
+import java.io.IOException;
+import java.util.List;
+
+//@ non_null_by_default
+public interface UserDefinedFileAttributeView extends FileAttributeView {
+
+    //@ also public normal_behavior
+    //@   ensures \result.equals("user");
+    //@ spec_pure
+    String name();
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    List<String> list() throws IOException;
+
+    //@ public behavior
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    int size(String name) throws IOException;
+
+    // Copies the value of the attribute to dst
+    //@ public behavior
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //-RAC@   assignable dst.position, dst.hb[*];
+    //@   ensures \result >= 0 & dst.position() == \old(dst.position()) + \result;
+    //@   signals_only IOException, IllegalArgumentException;
+    int read(String name, java.nio.ByteBuffer dst) throws IOException;
+
+    // The remaining bytes of src become the value of the attribute
+    //@ public behavior
+    //-RAC@   assignable objectState, src.position;
+    //@   ensures \result == \old(src.remaining()) & src.position() == \old(src.position()) + \result;
+    //@   signals_only IOException;
+    int write(String name, java.nio.ByteBuffer src) throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    void delete(String name) throws IOException;
+}

@@ -1,0 +1,135 @@
+package java.net;
+
+//@ non_null_by_default
+public final class DatagramPacket {
+
+    // The packet uses the caller's array, not a copy: its data is buf[offset .. offset+length-1]
+    //@ spec_public
+    byte[] buf;
+    //@ spec_public
+    int offset;
+    //@ spec_public
+    int length;
+    //@ spec_public
+    int bufLength; // the length to use for the next receive
+    //@ spec_public
+    /*@ nullable */ InetAddress address;
+    //@ spec_public
+    int port;
+
+    //-RAC@ public invariant 0 <= offset & 0 <= length <= buf.length - offset;
+    //-RAC@ public invariant 0 <= port <= 65535;
+
+    //@ public normal_behavior
+    //@   recommends 0 <= offset & 0 <= length <= buf.length - offset else IllegalArgumentException;
+    //-RAC@   ensures this.buf == buf & this.offset == offset & this.length == length;
+    //-RAC@   ensures this.address == null & this.port == 0;
+    //@ pure
+    public DatagramPacket(byte[] buf, int offset, int length);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= length <= buf.length else IllegalArgumentException;
+    //-RAC@   ensures this.buf == buf & this.offset == 0 & this.length == length;
+    //-RAC@   ensures this.address == null & this.port == 0;
+    //@ pure
+    public DatagramPacket(byte[] buf, int length);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= offset & 0 <= length <= buf.length - offset else IllegalArgumentException;
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //-RAC@   ensures this.buf == buf & this.offset == offset & this.length == length;
+    //-RAC@   ensures this.address == address & this.port == port;
+    //@ pure
+    public DatagramPacket(byte[] buf, int offset, int length, /*@ nullable */ InetAddress address, int port);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= offset & 0 <= length <= buf.length - offset else IllegalArgumentException;
+    //@   recommends address instanceof InetSocketAddress && !((InetSocketAddress)address).isUnresolved() else IllegalArgumentException;
+    //-RAC@   ensures this.buf == buf & this.offset == offset & this.length == length;
+    //-RAC@   ensures this.address == ((InetSocketAddress)address).getAddress() & this.port == ((InetSocketAddress)address).getPort();
+    //@ pure
+    public DatagramPacket(byte[] buf, int offset, int length, /*@ nullable */ SocketAddress address);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= length <= buf.length else IllegalArgumentException;
+    //@   recommends 0 <= port <= 65535 else IllegalArgumentException;
+    //-RAC@   ensures this.buf == buf & this.offset == 0 & this.length == length;
+    //-RAC@   ensures this.address == address & this.port == port;
+    //@ pure
+    public DatagramPacket(byte[] buf, int length, /*@ nullable */ InetAddress address, int port);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= length <= buf.length else IllegalArgumentException;
+    //@   recommends address instanceof InetSocketAddress && !((InetSocketAddress)address).isUnresolved() else IllegalArgumentException;
+    //-RAC@   ensures this.buf == buf & this.offset == 0 & this.length == length;
+    //-RAC@   ensures this.address == ((InetSocketAddress)address).getAddress() & this.port == ((InetSocketAddress)address).getPort();
+    //@ pure
+    public DatagramPacket(byte[] buf, int length, /*@ nullable */ SocketAddress address);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == address;
+    //@ spec_pure
+    public synchronized /*@ nullable */ InetAddress getAddress();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == port;
+    //@ spec_pure
+    public synchronized int getPort();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == buf;
+    //@ spec_pure
+    public synchronized byte[] getData();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == offset;
+    //@ spec_pure
+    public synchronized int getOffset();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == length;
+    //@ spec_pure
+    public synchronized int getLength();
+
+    //@ public normal_behavior
+    //@   recommends 0 <= offset & 0 <= length <= buf.length - offset else IllegalArgumentException;
+    //-RAC@   assigns this.buf, this.offset, this.length, bufLength;
+    //-RAC@   ensures this.buf == buf & this.offset == offset & this.length == length;
+    public synchronized void setData(byte[] buf, int offset, int length);
+
+    //@ public normal_behavior
+    //-RAC@   assigns address;
+    //-RAC@   ensures address == iaddr;
+    public synchronized void setAddress(/*@ nullable */ InetAddress iaddr);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= iport <= 65535 else IllegalArgumentException;
+    //-RAC@   assigns port;
+    //-RAC@   ensures port == iport;
+    public synchronized void setPort(int iport);
+
+    //@ public normal_behavior
+    //@   recommends address instanceof InetSocketAddress && !((InetSocketAddress)address).isUnresolved() else IllegalArgumentException;
+    //-RAC@   assigns this.address, port;
+    //-RAC@   ensures this.address == ((InetSocketAddress)address).getAddress() & port == ((InetSocketAddress)address).getPort();
+    public synchronized void setSocketAddress(/*@ nullable */ SocketAddress address);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result instanceof InetSocketAddress;
+    //-RAC@   ensures ((InetSocketAddress)\result)._port == port;
+    //-RAC@   ensures address != null ==> ((InetSocketAddress)\result)._address == address;
+    //@ pure
+    public synchronized SocketAddress getSocketAddress();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.buf, offset, length, bufLength;
+    //-RAC@   ensures this.buf == buf & offset == 0 & length == buf.length;
+    public synchronized void setData(byte[] buf);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= length else IllegalArgumentException;
+    //-RAC@   recommends length <= buf.length - offset else IllegalArgumentException;
+    //-RAC@   assigns this.length, bufLength;
+    //-RAC@   ensures this.length == length;
+    public synchronized void setLength(int length);
+}

@@ -1,0 +1,60 @@
+package java.text;
+
+// The orders of the elements are not modeled. Made by RuleBasedCollator.getCollationElementIterator.
+//@ non_null_by_default
+public final class CollationElementIterator {
+
+    // Returned at the end
+    public static final int NULLORDER = -1;
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void reset();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public int next();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public int previous();
+
+    //@ public normal_behavior
+    //@   ensures 0 <= \result < 0x10000 & (order >= 0 ==> \result == order / 0x10000);
+    //@ spec_pure
+    public static final int primaryOrder(int order);
+
+    //@ public normal_behavior
+    //@   ensures 0 <= \result < 0x100 & (order >= 0 ==> \result == (order / 0x100) % 0x100);
+    //@ spec_pure
+    public static final short secondaryOrder(int order);
+
+    //@ public normal_behavior
+    //@   ensures 0 <= \result < 0x100 & (order >= 0 ==> \result == order % 0x100);
+    //@ spec_pure
+    public static final short tertiaryOrder(int order);
+
+    // IllegalArgumentException if the offset is not in the text
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IllegalArgumentException;
+    public void setOffset(int newOffset);
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public int getOffset();
+
+    //@ public normal_behavior
+    //@   ensures \result >= 1;
+    //@ spec_pure
+    public int getMaxExpansion(int order);
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void setText(String source);
+
+    //@ public normal_behavior
+    //@   assignable objectState, source.objectState;
+    public void setText(CharacterIterator source);
+}

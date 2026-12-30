@@ -1,0 +1,37 @@
+package java.io;
+
+// Writing before the stream is connected results in an IOException.
+//@ non_null_by_default
+public class PipedOutputStream extends OutputStream {
+
+    // IOException if it is already connected
+    //@ public behavior
+    //@   assignable snk.objectState;
+    //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+    //@   signals_only IOException;
+    public PipedOutputStream(PipedInputStream snk) throws IOException;
+
+    //@ public normal_behavior
+    //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+    //@ pure
+    public PipedOutputStream();
+
+    // IOException if one of the two is already connected
+    //@ public behavior
+    //@   assignable objectState, snk.objectState;
+    //-RAC@   ensures isOpen == \old(isOpen) & snk.isOpen == \old(snk.isOpen);
+    //@   signals_only IOException;
+    public synchronized void connect(PipedInputStream snk) throws IOException;
+
+    // inherits specs
+    public void write(int b) throws IOException;
+
+    // inherits specs
+    public void write(byte[] b, int off, int len) throws IOException;
+
+    // inherits specs
+    public synchronized void flush() throws IOException;
+
+    // inherits specs
+    public void close() throws IOException;
+}
