@@ -119,13 +119,15 @@ public class LinkedList<E> extends AbstractSequentialList<E>
     /*@ also
       @   public normal_behavior
       @       ensures \result instanceof LinkedList && \fresh(\result);
-      @       //-RAC@ ensures ((LinkedList)\result).isEqualTo(this);
-      @       // the invariants, which are not known for a result of type Object
-      @       //-RAC@ ensures ((LinkedList)\result).viewedArray == null && ((LinkedList)\result).viewedMap == null;
-      @       //-RAC@ ensures !((LinkedList)\result).nullQueryThrows && !((LinkedList)\result).typedQueries;
-      @       //-RAC@ ensures ((LinkedList)\result).viewed == viewed; // in JDK 21 the clone of a reversed view is a view of the same list
+      @       //-RAC@ ensures ((LinkedList<E>)\result).isEqualTo(this);
+      @       //-RAC@ ensures ((LinkedList<E>)\result).values == values && ((LinkedList<E>)\result).containsNull == containsNull;
+      @       // the invariants, which are not known for a result of type Object (#1462)
+      @       //-RAC@ ensures ((LinkedList<E>)\result).viewedArray == null && ((LinkedList<E>)\result).viewedMap == null;
+      @       //-RAC@ ensures !((LinkedList<E>)\result).nullQueryThrows && !((LinkedList<E>)\result).typedQueries;
+      @       //-RAC@ ensures ((LinkedList<E>)\result).viewed == viewed; // in JDK 21 the clone of a reversed view is a view of the same list
       @       ensures_redundantly \result != this;
       @*/
+    @SuppressWarnings("unchecked")
     public /*@ pure @*/ Object clone();
 
     //@ pure
