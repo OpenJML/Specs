@@ -1,0 +1,248 @@
+package java.text;
+
+import java.util.Currency;
+import java.util.Locale;
+
+// Not specified: the symbols of a locale, and the currency members, which are set together (the currency, its code
+// and its symbol) and are initialized when first used.
+//@ non_null_by_default
+public class DecimalFormatSymbols implements Cloneable, java.io.Serializable {
+
+    //@ spec_public
+    private char zeroDigit; //@ in equalityState;
+    //@ spec_public
+    private char groupingSeparator; //@ in equalityState;
+    //@ spec_public
+    private char decimalSeparator; //@ in equalityState;
+    //@ spec_public
+    private char perMill; //@ in equalityState;
+    //@ spec_public
+    private char percent; //@ in equalityState;
+    //@ spec_public
+    private char digit; //@ in equalityState;
+    //@ spec_public
+    private char patternSeparator; //@ in equalityState;
+    //@ spec_public
+    private char minusSign; //@ in equalityState;
+    //@ spec_public
+    private char monetarySeparator; //@ in equalityState;
+    //@ spec_public
+    private char monetaryGroupingSeparator; //@ in equalityState;
+    //@ spec_public
+    private String infinity; //@ in equalityState;
+    //@ spec_public
+    private String NaN; //@ in equalityState;
+    //@ spec_public
+    private String exponentialSeparator; //@ in equalityState;
+    //@ spec_public
+    private Locale locale; //@ in equalityState;
+    private transient volatile int hashCode; //@ in privateState;
+    private String perMillText; //@ in privateState;
+    private String percentText; //@ in privateState;
+    private String minusSignText; //@ in privateState;
+    private /*@ nullable */ String currencySymbol; //@ in privateState;
+    private /*@ nullable */ String intlCurrencySymbol; //@ in privateState;
+    private /*@ nullable */ transient Currency currency; //@ in privateState;
+    private transient volatile boolean currencyInitialized; //@ in privateState;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public DecimalFormatSymbols();
+
+    //@ public normal_behavior
+    //-RAC@   ensures this.locale == locale;
+    //@ pure
+    public DecimalFormatSymbols(Locale locale);
+
+    //@ public normal_behavior
+    //@   ensures \nonnullelements(\result);
+    //@ pure
+    public static Locale[] getAvailableLocales();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static final DecimalFormatSymbols getInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static final DecimalFormatSymbols getInstance(Locale locale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == locale;
+    //@ spec_pure
+    public Locale getLocale();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == zeroDigit;
+    //@ spec_pure
+    public char getZeroDigit();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.zeroDigit, privateState;
+    //-RAC@   ensures this.zeroDigit == zeroDigit;
+    public void setZeroDigit(char zeroDigit);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == groupingSeparator;
+    //@ spec_pure
+    public char getGroupingSeparator();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.groupingSeparator, privateState;
+    //-RAC@   ensures this.groupingSeparator == groupingSeparator;
+    public void setGroupingSeparator(char groupingSeparator);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == decimalSeparator;
+    //@ spec_pure
+    public char getDecimalSeparator();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.decimalSeparator, privateState;
+    //-RAC@   ensures this.decimalSeparator == decimalSeparator;
+    public void setDecimalSeparator(char decimalSeparator);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == perMill;
+    //@ spec_pure
+    public char getPerMill();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.perMill, privateState;
+    //-RAC@   ensures this.perMill == perMill;
+    public void setPerMill(char perMill);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == percent;
+    //@ spec_pure
+    public char getPercent();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.percent, privateState;
+    //-RAC@   ensures this.percent == percent;
+    public void setPercent(char percent);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == digit;
+    //@ spec_pure
+    public char getDigit();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.digit, privateState;
+    //-RAC@   ensures this.digit == digit;
+    public void setDigit(char digit);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == patternSeparator;
+    //@ spec_pure
+    public char getPatternSeparator();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.patternSeparator, privateState;
+    //-RAC@   ensures this.patternSeparator == patternSeparator;
+    public void setPatternSeparator(char patternSeparator);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == minusSign;
+    //@ spec_pure
+    public char getMinusSign();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.minusSign, privateState;
+    //-RAC@   ensures this.minusSign == minusSign;
+    public void setMinusSign(char minusSign);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == monetarySeparator;
+    //@ spec_pure
+    public char getMonetaryDecimalSeparator();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.monetarySeparator, privateState;
+    //-RAC@   ensures this.monetarySeparator == sep;
+    public void setMonetaryDecimalSeparator(char sep);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == monetaryGroupingSeparator;
+    //@ spec_pure
+    public char getMonetaryGroupingSeparator();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.monetaryGroupingSeparator, privateState;
+    //-RAC@   ensures this.monetaryGroupingSeparator == monetaryGroupingSeparator;
+    public void setMonetaryGroupingSeparator(char monetaryGroupingSeparator);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == infinity;
+    //@ spec_pure
+    public String getInfinity();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.infinity, privateState;
+    //-RAC@   ensures this.infinity == infinity;
+    public void setInfinity(String infinity);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == NaN;
+    //@ spec_pure
+    public String getNaN();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.NaN, privateState;
+    //-RAC@   ensures this.NaN == NaN;
+    public void setNaN(String NaN);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == exponentialSeparator;
+    //@ spec_pure
+    public String getExponentSeparator();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.exponentialSeparator, privateState;
+    //-RAC@   ensures this.exponentialSeparator == exp;
+    public void setExponentSeparator(String exp);
+
+    //@ public normal_behavior
+    //@   assignable privateState;
+    public String getCurrencySymbol();
+
+    //@ public normal_behavior
+    //@   assignable privateState;
+    public void setCurrencySymbol(String currency);
+
+    //@ public normal_behavior
+    //@   assignable privateState;
+    public String getInternationalCurrencySymbol();
+
+    // Also sets the currency and its symbol, if currencyCode is valid
+    //@ public normal_behavior
+    //@   assignable privateState;
+    public void setInternationalCurrencySymbol(String currencyCode);
+
+    //@ public normal_behavior
+    //@   assignable privateState;
+    public /*@ nullable */ Currency getCurrency();
+
+    // Also sets the currency's code and symbol
+    //@ public normal_behavior
+    //@   assignable privateState;
+    public void setCurrency(Currency currency);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \typeof(\result) == \typeof(this);
+    //@ pure
+    public Object clone();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures obj == null ==> !\result;
+    //@   ensures this == obj ==> \result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+}

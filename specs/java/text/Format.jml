@@ -1,0 +1,54 @@
+package java.text;
+
+// Not specified: the text produced, which depends on the kind of format.
+//@ non_null_by_default
+public abstract class Format implements java.io.Serializable, Cloneable {
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected Format();
+
+    // IllegalArgumentException if this kind of format does not accept obj
+    //@ public behavior
+    //@   signals_only IllegalArgumentException, ArithmeticException;
+    //@ pure
+    public final String format(/*@ nullable */ Object obj);
+
+    // Appends to toAppendTo; pos gives the field to find, and receives its position
+    //@ public behavior
+    //@   assignable toAppendTo.objectState, pos.objectState;
+    //@   ensures \result == toAppendTo;
+    //@   signals_only IllegalArgumentException, ArithmeticException;
+    public abstract StringBuffer format(/*@ nullable */ Object obj, StringBuffer toAppendTo, FieldPosition pos);
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException, ArithmeticException;
+    //@ pure
+    public AttributedCharacterIterator formatToCharacterIterator(Object obj);
+
+    // If the text cannot be parsed, returns null and leaves the index as it is
+    //@ public normal_behavior
+    //@   assignable objectState, pos.objectState;
+    public abstract /*@ nullable */ Object parseObject(String source, ParsePosition pos);
+
+    // Need not use all of source
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only ParseException;
+    public /*@ nullable */ Object parseObject(String source) throws ParseException;
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \typeof(\result) == \typeof(this);
+    //@ pure
+    public Object clone();
+
+    public static class Field extends AttributedCharacterIterator.Attribute {
+
+        //@ protected normal_behavior
+        //-RAC@   ensures this.name == name;
+        //@ pure
+        protected Field(String name);
+    }
+}

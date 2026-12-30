@@ -1,0 +1,46 @@
+package java.net;
+
+// Made only by NetworkInterface
+//@ non_null_by_default
+public class InterfaceAddress {
+
+    //@ spec_public
+    private InetAddress address; //@ in equalityState;
+    //@ spec_public
+    private /*@ nullable */ Inet4Address broadcast; //@ in equalityState;
+    //@ spec_public
+    private short maskLength; //@ in equalityState;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == address;
+    //@ spec_pure
+    public InetAddress getAddress();
+
+    // null for an IPv6 address
+    //@ public normal_behavior
+    //-RAC@   ensures \result == broadcast;
+    //@ spec_pure
+    public /*@ nullable */ InetAddress getBroadcast();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == maskLength;
+    //@ spec_pure
+    public short getNetworkPrefixLength();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof InterfaceAddress) ==> !\result;
+    //-RAC@   ensures obj instanceof InterfaceAddress && ((InterfaceAddress)obj).maskLength != maskLength ==> !\result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+}
