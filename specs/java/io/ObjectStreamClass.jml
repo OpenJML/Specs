@@ -1,0 +1,54 @@
+package java.io;
+
+//@ non_null_by_default
+public final class ObjectStreamClass implements Serializable {
+
+    // Fields in the sense of ObjectStreamField, of a class without serializable fields
+    public static final ObjectStreamField[] NO_FIELDS;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // null if the class is not Serializable
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static /*@ nullable */ ObjectStreamClass lookup(Class<?> cl);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static ObjectStreamClass lookupAny(Class<?> cl);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getName();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public long getSerialVersionUID();
+
+    // null if there is no such class in this virtual machine
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ Class<?> forClass();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \nonnullelements(\result);
+    //@ pure
+    public ObjectStreamField[] getFields();
+
+    // null if there is no such field
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ ObjectStreamField getField(String name);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+}
