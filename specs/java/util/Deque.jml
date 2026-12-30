@@ -284,4 +284,15 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @   ensures (\forall \bigint i; \old(values.length) <= i < values.length; values[i] == \old(c.values[i - values.length]));
       @*/
     public boolean addAll(/*@ nullable */ Collection<? extends E> c);
+
+    // A view: a change to the result changes this deque, and the reverse
+    /*-RAC@ also public normal_behavior
+      @   ensures \result.values.length == values.length;
+      @   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[values.length-1-i]);
+      @   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows;
+      @   ensures viewed == null ==> \result != this && \result.viewed == this;
+      @   ensures viewed != null ==> \result == viewed || \result.viewed == viewed; // the reverse of a reversed view is the original
+      @*/
+    //@ pure
+    public default Deque<E> reversed();
 }

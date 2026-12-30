@@ -31,19 +31,21 @@ package java.util;
 public class LinkedList<E> extends AbstractSequentialList<E>
     implements List<E>, Cloneable, java.io.Serializable, Deque<E>
 {
-    //-RAC@ public invariant viewed == null; // not a view of another collection (#1352)
+    // No invariant viewed == null, unlike ArrayList: the view that reversed() returns is a LinkedList
     //-RAC@ public invariant viewedArray == null;
     //-RAC@ public invariant !nullQueryThrows && !typedQueries; // queries never throw (#1380)
     
     /*-RAC@ public normal_behavior
       @   ensures isEmpty();
       @   ensures containsNull;
+      @   ensures viewed == null;
       @*/
     /*@ pure @*/ public LinkedList();
           
     /*-RAC@ public normal_behavior
       @   recommends c != null else NullPointerException;
       @   ensures containsNull == c.containsNull;
+      @   ensures viewed == null;
       @*/
     /*@ pure @*/ public LinkedList(/*@ nullable */ Collection<? extends E> c);
     
@@ -118,6 +120,10 @@ public class LinkedList<E> extends AbstractSequentialList<E>
       @   public normal_behavior
       @       ensures \result instanceof LinkedList && \fresh(\result);
       @       //-RAC@ ensures ((LinkedList)\result).isEqualTo(this);
+      @       // the invariants, which are not known for a result of type Object
+      @       //-RAC@ ensures ((LinkedList)\result).viewedArray == null && ((LinkedList)\result).viewedMap == null;
+      @       //-RAC@ ensures !((LinkedList)\result).nullQueryThrows && !((LinkedList)\result).typedQueries;
+      @       //-RAC@ ensures ((LinkedList)\result).viewed == viewed; // in JDK 21 the clone of a reversed view is a view of the same list
       @       ensures_redundantly \result != this;
       @*/
     public /*@ pure @*/ Object clone();
@@ -192,4 +198,11 @@ public class LinkedList<E> extends AbstractSequentialList<E>
 
     // specification inherited from Deque
     public /*@ pure @*/ Iterator<E> descendingIterator();
+
+    // specification inherited from List and Deque
+    /*-RAC@ also public normal_behavior
+      @   ensures viewed == null ==> \fresh(\result);
+      @   ensures viewed != null ==> \result == viewed;
+      @*/
+    public /*@ pure @*/ LinkedList<E> reversed();
 }

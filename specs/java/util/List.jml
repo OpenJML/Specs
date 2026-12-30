@@ -183,6 +183,16 @@ public interface List<E> extends SequencedCollection<E> {
     // FIXME - retains order
     boolean retainAll(Collection<?> c) throws NullPointerException;
 
+    // A view: a change to the result changes this list, and the reverse
+    /*-RAC@ also public normal_behavior
+      @   ensures \result.values.length == values.length;
+      @   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[values.length-1-i]);
+      @   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows;
+      @   ensures viewed == null ==> \result != this && \result.viewed == this;
+      @   ensures viewed != null ==> \result == viewed || \result.viewed == viewed; // the reverse of a reversed view is the original
+      @   ensures \result.viewedArray == viewedArray;
+      @*/
+    //@ pure
     public default java.util.List<E> reversed();
     
     // specification inherited
