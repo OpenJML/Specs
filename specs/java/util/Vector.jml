@@ -344,17 +344,23 @@ public class Vector<E> extends AbstractList<E>
     public synchronized void removeAllElements();
 
     /*-RAC@ also public normal_behavior
-      @ ensures \result != null;
-      @ ensures ((Vector)\result).elementCount == elementCount;
-      @ ensures ((Vector)\result).containsNull == containsNull;
-      @ ensures (\forall int i;0<=i<elementCount; values[i] == ((Vector)\result).get(i));
+      @ ensures \result != null && \result instanceof Vector;
+      @ // the invariants, which are not known for a result of type Object (#1462)
+      @ ensures ((Vector<E>)\result).viewed == null && ((Vector<E>)\result).viewedArray == null && ((Vector<E>)\result).viewedMap == null;
+      @ ensures !((Vector<E>)\result).nullQueryThrows && !((Vector<E>)\result).typedQueries;
+      @ ensures ((Vector<E>)\result).elementData != null && ((Vector<E>)\result).elementData.__owner == \result;
+      @ ensures 0 <= ((Vector<E>)\result).elementCount <= ((Vector<E>)\result).maxCapacity <= ((Vector<E>)\result).elementData.length;
+      @ ensures ((Vector<E>)\result).values == values;
+      @ ensures ((Vector<E>)\result).elementCount == elementCount;
+      @ ensures ((Vector<E>)\result).containsNull == containsNull;
       @*/
     /*@ also public normal_behavior
       @ ensures \result != this && \result instanceof Vector;
       @ //-RAC@ ensures \fresh(\result);
-      @ ensures ((Vector)\result).size() == size();
-      @ ensures (\forall int i; 0 <= i < size(); ((Vector)\result).get(i) == get(i));
+      @ ensures ((Vector<E>)\result).size() == size();
+      @ //+RAC@ ensures (\forall int i; 0 <= i < size(); ((Vector<E>)\result).get(i) == get(i));
       @*/
+    @SuppressWarnings("unchecked")
     public /*@ pure @*/ synchronized Object clone(); // Overrides Object
 
     // inherited spec

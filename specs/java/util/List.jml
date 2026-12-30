@@ -146,8 +146,34 @@ public interface List<E> extends SequencedCollection<E> {
     //@ spec_pure
     boolean containsAll(Collection<?> c);
 
-    // FIXME
+    // The elements of c are added at the end, in the order of its iterator
+    /*-RAC@ also public behavior
+      @   requires c != null;
+      @   requires !containsNull ==> !c.containsNull;
+      @   assignable values;
+      @   ensures values.length == \old(values.length) + \old(c.values.length);
+      @   ensures \result <==> \old(c.values.length) > 0;
+      @   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+      @   ensures (\forall \bigint i; \old(values.length) <= i < values.length; values[i] == \old(c.values[i - values.length]));
+      @*/
     boolean addAll(Collection<? extends E> c);
+
+    // The elements of c are inserted at index, in the order of its iterator
+    /*-RAC@ public behavior
+      @   recommends 0 <= index <= values.length else IndexOutOfBoundsException;
+      @   recommends c != null else NullPointerException;
+      @   requires !containsNull ==> !c.containsNull;
+      @   assignable values;
+      @   ensures values.length == \old(values.length) + \old(c.values.length);
+      @   ensures \result <==> \old(c.values.length) > 0;
+      @   ensures (\forall \bigint i; 0 <= i < index; values[i] == \old(values[i]));
+      @   ensures (\forall \bigint i; index <= i < index + \old(c.values.length); values[i] == \old(c.values[i - index]));
+      @   ensures (\forall \bigint i; index + \old(c.values.length) <= i < values.length; values[i] == \old(values[i - c.values.length]));
+      @   ensures \not_modified(containsNull);
+      @   signals_only UnsupportedOperationException;
+      @*/
+    /*+RAC@ public behavior requires true; */
+    boolean addAll(int index, /*@ nullable */ Collection<? extends E> c);
 
     // inherited spec
     // FIXME - retains order
@@ -157,6 +183,16 @@ public interface List<E> extends SequencedCollection<E> {
     // FIXME - retains order
     boolean retainAll(Collection<?> c) throws NullPointerException;
 
+    // A view: a change to the result changes this list, and the reverse
+    /*-RAC@ also public normal_behavior
+      @   ensures \result.values.length == values.length;
+      @   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[values.length-1-i]);
+      @   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows;
+      @   ensures viewed == null ==> \result != this && \result.viewed == this;
+      @   ensures viewed != null ==> \result == viewed || \result.viewed == viewed; // the reverse of a reversed view is the original
+      @   ensures \result.viewedArray == viewedArray;
+      @*/
+    //@ pure
     public default java.util.List<E> reversed();
     
     // specification inherited
@@ -344,4 +380,187 @@ public interface List<E> extends SequencedCollection<E> {
     //-RAC@   assignable values;
     //@   ensures size() == \old(size());
     public default void sort(/*@ nullable */ java.util.Comparator<? super E> c);
+
+    /*-RAC@ also public normal_behavior
+      @   requires !isEmpty();
+      @   ensures \result == values[0];
+      @   ensures \result != null ==> \typeof(\result) <:= \typearg1(\typeof(this));
+      @*/
+    //@ spec_pure
+    public default E getFirst();
+
+    /*-RAC@ also public normal_behavior
+      @   requires !isEmpty();
+      @   ensures \result == values[values.length-1];
+      @   ensures \result != null ==> \typeof(\result) <:= \typearg1(\typeof(this));
+      @*/
+    //@ spec_pure
+    public default E getLast();
+
+    /*-RAC@ also public normal_behavior
+      @   requires containsNull | e != null;
+      @   assignable values;
+      @   ensures values.length == \old(values.length) + 1;
+      @   ensures values[0] == e;
+      @   ensures (\forall \bigint i; 1 <= i < values.length; values[i] == \old(values[i-1]));
+      @   ensures viewedArray == null; // a list from Arrays.asList has a fixed size (#1352)
+      @*/
+    public default void addFirst(E e);
+
+    /*-RAC@ also public normal_behavior
+      @   requires containsNull | e != null;
+      @   assignable values;
+      @   ensures values == \old(values).append(e);
+      @   ensures values[values.length-1] == e;
+      @   ensures (\forall \bigint i; 0 <= i < values.length-1; values[i] == \old(values[i]));
+      @   ensures viewedArray == null; // a list from Arrays.asList has a fixed size (#1352)
+      @*/
+    public default void addLast(E e);
+
+    /*-RAC@ also public normal_behavior
+      @   requires !isEmpty();
+      @   assignable values;
+      @   ensures \result == \old(values[0]);
+      @   ensures values.length == \old(values.length) - 1;
+      @   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i+1]));
+      @   ensures viewedArray == null; // a list from Arrays.asList has a fixed size (#1352)
+      @*/
+    public default E removeFirst();
+
+    /*-RAC@ also public normal_behavior
+      @   requires !isEmpty();
+      @   assignable values;
+      @   ensures \result == \old(values[values.length-1]);
+      @   ensures values.length == \old(values.length) - 1;
+      @   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i]));
+      @   ensures viewedArray == null; // a list from Arrays.asList has a fixed size (#1352)
+      @*/
+    public default E removeLast();
+
+    // The operator (or an unmodifiable list) may throw an exception.
+    // INCOMPLETE: the new elements are not related to the operator
+    //@ public behavior
+    //@   recommends operator != null else NullPointerException;
+    //-RAC@   assignable values;
+    //@   ensures size() == \old(size());
+    public default void replaceAll(/*@ nullable */ java.util.function.UnaryOperator<E> operator);
+
+    // The lists made by of and copyOf are unmodifiable and have no null elements; their queries reject null.
+    // INCOMPLETE: that the methods that modify the list throw UnsupportedOperationException is not specified
+    //@ public normal_behavior
+    //@   ensures \result.size() == 0;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of();
+
+    //@ public normal_behavior
+    //@   recommends e1 != null else NullPointerException;
+    //@   ensures \result.size() == 1;
+    //-RAC@   ensures \result.values[0] == e1;
+    //+RAC@   ensures \result.get(0) == e1;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1);
+
+    //@ public normal_behavior
+    //@   recommends e1 != null && e2 != null else NullPointerException;
+    //@   ensures \result.size() == 2;
+    //-RAC@   ensures \result.values[0] == e1 && \result.values[1] == e2;
+    //+RAC@   ensures \result.get(0) == e1 && \result.get(1) == e2;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2);
+
+    //@ public normal_behavior
+    //@   recommends e1 != null && e2 != null && e3 != null else NullPointerException;
+    //@   ensures \result.size() == 3;
+    //-RAC@   ensures \result.values[0] == e1 && \result.values[1] == e2 && \result.values[2] == e3;
+    //+RAC@   ensures \result.get(0) == e1 && \result.get(1) == e2 && \result.get(2) == e3;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3);
+
+    //@ public normal_behavior
+    //@   recommends e1 != null && e2 != null && e3 != null && e4 != null else NullPointerException;
+    //@   ensures \result.size() == 4;
+    //-RAC@   ensures \result.values[0] == e1 && \result.values[1] == e2 && \result.values[2] == e3 && \result.values[3] == e4;
+    //+RAC@   ensures \result.get(0) == e1 && \result.get(1) == e2 && \result.get(2) == e3 && \result.get(3) == e4;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4);
+
+    //@ public normal_behavior
+    //@   recommends e1 != null && e2 != null && e3 != null && e4 != null && e5 != null else NullPointerException;
+    //@   ensures \result.size() == 5;
+    //-RAC@   ensures \result.values[0] == e1 && \result.values[1] == e2 && \result.values[2] == e3 && \result.values[3] == e4 && \result.values[4] == e5;
+    //+RAC@   ensures \result.get(0) == e1 && \result.get(1) == e2 && \result.get(2) == e3 && \result.get(3) == e4 && \result.get(4) == e5;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5);
+
+    //@ public normal_behavior
+    //@   recommends e1 != null && e2 != null && e3 != null && e4 != null && e5 != null && e6 != null else NullPointerException;
+    //@   ensures \result.size() == 6;
+    //-RAC@   ensures \result.values[0] == e1 && \result.values[1] == e2 && \result.values[2] == e3 && \result.values[3] == e4 && \result.values[4] == e5 && \result.values[5] == e6;
+    //+RAC@   ensures \result.get(0) == e1 && \result.get(1) == e2 && \result.get(2) == e3 && \result.get(3) == e4 && \result.get(4) == e5 && \result.get(5) == e6;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6);
+
+    //@ public normal_behavior
+    //@   recommends e1 != null && e2 != null && e3 != null && e4 != null && e5 != null && e6 != null && e7 != null else NullPointerException;
+    //@   ensures \result.size() == 7;
+    //-RAC@   ensures \result.values[0] == e1 && \result.values[1] == e2 && \result.values[2] == e3 && \result.values[3] == e4 && \result.values[4] == e5 && \result.values[5] == e6 && \result.values[6] == e7;
+    //+RAC@   ensures \result.get(0) == e1 && \result.get(1) == e2 && \result.get(2) == e3 && \result.get(3) == e4 && \result.get(4) == e5 && \result.get(5) == e6 && \result.get(6) == e7;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6, /*@ nullable */ E e7);
+
+    //@ public normal_behavior
+    //@   recommends e1 != null && e2 != null && e3 != null && e4 != null && e5 != null && e6 != null && e7 != null && e8 != null else NullPointerException;
+    //@   ensures \result.size() == 8;
+    //-RAC@   ensures \result.values[0] == e1 && \result.values[1] == e2 && \result.values[2] == e3 && \result.values[3] == e4 && \result.values[4] == e5 && \result.values[5] == e6 && \result.values[6] == e7 && \result.values[7] == e8;
+    //+RAC@   ensures \result.get(0) == e1 && \result.get(1) == e2 && \result.get(2) == e3 && \result.get(3) == e4 && \result.get(4) == e5 && \result.get(5) == e6 && \result.get(6) == e7 && \result.get(7) == e8;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6, /*@ nullable */ E e7, /*@ nullable */ E e8);
+
+    //@ public normal_behavior
+    //@   recommends e1 != null && e2 != null && e3 != null && e4 != null && e5 != null && e6 != null && e7 != null && e8 != null && e9 != null else NullPointerException;
+    //@   ensures \result.size() == 9;
+    //-RAC@   ensures \result.values[0] == e1 && \result.values[1] == e2 && \result.values[2] == e3 && \result.values[3] == e4 && \result.values[4] == e5 && \result.values[5] == e6 && \result.values[6] == e7 && \result.values[7] == e8 && \result.values[8] == e9;
+    //+RAC@   ensures \result.get(0) == e1 && \result.get(1) == e2 && \result.get(2) == e3 && \result.get(3) == e4 && \result.get(4) == e5 && \result.get(5) == e6 && \result.get(6) == e7 && \result.get(7) == e8 && \result.get(8) == e9;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6, /*@ nullable */ E e7, /*@ nullable */ E e8, /*@ nullable */ E e9);
+
+    //@ public normal_behavior
+    //@   recommends e1 != null && e2 != null && e3 != null && e4 != null && e5 != null && e6 != null && e7 != null && e8 != null && e9 != null && e10 != null else NullPointerException;
+    //@   ensures \result.size() == 10;
+    //-RAC@   ensures \result.values[0] == e1 && \result.values[1] == e2 && \result.values[2] == e3 && \result.values[3] == e4 && \result.values[4] == e5 && \result.values[5] == e6 && \result.values[6] == e7 && \result.values[7] == e8 && \result.values[8] == e9 && \result.values[9] == e10;
+    //+RAC@   ensures \result.get(0) == e1 && \result.get(1) == e2 && \result.get(2) == e3 && \result.get(3) == e4 && \result.get(4) == e5 && \result.get(5) == e6 && \result.get(6) == e7 && \result.get(7) == e8 && \result.get(8) == e9 && \result.get(9) == e10;
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5, /*@ nullable */ E e6, /*@ nullable */ E e7, /*@ nullable */ E e8, /*@ nullable */ E e9, /*@ nullable */ E e10);
+
+    //@ public normal_behavior
+    //@   recommends elements != null else NullPointerException;
+    //@   recommends elements == null || (\forall int i; 0 <= i < elements.length; elements[i] != null) else NullPointerException;
+    //@   ensures \result.size() == elements.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < elements.length; \result.values[i] == elements[i]);
+    //+RAC@   ensures (\forall int i; 0 <= i < elements.length; \result.get(i) == elements[i]);
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    @SuppressWarnings({"unchecked","varargs-unchecked"})
+    public static <E> List<E> of(/*@ nullable */ E /*@ nullable */ ... elements);
+
+    // The result may be coll itself, if that is already such a list
+    //@ public normal_behavior
+    //@   recommends coll != null else NullPointerException;
+    //-RAC@   recommends coll == null || (\forall int i; 0 <= i < coll.values.length; coll.values[i] != null) else NullPointerException;
+    //@   ensures \result.size() == coll.size();
+    //-RAC@   ensures (\forall int i; 0 <= i < coll.values.length; \result.values[i] == coll.values[i]);
+    //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedArray == null;
+    //@ pure
+    public static <E> List<E> copyOf(/*@ nullable */ Collection<? extends E> coll);
 }
