@@ -57,12 +57,14 @@ public abstract class KeyPairGenerator extends KeyPairGeneratorSpi {
       //@   ensures \result ==> alg.n == n;
       //@ model public pure boolean validParameterSpec(java.security.spec.AlgorithmParameterSpec alg, int n);
 
-      //@ public normal_behavior
-      //@   requires validParameterSpec(alg, alg.n) else InvalidAlgorithmParameterException;
+      //-RAC@ public normal_behavior
+      //+RAC@ public behavior
+      //-RAC@   requires validParameterSpec(alg, alg.n) else InvalidAlgorithmParameterException;
       //@   assignable this.*;
       //-RAC@   ensures this.algorithm == \old(this.algorithm);
       //+RAC@   ensures this.getAlgorithm() == \old(this.getAlgorithm());
-      //@   ensures this.n == alg.n;
+      //+RAC@   signals_only InvalidAlgorithmParameterException;
+      //-RAC@   ensures this.n == alg.n;
       public void initialize(java.security.spec.AlgorithmParameterSpec alg) throws InvalidAlgorithmParameterException;
       public void initialize(java.security.spec.AlgorithmParameterSpec alg, SecureRandom random) throws InvalidAlgorithmParameterException;
       public final KeyPair genKeyPair();

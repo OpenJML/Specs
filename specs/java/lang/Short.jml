@@ -70,15 +70,15 @@ public /*@ pure @*/ final
       @ public normal_behavior
       @   {|
       @    requires s < 0;
-      @    ensures \result != null && \result.length() >= 2 && parseable(\result,10) &&  (\result.charAt(0) == '-' & \result.charAt(1) != '0')
-      @        && s == parseShort(\result);
+      @    //-RAC@ ensures \result != null && \result.length() >= 2 && parseable(\result,10) &&  (\result.charAt(0) == '-' & \result.charAt(1) != '0')
+      @        //-RAC@ && s == parseShort(\result);
       @   also
       @    requires s > 0;
-      @    ensures \result != null && \result.length() >= 1 && parseable(\result,10) && \result.charAt(0) != '0'
-      @        && s == parseShort(\result);
+      @    //-RAC@ ensures \result != null && \result.length() >= 1 && parseable(\result,10) && \result.charAt(0) != '0'
+      @        //-RAC@ && s == parseShort(\result);
       @   also
       @    requires s == 0;
-      @    ensures \result != null && \result.length() == 1 && parseable(\result,10) && \result.charAt(0) == '0';
+      @    //-RAC@ ensures \result != null && \result.length() == 1 && parseable(\result,10) && \result.charAt(0) == '0';
       @   |}
           @ implies_that
           @   public normal_behavior
@@ -90,14 +90,15 @@ public /*@ pure @*/ final
       @*/
     public static /*@ pure @*/ /*@ non_null @*/ String toString(short s);
 
-    /*@    public normal_behavior
+    /*-RAC@    public normal_behavior
       @      requires parseable(s,10) else NumberFormatException;
       @      ensures \result == parseShort(s, 10);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
         public static /*@ spec_pure @*/ short parseShort(String s)
             throws NumberFormatException ;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires parseable(s, radix) else NumberFormatException;
       @   ensures (* \result is the short represented by string s with specified radix *);
       @ for_example
@@ -105,28 +106,32 @@ public /*@ pure @*/ final
       @    requires s.equals("-34")  & radix == 10;
       @    ensures \result == -34;
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ short parseShort(String s, int radix)
             throws NumberFormatException ;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires parseable(s, radix) else NumberFormatException;
       @   ensures \result.shortValue() == parseShort(s, radix);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ pure @*/ /*@ non_null @*/
             Short valueOf(String s, int radix)
             throws NumberFormatException ;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires parseable(s,10) else NumberFormatException;
       @   ensures \result.shortValue() == parseShort(s);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ pure @*/ /*@ non_null @*/
             Short valueOf(String s) throws NumberFormatException ;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires decodeable(nm) else NumberFormatException;
       @   ensures (* \result is a Short representation of nm *);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ pure @*/ /*@ non_null @*/
             Short decode(/*@ non_null @*/ String nm)
             throws NumberFormatException ;
@@ -136,10 +141,11 @@ public /*@ pure @*/ final
       @*/
     public Short(short value) ;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires parseable(s,10) else NumberFormatException;
       @   ensures theShort == parseShort(s);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public Short(String s) throws NumberFormatException ;
 
     /*@ also
@@ -158,28 +164,28 @@ public /*@ pure @*/ final
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == (int) theShort;
+      @     //-RAC@ ensures \result == (int) theShort;
       @*/
     //@ spec_pure helper
     public int intValue() ;
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == (long) theShort;
+      @     //-RAC@ ensures \result == (long) theShort;
       @*/
     //@ spec_pure helper
     public long longValue() ;
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == (float) theShort;
+      @     //-RAC@ ensures \result == (float) theShort;
       @*/
     //@ spec_pure helper
     public float floatValue() ;
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == (double) theShort;
+      @     //-RAC@ ensures \result == (double) theShort;
       @*/
     //@ spec_pure helper
     public double doubleValue() ;
@@ -206,7 +212,7 @@ public /*@ pure @*/ final
     /*@ also
       @   public normal_behavior
       @     requires obj != null && (obj instanceof Short);
-      @     ensures \result == (theShort == ((Short) obj).shortValue());
+      @     //-RAC@ ensures \result == (theShort == ((Short) obj).shortValue());
       @   also
       @   public normal_behavior
       @     requires obj == null || !(obj instanceof Short);
@@ -218,13 +224,16 @@ public /*@ pure @*/ final
 
     /*@ also public normal_behavior
       @ {|
-      @   requires theShort == anotherShort.shortValue();
+      @   //-RAC@ requires theShort == anotherShort.shortValue();
+      @   //+RAC@ requires shortValue() == anotherShort.shortValue();
       @   ensures \result == 0;
       @ also 
-      @   requires theShort < anotherShort.shortValue();
+      @   //-RAC@ requires theShort < anotherShort.shortValue();
+      @   //+RAC@ requires shortValue() < anotherShort.shortValue();
       @   ensures \result < 0;
       @ also
-      @   requires theShort > anotherShort.shortValue();
+      @   //-RAC@ requires theShort > anotherShort.shortValue();
+      @   //+RAC@ requires shortValue() > anotherShort.shortValue();
       @   ensures \result > 0;
       @ |}
       @*/

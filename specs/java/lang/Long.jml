@@ -322,13 +322,16 @@ public /*@ pure @*/ final
     /*@ also public normal_behavior
       @ recommends anotherLong != null else NullPointerException;
       @ {|
-      @   requires theLong == anotherLong.longValue();
+      @   //-RAC@ requires theLong == anotherLong.longValue();
+      @   //+RAC@ requires longValue() == anotherLong.longValue();
       @   ensures \result == 0;
       @ also 
-      @   requires theLong < anotherLong.longValue();
+      @   //-RAC@ requires theLong < anotherLong.longValue();
+      @   //+RAC@ requires longValue() < anotherLong.longValue();
       @   ensures \result == -1;
       @ also
-      @   requires theLong > anotherLong.longValue();
+      @   //-RAC@ requires theLong > anotherLong.longValue();
+      @   //+RAC@ requires longValue() > anotherLong.longValue();
       @   ensures \result == 1;
       @ |}
       @*/
@@ -378,7 +381,7 @@ public /*@ pure @*/ final
     public static /*@ spec_pure code_java_math spec_java_math @*/ int signum(long i);
 
     //@ public normal_behavior
-    //@   ensures \result == (unsignedValue(x) < unsignedValue(y) ? -1 : unsignedValue(x) == unsignedValue(y) ? 0 : 1);
+    //-RAC@   ensures \result == (unsignedValue(x) < unsignedValue(y) ? -1 : unsignedValue(x) == unsignedValue(y) ? 0 : 1);
     public static /*@ spec_pure code_java_math spec_java_math @*/ int compareUnsigned(long x, long y);
 
     // lowestOneBit, numberOfLeadingZeros, numberOfTrailingZeros are stated arithmetically so callers need no bit-vector
