@@ -1,95 +1,219 @@
 package java.util;
 
-// FIXME - It is possible through the Map interface to add keys or values
-// that are not non-null Strings.  These will cause other operations to fail,
-// but there is nothing in the specification to indicate that.
+import java.io.*;
+import java.nio.charset.Charset;
+import java.util.function.*;
 
+// INCOMPLETE: the relation between the properties and the text that is read or written
 //@ non_null_by_default
 public class Properties extends Hashtable<Object,Object> {
 
-    /*-RAC@  public normal_behavior
-      @    ensures true;
-      @  // ensures \result <==> ( initialHashtable() && // FIXME - after we handle generics
-      @  //                        isEmpty() && defaults == p);
-      @ public pure model boolean initialProperties(nullable Properties p);
-      @*/
+  //@ spec_public
+  volatile protected /*@ nullable */ Properties defaults;
 
-    //@ spec_public
-    volatile protected /*@ nullable */ Properties defaults;
+  //@ public normal_behavior
+  //-RAC@   ensures (_size == 0 & !nullPresent) && (\forall \bigint i;; !keys[i]);
+  //+RAC@   ensures size() == 0;
+  //-RAC@   ensures this.defaults == null;
+  //@ pure
+  public Properties();
 
-    //@ public normal_behavior
-    //-RAC@    ensures initialProperties(null);
-    //-RAC@    ensures this.defaults == null;
-    //@ pure
-    public Properties();
+  //@ public normal_behavior
+  //-RAC@   ensures (_size == 0 & !nullPresent) && (\forall \bigint i;; !keys[i]);
+  //+RAC@   ensures size() == 0;
+  //-RAC@   ensures this.defaults == defaults;
+  //@ pure
+  public Properties(/*@ nullable */ Properties defaults);
 
-    //@ public normal_behavior
-    //-RAC@   ensures initialProperties(defaults);
-    //-RAC@   ensures this.defaults == defaults;
-    //@ pure
-    public Properties(/*@ nullable */ Properties defaults);
+  //@ public behavior
+  //@   recommends inStream != null else NullPointerException;
+  //@   assignable objectState, inStream.objectState;
+  //@   signals_only IOException, IllegalArgumentException;
+  public synchronized void load(/*@ nullable */ InputStream inStream) throws IOException;
 
-    public synchronized void load(java.io.InputStream in)
-       throws java.io.IOException;
+  // ClassCastException if a key or a value is not a String (#1397)
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   assignable out.objectState;
+  //@   signals_only ClassCastException;
+  public void list(/*@ nullable */ PrintStream out);
 
-    public void list(java.io.PrintStream out);
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   assignable out.objectState;
+  //@   signals_only ClassCastException;
+  public void list(/*@ nullable */ PrintWriter out);
 
-    public void list(java.io.PrintWriter out);
+  //@ public behavior
+  //@   ensures \fresh(\result);
+  //@   signals_only ClassCastException;
+  //@ pure
+  public Enumeration<?> propertyNames();
 
-    public java.util.Enumeration<?> propertyNames();
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   assignable out.objectState;
+  //@   signals_only ClassCastException;
+  @Deprecated public void save(/*@ nullable */ OutputStream out, /*@ nullable */ String comments);
 
-    @Deprecated public synchronized void save(java.io.OutputStream out, String s); // FIXME - not sure when this was deprecated
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   assignable out.objectState;
+  //@   signals_only IOException, ClassCastException;
+  public void store(/*@ nullable */ OutputStream out, /*@ nullable */ String comments) throws IOException;
 
-    public void store(java.io.OutputStream out, String s)  // CHANGED IN 1.6
-       throws java.io.IOException;
+  //@ public normal_behavior
+  //@   recommends key != null else NullPointerException;
+  //@   ensures get(key) instanceof String ==> \result == get(key);
+  //-RAC@   ensures !(get(key) instanceof String) && defaults == null ==> \result == null;
+  //-RAC@   ensures !(get(key) instanceof String) && defaults != null ==> \result == defaults.getProperty(key);
+  //@ spec_pure helper
+  public /*@ nullable */ String getProperty(/*@ nullable */ String key);
 
+  //@ public normal_behavior
+  //@   recommends key != null else NullPointerException;
+  //@   ensures \result == (getProperty(key) != null ? getProperty(key) : defaultValue);
+  //@ spec_pure
+  public /*@ nullable */ String getProperty(/*@ nullable */ String key, /*@ nullable */ String defaultValue);
 
-    // The value of key if it is a String, else the value in defaults, if any
-    //@ public normal_behavior
-    //@   recommends key != null else NullPointerException;
-    //@   ensures get(key) instanceof String ==> \result == get(key);
-    //-RAC@   ensures !(get(key) instanceof String) && defaults == null ==> \result == null;
-    //-RAC@   ensures !(get(key) instanceof String) && defaults != null ==> \result == defaults.getProperty(key);
-    //@ spec_pure helper
-    public /*@ nullable */ String getProperty(/*@ nullable */ String key) throws NullPointerException;
+  //@ public normal_behavior
+  //@   recommends key != null else NullPointerException;
+  //@   recommends value != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
+  //-RAC@   ensures keys[key.uniqueHash] && modelMap[key.uniqueHash] == value;
+  //-RAC@   ensures (\forall \bigint i; i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+  //-RAC@   ensures nullPresent == \old(nullPresent) & nullValue == \old(nullValue) && defaults == \old(defaults);
+  //-RAC@   ensures \result == (\old(keys[key.uniqueHash]) ? \old(modelMap[key.uniqueHash]) : null);
+  //-RAC@   ensures _size == (\old(keys[key.uniqueHash]) ? \old(_size) : \old(_size)+1) && _size > 0;
+  //+RAC@   ensures getProperty(key) == value && \result == \old(get(key));
+  public synchronized /*@ nullable */ Object setProperty(/*@ nullable */ String key, /*@ nullable */ String value);
 
-    /*@ public normal_behavior
-      @   recommends key != null & value != null else NullPointerException;
-      @   assignable objectState;
-      @*/
-    /*  @ also public normal_behavior
-      @   requires key != null && value != null;
-      @   assignable objectState;
-      @   ensures content.hasMap(key);
-      @   ensures !\old(content.hasMap(key)) ==> 
-                              content.theSize == \old(content.theSize + 1);
-      @   ensures \old(content.hasMap(name)) ==> 
-                              content.theSize == \old(content.theSize);
-      @   ensures content.maps(key) == value;
-      @   ensures (\forall String s; !key.equals(s) ==> 
-                           (content.hasMap(s) <==> \old(content.hasMap(s)))); 
-            // FIXME - likely needs more, but cleanup Map first
-      @*/
-    public synchronized /*@ nullable */ Object setProperty(/*@ nullable */ String key, /*@ nullable */ String value) throws NullPointerException;
+  //@ spec_pure
+  public boolean containsKey(/*@ nullable */ Object key);
 
-    //@ public normal_behavior
-    //@   recommends key != null else NullPointerException;
-    //@   ensures \result == (getProperty(key) != null ? getProperty(key) : defaultValue);
-    //@ spec_pure
-    public /*@ nullable */ String getProperty(/*@ nullable */ String key, /*@ nullable */ String defaultValue) throws NullPointerException;
+  //@ spec_pure
+  public /*@ nullable */ Object get(/*@ nullable */ Object key);
 
-    @Override
-    public boolean containsKey(/*@ nullable */ Object key);
+  public synchronized /*@ nullable */ Object put(/*@ nullable */ Object key, /*@ nullable */ Object value);
 
-    @Override
-    public /*@ nullable */ Object get(/*@ nullable */ Object key);
+  public synchronized /*@ nullable */ Object remove(/*@ nullable */ Object key);
 
-    @Override
-    public synchronized /*@ nullable */ Object put(/*@ nullable */ Object key, /*@ nullable */ Object value);
+  //@ pure
+  public synchronized boolean equals(/*@ nullable */ Object o);
 
-    @Override
-    public synchronized /*@ nullable */ Object remove(/*@ nullable */ Object key);
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+  //-RAC@   ensures (_size == 0 & !nullPresent) && (\forall \bigint i;; !keys[i]);
+  //+RAC@   ensures size() == 0;
+  //-RAC@   ensures this.defaults == null;
+  //@ pure
+  public Properties(int initialCapacity);
 
-    @Override
-    public synchronized boolean equals(Object o);
+  //@ public behavior
+  //@   recommends reader != null else NullPointerException;
+  //@   assignable objectState, reader.objectState;
+  //@   signals_only IOException, IllegalArgumentException;
+  public synchronized void load(/*@ nullable */ Reader reader) throws IOException;
+
+  //@ public behavior
+  //@   recommends writer != null else NullPointerException;
+  //@   assignable writer.objectState;
+  //@   signals_only IOException, ClassCastException;
+  public void store(/*@ nullable */ Writer writer, /*@ nullable */ String comments) throws IOException;
+
+  //@ public behavior
+  //@   recommends in != null else NullPointerException;
+  //@   assignable objectState, in.objectState;
+  //@   signals_only IOException;
+  public synchronized void loadFromXML(/*@ nullable */ InputStream in) throws IOException, InvalidPropertiesFormatException;
+
+  //@ public behavior
+  //@   recommends os != null else NullPointerException;
+  //@   assignable os.objectState;
+  //@   signals_only IOException, ClassCastException;
+  public void storeToXML(/*@ nullable */ OutputStream os, /*@ nullable */ String comment) throws IOException;
+
+  //@ public behavior
+  //@   recommends os != null else NullPointerException;
+  //@   recommends encoding != null else NullPointerException;
+  //@   assignable os.objectState;
+  //@   signals_only IOException, ClassCastException;
+  public void storeToXML(/*@ nullable */ OutputStream os, /*@ nullable */ String comment, /*@ nullable */ String encoding) throws IOException;
+
+  //@ public behavior
+  //@   recommends os != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //@   assignable os.objectState;
+  //@   signals_only IOException, ClassCastException;
+  public void storeToXML(/*@ nullable */ OutputStream os, /*@ nullable */ String comment, /*@ nullable */ Charset charset) throws IOException;
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //@ pure
+  public Set<String> stringPropertyNames();
+
+  //@ spec_pure
+  public int size();
+
+  //@ spec_pure
+  public boolean isEmpty();
+
+  //@ pure
+  public Enumeration<Object> keys();
+
+  //@ pure
+  public Enumeration<Object> elements();
+
+  //@ spec_pure
+  public boolean contains(/*@ nullable */ Object value);
+
+  //@ spec_pure
+  public boolean containsValue(/*@ nullable */ Object value);
+
+  public synchronized void putAll(/*@ nullable */ Map<?, ?> t);
+
+  public synchronized void clear();
+
+  //@ pure
+  public synchronized String toString();
+
+  public Set<Object> keySet();
+
+  public Collection<Object> values();
+
+  public Set<Map.Entry<Object, Object>> entrySet();
+
+  //@ pure
+  public synchronized int hashCode();
+
+  public /*@ nullable */ Object getOrDefault(/*@ nullable */ Object key, /*@ nullable */ Object defaultValue);
+
+  public synchronized void forEach(/*@ nullable */ BiConsumer<? super Object, ? super Object> action);
+
+  public synchronized void replaceAll(/*@ nullable */ BiFunction<? super Object, ? super Object, ?> function);
+
+  public synchronized /*@ nullable */ Object putIfAbsent(/*@ nullable */ Object key, /*@ nullable */ Object value);
+
+  public synchronized boolean remove(/*@ nullable */ Object key, /*@ nullable */ Object value);
+
+  public synchronized boolean replace(/*@ nullable */ Object key, /*@ nullable */ Object oldValue, /*@ nullable */ Object newValue);
+
+  public synchronized /*@ nullable */ Object replace(/*@ nullable */ Object key, /*@ nullable */ Object value);
+
+  public synchronized /*@ nullable */ Object computeIfAbsent(/*@ nullable */ Object key, /*@ nullable */ Function<? super Object, ?> mappingFunction);
+
+  public synchronized /*@ nullable */ Object computeIfPresent(/*@ nullable */ Object key, /*@ nullable */ BiFunction<? super Object, ? super Object, ?> remappingFunction);
+
+  public synchronized /*@ nullable */ Object compute(/*@ nullable */ Object key, /*@ nullable */ BiFunction<? super Object, ? super Object, ?> remappingFunction);
+
+  public synchronized /*@ nullable */ Object merge(/*@ nullable */ Object key, /*@ nullable */ Object value, /*@ nullable */ BiFunction<? super Object, ? super Object, ?> remappingFunction);
+
+  protected void rehash();
+
+  //@ also public normal_behavior
+  //@   ensures \result instanceof Properties && \result != this;
+  //-RAC@   ensures \invariant_for((Properties)\result) && ((Properties)\result)._size == _size && ((Properties)\result).defaults == defaults;
+  //@ pure
+  public synchronized Object clone();
 }

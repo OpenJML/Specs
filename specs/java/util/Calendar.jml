@@ -570,4 +570,154 @@ public abstract class Calendar implements java.io.Serializable, Cloneable, Compa
     //+RAC@ public behavior signals_only IllegalArgumentException;
     //@ pure
     public final java.time.Instant toInstant();
+
+    //@ non_null_by_default
+    public static class Builder {
+      //-RAC@ public model boolean _instantSet; in objectState;
+      //-RAC@ public model boolean _fieldsSet; in objectState;
+      //-RAC@ public model long _instant; in objectState;
+
+      //@ public normal_behavior
+      //-RAC@   ensures !_instantSet && !_fieldsSet;
+      //@ pure
+      public Builder();
+
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends !_fieldsSet else IllegalStateException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures \result == this;
+      //-RAC@   ensures _instantSet && !_fieldsSet && _instant == instant;
+      //+RAC@ public behavior
+      //+RAC@   assignable objectState;
+      //+RAC@   ensures \result == this;
+      //+RAC@   signals_only IllegalStateException;
+      public Builder setInstant(long instant);
+
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends instant != null else NullPointerException;
+      //-RAC@   recommends !_fieldsSet else IllegalStateException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures \result == this;
+      //-RAC@   ensures _instantSet && !_fieldsSet && _instant == \old(instant.getTime());
+      //+RAC@ public behavior
+      //+RAC@   recommends instant != null else NullPointerException;
+      //+RAC@   assignable objectState;
+      //+RAC@   ensures \result == this;
+      //+RAC@   signals_only IllegalStateException;
+      public Builder setInstant(/*@ nullable */ Date instant);
+
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends 0 <= field < FIELD_COUNT else IllegalArgumentException;
+      //-RAC@   recommends !_instantSet else IllegalStateException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures \result == this;
+      //-RAC@   ensures _fieldsSet && !_instantSet;
+      //+RAC@ public behavior
+      //+RAC@   recommends 0 <= field < FIELD_COUNT else IllegalArgumentException;
+      //+RAC@   assignable objectState;
+      //+RAC@   ensures \result == this;
+      //+RAC@   signals_only IllegalStateException;
+      public Builder set(int field, int value);
+
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends fieldValuePairs != null else NullPointerException;
+      //-RAC@   recommends fieldValuePairs == null || fieldValuePairs.length % 2 == 0 else IllegalArgumentException;
+      //-RAC@   recommends !_instantSet else IllegalStateException;
+      //-RAC@   recommends fieldValuePairs == null || (\forall int i; 0 <= i < fieldValuePairs.length && i % 2 == 0; 0 <= fieldValuePairs[i] < FIELD_COUNT) else IllegalArgumentException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures \result == this;
+      //-RAC@   ensures _fieldsSet && !_instantSet;
+      //+RAC@ public behavior
+      //+RAC@   recommends fieldValuePairs != null else NullPointerException;
+      //+RAC@   recommends fieldValuePairs == null || fieldValuePairs.length % 2 == 0 else IllegalArgumentException;
+      //+RAC@   recommends fieldValuePairs == null || (\forall int i; 0 <= i < fieldValuePairs.length && i % 2 == 0; 0 <= fieldValuePairs[i] < FIELD_COUNT) else IllegalArgumentException;
+      //+RAC@   assignable objectState;
+      //+RAC@   ensures \result == this;
+      //+RAC@   signals_only IllegalStateException;
+      public Builder setFields(int /*@ nullable */ ... fieldValuePairs);
+
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends !_instantSet else IllegalStateException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures \result == this;
+      //-RAC@   ensures _fieldsSet && !_instantSet;
+      //+RAC@ public behavior
+      //+RAC@   assignable objectState;
+      //+RAC@   ensures \result == this;
+      //+RAC@   signals_only IllegalStateException;
+      public Builder setDate(int year, int month, int dayOfMonth);
+
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends !_instantSet else IllegalStateException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures \result == this;
+      //-RAC@   ensures _fieldsSet && !_instantSet;
+      //+RAC@ public behavior
+      //+RAC@   assignable objectState;
+      //+RAC@   ensures \result == this;
+      //+RAC@   signals_only IllegalStateException;
+      public Builder setTimeOfDay(int hourOfDay, int minute, int second);
+
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends !_instantSet else IllegalStateException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures \result == this;
+      //-RAC@   ensures _fieldsSet && !_instantSet;
+      //+RAC@ public behavior
+      //+RAC@   assignable objectState;
+      //+RAC@   ensures \result == this;
+      //+RAC@   signals_only IllegalStateException;
+      public Builder setTimeOfDay(int hourOfDay, int minute, int second, int millis);
+
+      // An instant that has been set is discarded
+      //@ public normal_behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //-RAC@   ensures _fieldsSet && !_instantSet;
+      public Builder setWeekDate(int weekYear, int weekOfYear, int dayOfWeek);
+
+      //@ public normal_behavior
+      //@   recommends zone != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //-RAC@   ensures _instantSet == \old(_instantSet) && _fieldsSet == \old(_fieldsSet) && _instant == \old(_instant);
+      public Builder setTimeZone(/*@ nullable */ TimeZone zone);
+
+      //@ public normal_behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //-RAC@   ensures _instantSet == \old(_instantSet) && _fieldsSet == \old(_fieldsSet) && _instant == \old(_instant);
+      public Builder setLenient(boolean lenient);
+
+      // IllegalStateException if another type has been set
+      //@ public behavior
+      //@   recommends type != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //-RAC@   ensures _instantSet == \old(_instantSet) && _fieldsSet == \old(_fieldsSet) && _instant == \old(_instant);
+      //@   signals_only IllegalArgumentException, IllegalStateException;
+      public Builder setCalendarType(/*@ nullable */ String type);
+
+      //@ public normal_behavior
+      //@   recommends locale != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //-RAC@   ensures _instantSet == \old(_instantSet) && _fieldsSet == \old(_fieldsSet) && _instant == \old(_instant);
+      public Builder setLocale(/*@ nullable */ Locale locale);
+
+      //@ public normal_behavior
+      //@   recommends 1 <= firstDayOfWeek <= 7 && 1 <= minimalDaysInFirstWeek <= 7 else IllegalArgumentException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //-RAC@   ensures _instantSet == \old(_instantSet) && _fieldsSet == \old(_fieldsSet) && _instant == \old(_instant);
+      public Builder setWeekDefinition(int firstDayOfWeek, int minimalDaysInFirstWeek);
+
+      // IllegalArgumentException if a field is invalid and the builder is not lenient, or if the calendar type has no week dates
+      //@ public behavior
+      //@   ensures \fresh(\result);
+      //-RAC@   ensures _instantSet ==> \result._millis == _instant;
+      //@   signals_only IllegalArgumentException;
+      //@ pure
+      public Calendar build();
+    }
 }

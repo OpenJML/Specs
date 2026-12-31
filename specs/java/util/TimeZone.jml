@@ -1,46 +1,163 @@
 package java.util;
 
+import java.time.ZoneId;
+
 //@ non_null_by_default
-public abstract class TimeZone implements java.io.Serializable,java.lang.Cloneable {
-  public static final int SHORT;
-  public static final int LONG;
-  static final long serialVersionUID;
-  static final TimeZone NO_TIMEZONE;
-  static final java.lang.String GMT_ID;
-  
-  //-RAC@ model public static TimeZone defaultTZ;
+public abstract class TimeZone implements java.io.Serializable, Cloneable {
 
-  public TimeZone();
-  //public abstract int getOffset(int, int, int, int, int, int);
-  //public int getOffset(long);
-  //int getOffsets(long, int[]);
-  //public abstract void setRawOffset(int);
-  public abstract int getRawOffset();
-  public java.lang.String getID();
-  //public void setID(java.lang.String);
-  public final java.lang.String getDisplayName();
-  //public final java.lang.String getDisplayName(java.util.Locale);
-  //public final java.lang.String getDisplayName(boolean, int);
-  //public java.lang.String getDisplayName(boolean, int, java.util.Locale);
-  public int getDSTSavings();
-  public abstract boolean useDaylightTime();
-  public boolean observesDaylightTime();
-  //public abstract boolean inDaylightTime(java.util.Date);
-  //public static synchronized java.util.TimeZone getTimeZone(java.lang.String);
-  public static java.util.TimeZone getTimeZone(java.time.ZoneId zone);
-
-  public java.time.ZoneId toZoneId();
-  //public static synchronized java.lang.String[] getAvailableIDs(int);
-  public static synchronized java.lang.String[] getAvailableIDs();
+  //-RAC@ public model int _rawOffset; in equalityState;
+  //-RAC@ public model nullable String _id; in equalityState;
+  //-RAC@ public model boolean _useDaylight; in equalityState;
+  //-RAC@ public static model TimeZone defaultTZ;
+  public static final int SHORT = 0;
+  public static final int LONG = 1;
 
   //@ public normal_behavior
-  //-RAC@   ensures \fresh(\result); // a copy of defaultTZ
+  //-RAC@   ensures _id == null;
   //@ pure
-  public static java.util.TimeZone getDefault();
-  
-  static java.util.TimeZone getDefaultRef();
-  //public static void setDefault(java.util.TimeZone);
-  //public boolean hasSameRules(java.util.TimeZone);
-  public java.lang.Object clone();
-}
+  public TimeZone();
 
+  // IllegalArgumentException if the fields do not denote a time. INCOMPLETE: the offset
+  //@ public behavior
+  //@   requires true;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public abstract int getOffset(int era, int year, int month, int day, int dayOfWeek, int milliseconds);
+
+  // INCOMPLETE: the offset at the given time
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public int getOffset(long date);
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures getRawOffset() == offsetMillis;
+  //-RAC@   ensures _rawOffset == offsetMillis && _id == \old(_id) && _useDaylight == \old(_useDaylight);
+  public abstract void setRawOffset(int offsetMillis);
+
+  //@ public normal_behavior
+  //@   recommends ID != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures getID() == ID;
+  //-RAC@   ensures _id == ID && _rawOffset == \old(_rawOffset) && _useDaylight == \old(_useDaylight);
+  public void setID(/*@ nullable */ String ID);
+
+  //@ public normal_behavior
+  //@   recommends locale != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public final String getDisplayName(/*@ nullable */ Locale locale);
+
+  //@ public normal_behavior
+  //@   recommends style == SHORT || style == LONG else IllegalArgumentException;
+  //@   ensures true;
+  //@ pure
+  public final String getDisplayName(boolean daylight, int style);
+
+  //@ public normal_behavior
+  //@   recommends style == SHORT || style == LONG else IllegalArgumentException;
+  //@   recommends locale != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public String getDisplayName(boolean daylight, int style, /*@ nullable */ Locale locale);
+
+  //@ public normal_behavior
+  //@   recommends date != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public abstract boolean inDaylightTime(/*@ nullable */ Date date);
+
+  // The GMT zone if the ID is not understood
+  //@ public normal_behavior
+  //@   recommends ID != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result._id != null;
+  //+RAC@   ensures \result.getID() != null;
+  //@ pure
+  public static synchronized TimeZone getTimeZone(/*@ nullable */ String ID);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static synchronized String[] getAvailableIDs(int rawOffset);
+
+  // A null argument restores the original default
+  //@ public normal_behavior
+  //-RAC@   requires zone == null || zone._id != null;
+  //-RAC@   assignable defaultTZ;
+  //-RAC@   ensures \fresh(defaultTZ) && defaultTZ._id != null;
+  //-RAC@   ensures zone != null ==> defaultTZ._id == zone._id && defaultTZ._rawOffset == zone._rawOffset && defaultTZ._useDaylight == zone._useDaylight;
+  public static void setDefault(/*@ nullable */ TimeZone zone);
+
+  //@ public normal_behavior
+  //@   ensures \result ==> other != null && getRawOffset() == other.getRawOffset() && useDaylightTime() == other.useDaylightTime();
+  //@ pure
+  public boolean hasSameRules(/*@ nullable */ TimeZone other);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _rawOffset;
+  //@ spec_pure
+  public abstract int getRawOffset();
+
+  // null only if a subclass does not set it
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _id;
+  //@ spec_pure
+  public /*@ nullable */ String getID();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final String getDisplayName();
+
+  //@ public normal_behavior
+  //-RAC@   ensures !_useDaylight ==> \result == 0;
+  //+RAC@   ensures !useDaylightTime() ==> \result == 0;
+  //@ pure
+  public int getDSTSavings();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _useDaylight;
+  //@ spec_pure
+  public abstract boolean useDaylightTime();
+
+  //@ public normal_behavior
+  //@   ensures useDaylightTime() ==> \result;
+  //@ pure
+  public boolean observesDaylightTime();
+
+  //@ public normal_behavior
+  //@   recommends zoneId != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result._id != null;
+  //+RAC@   ensures \result.getID() != null;
+  //@ pure
+  public static TimeZone getTimeZone(/*@ nullable */ ZoneId zoneId);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public ZoneId toZoneId();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //@   ensures \result.length > 0;
+  //@ pure
+  public static synchronized String[] getAvailableIDs();
+
+  // A copy of the default time zone
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result._id == defaultTZ._id && \result._rawOffset == defaultTZ._rawOffset && \result._useDaylight == defaultTZ._useDaylight;
+  //@ pure
+  public static TimeZone getDefault();
+
+  //@ also public normal_behavior
+  //@   ensures \fresh(\result);
+  //@   ensures \result instanceof TimeZone && \typeof(\result) == \typeof(this);
+  //-RAC@   ensures ((TimeZone)\result)._id == _id && ((TimeZone)\result)._rawOffset == _rawOffset && ((TimeZone)\result)._useDaylight == _useDaylight;
+  //+RAC@   ensures ((TimeZone)\result).getID() == getID() && ((TimeZone)\result).getRawOffset() == getRawOffset();
+  //@ pure
+  public Object clone();
+}

@@ -1,0 +1,119 @@
+package java.util;
+
+import java.util.function.*;
+
+//@ non_null_by_default
+public interface Spliterator<T> {
+
+  //-RAC@ public model instance int _characteristics; // in no data group: it does not change
+
+  // INCOMPLETE: the element that is given to the action
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  boolean tryAdvance(/*@ nullable */ Consumer<? super T> action);
+
+  // INCOMPLETE: that no element is left
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  default void forEachRemaining(/*@ nullable */ Consumer<? super T> action);
+
+  // INCOMPLETE: that the elements are divided between the result and this spliterator
+  //@ public behavior
+  //@   assignable objectState;
+  //@   signals_only RuntimeException;
+  /*@ nullable */ Spliterator<T> trySplit();
+
+  // Long.MAX_VALUE if the size is infinite, unknown or too expensive to compute
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  long estimateSize();
+
+  //@ public normal_behavior
+  //@   ensures \result >= -1;
+  //@ pure
+  default long getExactSizeIfKnown();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _characteristics;
+  //@ spec_pure
+  int characteristics();
+
+  // INCOMPLETE: that each bit of the argument is one of this.characteristics()
+  //@ public normal_behavior
+  //-RAC@   ensures characteristics == 0 ==> \result;
+  //-RAC@   ensures characteristics == _characteristics ==> \result;
+  //@ spec_pure
+  default boolean hasCharacteristics(int characteristics);
+
+  // IllegalStateException if this spliterator is not SORTED; null if it is sorted in the natural order
+  //@ public behavior
+  //@   signals_only IllegalStateException;
+  //@ pure
+  default /*@ nullable */ Comparator<? super T> getComparator();
+
+  public static final int ORDERED = 16;
+  public static final int DISTINCT = 1;
+  public static final int SORTED = 4;
+  public static final int SIZED = 64;
+  public static final int NONNULL = 256;
+  public static final int IMMUTABLE = 1024;
+  public static final int CONCURRENT = 4096;
+  public static final int SUBSIZED = 16384;
+  //@ non_null_by_default
+  public static interface OfPrimitive<T, T_CONS, T_SPLITR extends Spliterator.OfPrimitive<T, T_CONS, T_SPLITR>> extends Spliterator<T> {
+
+    /*@ nullable */ T_SPLITR trySplit();
+
+    //@ public behavior
+    //@   recommends action != null else NullPointerException;
+    //@   assignable \everything;
+    boolean tryAdvance(/*@ nullable */ T_CONS action);
+
+    //@ public behavior
+    //@   recommends action != null else NullPointerException;
+    //@   assignable \everything;
+    default void forEachRemaining(/*@ nullable */ T_CONS action);
+  }
+  //@ non_null_by_default
+  public static interface OfInt extends OfPrimitive<Integer, IntConsumer, OfInt> {
+
+    /*@ nullable */ OfInt trySplit();
+
+    boolean tryAdvance(/*@ nullable */ IntConsumer action);
+
+    default void forEachRemaining(/*@ nullable */ IntConsumer action);
+
+    default boolean tryAdvance(/*@ nullable */ Consumer<? super Integer> action);
+
+    default void forEachRemaining(/*@ nullable */ Consumer<? super Integer> action);
+  }
+  //@ non_null_by_default
+  public static interface OfLong extends OfPrimitive<Long, LongConsumer, OfLong> {
+
+    /*@ nullable */ OfLong trySplit();
+
+    boolean tryAdvance(/*@ nullable */ LongConsumer action);
+
+    default void forEachRemaining(/*@ nullable */ LongConsumer action);
+
+    default boolean tryAdvance(/*@ nullable */ Consumer<? super Long> action);
+
+    default void forEachRemaining(/*@ nullable */ Consumer<? super Long> action);
+  }
+  //@ non_null_by_default
+  public static interface OfDouble extends OfPrimitive<Double, DoubleConsumer, OfDouble> {
+
+    /*@ nullable */ OfDouble trySplit();
+
+    boolean tryAdvance(/*@ nullable */ DoubleConsumer action);
+
+    default void forEachRemaining(/*@ nullable */ DoubleConsumer action);
+
+    default boolean tryAdvance(/*@ nullable */ Consumer<? super Double> action);
+
+    default void forEachRemaining(/*@ nullable */ Consumer<? super Double> action);
+  }
+}

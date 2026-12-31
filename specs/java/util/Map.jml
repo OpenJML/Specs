@@ -36,8 +36,8 @@ public interface Map<K,V> {
 
     public static interface Entry<K,V> {
 
-        //@ public model instance K abstractKey; in equalityState;
-        //@ public model instance V abstractValue; in equalityState;
+        //@ public model instance nullable K abstractKey; in equalityState;
+        //@ public model instance nullable V abstractValue; in equalityState;
         //@ maps abstractKey.equalityState \into equalityState; // (#1255)
         //@ maps abstractValue.equalityState \into equalityState;
         
@@ -156,6 +156,7 @@ public interface Map<K,V> {
 
     //@ public normal_behavior
     //-RAC@   ensures \result == _size;
+    //@   ensures \result >= 0;
     /*@ spec_pure helper @*/
     int size();
 
@@ -272,13 +273,10 @@ public interface Map<K,V> {
            recommends t != null else NullPointerException;
            assignable objectState;
            ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
-           //ensures \old(isEmpty() && t.isEmpty()) <==> isEmpty();
-           //ensures (\forall Object k; \old(t.containsKey(k) || containsKey(k)) 
-           //                            <==> containsKey(k));
-           //ensures (\forall Object k; \old(t.containsKey(k)) ==>  
-           //                                   t.get(k) == get(k));
-           //ensures (\forall Object k; \old(containsKey(k) && !t.containsKey(k))
-           //                                   ==> get(k) == \old(get(k)));
+           ensures (\forall \bigint i;; keys[i] == (\old(keys[i]) || \old(t.keys[i])));
+           ensures (\forall \bigint i;; modelMap[i] == (\old(t.keys[i]) ? \old(t.modelMap[i]) : \old(modelMap[i])));
+           ensures nullPresent == (\old(nullPresent) || \old(t.nullPresent)) && nullValue == (\old(t.nullPresent) ? \old(t.nullValue) : \old(nullValue));
+           ensures \old(_size) <= _size && (\old(t._size) > 0 ==> _size > 0) && _size <= \old(_size) + \old(t._size);
       @*/
      /*  FIXME
       @    signals (NullPointerException) \not_modified(theMap)

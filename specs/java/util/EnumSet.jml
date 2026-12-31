@@ -1,115 +1,125 @@
 package java.util;
 
+// The elements are in the order of their declaration. INCOMPLETE: that order, except for the first and last elements of a range,
+// and the elements of the sets that depend on all the constants of the class
 //@ non_null_by_default
-public abstract class EnumSet<E extends java.lang.Enum<E>> extends AbstractSet<E> implements java.lang.Cloneable, java.io.Serializable {
-    //-RAC@ public invariant !nullQueryThrows && !typedQueries; // contains of null or of another type is false (#1380)
-//      final java.lang.Class<E> elementType;
-//      final java.lang.Enum<?>[] universe;
-//      private static java.lang.Enum<?>[] ZERO_LENGTH_ENUM_ARRAY;
-//      EnumSet(java.lang.Class<E>, java.lang.Enum<?>[]);
-    
-    // FIXME - need specific output
-    
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //@   ensures \result.isEmpty();
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> noneOf(java.lang.Class<E> clazz);
+public abstract class EnumSet<E extends Enum<E>> extends AbstractSet<E> implements Cloneable, java.io.Serializable {
 
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result);
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> allOf(java.lang.Class<E> clazz);
+  //-RAC@ public invariant !nullQueryThrows && !typedQueries; // contains of null or of another type is false (#1380)
+  //-RAC@ public invariant !containsNull;
 
-    //@ normal_behavior
-    //@   requires true;
-    abstract void addAll();
+  //@ public normal_behavior
+  //@   recommends elementType != null else NullPointerException;
+  //@   ensures \result.isEmpty();
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> noneOf(/*@ nullable */ Class<E> elementType);
 
-    //@ public normal_behavior
-    //@   requires true;
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> copyOf(EnumSet<E> clazz);
+  //@ public normal_behavior
+  //@   recommends elementType != null else NullPointerException;
+  //-RAC@   ensures (\forall Object o; o instanceof Enum && o.getClass() == elementType; \result.contains(o));
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> allOf(/*@ nullable */ Class<E> elementType);
 
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> copyOf(Collection<E> col);
+  //@ public normal_behavior
+  //@   recommends s != null else NullPointerException;
+  //@   ensures \result != s && \result.size() == s.size();
+  //-RAC@   ensures \result.values == s.values;
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> copyOf(/*@ nullable */ EnumSet<E> s);
 
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> complementOf(EnumSet<E> set);
+  // An empty collection does not determine the element type, unless it is an EnumSet
+  //@ public normal_behavior
+  //@   requires c == null || c instanceof EnumSet || !c.isEmpty() else IllegalArgumentException;
+  //-RAC@   requires c == null || !c.containsObject(null) else NullPointerException;
+  //@   recommends c != null else NullPointerException;
+  //@   ensures \result.size() <= c.size() && \result.isEmpty() == c.isEmpty();
+  //@   ensures c instanceof Set ==> \result.size() == c.size();
+  //-RAC@   ensures (\forall Object o; \result.contains(o) == c.containsObject(o));
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> copyOf(/*@ nullable */ Collection<E> c);
 
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //-RAC@   ensures \result.values.length == 1;
-    //-RAC@   ensures \result.values[0] == e;
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> of(E e);
+  //@ public normal_behavior
+  //@   recommends s != null else NullPointerException;
+  //-RAC@   ensures (\forall Object o; \result.contains(o) ==> !s.contains(o));
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> complementOf(/*@ nullable */ EnumSet<E> s);
 
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //-RAC@   ensures \result.values.length == 2;
-    //-RAC@   ensures \result.values[0] == e1;
-    //-RAC@   ensures \result.values[1] == e2;
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> of(E e1, E e2);
+  //@ public normal_behavior
+  //@   recommends e != null else NullPointerException;
+  //@   ensures \result.size() == 1 && \result.contains(e);
+  //-RAC@   ensures \result.values[0] == e;
+  //-RAC@   ensures (\forall Object o; \result.contains(o) ==> o == e);
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> of(/*@ nullable */ E e);
 
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //-RAC@   ensures \result.values.length == 3;
-    //-RAC@   ensures \result.values[0] == e1;
-    //-RAC@   ensures \result.values[1] == e2;
-    //-RAC@   ensures \result.values[2] == e3;
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> of(E e1, E e2, E e3);
+  //@ public normal_behavior
+  //@   recommends e1 != null && e2 != null else NullPointerException;
+  //@   ensures \result.size() == 1 + (e2 == e1 ? 0 : 1);
+  //@   ensures \result.contains(e1) && \result.contains(e2);
+  //-RAC@   ensures (\forall Object o; \result.contains(o) ==> o == e1 || o == e2);
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2);
 
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //-RAC@   ensures \result.values.length == 4;
-    //-RAC@   ensures \result.values[0] == e1;
-    //-RAC@   ensures \result.values[1] == e2;
-    //-RAC@   ensures \result.values[2] == e3;
-    //-RAC@   ensures \result.values[3] == e4;
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> of(E e1, E e2, E e3, E e4);
+  //@ public normal_behavior
+  //@   recommends e1 != null && e2 != null && e3 != null else NullPointerException;
+  //@   ensures \result.size() == 1 + (e2 == e1 ? 0 : 1) + (e3 == e1 || e3 == e2 ? 0 : 1);
+  //@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3);
+  //-RAC@   ensures (\forall Object o; \result.contains(o) ==> o == e1 || o == e2 || o == e3);
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3);
 
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //-RAC@   ensures \result.values.length == 5;
-    //-RAC@   ensures \result.values[0] == e1;
-    //-RAC@   ensures \result.values[1] == e2;
-    //-RAC@   ensures \result.values[2] == e3;
-    //-RAC@   ensures \result.values[3] == e4;
-    //-RAC@   ensures \result.values[4] == e5;
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> of(E e1, E e2, E e3, E e4, E e5);
+  //@ public normal_behavior
+  //@   recommends e1 != null && e2 != null && e3 != null && e4 != null else NullPointerException;
+  //@   ensures \result.size() == 1 + (e2 == e1 ? 0 : 1) + (e3 == e1 || e3 == e2 ? 0 : 1) + (e4 == e1 || e4 == e2 || e4 == e3 ? 0 : 1);
+  //@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4);
+  //-RAC@   ensures (\forall Object o; \result.contains(o) ==> o == e1 || o == e2 || o == e3 || o == e4);
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4);
 
-    //@ public normal_behavior
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //-RAC@   ensures \result.values.length == ee.length + 1;
-    //-RAC@   ensures \result.values[0] == e;
-    //-RAC@   ensures (\forall int i; 0<=i<ee.length; \result.values[i+1] == ee[i]);
-    //@ pure
-    @java.lang.SafeVarargs
-    public static <E extends java.lang.Enum<E>> EnumSet<E> of(E e, E... ee);
+  //@ public normal_behavior
+  //@   recommends e1 != null && e2 != null && e3 != null && e4 != null && e5 != null else NullPointerException;
+  //@   ensures \result.size() == 1 + (e2 == e1 ? 0 : 1) + (e3 == e1 || e3 == e2 ? 0 : 1) + (e4 == e1 || e4 == e2 || e4 == e3 ? 0 : 1) + (e5 == e1 || e5 == e2 || e5 == e3 || e5 == e4 ? 0 : 1);
+  //@   ensures \result.contains(e1) && \result.contains(e2) && \result.contains(e3) && \result.contains(e4) && \result.contains(e5);
+  //-RAC@   ensures (\forall Object o; \result.contains(o) ==> o == e1 || o == e2 || o == e3 || o == e4 || o == e5);
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> of(/*@ nullable */ E e1, /*@ nullable */ E e2, /*@ nullable */ E e3, /*@ nullable */ E e4, /*@ nullable */ E e5);
 
-    //@ public normal_behavior
-    //@   requires to.ordinal() >= from.ordinal();
-    //-RAC@   ensures \fresh(\result) && \fresh(\result.values);
-    //-RAC@   ensures \result.values.length == to.ordinal() - from.ordinal() + 1;
-    //-RAC@   ensures \result.values[0] == from;
-    //@   ensures (* the rest of values[] *);
-    //@ pure
-    public static <E extends java.lang.Enum<E>> EnumSet<E> range(E from, E to);
+  //@ public normal_behavior
+  //@   recommends first != null && rest != null && (\forall int i; 0 <= i < rest.length; rest[i] != null) else NullPointerException;
+  //@   ensures 1 <= \result.size() <= rest.length + 1;
+  //@   ensures \result.contains(first) && (\forall int i; 0 <= i < rest.length; \result.contains(rest[i]));
+  //-RAC@   ensures (\forall Object o; \result.contains(o) ==> o == first || (\exists int i; 0 <= i < rest.length; rest[i] == o));
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  @SafeVarargs public static <E extends Enum<E>> EnumSet<E> of(/*@ nullable */ E first, /*@ nullable */ E /*@ nullable */ ... rest);
 
-//      abstract void addRange(E, E);
-//      public EnumSet<E> clone();
-//      abstract void complement();
-//      final void typeCheck(E);
-//      private static <E extends java.lang.Enum<E>> E[] getUniverse(java.lang.Class<E>);
-//      java.lang.Object writeReplace();
-//      private void readObject(java.io.ObjectInputStream) throws java.io.InvalidObjectException;
-//      public java.lang.Object clone() throws java.lang.CloneNotSupportedException;
-    
+  //@ public normal_behavior
+  //@   requires from == null || to == null || from.ordinal() <= to.ordinal() else IllegalArgumentException;
+  //@   recommends from != null else NullPointerException;
+  //@   recommends to != null else NullPointerException;
+  //@   ensures \result.size() == to.ordinal() - from.ordinal() + 1;
+  //@   ensures \result.contains(from) && \result.contains(to);
+  //-RAC@   ensures \result.values[0] == from && \result.values[\result.values.length-1] == to;
+  //-RAC@   ensures (\forall Object o; \result.contains(o); o instanceof Enum && from.ordinal() <= ((Enum<?>)o).ordinal() <= to.ordinal());
+  //-RAC@   ensures (\forall Object o; o instanceof Enum && \typeof(o) == \typeof(from) && from.ordinal() <= ((Enum<?>)o).ordinal() <= to.ordinal(); \result.contains(o));
+  //-RAC@   ensures \fresh(\result) && !\result.containsNull && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public static <E extends Enum<E>> EnumSet<E> range(/*@ nullable */ E from, /*@ nullable */ E to);
+
+  //@ also public normal_behavior
+  //@   ensures \result != this;
+  //@   ensures \result.size() == size();
+  //-RAC@   ensures \fresh(\result) && \result.values == values && \result.viewed == null && \result.viewedMap == null;
+  //@ pure
+  public EnumSet<E> clone();
 }

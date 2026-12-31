@@ -1,91 +1,365 @@
 package java.util.stream;
+
+import java.util.*;
 import java.util.function.*;
+
+// The documentation requires the functions given to a stream to be stateless and not to interfere with its source. So here they are assumed to have no effect,
+// except for the methods whose purpose is the effect (forEach, collect, ...). INCOMPLETE: a function of an intermediate operation may throw an exception
+// when a terminal operation is run; that using a stream twice may throw an IllegalStateException; and the values computed by functions (#1392)
 //@ non_null_by_default
-public interface IntStream extends BaseStream<Integer,IntStream> {
-    //  @ model public final instance \seq<Integer> intvalues;
+public interface IntStream extends BaseStream<Integer, IntStream> {
 
-      public abstract IntStream filter(java.util.function.IntPredicate pred);
-      public abstract IntStream map(java.util.function.IntUnaryOperator op);
-      public abstract <U> Stream<U> mapToObj(java.util.function.IntFunction<? extends U> func);
-      public abstract LongStream mapToLong(java.util.function.IntToLongFunction func);
-      public abstract DoubleStream mapToDouble(java.util.function.IntToDoubleFunction func);
-      public abstract IntStream flatMap(java.util.function.IntFunction<? extends IntStream> func);
-      public abstract IntStream distinct();
-      public abstract IntStream sorted();
-      public abstract IntStream peek(java.util.function.IntConsumer consumer);
-      public abstract IntStream limit(long limit);
-      public abstract IntStream skip(long n);
-      // Since 1.9: public default IntStream takeWhile(java.util.function.IntPredicate i);
-      // Since 1.9: public default IntStream dropWhile(java.util.function.IntPredicate i);
-      public abstract void forEach(java.util.function.IntConsumer consumer);
-      public abstract void forEachOrdered(java.util.function.IntConsumer consumer);
-      public abstract int[] toArray();
-      //@ public normal_behavior
-      //@   ensures true;
-      //@ pure
-      public abstract int reduce(int n, java.util.function.IntBinaryOperator op);
-      //@ public normal_behavior
-      //@   ensures true;
-      //@ pure
-      public abstract java.util.OptionalInt reduce(java.util.function.IntBinaryOperator op);
-      public abstract <R> R collect(java.util.function.Supplier<R> supplier, java.util.function.ObjIntConsumer<R> consumer, java.util.function.BiConsumer<R, R> consumer2);
-      public abstract int sum();
-      public abstract java.util.OptionalInt min();
-      public abstract java.util.OptionalInt max();
-      public abstract long count();
-      public abstract java.util.OptionalDouble average();
-      public abstract java.util.IntSummaryStatistics summaryStatistics();
-      public abstract boolean anyMatch(java.util.function.IntPredicate pred);
-      public abstract boolean allMatch(java.util.function.IntPredicate pred);
-      public abstract boolean noneMatch(java.util.function.IntPredicate pred);
-      public abstract java.util.OptionalInt findFirst();
-      public abstract java.util.OptionalInt findAny();
-      public abstract LongStream asLongStream();
-      public abstract DoubleStream asDoubleStream();
-      public abstract Stream<java.lang.Integer> boxed();
-      
-      //@ also public normal_behavior
-      //@   ensures true;
-      //@ pure
-      public default IntStream sequential();
-      public default IntStream parallel();
-      public default java.util.PrimitiveIterator.OfInt iterator();
-      public default java.util.Spliterator.OfInt spliterator();
-      public static IntStream.Builder builder();
-      
-      //@ public normal_behavior
-      //-RAC@   ensures \result.values.length == 0;
-      //@ pure helper
-      public static IntStream empty();
-      //@ public normal_behavior
-      //-RAC@   ensures \result.values.length == 1;
-      //-RAC@   ensures \result.values[0] != null && \result.values[0] == i;
-      //@ pure helper 
-      public static IntStream of(int i);
-      //@ public normal_behavior
-      //-RAC@   ensures \result.values.length == ints.length;
-      // @   ensures array.equals(\result.values,array.<Integer>of(ints)); // FIXME
-      //@ pure helper
-      public static IntStream of(int... ints);
-      public static IntStream iterate(int i, java.util.function.IntUnaryOperator op);
-      // Since 1.9: public static IntStream iterate(int i, java.util.function.IntPredicate p, java.util.function.IntUnaryOperator op);
-      public static IntStream generate(java.util.function.IntSupplier supplier);
-      //@ public normal_behavior
-      //-RAC@   ensures \result.values.length == (to >= from ? to - from : 0);
-      //-RAC@   ensures \forall int k; 0 <= k < to-from; \result.values[k] == from + k;
-      //@ pure helper
-      public static IntStream range(int from, int to);
-      //@ public normal_behavior
-      //-RAC@   ensures \result.values.length == (to >= from ? to - from + 1 : 0);
-      //-RAC@   ensures \forall int k; 0 <= k <= to-from; \result.values[k] == from + k;
-      //@ pure helper
-      public static IntStream rangeClosed(int from, int to);
-      public static IntStream concat(IntStream first, IntStream last);
+  //@ public normal_behavior
+  //@   recommends predicate != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //@ pure
+  IntStream filter(/*@ nullable */ IntPredicate predicate);
 
-      public static interface Builder extends java.util.function.IntConsumer {
-        public abstract void accept(int i);
-        public default java.util.stream.IntStream.Builder add(int i);
-        public abstract java.util.stream.IntStream build();
-      }
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  IntStream map(/*@ nullable */ IntUnaryOperator mapper);
 
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  <U> Stream<U> mapToObj(/*@ nullable */ IntFunction<? extends U> mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  LongStream mapToLong(/*@ nullable */ IntToLongFunction mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  DoubleStream mapToDouble(/*@ nullable */ IntToDoubleFunction mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+  //@ pure
+  IntStream flatMap(/*@ nullable */ IntFunction<? extends IntStream> mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+  //@ pure
+  default IntStream mapMulti(/*@ nullable */ IntMapMultiConsumer mapper);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //-RAC@   ensures (\result.values.length == 0) == (values.length == 0);
+  //@ pure
+  IntStream distinct();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 < i < values.length; \result.values[i-1] <= \result.values[i]);
+  //@ pure
+  IntStream sorted();
+
+  // The action is run when the elements are used
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[i]);
+  //@ pure
+  IntStream peek(/*@ nullable */ IntConsumer action);
+
+  //@ public normal_behavior
+  //@   recommends maxSize >= 0 else IllegalArgumentException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == (maxSize < values.length ? maxSize : values.length);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; \result.values[i] == values[i]);
+  //@ pure
+  IntStream limit(long maxSize);
+
+  // The result is this stream if n is 0
+  //@ public normal_behavior
+  //@   recommends n >= 0 else IllegalArgumentException;
+  //-RAC@   ensures \result.values.length == (n < values.length ? values.length - n : 0);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; \result.values[i] == values[i + n]);
+  //@ pure
+  IntStream skip(long n);
+
+  //@ public normal_behavior
+  //@   recommends predicate != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //@ pure
+  default IntStream takeWhile(/*@ nullable */ IntPredicate predicate);
+
+  //@ public normal_behavior
+  //@   recommends predicate != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //@ pure
+  default IntStream dropWhile(/*@ nullable */ IntPredicate predicate);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  void forEach(/*@ nullable */ IntConsumer action);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  void forEachOrdered(/*@ nullable */ IntConsumer action);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.length == values.length;
+  //-RAC@   ensures (\forall int i; 0 <= i < values.length; \result[i] == values[i]);
+  //@ pure
+  int[] toArray();
+
+  //@ public behavior
+  //@   recommends op != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> \result == identity;
+  //@   signals_only RuntimeException;
+  //@ pure
+  int reduce(int identity, /*@ nullable */ IntBinaryOperator op);
+
+  //@ public behavior
+  //@   recommends op != null else NullPointerException;
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@   signals_only RuntimeException;
+  //@ pure
+  OptionalInt reduce(/*@ nullable */ IntBinaryOperator op);
+
+  //@ public behavior
+  //@   recommends supplier != null else NullPointerException;
+  //@   recommends accumulator != null else NullPointerException;
+  //@   recommends combiner != null else NullPointerException;
+  //@   assignable \everything;
+  <R> /*@ nullable */ R collect(/*@ nullable */ Supplier<R> supplier, /*@ nullable */ ObjIntConsumer<R> accumulator, /*@ nullable */ BiConsumer<R, R> combiner);
+
+  // INCOMPLETE: the sum; that of int or long values may overflow
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0 ==> \result == 0;
+  //-RAC@   ensures values.length == 1 ==> \result == values[0];
+  //@ pure
+  int sum();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //-RAC@   ensures values.length > 0 ==> (\forall \bigint i; 0 <= i < values.length; values[i] >= \result._value) && (\exists \bigint i; 0 <= i < values.length; values[i] == \result._value);
+  //@ pure
+  OptionalInt min();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //-RAC@   ensures values.length > 0 ==> (\forall \bigint i; 0 <= i < values.length; values[i] <= \result._value) && (\exists \bigint i; 0 <= i < values.length; values[i] == \result._value);
+  //@ pure
+  OptionalInt max();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == values.length;
+  //@ pure
+  long count();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@ pure
+  OptionalDouble average();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.getCount() == values.length;
+  //@ pure
+  IntSummaryStatistics summaryStatistics();
+
+  //@ public behavior
+  //@   recommends predicate != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> !\result;
+  //@   signals_only RuntimeException;
+  //@ pure
+  boolean anyMatch(/*@ nullable */ IntPredicate predicate);
+
+  //@ public behavior
+  //@   recommends predicate != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> \result;
+  //@   signals_only RuntimeException;
+  //@ pure
+  boolean allMatch(/*@ nullable */ IntPredicate predicate);
+
+  //@ public behavior
+  //@   recommends predicate != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> \result;
+  //@   signals_only RuntimeException;
+  //@ pure
+  boolean noneMatch(/*@ nullable */ IntPredicate predicate);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //-RAC@   ensures values.length > 0 ==> \result._value == values[0];
+  //@ pure
+  OptionalInt findFirst();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@   ensures true;
+  //@ pure
+  OptionalInt findAny();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  DoubleStream asDoubleStream();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; (long)\result.values[i] == (int)values[i]);
+  //@ pure
+  LongStream asLongStream();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[i]);
+  //@ pure
+  Stream<Integer> boxed();
+
+  //@ pure
+  IntStream sequential();
+
+  //@ pure
+  IntStream parallel();
+
+  //@ pure
+  PrimitiveIterator.OfInt iterator();
+
+  //@ pure
+  Spliterator.OfInt spliterator();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result._added == 0 && !\result._built;
+  //@ pure
+  public static Builder builder();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == 0;
+  //@ pure
+  public static IntStream empty();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == 1;
+  //-RAC@   ensures \result.values[0] != null && \result.values[0] == t;
+  //@ pure
+  public static IntStream of(int t);
+
+  //@ public normal_behavior
+  //@   recommends values != null else NullPointerException;
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall int i; 0 <= i < values.length; \result.values[i] == values[i]);
+  //@ pure
+  public static IntStream of(int /*@ nullable */ ... values);
+
+  // The result is infinite
+  //@ public normal_behavior
+  //@   recommends f != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static IntStream iterate(int seed, /*@ nullable */ IntUnaryOperator f);
+
+  //@ public normal_behavior
+  //@   recommends hasNext != null else NullPointerException;
+  //@   recommends next != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static IntStream iterate(int seed, /*@ nullable */ IntPredicate hasNext, /*@ nullable */ IntUnaryOperator next);
+
+  // The result is infinite
+  //@ public normal_behavior
+  //@   recommends s != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static IntStream generate(/*@ nullable */ IntSupplier s);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.values.length == (endExclusive > startInclusive ? endExclusive - startInclusive : 0);
+  //-RAC@   ensures (\forall \bigint k; 0 <= k < endExclusive - startInclusive; \result.values[k] == startInclusive + k);
+  //@ pure
+  public static IntStream range(int startInclusive, int endExclusive);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.values.length == (endInclusive >= startInclusive ? endInclusive - startInclusive + 1 : 0);
+  //-RAC@   ensures (\forall \bigint k; 0 <= k < endInclusive - startInclusive + 1; \result.values[k] == startInclusive + k);
+  //@ pure
+  public static IntStream rangeClosed(int startInclusive, int endInclusive);
+
+  //@ public normal_behavior
+  //@   recommends a != null else NullPointerException;
+  //@   recommends b != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == a.values.length + b.values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < a.values.length; \result.values[i] == a.values[i]);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < b.values.length; \result.values[i + a.values.length] == b.values[i]);
+  //@ pure
+  public static IntStream concat(/*@ nullable */ IntStream a, /*@ nullable */ IntStream b);
+
+  //@ non_null_by_default
+  public interface Builder extends IntConsumer {
+    //-RAC@ public model instance \bigint _added; in objectState;
+    //-RAC@ public model instance boolean _built; in objectState;
+
+    //-RAC@ also public behavior
+    //-RAC@   recommends !_built else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures _added == \old(_added) + 1 && !_built;
+    //-RAC@   signals_only RuntimeException;
+    //+RAC@ also public behavior
+    //+RAC@   assignable objectState;
+    //+RAC@   signals_only RuntimeException, IllegalStateException;
+    void accept(int t);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !_built else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \result == this;
+    //-RAC@   ensures _added == \old(_added) + 1 && !_built;
+    //+RAC@ public behavior
+    //+RAC@   assignable objectState;
+    //+RAC@   ensures \result == this;
+    //+RAC@   signals_only IllegalStateException;
+    default Builder add(int t);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !_built else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures _built && \result.values.length == _added && _added == \old(_added);
+    //+RAC@ public behavior
+    //+RAC@   assignable objectState;
+    //+RAC@   ensures \fresh(\result);
+    //+RAC@   signals_only IllegalStateException;
+    IntStream build();
+  }
+  //@ non_null_by_default
+  @FunctionalInterface public interface IntMapMultiConsumer {
+
+    //@ public behavior
+    //@   assignable \everything;
+    void accept(int value, /*@ nullable */ IntConsumer ic);
+  }
 }
