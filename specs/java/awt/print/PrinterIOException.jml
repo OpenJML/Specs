@@ -1,0 +1,30 @@
+package java.awt.print;
+
+import java.io.IOException;
+
+//@ nullable_by_default
+public class PrinterIOException extends PrinterException {
+
+    //@ spec_public
+    private IOException mException; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = mException;
+
+    // disallows a later initCause, even if exception is null
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): initCause may change the message
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(null, exception);
+    //-RAC@   ensures this.mException == exception;
+    //@ pure
+    public PrinterIOException(IOException exception);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == mException;
+    //@ spec_pure helper
+    public IOException getIOException();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == mException;
+    //@ spec_pure helper
+    public Throwable getCause();
+}

@@ -1,0 +1,103 @@
+package javax.xml.transform;
+
+//@ nullable_by_default
+public class TransformerException extends Exception {
+
+    //@ spec_public
+    SourceLocator locator;
+    //@ spec_public
+    Throwable containedException; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = containedException;
+
+    // The message is s, or that of e if s is null or empty; unlike in other exceptions it is never null, and
+    // initCause is still allowed if e is null
+    //@ public normal_behavior
+    //@   requires e != this;
+    //-RAC@   ensures \result == ((e == null ? standardThrowableUnspecifiedMessage() : standardThrowableUnspecifiedMessage(e))
+    //-RAC@                      & _hasMessage & detailMessage != null
+    //-RAC@                      & (s != null && s.length() != 0 ==> messageIs(s) & detailMessage == s)
+    //-RAC@                      & ((s == null || s.length() == 0) & e == null ==> _message == "".chars)
+    //-RAC@                      & ((s == null || s.length() == 0) & e != null ==> _message == e.modelString));
+    //@ public spec_pure model boolean messageOf(nullable String s, nullable Throwable e);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == locator;
+    //@ spec_pure helper
+    public SourceLocator getLocator();
+
+    //@ public normal_behavior
+    //-RAC@   assignable locator;
+    //-RAC@   ensures locator == location;
+    public void setLocator(SourceLocator location);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == containedException;
+    //@ spec_pure helper
+    public Throwable getException();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+
+    // inherits specs
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): after initCause(null) another initCause is still allowed
+    public synchronized /*@ non_null */ Throwable initCause(Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures messageOf(message, null);
+    //-RAC@   ensures getException() == null & getLocator() == null;
+    //@ pure
+    public TransformerException(String message);
+
+    //@ public normal_behavior
+    //-RAC@   ensures messageOf(null, e);
+    //-RAC@   ensures getException() == e & getLocator() == null;
+    //@ pure
+    public TransformerException(Throwable e);
+
+    //@ public normal_behavior
+    //-RAC@   ensures messageOf(message, e);
+    //-RAC@   ensures getException() == e & getLocator() == null;
+    //@ pure
+    public TransformerException(String message, Throwable e);
+
+    //@ public normal_behavior
+    //-RAC@   ensures messageOf(message, null);
+    //-RAC@   ensures getException() == null & getLocator() == locator;
+    //@ pure
+    public TransformerException(String message, SourceLocator locator);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls initCause, which may change the message (#1419)
+    //@ public normal_behavior
+    //-RAC@   ensures messageOf(message, e);
+    //-RAC@   ensures getException() == e & getLocator() == locator;
+    //@ pure
+    public TransformerException(String message, SourceLocator locator, Throwable e);
+
+    // These call the methods of the locator
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //@   ensures \result != null;
+    //@ pure
+    public /*@ non_null */ String getMessageAndLocation();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //-RAC@   ensures (\result == null) == (locator == null);
+    //@ pure
+    public String getLocationAsString();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // inherits specs
+    public void printStackTrace();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // inherits specs
+    public void printStackTrace(/*@ non_null */ java.io.PrintStream s);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): the proof times out
+    // inherits specs
+    public void printStackTrace(/*@ non_null */ java.io.PrintWriter s);
+}

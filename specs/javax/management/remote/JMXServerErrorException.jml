@@ -1,0 +1,22 @@
+package javax.management.remote;
+
+//@ nullable_by_default
+public class JMXServerErrorException extends java.io.IOException {
+
+    //@ spec_public
+    private final Error cause; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = cause;
+
+    // initCause is not overridden, so what it does to getCause() is not specified (see standardThrowableOwnCause)
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(err);
+    //-RAC@   ensures messageIs(s);
+    //-RAC@   ensures detailMessage == s;
+    //@ pure
+    public JMXServerErrorException(String s, Error err);
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+}

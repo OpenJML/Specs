@@ -1,0 +1,95 @@
+package org.ietf.jgss;
+
+//@ nullable_by_default
+public class GSSException extends Exception {
+
+    public static final int BAD_BINDINGS = 1;
+    public static final int BAD_MECH = 2;
+    public static final int BAD_NAME = 3;
+    public static final int BAD_NAMETYPE = 4;
+    public static final int BAD_STATUS = 5;
+    public static final int BAD_MIC = 6;
+    public static final int CONTEXT_EXPIRED = 7;
+    public static final int CREDENTIALS_EXPIRED = 8;
+    public static final int DEFECTIVE_CREDENTIAL = 9;
+    public static final int DEFECTIVE_TOKEN = 10;
+    public static final int FAILURE = 11;
+    public static final int NO_CONTEXT = 12;
+    public static final int NO_CRED = 13;
+    public static final int BAD_QOP = 14;
+    public static final int UNAUTHORIZED = 15;
+    public static final int UNAVAILABLE = 16;
+    public static final int DUPLICATE_ELEMENT = 17;
+    public static final int NAME_NOT_MN = 18;
+    public static final int DUPLICATE_TOKEN = 19;
+    public static final int OLD_TOKEN = 20;
+    public static final int UNSEQ_TOKEN = 21;
+    public static final int GAP_TOKEN = 22;
+
+    //@ spec_public
+    private final int major;
+    // The message is composed of the major string and, if minor != 0, the minor message
+    //@ spec_public
+    private int minor;           //-RAC@ in _hasMessage, _hasLocalizedMessage;
+    //@ spec_public
+    private String minorMessage; //-RAC@ in _hasMessage, _hasLocalizedMessage;
+
+    // An invalid major code becomes FAILURE
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _hasMessage;
+    //-RAC@   ensures major == (BAD_BINDINGS <= majorCode <= GAP_TOKEN ? majorCode : FAILURE);
+    //-RAC@   ensures minor == 0 & minorMessage == null;
+    //@ pure
+    public GSSException(int majorCode);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _hasMessage;
+    //-RAC@   ensures major == (BAD_BINDINGS <= majorCode <= GAP_TOKEN ? majorCode : FAILURE);
+    //-RAC@   ensures minor == minorCode;
+    //-RAC@   ensures minorMessage == minorString;
+    //@ pure
+    public GSSException(int majorCode, int minorCode, String minorString);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == major;
+    //@ spec_pure helper
+    public int getMajor();
+
+    // 0 if there is none
+    //@ public normal_behavior
+    //-RAC@   ensures \result == minor;
+    //@ spec_pure helper
+    public int getMinor();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //@   ensures \result != null;
+    //@ pure helper
+    public /*@ non_null */ String getMajorString();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == minorMessage;
+    //@ spec_pure helper
+    public String getMinorString();
+
+    //@ public normal_behavior
+    //-RAC@   assignable minor, minorMessage;
+    //-RAC@   ensures minor == minorCode;
+    //-RAC@   ensures minorMessage == message;
+    public void setMinor(int minorCode, String message);
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // inherits specs
+    public /*@ pure non_null */ String toString();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ also public normal_behavior
+    //@   ensures \result != null;
+    public /*@ pure helper non_null */ String getMessage();
+}

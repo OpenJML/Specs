@@ -1,0 +1,32 @@
+package javax.naming.ldap;
+
+import java.util.Hashtable;
+import javax.naming.Context;
+import javax.naming.NamingException;
+import javax.naming.ReferralException;
+
+//@ nullable_by_default
+public abstract class LdapReferralException extends ReferralException {
+
+    //@ protected normal_behavior
+    //-RAC@   ensures standardThrowable(explanation);
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //@ pure
+    protected LdapReferralException(String explanation);
+
+    //@ protected normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //@ pure
+    protected LdapReferralException();
+
+    // inherits specs
+    public abstract /*@ non_null */ Context getReferralContext() throws NamingException;
+
+    // inherits specs
+    public abstract /*@ non_null */ Context getReferralContext(Hashtable<?,?> env) throws NamingException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    public abstract /*@ non_null */ Context getReferralContext(Hashtable<?,?> env, Control[] reqCtls) throws NamingException;
+}

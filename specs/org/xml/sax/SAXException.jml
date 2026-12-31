@@ -1,0 +1,47 @@
+package org.xml.sax;
+
+//@ nullable_by_default
+public class SAXException extends Exception {
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //@ pure
+    public SAXException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(message);
+    //@ pure
+    public SAXException(String message);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(e);
+    //@ pure
+    public SAXException(Exception e);
+
+    // Without a message, getMessage() returns that of e
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage(e);
+    //-RAC@   ensures detailMessage == message;
+    //-RAC@   ensures message != null | e == null ==> messageIs(message);
+    //@ pure
+    public SAXException(String message, Exception e);
+
+    // inherits specs
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): the message may be that of another object (#1502)
+    public /*@ pure helper */ String getMessage();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // the cause, or null if it is not an Exception
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (_cause instanceof Exception ? _cause : null);
+    //@ spec_pure helper
+    public Exception getException();
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // inherits specs
+    public /*@ pure non_null */ String toString();
+}

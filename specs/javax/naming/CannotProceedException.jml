@@ -1,0 +1,72 @@
+package javax.naming;
+
+import java.util.Hashtable;
+
+//@ nullable_by_default
+public class CannotProceedException extends NamingException {
+
+    //@ spec_public
+    protected Name remainingNewName;
+    //@ spec_public
+    protected Hashtable<?,?> environment;
+    //@ spec_public
+    protected Name altName;
+    //@ spec_public
+    protected Context altNameCtx;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(explanation);
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //-RAC@   ensures remainingNewName == null & environment == null & altName == null & altNameCtx == null;
+    //@ pure
+    public CannotProceedException(String explanation);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //-RAC@   ensures remainingNewName == null & environment == null & altName == null & altNameCtx == null;
+    //@ pure
+    public CannotProceedException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == environment;
+    //@ spec_pure helper
+    public Hashtable<?,?> getEnvironment();
+
+    //@ public normal_behavior
+    //-RAC@   assignable this.environment;
+    //-RAC@   ensures this.environment == environment;
+    public void setEnvironment(Hashtable<?,?> environment);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == remainingNewName;
+    //@ spec_pure helper
+    public Name getRemainingNewName();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls clone() on a Name, which has no specifications yet
+    // a non-null name is cloned
+    //@ public normal_behavior
+    //-RAC@   assignable remainingNewName;
+    //-RAC@   ensures (this.remainingNewName == null) == (newName == null);
+    public void setRemainingNewName(Name newName);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == altName;
+    //@ spec_pure helper
+    public Name getAltName();
+
+    //@ public normal_behavior
+    //-RAC@   assignable this.altName;
+    //-RAC@   ensures this.altName == altName;
+    public void setAltName(Name altName);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == altNameCtx;
+    //@ spec_pure helper
+    public Context getAltNameCtx();
+
+    //@ public normal_behavior
+    //-RAC@   assignable this.altNameCtx;
+    //-RAC@   ensures this.altNameCtx == altNameCtx;
+    public void setAltNameCtx(Context altNameCtx);
+}

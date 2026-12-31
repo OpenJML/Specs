@@ -1,0 +1,83 @@
+package javax.naming;
+
+//@ nullable_by_default
+public class LinkException extends NamingException {
+
+    //@ spec_public
+    protected Name linkResolvedName;
+    //@ spec_public
+    protected Object linkResolvedObj;
+    //@ spec_public
+    protected Name linkRemainingName;
+    //@ spec_public
+    protected String linkExplanation;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(explanation);
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //-RAC@   ensures getLinkResolvedName() == null & getLinkResolvedObj() == null;
+    //-RAC@   ensures getLinkRemainingName() == null & getLinkExplanation() == null;
+    //@ pure
+    public LinkException(String explanation);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //-RAC@   ensures getLinkResolvedName() == null & getLinkResolvedObj() == null;
+    //-RAC@   ensures getLinkRemainingName() == null & getLinkExplanation() == null;
+    //@ pure
+    public LinkException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == linkResolvedName;
+    //@ spec_pure helper
+    public Name getLinkResolvedName();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == linkRemainingName;
+    //@ spec_pure helper
+    public Name getLinkRemainingName();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == linkResolvedObj;
+    //@ spec_pure helper
+    public Object getLinkResolvedObj();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == linkExplanation;
+    //@ spec_pure helper
+    public String getLinkExplanation();
+
+    //@ public normal_behavior
+    //-RAC@   assignable this.linkExplanation;
+    //-RAC@   ensures this.linkExplanation == msg;
+    public void setLinkExplanation(String msg);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls clone() on a Name, which has no specifications yet
+    // a non-null name is cloned
+    //@ public normal_behavior
+    //-RAC@   assignable linkResolvedName;
+    //-RAC@   ensures (this.linkResolvedName == null) == (name == null);
+    public void setLinkResolvedName(Name name);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls clone() on a Name, which has no specifications yet
+    // a non-null name is cloned
+    //@ public normal_behavior
+    //-RAC@   assignable linkRemainingName;
+    //-RAC@   ensures (this.linkRemainingName == null) == (name == null);
+    public void setLinkRemainingName(Name name);
+
+    //@ public normal_behavior
+    //-RAC@   assignable this.linkResolvedObj;
+    //-RAC@   ensures this.linkResolvedObj == obj;
+    public void setLinkResolvedObj(Object obj);
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): the proof times out
+    // inherits specs
+    public /*@ pure non_null */ String toString();
+
+    // inherits specs
+    public /*@ pure non_null */ String toString(boolean detail);
+}

@@ -1,0 +1,24 @@
+package java.awt;
+
+//@ nullable_by_default
+public class HeadlessException extends UnsupportedOperationException {
+
+    // A headless system may append an explanation to the message
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures detailMessage == null;
+    //@ pure
+    public HeadlessException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures detailMessage == msg;
+    //-RAC@   ensures msg != null ==> _hasMessage;
+    //@ pure
+    public HeadlessException(String msg);
+
+    // inherits specs
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): the rest of the message is that of GraphicsEnvironment
+    public /*@ pure helper */ String getMessage();
+}
