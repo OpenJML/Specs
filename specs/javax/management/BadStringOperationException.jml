@@ -1,0 +1,21 @@
+package javax.management;
+
+//@ nullable_by_default
+public class BadStringOperationException extends Exception {
+
+    // Only toString() shows it
+    //@ spec_public
+    private String op;
+
+    // The message is not that of the exception: getMessage() returns null
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //-RAC@   ensures op == message;
+    //@ pure
+    public BadStringOperationException(String message);
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // inherits specs
+    public /*@ pure non_null */ String toString();
+}

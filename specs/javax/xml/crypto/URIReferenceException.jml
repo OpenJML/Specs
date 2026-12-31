@@ -1,0 +1,75 @@
+package javax.xml.crypto;
+
+import java.io.PrintStream;
+import java.io.PrintWriter;
+
+//@ nullable_by_default
+public class URIReferenceException extends Exception {
+
+    //@ spec_public
+    private Throwable cause; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = cause;
+
+    // initCause is not overridden, so what it does to getCause() is not specified (see standardThrowableOwnCause)
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(null);
+    //-RAC@   ensures detailMessage == null;
+    //-RAC@   ensures uriReference == null;
+    //@ pure
+    public URIReferenceException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(message);
+    //-RAC@   ensures detailMessage == message;
+    //-RAC@   ensures uriReference == null;
+    //@ pure
+    public URIReferenceException(String message);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(cause);
+    //-RAC@   ensures messageIs(message);
+    //-RAC@   ensures detailMessage == message;
+    //-RAC@   ensures uriReference == null;
+    //@ pure
+    public URIReferenceException(String message, Throwable cause);
+
+    //@ public normal_behavior
+    //@   recommends uriReference != null else NullPointerException;
+    //-RAC@   ensures standardThrowableOwnCause(cause);
+    //-RAC@   ensures messageIs(message);
+    //-RAC@   ensures detailMessage == message;
+    //-RAC@   ensures this.uriReference == uriReference;
+    //@ pure
+    public URIReferenceException(String message, Throwable cause, URIReference uriReference);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(cause);
+    //-RAC@   ensures initMessage(cause);
+    //-RAC@   ensures uriReference == null;
+    //@ pure
+    public URIReferenceException(Throwable cause);
+
+    //@ spec_public
+    private URIReference uriReference;
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == uriReference;
+    //@ spec_pure helper
+    public URIReference getURIReference();
+
+    // inherits specs
+    public void printStackTrace();
+
+    // inherits specs
+    public void printStackTrace(/*@ non_null */ PrintStream s);
+
+    // inherits specs
+    public void printStackTrace(/*@ non_null */ PrintWriter s);
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+}

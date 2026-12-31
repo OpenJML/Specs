@@ -1,0 +1,65 @@
+package javax.xml.stream;
+
+//@ nullable_by_default
+public class XMLStreamException extends Exception {
+
+    //@ spec_public
+    protected Throwable nested;
+    //@ spec_public
+    protected Location location;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //-RAC@   ensures nested == null & location == null;
+    //@ pure
+    public XMLStreamException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(msg);
+    //-RAC@   ensures nested == null & location == null;
+    //@ pure
+    public XMLStreamException(String msg);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(th);
+    //-RAC@   ensures nested == th & location == null;
+    //@ pure
+    public XMLStreamException(Throwable th);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(msg, th);
+    //-RAC@   ensures nested == th & location == null;
+    //@ pure
+    public XMLStreamException(String msg, Throwable th);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // The message includes the location. Here th is only the nested exception: getCause() returns null
+    //@ public normal_behavior
+    //@   recommends location != null else NullPointerException;
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _hasMessage;
+    //-RAC@   ensures nested == th;
+    //-RAC@   ensures this.location == location;
+    //@ pure
+    public XMLStreamException(String msg, Location location, Throwable th);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //@   recommends location != null else NullPointerException;
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _hasMessage;
+    //-RAC@   ensures nested == null;
+    //-RAC@   ensures this.location == location;
+    //@ pure
+    public XMLStreamException(String msg, Location location);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == nested;
+    //@ spec_pure helper
+    public Throwable getNestedException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == location;
+    //@ spec_pure helper
+    public Location getLocation();
+}

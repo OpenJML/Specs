@@ -1,0 +1,106 @@
+package java.sql;
+
+import java.util.Iterator;
+
+//@ nullable_by_default
+public class SQLException extends Exception implements Iterable<Throwable> {
+
+    //@ spec_public
+    private String SQLState;
+    //@ spec_public
+    private int vendorCode;
+    //@ spec_public
+    private volatile SQLException next;
+
+    // The constructors also report the exception to the log writer of DriverManager, if there is one; that is not specified
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLException();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLException(String reason);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLException(String reason, String SQLState);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == vendorCode & getNextException() == null;
+    //@ pure
+    public SQLException(String reason, String SQLState, int vendorCode);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(cause);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLException(Throwable cause);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLException(String reason, Throwable cause);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == sqlState & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLException(String reason, String sqlState, Throwable cause);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == sqlState & getErrorCode() == vendorCode & getNextException() == null;
+    //@ pure
+    public SQLException(String reason, String sqlState, int vendorCode, Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == SQLState;
+    //@ spec_pure helper
+    public String getSQLState();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == vendorCode;
+    //@ spec_pure helper
+    public int getErrorCode();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == next;
+    //@ spec_pure helper
+    public SQLException getNextException();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // Adds ex to the end of the chain
+    //@ public normal_behavior
+    //-RAC@   requires next == null;
+    //-RAC@   assignable next;
+    //-RAC@   ensures next == ex;
+    //@ also public normal_behavior
+    //-RAC@   requires next != null;
+    //@   assignable \everything; // the end of the chain
+    //-RAC@   ensures next == \old(next);
+    public void setNextException(SQLException ex);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // this exception, those chained to it, and their causes
+    //@ also public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public /*@ non_null */ Iterator<Throwable> iterator();
+}
