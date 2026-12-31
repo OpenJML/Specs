@@ -483,8 +483,9 @@ public /*@ pure @*/ final
       @ {|
       @   requires ((MIN_RADIX <= radix <= MAX_RADIX) &
       @             isDigit(ch)) && 
-      @             digitVal(ch) < radix;
-      @   ensures \result == digitVal(ch);
+      @             //-RAC@ digitVal(ch) < radix;
+      @             //+RAC@ getNumericValue(ch) < radix;
+      @   //-RAC@ ensures \result == digitVal(ch);
       @ also
       @   // ASCII digits, stated without isDigit so that it can be used for all the characters of a string
       @   requires MIN_RADIX <= radix <= MAX_RADIX & '0' <= ch <= '9';
@@ -511,7 +512,8 @@ public /*@ pure @*/ final
       @   ensures \result == (ch - '\uFF41' + 10);
       @ also
       @   requires (radix < MIN_RADIX | radix > MAX_RADIX |
-      @             (isDigit(ch) && digitVal(ch) >= radix) |
+      @             //-RAC@ (isDigit(ch) && digitVal(ch) >= radix) |
+      @             //+RAC@ (isDigit(ch) && getNumericValue(ch) >= radix) |
       @             ('A' <= ch <= 'Z' && (ch - 'A' + 10) >= radix) |
       @             ('a' <= ch <= 'z' && (ch - 'a' + 10) >= radix) |
       @             ('\uFF21' <= ch <= '\uFF3A' && (ch - '\uFF21' + 10) >= radix) |

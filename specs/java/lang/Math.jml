@@ -70,12 +70,12 @@ public final class Math {
       @ also
       @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == 0.0;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires Double.isFinite(a);
       @   ensures (* result within 1 ulp of exact result *);
@@ -116,12 +116,12 @@ public final class Math {
       @ also
       @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == 0.0;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires Double.isFinite(a);
       @   ensures (* result within 1 ulp of exact result *);
@@ -137,12 +137,12 @@ public final class Math {
       @ also
       @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == 0.0;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires Double.isFinite(a) & -1 <= a <= 1;
       @   ensures -PI/2 <= \result <= PI/2;
@@ -172,12 +172,12 @@ public final class Math {
       @ also
       @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == 0.0;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires !Double.isNaN(a);
       @   ensures -PI/2 <= \result <= PI/2;
@@ -211,7 +211,7 @@ public final class Math {
       @   ensures \result == Double.POSITIVE_INFINITY;
       @ also
       @   requires a == Double.NEGATIVE_INFINITY;
-      @   ensures isPositiveZero(\result);
+      @   //-RAC@ ensures isPositiveZero(\result);
       @ also
       @   requires Double.isFinite(a);
       @   ensures (* result within 1 ulp of exact result *);
@@ -287,16 +287,19 @@ public final class Math {
       @ also
       @   requires a == Double.POSITIVE_INFINITY;
       @   ensures \result == Double.POSITIVE_INFINITY;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires 0.0 < a < Double.POSITIVE_INFINITY;
       @   ensures \result >= 0;
-      @   ensures close(a, \result * \result, 2.0E-6);
+      @   //-RAC@ ensures close(a, \result * \result, 2.0E-6);
+      @ //+RAC@ also
+      @   //+RAC@ requires a == 0.0; // for the cases above that RAC cannot check
+      @   //+RAC@ ensures \result == 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double sqrt(double a);
@@ -312,18 +315,21 @@ public final class Math {
       @ also
       @   requires a == Double.NEGATIVE_INFINITY;
       @   ensures \result == Double.NEGATIVE_INFINITY;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires Double.isFinite(a) && a != 0.0;
       @   ensures Double.isFinite(\result);
       @   ensures a > 0.0 ? \result > 0.0 : \result < 0.0;
-      @   ensures abs(a) <= 1.0E300 // the cube of the result for a larger magnitude can overflow
-      @               ==> close(a, \result * \result * \result, 1.0E-15);
+      @   //-RAC@ ensures abs(a) <= 1.0E300 // the cube of the result for a larger magnitude can overflow
+      @               //-RAC@ ==> close(a, \result * \result * \result, 1.0E-15);
+      @ //+RAC@ also
+      @   //+RAC@ requires a == 0.0; // for the cases above that RAC cannot check
+      @   //+RAC@ ensures \result == 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double cbrt(double a);  // cube root
@@ -349,7 +355,7 @@ public final class Math {
       @   ensures (2 * (\real)\result == (\real)abs(f2) | -2 * (\real)\result == (\real)abs(f2))
       @               ==> (\bigint)(((\real)f1 - (\real)\result) / (\real)f2) % 2 == 0;
       @   // a zero result has the sign of f1
-      @   ensures \result == 0.0 ==> (isNegativeZero(\result) <==> (isNegativeZero(f1) | f1 < 0.0));
+      @   //-RAC@ ensures \result == 0.0 ==> (isNegativeZero(\result) <==> (isNegativeZero(f1) | f1 < 0.0));
       @ |}
       @*/
     public static /*@ no_state @*/ double IEEEremainder(double f1, double f2);
@@ -363,7 +369,7 @@ public final class Math {
       @   ensures Double.isNaN(\result);
       @ also
       @   requires -1.0 < a < 0.0;
-      @   ensures isNegativeZero(\result);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also 
       @   requires a == rint(a);
       @   ensures \result == a;
@@ -417,26 +423,26 @@ public final class Math {
       @ {|
       @   requires Double.isNaN(y) || Double.isNaN(x);
       @   ensures Double.isNaN(\result);
-      @ also
-      @   requires (isPositiveZero(y) & x > 0.0)
-      @         | (0.0 < y < Double.POSITIVE_INFINITY 
-      @             & x == Double.POSITIVE_INFINITY);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires (isNegativeZero(y) & x > 0.0)
-      @         | (Double.NEGATIVE_INFINITY < y < 0.0
-      @             & x == Double.POSITIVE_INFINITY);
-      @   ensures isNegativeZero(\result);
-      @ also
-      @   requires (isPositiveZero(y) & x < 0.0)
-      @         | (0.0 < y < Double.POSITIVE_INFINITY 
-      @             & x == Double.NEGATIVE_INFINITY);
-      @   ensures \result == PI;
-      @ also
-      @   requires (isNegativeZero(y) & x < 0.0)
-      @         | (Double.NEGATIVE_INFINITY < y < 0.0
-      @             & x == Double.NEGATIVE_INFINITY);
-      @   ensures \result == -PI;
+      @ //-RAC@ also
+      @   //-RAC@ requires (isPositiveZero(y) & x > 0.0)
+      @         //-RAC@ | (0.0 < y < Double.POSITIVE_INFINITY
+      @             //-RAC@ & x == Double.POSITIVE_INFINITY);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires (isNegativeZero(y) & x > 0.0)
+      @         //-RAC@ | (Double.NEGATIVE_INFINITY < y < 0.0
+      @             //-RAC@ & x == Double.POSITIVE_INFINITY);
+      @   //-RAC@ ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires (isPositiveZero(y) & x < 0.0)
+      @         //-RAC@ | (0.0 < y < Double.POSITIVE_INFINITY
+      @             //-RAC@ & x == Double.NEGATIVE_INFINITY);
+      @   //-RAC@ ensures \result == PI;
+      @ //-RAC@ also
+      @   //-RAC@ requires (isNegativeZero(y) & x < 0.0)
+      @         //-RAC@ | (Double.NEGATIVE_INFINITY < y < 0.0
+      @             //-RAC@ & x == Double.NEGATIVE_INFINITY);
+      @   //-RAC@ ensures \result == -PI;
       @ also
       @   requires (y > 0.0 & x == 0.0)
       @         | (y == Double.POSITIVE_INFINITY
@@ -486,8 +492,8 @@ public final class Math {
       @ also
       @   requires (Double.isFinite(a) & a < 0.0) && Double.isFinite(b);
       @   ensures Double.isNaN(\result) <==> rint(b) != b; // a negative base needs an integer exponent
-      @   ensures isFiniteEven(b) ==> \result >= 0.0;
-      @   ensures isFiniteOdd(b) ==> \result <= 0.0;
+      @   //-RAC@ ensures isFiniteEven(b) ==> \result >= 0.0;
+      @   //-RAC@ ensures isFiniteOdd(b) ==> \result <= 0.0;
       @ also
       @   requires b == 0.0;
       @   ensures \result == 1.0;
@@ -507,34 +513,36 @@ public final class Math {
       @ also
       @   requires (1.0 < abs(a) & b == Double.NEGATIVE_INFINITY)
       @         | (abs(a) < 1.0 & b == Double.POSITIVE_INFINITY);
-      @   ensures isPositiveZero(\result);
+      @   //-RAC@ ensures isPositiveZero(\result);
       @ also
       @   requires abs(a) == 1.0 & Double.isInfinite(b);
       @   ensures Double.isNaN(\result);
-      @ also
-      @   requires (isPositiveZero(a) & 0.0 < b)
-      @         | (a == Double.POSITIVE_INFINITY & b < 0.0);
-      @   ensures isPositiveZero(\result);
-      @ also 
-      @   requires (isPositiveZero(a) & b < 0.0)
-      @         | (a == Double.POSITIVE_INFINITY & 0.0 < b);
-      @   ensures \result == Double.POSITIVE_INFINITY;
-      @ also
-      @   requires ((isNegativeZero(a) & 0.0 < b) && !isFiniteOdd(b))
-      @         || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && !isFiniteOdd(b));
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires ((isNegativeZero(a) & 0.0 < b) && isFiniteOdd(b))
-      @         || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && isFiniteOdd(b));
-      @   ensures isNegativeZero(\result);
-      @ also
-      @   requires ((isNegativeZero(a) & b < 0.0) && !isFiniteOdd(b))
-      @         || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && !isFiniteOdd(b));
-      @   ensures \result == Double.POSITIVE_INFINITY;
-      @ also
-      @   requires ((isNegativeZero(a) & b < 0.0) && isFiniteOdd(b))
-      @         || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && isFiniteOdd(b));
-      @   ensures \result == Double.NEGATIVE_INFINITY;
+      @ //-RAC@ also
+      @   //-RAC@ requires (isPositiveZero(a) & 0.0 < b)
+      @         //-RAC@ | (a == Double.POSITIVE_INFINITY & b < 0.0);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires (isPositiveZero(a) & b < 0.0)
+      @         //-RAC@ | (a == Double.POSITIVE_INFINITY & 0.0 < b);
+      @   //-RAC@ ensures \result == Double.POSITIVE_INFINITY;
+      @ //-RAC@ also
+      @   //-RAC@ requires ((isNegativeZero(a) & 0.0 < b) && !isFiniteOdd(b))
+      @         //-RAC@ || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && !isFiniteOdd(b));
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires ((isNegativeZero(a) & 0.0 < b) && isFiniteOdd(b))
+      @         //-RAC@ || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && isFiniteOdd(b));
+      @   //-RAC@ ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires ((isNegativeZero(a) & b < 0.0) && !isFiniteOdd(b))
+      @         //-RAC@ || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && !isFiniteOdd(b));
+      @   //-RAC@ ensures \result == Double.POSITIVE_INFINITY;
+      @ //-RAC@ also
+      @   //-RAC@ requires ((isNegativeZero(a) & b < 0.0) && isFiniteOdd(b))
+      @         //-RAC@ || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && isFiniteOdd(b));
+      @   //-RAC@ ensures \result == Double.NEGATIVE_INFINITY;
+      @ //+RAC@ also
+      @   //+RAC@ requires a == 0.0 || Double.isInfinite(a); // for the cases above that RAC cannot check
 
 //      @ also 
 //      @   requires !Double.isInfinite(a) && a < 0.0;
@@ -913,7 +921,7 @@ public final class Math {
       @ also
       @   requires a == 0.0;
       @   ensures \result == 0.0;
-      @   ensures isPositiveZero(\result);
+      @   //-RAC@ ensures isPositiveZero(\result);
       @ also
       @   requires Float.isInfinite(a);
       @   ensures \result == Float.POSITIVE_INFINITY;
@@ -938,7 +946,7 @@ public final class Math {
       @ also
       @   requires a == 0.0; 
       @   ensures \result == 0.0;
-      @   ensures isPositiveZero(\result);
+      @   //-RAC@ ensures isPositiveZero(\result);
       @ also
       @   requires Double.isInfinite(a);
       @   ensures \result == Double.POSITIVE_INFINITY;
@@ -1400,8 +1408,8 @@ public final class Math {
       @   ensures abs(\result) == abs(magnitude);
       @ also
       @   requires (Double.isFinite(magnitude) || Double.isInfinite(magnitude)) && !Double.isNaN(sign);
-      @   ensures \result == ((sign < 0 || Double.isNegativeZero(sign)) ? -abs(magnitude) : abs(magnitude));
-      @   ensures (\result < 0 || Double.isNegativeZero(\result)) <==> (sign < 0 || Double.isNegativeZero(sign));
+      @   //-RAC@ ensures \result == ((sign < 0 || Double.isNegativeZero(sign)) ? -abs(magnitude) : abs(magnitude));
+      @   //-RAC@ ensures (\result < 0 || Double.isNegativeZero(\result)) <==> (sign < 0 || Double.isNegativeZero(sign));
       @ |}
       @*/
     public static /*@ no_state @*/ double copySign(double magnitude, double sign);
@@ -1417,8 +1425,8 @@ public final class Math {
       @   ensures abs(\result) == abs(magnitude);
       @ also
       @   requires (Float.isFinite(magnitude) || Float.isInfinite(magnitude)) && !Float.isNaN(sign);
-      @   ensures \result == ((sign < 0 || Float.isNegativeZero(sign)) ? -abs(magnitude) : abs(magnitude));
-      @   ensures (\result < 0 || Float.isNegativeZero(\result)) <==> (sign < 0 || Float.isNegativeZero(sign));
+      @   //-RAC@ ensures \result == ((sign < 0 || Float.isNegativeZero(sign)) ? -abs(magnitude) : abs(magnitude));
+      @   //-RAC@ ensures (\result < 0 || Float.isNegativeZero(\result)) <==> (sign < 0 || Float.isNegativeZero(sign));
       @ |}
       @*/
     public static /*@ no_state @*/ float copySign(float magnitude, float sign);

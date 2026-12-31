@@ -119,22 +119,24 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @*/
     public static /*@ pure @*/ /*@ non_null @*/ String toHexString(float f);
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires parseable(s) else NumberFormatException;
       @   requires s != null;
       @   ensures  identical(\result.theFloat, parseFloat(s));
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ /*@ non_null @*/ Float valueOf(
         /*@ non_null @*/ String s)
         throws NumberFormatException;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @    requires parseable(s) else NumberFormatException;
       @    requires s != null;
       @    ensures (s.equals("NaN") | s.equals("+NaN") | s.equals("-NaN")) <==> isNaN(\result);
       @    ensures (s.equals("Infinity") | s.equals("+Infinity")) ==> \result == POSITIVE_INFINITY;
       @    ensures s.equals("-Infinity") ==> \result == NEGATIVE_INFINITY;
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ float parseFloat(/*@ non_null @*/ String s)
         throws NumberFormatException;
 
@@ -173,6 +175,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @   requires parseable(s) else NumberFormatException;
       @   ensures identical(theFloat, parseFloat(s));
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public Float(String s) throws NumberFormatException;
 
     /*-RAC@ public normal_behavior
@@ -192,35 +195,35 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == (byte) theFloat;
+      @     //-RAC@ ensures \result == (byte) theFloat;
       @ strictly_pure helper
       @*/
     public byte byteValue();
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == (short) theFloat;
+      @     //-RAC@ ensures \result == (short) theFloat;
       @ strictly_pure helper
       @*/
     public short shortValue();
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == (int) theFloat;
+      @     //-RAC@ ensures \result == (int) theFloat;
       @ strictly_pure helper
       @*/
     public int intValue();
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == (long) theFloat;
+      @     //-RAC@ ensures \result == (long) theFloat;
       @ strictly_pure helper
       @*/
     public long longValue();
 
     /*@ also
       @   public normal_behavior
-      @   ensures identical(theFloat, \result);
+      @   //-RAC@ ensures identical(theFloat, \result);
       @ helper // FIXME - should inherit from Number?
       @ strictly_pure
       @*/
@@ -228,7 +231,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
 
     /*@ also
       @   public normal_behavior
-      @   ensures Double.identical((double)theFloat, \result);
+      @   //-RAC@ ensures Double.identical((double)theFloat, \result);
       @ helper // FIXME - should inherit from Number?
       @ strictly_pure
       @*/
@@ -236,7 +239,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
 
     /*@ also
       @   public normal_behavior
-      @     ensures \result == floatToIntBits(theFloat);
+      @     //-RAC@ ensures \result == floatToIntBits(theFloat);
       @*/
     public int hashCode();
 
@@ -254,7 +257,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
     /*@ also
       @   public normal_behavior
       @     requires obj != null && (obj instanceof Float);
-      @     ensures \result == identical(theFloat, ((Float)obj).floatValue());
+      @     //-RAC@ ensures \result == identical(theFloat, ((Float)obj).floatValue());
       @  also public normal_behavior
       @     requires obj != null && !(obj instanceof Float);
       @     ensures !\result;
@@ -277,7 +280,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @     ensures (* \result is the bits that represent
       @                the floating-point number *);
       @   also
-      @     ensures identical(value, intBitsToFloat(\result));
+      @     //-RAC@ ensures identical(value, intBitsToFloat(\result));
       @ |}
       @*/
     public static /*@ no_state @*/ int floatToIntBits(float value);
@@ -296,7 +299,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @     ensures (* \result is the bits that represent
       @              the floating-point number *);
       @   also
-      @     ensures identical(value, intBitsToFloat(floatToRawIntBits(value)));
+      @     //-RAC@ ensures identical(value, intBitsToFloat(floatToRawIntBits(value)));
       @ |}
       @ implies_that
       @   public normal_behavior
@@ -334,30 +337,34 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @   also
       @     requires this.isNaN() && !anotherFloat.isNaN();
       @     ensures \result > 0;
-      @   also
-      @     requires isPositiveZero(theFloat) && 
-      @                          isNegativeZero(anotherFloat.floatValue());
-      @     ensures \result > 0;
-      @   also
-      @     requires isNegativeZero(theFloat) && 
-      @                          isPositiveZero(anotherFloat.floatValue());
-      @     ensures \result < 0;
-      @   also
-      @     requires !(this.isNaN() || anotherFloat.isNaN())
-      @         && !(isPositiveZero(theFloat)
-      @                  && isNegativeZero(anotherFloat.floatValue()))
-      @         && !(isNegativeZero(theFloat)
-      @                  && isPositiveZero(anotherFloat.floatValue()));
-      @     {|
-      @       requires theFloat < anotherFloat.floatValue();
-      @       ensures \result < 0;
-      @     also
-      @       requires theFloat == anotherFloat.floatValue();
-      @       ensures \result == 0;
-      @     also
-      @       requires theFloat > anotherFloat.floatValue();
-      @       ensures \result > 0;
-      @     |}
+      @   //-RAC@ also
+      @     //-RAC@ requires isPositiveZero(theFloat) &&
+      @                          //-RAC@ isNegativeZero(anotherFloat.floatValue());
+      @     //-RAC@ ensures \result > 0;
+      @   //-RAC@ also
+      @     //-RAC@ requires isNegativeZero(theFloat) &&
+      @                          //-RAC@ isPositiveZero(anotherFloat.floatValue());
+      @     //-RAC@ ensures \result < 0;
+      @   //-RAC@ also
+      @     //-RAC@ requires !(this.isNaN() || anotherFloat.isNaN())
+      @         //-RAC@ && !(isPositiveZero(theFloat)
+      @                  //-RAC@ && isNegativeZero(anotherFloat.floatValue()))
+      @         //-RAC@ && !(isNegativeZero(theFloat)
+      @                  //-RAC@ && isPositiveZero(anotherFloat.floatValue()));
+      @     //-RAC@ {|
+      @       //-RAC@ requires theFloat < anotherFloat.floatValue();
+      @       //-RAC@ ensures \result < 0;
+      @     //-RAC@ also
+      @       //-RAC@ requires theFloat == anotherFloat.floatValue();
+      @       //-RAC@ ensures \result == 0;
+      @     //-RAC@ also
+      @       //-RAC@ requires theFloat > anotherFloat.floatValue();
+      @       //-RAC@ ensures \result > 0;
+      @     //-RAC@ |}
+      @   //+RAC@ also
+      @     //+RAC@ requires !this.isNaN() && !anotherFloat.isNaN();
+      @     //+RAC@ ensures floatValue() < anotherFloat.floatValue() ==> \result < 0;
+      @     //+RAC@ ensures floatValue() > anotherFloat.floatValue() ==> \result > 0;
       @   |}
       @*/
     public int compareTo(/*@ non_null @*/ Float anotherFloat);
@@ -403,7 +410,7 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
     public static /*@ spec_pure @*/ float min(float a, float b);
 
 
-    //@ ensures identical(\result, a + b);
+    //-RAC@ ensures identical(\result, a + b);
     //@ signals_only \nothing;
     public static /*@ spec_pure @*/ float sum(float a, float b);
 
@@ -456,10 +463,10 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @   ensures \result == NEGATIVE_INFINITY;
       @ also
       @   requires floatBinary16 == 0;
-      @   ensures isPositiveZero(\result);
+      @   //-RAC@ ensures isPositiveZero(\result);
       @ also
       @   requires floatBinary16 == Short.MIN_VALUE;
-      @   ensures isNegativeZero(\result);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires 0 < floatBinary16 < 31744;
       @   ensures 0.0f < \result <= 65504.0f;
@@ -481,12 +488,15 @@ public /*@ pure @*/ final class Float extends Number implements Comparable<Float
       @ also
       @   requires f <= -65520.0f;
       @   ensures \result == -1024;
-      @ also
-      @   requires isPositiveZero(f) || 0.0f < f <= 2.9802322E-8f;
-      @   ensures \result == 0;
-      @ also
-      @   requires isNegativeZero(f) || -2.9802322E-8f <= f < 0.0f;
-      @   ensures \result == Short.MIN_VALUE;
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(f) || 0.0f < f <= 2.9802322E-8f;
+      @   //-RAC@ ensures \result == 0;
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(f) || -2.9802322E-8f <= f < 0.0f;
+      @   //-RAC@ ensures \result == Short.MIN_VALUE;
+      @ //+RAC@ also
+      @   //+RAC@ requires -2.9802322E-8f <= f <= 2.9802322E-8f;
+      @   //+RAC@ ensures \result == 0 || \result == Short.MIN_VALUE;
       @ also
       @   requires 2.9802322E-8f < f < 65520.0f;
       @   ensures 0 < \result < 31744;
