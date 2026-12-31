@@ -53,7 +53,7 @@ public final class String
     // Constructors (and their helpers)
     //---------------------------------------------------------------------
 
-    //@ initially !isInterned(this);
+    //-RAC@ initially !isInterned(this);
 
     /*-RAC@  public normal_behavior
       @      ensures chars.length == 0;
@@ -158,14 +158,14 @@ public final class String
       @*/
     public /*@ pure @*/ String(byte /*@ nullable */ [] bytes, /*@ nullable */ Charset charset);
     
-    /*@
+    /*-RAC@
       @ public behavior
       @   recommends bytes != null & charsetName != null else NullPointerException;
       @   requires (charsetName == null || supportedEncoding(charsetName)) else UnsupportedEncodingException;
       @   requires supportedEncoding(charsetName);
-      @   //-RAC@ ensures chars.length <= bytes.length;
+      @   ensures chars.length <= bytes.length;
       @   // ensures chars is the translation of bytes
-      @*/
+      @*/ /*+RAC@ public behavior signals_only NullPointerException, UnsupportedEncodingException; */
     public /*@ pure @*/ String(byte /*@ nullable */ [] bytes, /*@ nullable */ String charsetName)
         throws UnsupportedEncodingException;
 
@@ -843,7 +843,7 @@ public final class String
       @    // FIXME ? \result is fresh?
       @  also public normal_behavior
       @    requires obj == null;
-      @    ensures \result != null && equals(\result,"null");
+      @    //-RAC@ ensures \result != null && equals(\result,"null");
       @  also public normal_behavior
       @    requires obj instanceof String;
       @    ensures \result == obj;

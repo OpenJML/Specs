@@ -160,24 +160,27 @@ public class Mac implements Cloneable {
       //@ public normal_behavior
       //@   requires len == 0;
       //@   assignable \nothing;
-      //-H3@ also public normal_behavior
-      //-H3@   requires len > 0;
-      //-H3@   requires 0 <= offset <= input.length - len;
-      //-H3@   requires this.initialized;
-      //-H3@   requires this.savedInfo == null;
-      //-H3@   assignable this.currentHash, this.isReset;
-      //-H3@   ensures !this.isReset;
+      //-H3-RAC@ also public normal_behavior
+      //-H3-RAC@   requires len > 0;
+      //-H3-RAC@   requires 0 <= offset <= input.length - len;
+      //-H3-RAC@   requires this.initialized;
+      //-H3-RAC@   requires this.savedInfo == null;
+      //-H3-RAC@   assignable this.currentHash, this.isReset;
+      //-H3-RAC@   ensures !this.isReset;
       // -H3@   ensures this.currentHash == hmacHash(input, SIZE); // FIXME - purity problem
-      //-H1@ also public normal_behavior
-      //-H1@   requires (offset >= 0 & len > 0) && offset <= input.length - len;
-      //-H1@   requires this.initialized;
-      //-H1@   requires input[offset+len-1] == 1;
-      //-H1@   requires this.savedInfo != null && this.savedInfo.length == len - 1;
-      //-H1@   requires (\forall int k; 0 <= k < len-1; this.savedInfo[k] == input[offset+k]);
+      //-H1-RAC@ also public normal_behavior
+      //-H1-RAC@   requires (offset >= 0 & len > 0) && offset <= input.length - len;
+      //-H1-RAC@   requires this.initialized;
+      //-H1-RAC@   requires input[offset+len-1] == 1;
+      //-H1-RAC@   requires this.savedInfo != null && this.savedInfo.length == len - 1;
+      //-H1-RAC@   requires (\forall int k; 0 <= k < len-1; this.savedInfo[k] == input[offset+k]);
       //-H1   @   requires Mac.equalArrays(this.savedInfo,0,input,offset,len-1);
-      //-H1@   assignable this.currentHash, this.isReset;
-      //-H1@   ensures !this.isReset;
+      //-H1-RAC@   assignable this.currentHash, this.isReset;
+      //-H1-RAC@   ensures !this.isReset;
       // -H1@   ensures this.currentHash == hmacIteratedHash(this.savedInfo,(byte)1); // FIXME - purity problem
+      //+RAC@ also public behavior // the cases above need savedInfo
+      //+RAC@   requires len > 0;
+      //+RAC@   requires 0 <= offset <= input.length - len;
       //-H2@ also public normal_behavior
       //-H2@   requires len > 0;
       //-H2@   requires 0 <= offset <= input.length - len;
@@ -188,7 +191,7 @@ public class Mac implements Cloneable {
       // -H2@   requires Mac.equalArrays(input,offset,hmacIteratedHash(this.savedInfo,n-1),0,SIZE); // FIXME - purity problem
       //-H2-RAC@   requires Mac.equalArrays(this.savedInfo, 0, input, offset+SIZE, (int)this.savedInfo.length);
       //-H2@   assignable this.currentHash, this.isReset;
-      //-H2@   ensures !this.isReset;
+      //-H2-RAC@   ensures !this.isReset;
       // -H2@   ensures this.currentHash == hmacIteratedHash(this.savedInfo,n); // FIXME - purity problem
       
       public final void update(byte[] input, int offset, int len) throws java.lang.IllegalStateException;
