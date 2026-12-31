@@ -1,0 +1,32 @@
+package java.rmi.server;
+
+//@ nullable_by_default
+public class ServerCloneException extends CloneNotSupportedException {
+
+    // getCause and getMessage depend on detail
+    public Exception detail; //-RAC@ in _cause, _hasMessage, _hasLocalizedMessage;
+
+    //-RAC@ private represents _cause = detail;
+
+    // The constructors disallow a later initCause, even without a cause
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage(null) && messageIs(s);
+    //@   ensures this.detail == null;
+    //@ pure
+    public ServerCloneException(String s);
+
+    // getMessage appends a non-null cause to s, so the message is then unspecified
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage(cause);
+    //-RAC@   ensures cause == null ==> messageIs(s);
+    //@   ensures this.detail == cause;
+    //@ pure
+    public ServerCloneException(String s, Exception cause);
+
+    public /*@ pure helper */ String getMessage();
+
+    //@ also public normal_behavior
+    //@   ensures \result == this.detail;
+    public /*@ spec_pure helper */ Throwable getCause();
+}

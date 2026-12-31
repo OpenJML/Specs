@@ -3,31 +3,39 @@ package java.io;
 //@ nullable_by_default
 public class InvalidClassException extends ObjectStreamException {
 
-    public String classname;
+    public String classname; //-RAC@ in _hasMessage, _hasLocalizedMessage; // getMessage depends on it
 
-    // getMessage prefixes classname to the reason, so the constructors leave the message unspecified
+    //-RAC@ public represents _hasMessage = (classname != null || detailMessage != null);
+    //-RAC@ public represents _message = classname == null ? detailMessage.chars :
+    //-RAC@         classname.chars + "; ".chars + (detailMessage == null ? "null".chars : detailMessage.chars);
+
+    // The represents clauses give the message from classname and the reason (detailMessage)
 
     //@ public normal_behavior
     //-RAC@   ensures standardThrowableUnspecifiedMessage();
     //@   ensures this.classname == null;
+    //-RAC@   ensures detailMessage == reason;
     //@ pure
     public InvalidClassException(String reason);
 
     //@ public normal_behavior
     //-RAC@   ensures standardThrowableUnspecifiedMessage();
     //@   ensures this.classname == cname;
+    //-RAC@   ensures detailMessage == reason;
     //@ pure
     public InvalidClassException(String cname, String reason);
 
     //@ public normal_behavior
     //-RAC@   ensures standardThrowableUnspecifiedMessage(cause);
     //@   ensures this.classname == null;
+    //-RAC@   ensures detailMessage == reason;
     //@ pure
     public InvalidClassException(String reason, Throwable cause);
 
     //@ public normal_behavior
     //-RAC@   ensures standardThrowableUnspecifiedMessage(cause);
     //@   ensures this.classname == cname;
+    //-RAC@   ensures detailMessage == reason;
     //@ pure
     public InvalidClassException(String cname, String reason, Throwable cause);
 

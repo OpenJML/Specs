@@ -3,7 +3,7 @@ package java.io;
 //@ nullable_by_default
 public class WriteAbortedException extends ObjectStreamException {
 
-    public Exception detail; //-RAC@ in _cause;
+    public Exception detail; //-RAC@ in _cause, _hasMessage, _hasLocalizedMessage; // getCause and getMessage depend on it
 
     // getCause reports detail as the cause; getMessage appends it, so the message is unspecified
     //-RAC@ private represents _cause = detail;
@@ -14,6 +14,7 @@ public class WriteAbortedException extends ObjectStreamException {
     //@ pure
     public WriteAbortedException(String s, Exception ex);
 
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): calls toString() on detail
     public /*@ pure helper */ String getMessage();
 
     //@ also public normal_behavior

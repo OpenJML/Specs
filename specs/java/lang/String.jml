@@ -53,7 +53,7 @@ public final class String
     // Constructors (and their helpers)
     //---------------------------------------------------------------------
 
-    //@ initially !isInterned(this);
+    //-RAC@ initially !isInterned(this);
 
     /*-RAC@  public normal_behavior
       @      ensures chars.length == 0;
@@ -158,14 +158,14 @@ public final class String
       @*/
     public /*@ pure @*/ String(byte /*@ nullable */ [] bytes, /*@ nullable */ Charset charset);
     
-    /*@
+    /*-RAC@
       @ public behavior
       @   recommends bytes != null & charsetName != null else NullPointerException;
       @   requires (charsetName == null || supportedEncoding(charsetName)) else UnsupportedEncodingException;
       @   requires supportedEncoding(charsetName);
-      @   //-RAC@ ensures chars.length <= bytes.length;
+      @   ensures chars.length <= bytes.length;
       @   // ensures chars is the translation of bytes
-      @*/
+      @*/ /*+RAC@ public behavior signals_only NullPointerException, UnsupportedEncodingException; */
     public /*@ pure @*/ String(byte /*@ nullable */ [] bytes, /*@ nullable */ String charsetName)
         throws UnsupportedEncodingException;
 
@@ -689,6 +689,7 @@ public final class String
     //@    old String n1 = s1 == null ? "null" : s1;
     //@    old String n2 = s2 == null ? "null" : s2;
     // @       requires n1.length() + n2.length() <= Integer.MAX_VALUE; // FIXME - this is a nuisance to assume everywhere there is String concatenation
+    //-RAC@   reads \nothing;
     //@       ensures \result.length() == n1.length() + n2.length();
     //-RAC@   ensures \result.chars == n1.chars.append(n2.chars);
     //@ public model static pure non_null String concat(nullable String s1, nullable String s2);
@@ -842,7 +843,7 @@ public final class String
       @    // FIXME ? \result is fresh?
       @  also public normal_behavior
       @    requires obj == null;
-      @    ensures \result != null && equals(\result,"null");
+      @    //-RAC@ ensures \result != null && equals(\result,"null");
       @  also public normal_behavior
       @    requires obj instanceof String;
       @    ensures \result == obj;
@@ -902,28 +903,33 @@ public final class String
     public static /*@ pure @*/ /*@ non_null @*/ String valueOf(boolean b);
 
     /*@  public normal_behavior
+      @   //-RAC@ reads \nothing;
       @   ensures \result != null;
       @   //-RAC@ ensures \result.chars.length == 1 && \result.chars[0] == c;
       @*/
     public static /*@ pure @*/ /*@ non_null @*/ String valueOf(char c);
 
     /*@  public normal_behavior
+      @   //-RAC@ reads \nothing;
       @   ensures \result != null;
       @   //-RAC@ ensures \result.chars == \string.of(i, 10);
       @*/
     public static /*@ pure @*/ /*@ non_null @*/ String valueOf(int i);
     
     /*@  public normal_behavior
+      @   //-RAC@ reads \nothing;
       @   ensures \result != null;
       @*/
     public static /*@ pure helper non_null @*/ String valueOf(long l);
     
     /*@  public normal_behavior
+      @   //-RAC@ reads \nothing;
       @   ensures \result != null;
       @*/
     public static /*@ pure helper non_null @*/ String valueOf(float f);
     
     /*@  public normal_behavior
+      @   //-RAC@ reads \nothing;
       @   ensures \result != null;
       @*/
     public static /*@ pure helper non_null @*/ String valueOf(double d);
