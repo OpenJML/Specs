@@ -1,0 +1,190 @@
+package java.util;
+
+//@ non_null_by_default
+public interface NavigableSet<E> extends SortedSet<E> {
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires e != null || !nullQueryThrows || values.length > 0;
+  //-RAC@   recommends e != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result != null ==> (\exists \bigint i; 0 <= i < values.length; values[i] == \result);
+  //-RAC@   ensures values.length == 0 ==> \result == null;
+  //-RAC@ also public behavior
+  //-RAC@   requires e == null && nullQueryThrows && values.length == 0;
+  //-RAC@   ensures \result == null;
+  //-RAC@   signals_only NullPointerException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ spec_pure
+  /*@ nullable */ E lower(/*@ nullable */ E e);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires e != null || !nullQueryThrows || values.length > 0;
+  //-RAC@   recommends e != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result != null ==> (\exists \bigint i; 0 <= i < values.length; values[i] == \result);
+  //-RAC@   ensures values.length == 0 ==> \result == null;
+  //-RAC@ also public behavior
+  //-RAC@   requires e == null && nullQueryThrows && values.length == 0;
+  //-RAC@   ensures \result == null;
+  //-RAC@   signals_only NullPointerException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ spec_pure
+  /*@ nullable */ E floor(/*@ nullable */ E e);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires e != null || !nullQueryThrows || values.length > 0;
+  //-RAC@   recommends e != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result != null ==> (\exists \bigint i; 0 <= i < values.length; values[i] == \result);
+  //-RAC@   ensures values.length == 0 ==> \result == null;
+  //-RAC@ also public behavior
+  //-RAC@   requires e == null && nullQueryThrows && values.length == 0;
+  //-RAC@   ensures \result == null;
+  //-RAC@   signals_only NullPointerException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ spec_pure
+  /*@ nullable */ E ceiling(/*@ nullable */ E e);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires e != null || !nullQueryThrows || values.length > 0;
+  //-RAC@   recommends e != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result != null ==> (\exists \bigint i; 0 <= i < values.length; values[i] == \result);
+  //-RAC@   ensures values.length == 0 ==> \result == null;
+  //-RAC@ also public behavior
+  //-RAC@   requires e == null && nullQueryThrows && values.length == 0;
+  //-RAC@   ensures \result == null;
+  //-RAC@   signals_only NullPointerException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ spec_pure
+  /*@ nullable */ E higher(/*@ nullable */ E e);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == \old(_get(0));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i+1]));
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length == 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == null && values == \old(values);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  /*@ nullable */ E pollFirst();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == \old(_get(values.length-1));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i]));
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length == 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == null && values == \old(values);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  /*@ nullable */ E pollLast();
+
+  //@ pure
+  Iterator<E> iterator();
+
+  // A view: a change to the result changes this set, and the reverse
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[values.length-1-i]);
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  NavigableSet<E> descendingSet();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \fresh(\result) && \result.source == this;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  Iterator<E> descendingIterator();
+
+  // A view: a change to the result changes this set, and the reverse
+  // INCOMPLETE: which elements the view has; the IllegalArgumentException for bounds that are out of order or outside the range of this view, and the
+  // ClassCastException for bounds that the set cannot compare, are not specified: they depend on the ordering (#1397)
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends fromElement != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   recommends toElement != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result.values.length <= values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; (\exists \bigint j; i <= j < values.length; \result.values[i] == values[j]));
+  //-RAC@   ensures \result.order == order;
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  NavigableSet<E> subSet(/*@ nullable */ E fromElement, boolean fromInclusive, /*@ nullable */ E toElement, boolean toInclusive);
+
+  // A view: a change to the result changes this set, and the reverse
+  // INCOMPLETE: which elements the view has; the IllegalArgumentException for bounds that are out of order or outside the range of this view, and the
+  // ClassCastException for bounds that the set cannot compare, are not specified: they depend on the ordering (#1397)
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends toElement != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result.values.length <= values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; (\exists \bigint j; i <= j < values.length; \result.values[i] == values[j]));
+  //-RAC@   ensures \result.order == order;
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  NavigableSet<E> headSet(/*@ nullable */ E toElement, boolean inclusive);
+
+  // A view: a change to the result changes this set, and the reverse
+  // INCOMPLETE: which elements the view has; the IllegalArgumentException for bounds that are out of order or outside the range of this view, and the
+  // ClassCastException for bounds that the set cannot compare, are not specified: they depend on the ordering (#1397)
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends fromElement != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result.values.length <= values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; (\exists \bigint j; i <= j < values.length; \result.values[i] == values[j]));
+  //-RAC@   ensures \result.order == order;
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  NavigableSet<E> tailSet(/*@ nullable */ E fromElement, boolean inclusive);
+
+  //@ pure
+  SortedSet<E> subSet(/*@ nullable */ E fromElement, /*@ nullable */ E toElement);
+
+  //@ pure
+  SortedSet<E> headSet(/*@ nullable */ E toElement);
+
+  //@ pure
+  SortedSet<E> tailSet(/*@ nullable */ E fromElement);
+
+  default E removeFirst();
+
+  default E removeLast();
+
+  // A view: a change to the result changes this set, and the reverse
+  //-RAC@ also public normal_behavior
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[values.length-1-i]);
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ also public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  default NavigableSet<E> reversed();
+}

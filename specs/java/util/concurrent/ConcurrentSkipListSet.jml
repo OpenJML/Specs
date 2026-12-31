@@ -1,0 +1,146 @@
+package java.util.concurrent;
+
+import java.util.*;
+
+// The specifications are for use by one thread
+//@ non_null_by_default
+public class ConcurrentSkipListSet<E> extends AbstractSet<E> implements NavigableSet<E>, Cloneable, java.io.Serializable {
+
+  //-RAC@ public invariant viewedMap == null && !containsNull && nullQueryThrows && typedQueries; // may be a view of another set (subSet, ...), but not of a map (#1352)
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@   ensures isEmpty();
+  //-RAC@   ensures viewed == null && typedQueries;
+  //-RAC@   ensures order == null && !containsNull && nullQueryThrows;
+  //@ pure
+  public ConcurrentSkipListSet();
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@   ensures isEmpty();
+  //-RAC@   ensures viewed == null && typedQueries;
+  //-RAC@   ensures order == comparator;
+  //-RAC@   ensures comparator == null ==> !containsNull && nullQueryThrows;
+  //@ pure
+  public ConcurrentSkipListSet(/*@ nullable */ Comparator<? super E> comparator);
+
+  // NullPointerException also for a null element, and ClassCastException for elements that cannot be compared
+  //-RAC@ public behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   ensures values.length <= c.values.length && (values.length == 0) == (c.values.length == 0);
+  //-RAC@   ensures !(c instanceof SortedSet) ==> order == null && !containsNull && nullQueryThrows;
+  //-RAC@   ensures viewed == null && typedQueries;
+  //-RAC@   signals_only NullPointerException, ClassCastException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public ConcurrentSkipListSet(/*@ nullable */ Collection<? extends E> c);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends s != null else NullPointerException;
+  //-RAC@   ensures order == s.order && values == s.values;
+  //-RAC@   ensures order == null ==> !containsNull && nullQueryThrows;
+  //-RAC@   ensures viewed == null && typedQueries;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public ConcurrentSkipListSet(/*@ nullable */ SortedSet<E> s);
+
+  //@ also public normal_behavior
+  //@   ensures \result != this;
+  //-RAC@   ensures \fresh(\result) && \result.values == values && \result.order == order && \result.viewed == null;
+  //@ pure
+  public ConcurrentSkipListSet<E> clone();
+
+  //@ strictly_pure helper
+  public int size();
+
+  //@ strictly_pure
+  public boolean isEmpty();
+
+  //@ spec_pure
+  public boolean contains(/*@ nullable */ Object o);
+
+  public boolean add(/*@ nullable */ E e);
+
+  public boolean remove(/*@ nullable */ Object o);
+
+  public void clear();
+
+  //@ pure
+  public Iterator<E> iterator();
+
+  //@ pure
+  public Iterator<E> descendingIterator();
+
+  public boolean equals(/*@ nullable */ Object o);
+
+  public boolean removeAll(/*@ nullable */ Collection<?> c);
+
+  //@ also public exceptional_behavior
+  //@   requires e == null;
+  //@   signals_only NullPointerException;
+  //@ spec_pure
+  public /*@ nullable */ E lower(/*@ nullable */ E e);
+
+  //@ also public exceptional_behavior
+  //@   requires e == null;
+  //@   signals_only NullPointerException;
+  //@ spec_pure
+  public /*@ nullable */ E floor(/*@ nullable */ E e);
+
+  //@ also public exceptional_behavior
+  //@   requires e == null;
+  //@   signals_only NullPointerException;
+  //@ spec_pure
+  public /*@ nullable */ E ceiling(/*@ nullable */ E e);
+
+  //@ also public exceptional_behavior
+  //@   requires e == null;
+  //@   signals_only NullPointerException;
+  //@ spec_pure
+  public /*@ nullable */ E higher(/*@ nullable */ E e);
+
+  public /*@ nullable */ E pollFirst();
+
+  public /*@ nullable */ E pollLast();
+
+  //@ spec_pure
+  public /*@ nullable */ Comparator<? super E> comparator();
+
+  //@ spec_pure
+  public E first();
+
+  //@ spec_pure
+  public E last();
+
+  public void addFirst(/*@ nullable */ E e);
+
+  public void addLast(/*@ nullable */ E e);
+
+  //@ pure
+  public NavigableSet<E> subSet(/*@ nullable */ E fromElement, boolean fromInclusive, /*@ nullable */ E toElement, boolean toInclusive);
+
+  //@ pure
+  public NavigableSet<E> headSet(/*@ nullable */ E toElement, boolean inclusive);
+
+  //@ pure
+  public NavigableSet<E> tailSet(/*@ nullable */ E fromElement, boolean inclusive);
+
+  //@ pure
+  public NavigableSet<E> subSet(/*@ nullable */ E fromElement, /*@ nullable */ E toElement);
+
+  //@ pure
+  public NavigableSet<E> headSet(/*@ nullable */ E toElement);
+
+  //@ pure
+  public NavigableSet<E> tailSet(/*@ nullable */ E fromElement);
+
+  //@ pure
+  public NavigableSet<E> descendingSet();
+
+  //@ pure
+  public Spliterator<E> spliterator();
+}

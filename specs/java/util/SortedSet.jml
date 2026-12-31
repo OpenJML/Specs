@@ -1,0 +1,138 @@
+package java.util;
+
+// INCOMPLETE: that the elements are in the order of the comparator, or the natural order. The ClassCastException thrown when elements cannot
+// be compared is not specified (#1397)
+//@ non_null_by_default
+public interface SortedSet<E> extends Set<E>, SequencedSet<E> {
+
+  //-RAC@ public model instance nullable Comparator<? super E> order; // in no data group: it does not change
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == order;
+  //@ spec_pure
+  /*@ nullable */ Comparator<? super E> comparator();
+
+  // A view: a change to the result changes this set, and the reverse
+  // INCOMPLETE: which elements the view has; the IllegalArgumentException for bounds that are out of order or outside the range of this view, and the
+  // ClassCastException for bounds that the set cannot compare, are not specified: they depend on the ordering (#1397)
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends fromElement != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   recommends toElement != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result.values.length <= values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; (\exists \bigint j; i <= j < values.length; \result.values[i] == values[j]));
+  //-RAC@   ensures \result.order == order;
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  SortedSet<E> subSet(/*@ nullable */ E fromElement, /*@ nullable */ E toElement);
+
+  // A view: a change to the result changes this set, and the reverse
+  // INCOMPLETE: which elements the view has; the IllegalArgumentException for bounds that are out of order or outside the range of this view, and the
+  // ClassCastException for bounds that the set cannot compare, are not specified: they depend on the ordering (#1397)
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends toElement != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result.values.length <= values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; (\exists \bigint j; i <= j < values.length; \result.values[i] == values[j]));
+  //-RAC@   ensures \result.order == order;
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  SortedSet<E> headSet(/*@ nullable */ E toElement);
+
+  // A view: a change to the result changes this set, and the reverse
+  // INCOMPLETE: which elements the view has; the IllegalArgumentException for bounds that are out of order or outside the range of this view, and the
+  // ClassCastException for bounds that the set cannot compare, are not specified: they depend on the ordering (#1397)
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends fromElement != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result.values.length <= values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; (\exists \bigint j; i <= j < values.length; \result.values[i] == values[j]));
+  //-RAC@   ensures \result.order == order;
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  SortedSet<E> tailSet(/*@ nullable */ E fromElement);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends !isEmpty() else NoSuchElementException;
+  //-RAC@   ensures \result == _get(0);
+  //-RAC@   ensures !containsNull ==> \result != null;
+  //+RAC@ public behavior
+  //+RAC@   signals_only NoSuchElementException;
+  //@ spec_pure
+  E first();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends !isEmpty() else NoSuchElementException;
+  //-RAC@   ensures \result == _get(values.length-1);
+  //-RAC@   ensures !containsNull ==> \result != null;
+  //+RAC@ public behavior
+  //+RAC@   signals_only NoSuchElementException;
+  //@ spec_pure
+  E last();
+
+  //@ pure
+  default Spliterator<E> spliterator();
+
+  //@ also public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
+  default void addFirst(/*@ nullable */ E e);
+
+  //@ also public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
+  default void addLast(/*@ nullable */ E e);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   ensures \result == _get(0);
+  //@ spec_pure
+  default E getFirst();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   ensures \result == _get(values.length-1);
+  //@ spec_pure
+  default E getLast();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == \old(_get(0));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i+1]));
+  default E removeFirst();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == \old(_get(values.length-1));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i]));
+  default E removeLast();
+
+  // A view: a change to the result changes this set, and the reverse
+  //-RAC@ also public normal_behavior
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[values.length-1-i]);
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ also public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  default SortedSet<E> reversed();
+}

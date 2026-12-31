@@ -1,0 +1,111 @@
+package java.util;
+
+// INCOMPLETE: the order of the entries
+//@ non_null_by_default
+public interface SequencedMap<K,V> extends Map<K,V> {
+
+  // INCOMPLETE: a change to the result changes this map, and the reverse
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \result._size == _size && \result.keys == keys && \result.modelMap == modelMap && \result.nullPresent == nullPresent && \result.nullValue == nullValue;
+  //-RAC@   ensures \result.nullKeysPermitted == nullKeysPermitted && \result.nullValuesPermitted == nullValuesPermitted && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  SequencedMap<K, V> reversed();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures (\result == null) == (_size == 0);
+  //-RAC@   ensures \result != null && \result.abstractKey != null ==> keys[\result.abstractKey.uniqueHash] && modelMap[\result.abstractKey.uniqueHash] == \result.abstractValue;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  default /*@ nullable */ Map.Entry<K, V> firstEntry();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures (\result == null) == (_size == 0);
+  //-RAC@   ensures \result != null && \result.abstractKey != null ==> keys[\result.abstractKey.uniqueHash] && modelMap[\result.abstractKey.uniqueHash] == \result.abstractValue;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  default /*@ nullable */ Map.Entry<K, V> lastEntry();
+
+  //-RAC@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures (\result == null) == (\old(_size) == 0);
+  //-RAC@   ensures \result != null && \result.abstractKey != null ==> \old(keys)[\result.abstractKey.uniqueHash] && \old(modelMap)[\result.abstractKey.uniqueHash] == \result.abstractValue;
+  //-RAC@   ensures \result != null && \result.abstractKey != null ==> !keys[\result.abstractKey.uniqueHash];
+  //-RAC@   ensures _size == \old(_size) - (\result == null ? 0 : 1);
+  //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
+  //-RAC@   signals (Exception) keys == \old(keys) & modelMap == \old(modelMap) & nullPresent == \old(nullPresent) & nullValue == \old(nullValue) & _size == \old(_size);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  default /*@ nullable */ Map.Entry<K, V> pollFirstEntry();
+
+  //-RAC@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures (\result == null) == (\old(_size) == 0);
+  //-RAC@   ensures \result != null && \result.abstractKey != null ==> \old(keys)[\result.abstractKey.uniqueHash] && \old(modelMap)[\result.abstractKey.uniqueHash] == \result.abstractValue;
+  //-RAC@   ensures \result != null && \result.abstractKey != null ==> !keys[\result.abstractKey.uniqueHash];
+  //-RAC@   ensures _size == \old(_size) - (\result == null ? 0 : 1);
+  //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
+  //-RAC@   signals (Exception) keys == \old(keys) & modelMap == \old(modelMap) & nullPresent == \old(nullPresent) & nullValue == \old(nullValue) & _size == \old(_size);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  default /*@ nullable */ Map.Entry<K, V> pollLastEntry();
+
+  // INCOMPLETE: the order of the entries
+  //-RAC@ public behavior
+  //-RAC@   requires k != null;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures keys[k.uniqueHash] && modelMap[k.uniqueHash] == v;
+  //-RAC@   ensures (\forall \bigint i; i != k.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+  //-RAC@   ensures \result == (\old(keys[k.uniqueHash]) ? \old(modelMap[k.uniqueHash]) : null);
+  //-RAC@   ensures _size == \old(_size) + (\old(keys[k.uniqueHash]) ? 0 : 1);
+  //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
+  //-RAC@   signals (Exception) keys == \old(keys) & modelMap == \old(modelMap) & nullPresent == \old(nullPresent) & nullValue == \old(nullValue) & _size == \old(_size);
+  //-RAC@ also public behavior
+  //-RAC@   requires k == null;
+  //-RAC@   assignable objectState;
+  //-RAC@   signals (Exception) keys == \old(keys) & modelMap == \old(modelMap) & nullPresent == \old(nullPresent) & nullValue == \old(nullValue) & _size == \old(_size);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  default /*@ nullable */ V putFirst(/*@ nullable */ K k, /*@ nullable */ V v);
+
+  //-RAC@ public behavior
+  //-RAC@   requires k != null;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures keys[k.uniqueHash] && modelMap[k.uniqueHash] == v;
+  //-RAC@   ensures (\forall \bigint i; i != k.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+  //-RAC@   ensures \result == (\old(keys[k.uniqueHash]) ? \old(modelMap[k.uniqueHash]) : null);
+  //-RAC@   ensures _size == \old(_size) + (\old(keys[k.uniqueHash]) ? 0 : 1);
+  //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
+  //-RAC@   signals (Exception) keys == \old(keys) & modelMap == \old(modelMap) & nullPresent == \old(nullPresent) & nullValue == \old(nullValue) & _size == \old(_size);
+  //-RAC@ also public behavior
+  //-RAC@   requires k == null;
+  //-RAC@   assignable objectState;
+  //-RAC@   signals (Exception) keys == \old(keys) & modelMap == \old(modelMap) & nullPresent == \old(nullPresent) & nullValue == \old(nullValue) & _size == \old(_size);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  default /*@ nullable */ V putLast(/*@ nullable */ K k, /*@ nullable */ V v);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \result.viewedMap == this && \result.viewed == null && \result.values.length == _size;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  default SequencedSet<K> sequencedKeySet();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \result.viewedMap == this && \result.viewed == null && \result.values.length == _size;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  default SequencedCollection<V> sequencedValues();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \result.viewedMap == this && \result.viewed == null && \result.values.length == _size;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  default SequencedSet<Map.Entry<K, V>> sequencedEntrySet();
+}
