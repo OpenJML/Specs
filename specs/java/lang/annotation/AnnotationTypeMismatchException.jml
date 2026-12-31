@@ -1,0 +1,31 @@
+package java.lang.annotation;
+
+import java.lang.reflect.Method;
+
+//@ nullable_by_default
+public class AnnotationTypeMismatchException extends RuntimeException {
+
+    //@ spec_public
+    private final transient Method element;
+    //@ spec_public
+    private final String foundType;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _hasMessage;
+    //-RAC@   ensures this.element == element;
+    //-RAC@   ensures this.foundType == foundType;
+    //@ pure
+    public AnnotationTypeMismatchException(Method element, String foundType);
+
+    // null if this exception was serialized and deserialized
+    //@ public normal_behavior
+    //-RAC@   ensures \result == element;
+    //@ spec_pure helper
+    public Method element();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == foundType;
+    //@ spec_pure helper
+    public String foundType();
+}
