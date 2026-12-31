@@ -1,0 +1,136 @@
+package java.lang;
+
+// The threads and the groups of a group are changed by other threads, so they are not modeled
+//@ non_null_by_default
+public class ThreadGroup implements Thread.UncaughtExceptionHandler {
+
+  //-RAC@ public final model nullable String _groupName;
+  //-RAC@ public final model nullable ThreadGroup _parentGroup;
+
+  //@ public normal_behavior
+  //-RAC@   ensures _groupName == name;
+  //+RAC@   ensures getName() == name;
+  //@ pure
+  public ThreadGroup(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   recommends parent != null else NullPointerException;
+  //-RAC@   ensures _groupName == name && _parentGroup == parent;
+  //+RAC@   ensures getName() == name && getParent() == parent;
+  //@ pure
+  public ThreadGroup(/*@ nullable */ ThreadGroup parent, /*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _groupName;
+  //@ spec_pure
+  public final /*@ nullable */ String getName();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _parentGroup;
+  //@ spec_pure
+  public final /*@ nullable */ ThreadGroup getParent();
+
+  //@ public normal_behavior
+  //@   ensures Thread.MIN_PRIORITY <= \result <= Thread.MAX_PRIORITY;
+  //@ pure
+  public final int getMaxPriority();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated(since = "16", forRemoval = true) public final boolean isDaemon();
+
+  //@ public normal_behavior
+  //@   ensures !\result;
+  //@ pure
+  @Deprecated(since = "16", forRemoval = true) public boolean isDestroyed();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  @Deprecated(since = "16", forRemoval = true) public final void setDaemon(boolean daemon);
+
+  // A value out of range is ignored
+  //@ public normal_behavior
+  //@   assignable objectState;
+  public final void setMaxPriority(int pri);
+
+  //@ public normal_behavior
+  //@   ensures g == this ==> \result;
+  //@   ensures g == null ==> !\result;
+  //@ pure
+  public final boolean parentOf(/*@ nullable */ ThreadGroup g);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated(since = "17", forRemoval = true) public final void checkAccess();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int activeCount();
+
+  //@ public normal_behavior
+  //@   recommends list != null else NullPointerException;
+  //@   assignable list[*];
+  //@   ensures 0 <= \result <= list.length;
+  public int enumerate(/*@ nullable */ Thread /*@ nullable */ [] list);
+
+  //@ public normal_behavior
+  //@   recommends list != null else NullPointerException;
+  //@   assignable list[*];
+  //@   ensures 0 <= \result <= list.length;
+  public int enumerate(/*@ nullable */ Thread /*@ nullable */ [] list, boolean recurse);
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int activeGroupCount();
+
+  //@ public normal_behavior
+  //@   recommends list != null else NullPointerException;
+  //@   assignable list[*];
+  //@   ensures 0 <= \result <= list.length;
+  public int enumerate(/*@ nullable */ ThreadGroup /*@ nullable */ [] list);
+
+  //@ public normal_behavior
+  //@   recommends list != null else NullPointerException;
+  //@   assignable list[*];
+  //@   ensures 0 <= \result <= list.length;
+  public int enumerate(/*@ nullable */ ThreadGroup /*@ nullable */ [] list, boolean recurse);
+
+  //@ public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
+  @Deprecated(since = "1.2", forRemoval = true) public final void stop();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final void interrupt();
+
+  //@ public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
+  @Deprecated(since = "1.2", forRemoval = true) public final void suspend();
+
+  //@ public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
+  @Deprecated(since = "1.2", forRemoval = true) public final void resume();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated(since = "16", forRemoval = true) public final void destroy();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public void list();
+
+  public void uncaughtException(/*@ nullable */ Thread t, /*@ nullable */ Throwable e);
+
+  //@ pure
+  public String toString();
+}

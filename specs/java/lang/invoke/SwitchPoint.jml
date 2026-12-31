@@ -1,0 +1,31 @@
+package java.lang.invoke;
+
+//@ non_null_by_default
+public class SwitchPoint {
+
+  //@ public normal_behavior
+  //@   ensures !hasBeenInvalidated();
+  //@ pure
+  public SwitchPoint();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public boolean hasBeenInvalidated();
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends fallback != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public MethodHandle guardWithTest(/*@ nullable */ MethodHandle target, /*@ nullable */ MethodHandle fallback);
+
+  //@ public normal_behavior
+  //@   recommends switchPoints != null else NullPointerException;
+  //@   recommends switchPoints == null || (\forall int i; 0 <= i < switchPoints.length; switchPoints[i] != null) else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures (\forall int i; 0 <= i < switchPoints.length; switchPoints[i].hasBeenInvalidated());
+  public static void invalidateAll(SwitchPoint /*@ nullable */ [] switchPoints);
+}

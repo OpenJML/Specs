@@ -19,6 +19,11 @@
 // the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
 
 package java.lang;
+import java.lang.invoke.MethodHandles;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import java.util.function.Function;
+import java.util.Optional;
 
 import java.io.UnsupportedEncodingException;
 import java.util.Locale;
@@ -966,4 +971,220 @@ public final class String
     //@ pure
     public static String format(String format, Object ... args);
 
+    //@ public behavior
+    //@   recommends codePoints != null else NullPointerException;
+    //@   recommends codePoints == null || (0 <= offset && 0 <= count && offset + count <= codePoints.length) else StringIndexOutOfBoundsException;
+    //@   ensures count <= length() <= 2 * (\bigint)count;
+    //@   signals_only IllegalArgumentException;
+    //@   signals (IllegalArgumentException) !(\forall int i; offset <= i < offset + count; Character.isValidCodePoint(codePoints[i]));
+    //@ pure
+    public String(int /*@ nullable */ [] codePoints, int offset, int count);
+
+    // INCOMPLETE, for this and the next constructor: the characters, which depend on the default charset
+    //@ public normal_behavior
+    //@   recommends bytes != null else NullPointerException;
+    //@   recommends bytes == null || (0 <= offset && 0 <= length && offset + length <= bytes.length) else StringIndexOutOfBoundsException;
+    //@   ensures length() <= length;
+    //@ pure
+    public String(byte /*@ nullable */ [] bytes, int offset, int length);
+
+    //@ public normal_behavior
+    //@   recommends bytes != null else NullPointerException;
+    //@   ensures length() <= bytes.length;
+    //@ pure
+    public String(byte /*@ nullable */ [] bytes);
+
+    //@ public normal_behavior
+    //@   recommends builder != null else NullPointerException;
+    //-RAC@   ensures this.chars == builder.chars;
+    //@ pure
+    public String(/*@ nullable */ StringBuilder builder);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= index < length() else StringIndexOutOfBoundsException;
+    //@   ensures \result == Character.codePointAt(this, index);
+    //@ spec_pure
+    public int codePointAt(int index);
+
+    //@ public normal_behavior
+    //@   recommends 0 < index <= length() else StringIndexOutOfBoundsException;
+    //@   ensures \result == Character.codePointBefore(this, index);
+    //@ spec_pure
+    public int codePointBefore(int index);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= beginIndex <= endIndex <= length() else IndexOutOfBoundsException;
+    //@   ensures endIndex - beginIndex <= 2 * (\bigint)\result && \result <= endIndex - beginIndex;
+    //@ spec_pure
+    public int codePointCount(int beginIndex, int endIndex);
+
+    // An IndexOutOfBoundsException if there are fewer code points than codePointOffset
+    //@ public behavior
+    //@   recommends 0 <= index <= length() else IndexOutOfBoundsException;
+    //@   ensures 0 <= \result <= length();
+    //@   ensures codePointOffset >= 0 ==> \result >= index + codePointOffset;
+    //@   ensures codePointOffset <= 0 ==> \result <= index + codePointOffset;
+    //@   signals_only IndexOutOfBoundsException;
+    //@   signals (IndexOutOfBoundsException) codePointOffset != 0;
+    //@ pure
+    public int offsetByCodePoints(int index, int codePointOffset);
+
+    //@ public normal_behavior
+    //@   recommends cs != null else NullPointerException;
+    //-RAC@   ensures \result == (this.chars == cs.chars);
+    //+RAC@   ensures \result ==> length() == cs.length();
+    //@ pure
+    public boolean contentEquals(/*@ nullable */ CharSequence cs);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= beginIndex <= endIndex <= length() else StringIndexOutOfBoundsException;
+    //@   ensures \result == -1 || beginIndex <= \result < endIndex;
+    //@   ensures (\result != -1 && 0 <= ch < 65536) ==> charAt(\result) == ch;
+    //@   ensures 0 <= ch < 65536 ==> (\forall int i; beginIndex <= i < (\result == -1 ? endIndex : \result); charAt(i) != ch);
+    //@ spec_pure
+    public int indexOf(int ch, int beginIndex, int endIndex);
+
+    // INCOMPLETE: that it is the first occurrence
+    //@ public normal_behavior
+    //@   recommends str != null else NullPointerException;
+    //@   recommends 0 <= beginIndex <= endIndex <= length() else StringIndexOutOfBoundsException;
+    //@   ensures \result == -1 || (beginIndex <= \result && \result + str.length() <= endIndex);
+    //@   ensures \result != -1 ==> startsWith(str, \result);
+    //@ spec_pure
+    public int indexOf(/*@ nullable */ String str, int beginIndex, int endIndex);
+
+    // INCOMPLETE: the strings
+    //@ public behavior
+    //@   recommends regex != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@   ensures \result.length >= 1 || limit == 0;
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@   signals_only java.util.regex.PatternSyntaxException;
+    //@ pure
+    public String[] splitWithDelimiters(/*@ nullable */ String regex, int limit);
+
+    // INCOMPLETE: the characters. A null element is written as "null"
+    //@ public normal_behavior
+    //@   recommends delimiter != null else NullPointerException;
+    //@   recommends elements != null else NullPointerException;
+    //@   ensures elements.length == 0 ==> \result.length() == 0;
+    //@ pure
+    public static String join(/*@ nullable */ CharSequence delimiter, /*@ nullable */ CharSequence... elements);
+
+    //@ public behavior
+    //@   recommends delimiter != null else NullPointerException;
+    //@   recommends elements != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public static String join(/*@ nullable */ CharSequence delimiter, /*@ nullable */ Iterable<? extends CharSequence> elements);
+
+    //@ public normal_behavior
+    //@   ensures \result.length() <= length();
+    //@   ensures (\result.length() == 0) == isBlank();
+    //@   ensures \result.length() > 0 ==> !Character.isWhitespace(\result.charAt(0));
+    //@   ensures \result.length() > 0 ==> !Character.isWhitespace(\result.charAt(\result.length() - 1));
+    //@ pure
+    public String strip();
+
+    //@ public normal_behavior
+    //@   ensures \result.length() <= length();
+    //@   ensures (\result.length() == 0) == isBlank();
+    //@   ensures \result.length() > 0 ==> !Character.isWhitespace(\result.charAt(0));
+    //@   ensures endsWith(\result);
+    //@ pure
+    public String stripLeading();
+
+    //@ public normal_behavior
+    //@   ensures \result.length() <= length();
+    //@   ensures (\result.length() == 0) == isBlank();
+    //@   ensures \result.length() > 0 ==> !Character.isWhitespace(\result.charAt(\result.length() - 1));
+    //@   ensures startsWith(\result);
+    //@ pure
+    public String stripTrailing();
+
+    //@ public normal_behavior
+    //@   ensures \result == (\forall int i; 0 <= i < length(); Character.isWhitespace(charAt(i)));
+    //@   ensures \result && length() > 0 ==> Character.isWhitespace(charAt(0));
+    //@ spec_pure
+    public boolean isBlank();
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures (\result.values.length == 0) == (length() == 0);
+    //@ pure
+    public Stream<String> lines();
+
+    // INCOMPLETE: the characters
+    //@ public normal_behavior
+    //@   ensures length() == 0 ==> \result.length() == 0;
+    //@   ensures true;
+    //@ pure
+    public String indent(int n);
+
+    // INCOMPLETE: the characters, for this and the next method
+    //@ public normal_behavior
+    //@   ensures \result.length() <= length();
+    //@ pure
+    public String stripIndent();
+
+    // An IllegalArgumentException for an escape sequence that is not valid
+    //@ public behavior
+    //@   ensures \result.length() <= length();
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public String translateEscapes();
+
+    //@ public behavior
+    //@   recommends f != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public <R> /*@ nullable */ R transform(/*@ nullable */ Function<? super String, ? extends R> f);
+
+    //@ also public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length == chars.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < chars.length; \result.values[i] == charAt(i));
+    //@ pure
+    public IntStream chars();
+
+    //@ also public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length <= chars.length;
+    //@ pure
+    public IntStream codePoints();
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validFormat(format.chars) else java.util.IllegalFormatException;
+    //-RAC@   ensures true;
+    //+RAC@ public behavior
+    //+RAC@   signals_only java.util.IllegalFormatException;
+    //@ pure
+    public static String format(/*@ nullable */ Locale l, String format, /*@ nullable */ Object... args);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validFormat(this.chars) else java.util.IllegalFormatException;
+    //-RAC@   ensures true;
+    //+RAC@ public behavior
+    //+RAC@   signals_only java.util.IllegalFormatException;
+    //@ pure
+    public String formatted(/*@ nullable */ Object... args);
+
+    // An OutOfMemoryError if the result is too long
+    //@ public normal_behavior
+    //@   recommends count >= 0 else IllegalArgumentException;
+    //@   ensures \result.length() == count * (\bigint)length();
+    //@   ensures count == 1 ==> \result == this;
+    //@   ensures (\forall int i; 0 <= i < length() && count > 0; \result.charAt(i) == charAt(i));
+    //@ pure
+    public String repeat(int count);
+
+    //@ also public normal_behavior
+    //@   ensures \result.isPresent();
+    //@ pure
+    public Optional<String> describeConstable();
+
+    //@ also public normal_behavior
+    //@   ensures \result == this;
+    //@ pure
+    public String resolveConstantDesc(/*@ nullable */ MethodHandles.Lookup lookup);
 }

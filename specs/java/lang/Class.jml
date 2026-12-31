@@ -18,17 +18,21 @@
 // the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
 
 package java.lang;
+import java.util.Set;
+import java.util.Optional;
+import java.lang.constant.ClassDesc;
+import java.lang.annotation.Annotation;
 
 import java.lang.reflect.*;
 import java.io.InputStream;
 import java.lang.invoke.TypeDescriptor;
 import java.lang.constant.Constable;
 //+OPENJML@ immutable
-//@ pure nullable_by_default
+//@ non_null_by_default
 public final class Class<T> implements java.io.Serializable,
     Constable, TypeDescriptor.OfField<Class<?>>, AnnotatedElement, GenericDeclaration, Type {
 
-    private Class(ClassLoader classLoader, Class<?> arrayComponentType);
+    private Class(/*@ nullable */ ClassLoader classLoader, /*@ nullable */ Class<?> arrayComponentType);
 
 
     /*@ also public normal_behavior
@@ -51,7 +55,7 @@ public final class Class<T> implements java.io.Serializable,
 
     // Whether a class named className has been or can be loaded by the defining loader of the calling class;
     // forName throws ClassNotFoundException otherwise (#1380)
-    //-RAC@ public static model pure helper boolean loadable(String className);
+    //-RAC@ public static model pure helper boolean loadable(/*@ nullable */ String className);
 
     /*-RAC@   public normal_behavior
       @     requires className != null && loadable(className);
@@ -82,31 +86,6 @@ public final class Class<T> implements java.io.Serializable,
         Class<?> forName(/*@ non_null @*/ String className)
         throws ClassNotFoundException;
 
-    /*@   public normal_behavior
-      @     requires name != null && loader != null
-      @         && (* a class named name has been/can be loaded by loader *);
-      @     ensures \result != null;
-      @ also
-      @   public behavior
-      @     requires name != null & loader != null;
-      @     ensures true;
-      @     signals_only ClassNotFoundException;
-            // JML does not allow Errors in specs
-      @     //signals (LinkageError) (* if linkage fails *);
-      @     //signals (ExceptionInInitializerError)
-      @     //          (* if the class must be loaded and its
-      @     //             initialization throws an exception *);
-      @     signals (ClassNotFoundException)
-      @               (* if name can't be located *);
-      @*/
-    public static /*@ non_null @*/
-        Class<?> forName(/*@ non_null @*/ String name,
-                      boolean initialize,
-                      /*@ non_null @*/ ClassLoader loader)
-        throws ClassNotFoundException;
-
-    public /*@ pure non_null @*/ T newInstance() 
-        throws InstantiationException, IllegalAccessException;
 
     //@ public normal_behavior
     //@   ensures \result <==> (obj != null && (obj.getClass() <:= this)); // FIXME - should \typeof(obj) <:= (\TYPE)this work? The cast gives error.
@@ -126,7 +105,7 @@ public final class Class<T> implements java.io.Serializable,
     //@ public model boolean _isInterface; // cf. _isArray
     // @        represents _isInterface = isInterface();
 
-    //@ ensures \result == _isInterface;
+    //-RAC@ ensures \result == _isInterface;
     //@ signals_only \nothing;
     public /*@ spec_pure helper @*/ boolean isInterface();
 
@@ -186,74 +165,389 @@ public final class Class<T> implements java.io.Serializable,
 
     /*@ pure nullable @*/ ClassLoader getClassLoader0();
 
-    public /*@ spec_pure @*/ Class<? super T> getSuperclass();
 
-    public /*@ pure @*/ Package getPackage();
 
-    public /*@ pure @*/ Class<?>[] getInterfaces(); // CHANGED in 1.6
 
-    public /*@ spec_pure @*/ Class<?> getComponentType();
 
-    public /*@ spec_pure @*/ int getModifiers();
 
-    public /*@ pure @*/ Object[] getSigners();
         
-    void setSigners(Object[] signers);
-
-    public /*@ spec_pure @*/ Class<?> getDeclaringClass();
-
-    public /*@ pure @*/ Class<?>[] getClasses(); // CHANGED in 1.6
-
-    public /*@ pure @*/ Field[] getFields() throws SecurityException;
-
-    public /*@ pure non_null @*/ Method[] getMethods() throws SecurityException;
-
-    public /*@ pure non_null @*/ Constructor<?>[] getConstructors() throws SecurityException; // CHANGED in 1.6
-
-    public /*@ pure @*/ Field getField(String name)
-        throws NoSuchFieldException, SecurityException;
-
-    public /*@ pure non_null @*/ Method getMethod(String name, Class<?>[] parameterTypes)
-        throws NoSuchMethodException, SecurityException;
-
-    public /*@ pure non_null @*/ Constructor<T> getConstructor(Class<?>[] parameterTypes)
-        throws NoSuchMethodException, SecurityException;
-
-    //@ ensures \result != null;
-    //@ ensures \nonnullelements(\result);
-    //@ signals_only \nothing; // a security manager is not modeled (#1380)
-    public /*@ pure @*/ Class<?>[] getDeclaredClasses() throws SecurityException; // CHANGED in 1.6
-
-    //@ ensures \result != null;
-    //@ ensures \nonnullelements(\result);
-    //@ signals_only \nothing; // a security manager is not modeled (#1380)
-    public /*@ pure @*/ Field[] getDeclaredFields() throws SecurityException;
-
-    //@ ensures \result != null;
-    //@ ensures \nonnullelements(\result);
-    //@ signals_only \nothing; // a security manager is not modeled (#1380)
-    public /*@ pure @*/ Method[] getDeclaredMethods() throws SecurityException;
-
-    public /*@ pure @*/ Constructor<?>[] getDeclaredConstructors() throws SecurityException; // CHANGED in 1.6
+    void setSigners(Object /*@ nullable */ [] signers);
 
 
-    public /*@ pure non_null @*/ Field getDeclaredField(String name)
-        throws NoSuchFieldException, SecurityException;
 
-    public /*@ pure non_null @*/ Method getDeclaredMethod(String name, Class<?>[] parameterTypes)
-        throws NoSuchMethodException, SecurityException;
 
-    public /*@ pure non_null @*/ Constructor<T> getDeclaredConstructor(Class<?>[] parameterTypes)
-        throws NoSuchMethodException, SecurityException;
 
-    public /*@ pure @*/ InputStream getResourceAsStream(String name);
 
-    public /*@ pure @*/ java.net.URL getResource(String name);
 
-    public /*@ pure @*/ java.security.ProtectionDomain getProtectionDomain();
+
+
+
+
+
+
+
+
+
+
+
+
 
    // native void setProtectionDomain0(java.security.ProtectionDomain pd); // FIXME - does not match, but seems to be there?
 
-    public /*@ spec_pure @*/ boolean desiredAssertionStatus();
+    // Not declared, since a file that mentions a preview API needs --enable-preview: isUnnamedClass
+    //@ public behavior
+    //@   assignable \everything;
+    //@   ensures \fresh(\result);
+    //@   signals_only Exception;
+    public T newInstance() throws InstantiationException, IllegalAccessException;
 
+    //@ public normal_behavior
+    //@   ensures isInterface() || isPrimitive() ==> \result == null;
+    //@   ensures isArray() ==> \result == Object.class;
+    //@   ensures \result == null ==> isInterface() || isPrimitive() || (Object)this == Object.class;
+    //@ spec_pure
+    public /*@ nullable */ Class<? super T> getSuperclass();
+
+    //@ public normal_behavior
+    //@   ensures isArray() || isPrimitive() ==> \result == null;
+    //@ pure
+    public /*@ nullable */ Package getPackage();
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Class<?>[] getInterfaces();
+
+    //@ public normal_behavior
+    //@   ensures (\result != null) == isArray();
+    //@ spec_pure
+    public /*@ nullable */ Class<?> getComponentType();
+
+    //@ public normal_behavior
+    //@   ensures 0 <= \result <= 65535;
+    //@ spec_pure
+    public int getModifiers();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Object /*@ nullable */ [] getSigners();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ Class<?> getDeclaringClass() throws SecurityException;
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Class<?>[] getClasses();
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Field[] getFields() throws SecurityException;
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Method[] getMethods() throws SecurityException;
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Constructor<?>[] getConstructors() throws SecurityException;
+
+    // A security manager is not modeled, for this and the following methods (#1380)
+    //@ public behavior
+    //@   recommends name != null else NullPointerException;
+    //@   ensures \result.getName().equals(name);
+    //@   signals_only NoSuchFieldException;
+    //@ pure
+    public Field getField(/*@ nullable */ String name) throws NoSuchFieldException, SecurityException;
+
+    //@ public behavior
+    //@   recommends name != null else NullPointerException;
+    //@   ensures \result.getName().equals(name);
+    //@   signals_only NoSuchMethodException;
+    //@ pure
+    public Method getMethod(/*@ nullable */ String name, /*@ nullable */ Class<?>... parameterTypes) throws NoSuchMethodException, SecurityException;
+
+    //@ public behavior
+    //@   ensures true;
+    //@   signals_only NoSuchMethodException;
+    //@ pure
+    public Constructor<T> getConstructor(/*@ nullable */ Class<?>... parameterTypes) throws NoSuchMethodException, SecurityException;
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Class<?>[] getDeclaredClasses() throws SecurityException;
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Field[] getDeclaredFields() throws SecurityException;
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Method[] getDeclaredMethods() throws SecurityException;
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Constructor<?>[] getDeclaredConstructors() throws SecurityException;
+
+    //@ public behavior
+    //@   recommends name != null else NullPointerException;
+    //@   ensures \result.getName().equals(name);
+    //@   signals_only NoSuchFieldException;
+    //@ pure
+    public Field getDeclaredField(/*@ nullable */ String name) throws NoSuchFieldException, SecurityException;
+
+    //@ public behavior
+    //@   recommends name != null else NullPointerException;
+    //@   ensures \result.getName().equals(name);
+    //@   signals_only NoSuchMethodException;
+    //@ pure
+    public Method getDeclaredMethod(/*@ nullable */ String name, /*@ nullable */ Class<?>... parameterTypes) throws NoSuchMethodException, SecurityException;
+
+    //@ public behavior
+    //@   ensures true;
+    //@   signals_only NoSuchMethodException;
+    //@ pure
+    public Constructor<T> getDeclaredConstructor(/*@ nullable */ Class<?>... parameterTypes) throws NoSuchMethodException, SecurityException;
+
+    //@ public normal_behavior
+    //@   recommends name != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ InputStream getResourceAsStream(/*@ nullable */ String name);
+
+    //@ public normal_behavior
+    //@   recommends name != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ java.net.URL getResource(/*@ nullable */ String name);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public java.security.ProtectionDomain getProtectionDomain();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean desiredAssertionStatus();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toGenericString();
+
+    //@ public normal_behavior
+    //@   recommends module != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    @SuppressWarnings("removal") public static /*@ nullable */ Class<?> forName(/*@ nullable */ Module module, /*@ nullable */ String name);
+
+    //@ public normal_behavior
+    //@   ensures \result ==> isInterface();
+    //@ spec_pure
+    public boolean isAnnotation();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isSynthetic();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Module getModule();
+
+    //@ pure
+    public TypeVariable<Class<T>>[] getTypeParameters();
+
+    //@ public behavior
+    //@   ensures (\result == null) == (getSuperclass() == null);
+    //@   signals_only GenericSignatureFormatError, TypeNotPresentException, MalformedParameterizedTypeException;
+    //@ pure
+    public /*@ nullable */ Type getGenericSuperclass();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getPackageName();
+
+    //@ public behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@   signals_only GenericSignatureFormatError, TypeNotPresentException, MalformedParameterizedTypeException;
+    //@ pure
+    public Type[] getGenericInterfaces();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Set<AccessFlag> accessFlags();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ Method getEnclosingMethod() throws SecurityException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ Constructor<?> getEnclosingConstructor() throws SecurityException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ Class<?> getEnclosingClass() throws SecurityException;
+
+    //@ pure
+    public String getTypeName();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ String getCanonicalName();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isAnonymousClass();
+
+    //@ public normal_behavior
+    //@   ensures \result ==> !isAnonymousClass();
+    //@ spec_pure
+    public boolean isLocalClass();
+
+    //@ public normal_behavior
+    //@   ensures \result ==> !isAnonymousClass() && !isLocalClass() && getDeclaringClass() != null;
+    //@ spec_pure
+    public boolean isMemberClass();
+
+    //@ public normal_behavior
+    //@   ensures (\result != null) == isRecord();
+    //@   ensures \result != null ==> (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public RecordComponent /*@ nullable */ [] getRecordComponents();
+
+    //@ public normal_behavior
+    //@   ensures \result ==> getSuperclass() == Enum.class;
+    //@ spec_pure
+    public boolean isEnum();
+
+    //@ public normal_behavior
+    //@   ensures \result ==> getSuperclass() == Record.class;
+    //@ spec_pure
+    public boolean isRecord();
+
+    //@ public normal_behavior
+    //@   ensures (\result != null) == isEnum();
+    //@   ensures \result != null ==> (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public T /*@ nullable */ [] getEnumConstants();
+
+    //@ public normal_behavior
+    //@   recommends clazz != null else NullPointerException;
+    //@   recommends clazz == null || clazz.isAssignableFrom(this) else ClassCastException;
+    //@   ensures (Object)\result == this;
+    //@ spec_pure
+    public <U> Class<? extends U> asSubclass(/*@ nullable */ Class<U> clazz);
+
+    //@ pure
+    public <A extends Annotation> /*@ nullable */ A getAnnotation(/*@ nullable */ Class<A> annotationClass);
+
+    //@ pure
+    public boolean isAnnotationPresent(/*@ nullable */ Class<? extends Annotation> annotationClass);
+
+    //@ pure
+    public <A extends Annotation> A[] getAnnotationsByType(/*@ nullable */ Class<A> annotationClass);
+
+    //@ pure
+    public Annotation[] getAnnotations();
+
+    //@ pure
+    public <A extends Annotation> /*@ nullable */ A getDeclaredAnnotation(/*@ nullable */ Class<A> annotationClass);
+
+    //@ pure
+    public <A extends Annotation> A[] getDeclaredAnnotationsByType(/*@ nullable */ Class<A> annotationClass);
+
+    //@ pure
+    public Annotation[] getDeclaredAnnotations();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ AnnotatedType getAnnotatedSuperclass();
+
+    //@ public normal_behavior
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public AnnotatedType[] getAnnotatedInterfaces();
+
+    //@ public normal_behavior
+    //@   ensures isArray() || isPrimitive() ==> \result == this;
+    //@ spec_pure
+    public Class<?> getNestHost();
+
+    //@ public normal_behavior
+    //@   recommends c != null else NullPointerException;
+    //@   ensures c == this ==> \result;
+    //@ spec_pure
+    public boolean isNestmateOf(/*@ nullable */ Class<?> c);
+
+    //@ public normal_behavior
+    //@   ensures \result.length >= 1;
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Class<?>[] getNestMembers();
+
+    //@ pure
+    public String descriptorString();
+
+    //@ also public normal_behavior
+    //@   ensures \result == getComponentType();
+    //@ spec_pure
+    public /*@ nullable */ Class<?> componentType();
+
+    // An UnsupportedOperationException also if the array type would have more than 255 dimensions
+    //@ also public behavior
+    //@   recommends (Object)this != void.class else UnsupportedOperationException;
+    //@   ensures \result.isArray();
+    //@   ensures \result.getComponentType() == this;
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public Class<?> arrayType();
+
+    //@ pure
+    public Optional<ClassDesc> describeConstable();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public native boolean isHidden();
+
+    //@ public normal_behavior
+    //@   ensures (\result != null) == isSealed();
+    //@   ensures \result != null ==> (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public Class<?> /*@ nullable */ [] getPermittedSubclasses();
+
+    //@ public normal_behavior
+    //@   ensures \result ==> !isArray() && !isPrimitive();
+    //@ spec_pure
+    public boolean isSealed();
+
+    // A null loader stands for the bootstrap class loader; initialize runs the static initializers of the class
+    //@ public behavior
+    //@   recommends name != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only ClassNotFoundException;
+    public static Class<?> forName(/*@ nullable */ String name, boolean initialize, /*@ nullable */ ClassLoader loader) throws ClassNotFoundException;
 }

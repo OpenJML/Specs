@@ -1,0 +1,95 @@
+package java.lang.invoke;
+
+import java.util.List;
+
+//@ non_null_by_default
+public interface TypeDescriptor {
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  String descriptorString();
+
+  //@ non_null_by_default
+  public static interface OfField<F extends TypeDescriptor.OfField<F>> extends TypeDescriptor {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    boolean isArray();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    boolean isPrimitive();
+
+    //@ public normal_behavior
+    //@   ensures \result != null ==> isArray();
+    //@ pure
+    /*@ nullable */ F componentType();
+
+    //@ public behavior
+    //@   ensures true;
+    //@   signals_only IllegalStateException, UnsupportedOperationException;
+    //@ pure
+    F arrayType();
+  }
+  //@ non_null_by_default
+  public static interface OfMethod<F extends TypeDescriptor.OfField<F>, M extends TypeDescriptor.OfMethod<F, M>> extends TypeDescriptor {
+
+    //@ public normal_behavior
+    //@   ensures 0 <= \result;
+    //@ spec_pure
+    int parameterCount();
+
+    //@ public normal_behavior
+    //@   recommends 0 <= i < parameterCount() else IndexOutOfBoundsException;
+    //@   ensures true;
+    //@ spec_pure
+    F parameterType(int i);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    F returnType();
+
+    //@ public normal_behavior
+    //@   ensures \result.length == parameterCount();
+    //@ pure
+    F[] parameterArray();
+
+    //@ public normal_behavior
+    //@   ensures \result.size() == parameterCount();
+    //@ pure
+    List<F> parameterList();
+
+    //@ public normal_behavior
+    //@   recommends newReturn != null else NullPointerException;
+    //@   ensures \result.parameterCount() == parameterCount();
+    //@ pure
+    M changeReturnType(/*@ nullable */ F newReturn);
+
+    //@ public behavior
+    //@   recommends paramType != null else NullPointerException;
+    //@   recommends 0 <= index < parameterCount() else IndexOutOfBoundsException;
+    //@   ensures \result.parameterCount() == parameterCount();
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    M changeParameterType(int index, /*@ nullable */ F paramType);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= start <= end <= parameterCount() else IndexOutOfBoundsException;
+    //@   ensures \result.parameterCount() == parameterCount() - (end - start);
+    //@ pure
+    M dropParameterTypes(int start, int end);
+
+    //@ public behavior
+    //@   recommends paramTypes != null else NullPointerException;
+    //@   recommends paramTypes == null || (\forall int i; 0 <= i < paramTypes.length; paramTypes[i] != null) else NullPointerException;
+    //@   recommends 0 <= pos <= parameterCount() else IndexOutOfBoundsException;
+    //@   ensures \result.parameterCount() == parameterCount() + paramTypes.length;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    @SuppressWarnings("unchecked") M insertParameterTypes(int pos, /*@ nullable */ F... paramTypes);
+  }
+}

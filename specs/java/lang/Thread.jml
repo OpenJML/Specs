@@ -1,5 +1,7 @@
 package java.lang;
 
+import java.util.concurrent.ThreadFactory;
+
 //@ non_null_by_default
 public class Thread implements Runnable {
     //@ public model boolean dead;
@@ -72,10 +74,7 @@ public class Thread implements Runnable {
   //  private void init(ThreadGroup, Runnable, String, long);
 //  private void init(ThreadGroup, Runnable, String, long, java.security.AccessControlContext);
   protected Object clone() throws CloneNotSupportedException;
-  public Thread();
-  public Thread(Runnable task);
 //  Thread(Runnable, java.security.AccessControlContext);
-  public Thread(ThreadGroup group, Runnable task);
   
   //@ public normal_behavior
   //@   requires true;
@@ -164,19 +163,10 @@ public class Thread implements Runnable {
   //@   assignable \nothing;
   //@   signals_only UnsupportedOperationException;
   public final void resume();
-  public final void setPriority(int newPriority);
-  public final int getPriority();
-  public final synchronized void setName(String name);
-  public final String getName();
-  public final ThreadGroup getThreadGroup();
-  public static int activeCount();
-  public static int enumerate(Thread[] tarray);
   //@ public exceptional_behavior
   //@   assignable \nothing;
   //@   signals_only UnsupportedOperationException;
   public int countStackFrames();
-  public final synchronized void join(long millis) throws InterruptedException;
-  public final synchronized void join(long millis, int nanos) throws InterruptedException;
   
   //@ public behavior
   //@   assignable dead;
@@ -192,7 +182,6 @@ public class Thread implements Runnable {
   //@   signals_only InterruptedException, IllegalThreadStateException;
   public final boolean join(java.time.Duration duration) throws InterruptedException;
   
-  public static void dumpStack();
   
   //@ model public boolean _isDaemon;
   
@@ -205,17 +194,11 @@ public class Thread implements Runnable {
   //@ spec_pure
   public final boolean isDaemon();
   
-  public final void checkAccess();
   
   //@ also public normal_behavior
   //@   ensures true;
   //@ pure
   public String toString();
-  public ClassLoader getContextClassLoader();
-  public void setContextClassLoader(ClassLoader cl);
-  public static native boolean holdsLock(Object obj);
-  public StackTraceElement[] getStackTrace();
-  public static java.util.Map<Thread, StackTraceElement[]> getAllStackTraces();
 //  private static boolean isCCLOverridden(Class<?>);
 //  private static boolean auditSubclass(Class<?>);
 //  private static native StackTraceElement[][] dumpThreads(Thread[]);
@@ -226,11 +209,6 @@ public class Thread implements Runnable {
   //@ public normal_behavior
   //@   ensures true;
   public final /*@ spec_pure @*/ long threadId();
-  public Thread.State getState();
-  public static void setDefaultUncaughtExceptionHandler(Thread.UncaughtExceptionHandler ueh);
-  public static Thread.UncaughtExceptionHandler getDefaultUncaughtExceptionHandler();
-  public Thread.UncaughtExceptionHandler getUncaughtExceptionHandler();
-  public void setUncaughtExceptionHandler(Thread.UncaughtExceptionHandler ueh);
 //  private void dispatchUncaughtException(Throwable);
 //  static void processQueue(ref.ReferenceQueue<Class<?>>, java.util.concurrent.ConcurrentMap<? extends ref.WeakReference<Class<?>>, ?>);
 //  private native void setPriority0(int);
@@ -240,4 +218,247 @@ public class Thread implements Runnable {
 //  private native void interrupt0();
 //  private native void setNativeName(String);
 //  static {};
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Thread();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Thread(/*@ nullable */ Runnable task);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Thread(/*@ nullable */ ThreadGroup group, /*@ nullable */ Runnable task);
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ pure
+    public static int activeCount();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static void dumpStack();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final void checkAccess();
+
+    //@ public normal_behavior
+    //@   recommends tarray != null else NullPointerException;
+    //@   assignable tarray[*];
+    //@   ensures 0 <= \result <= tarray.length;
+    public static int enumerate(/*@ nullable */ Thread /*@ nullable */ [] tarray);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static java.util.Map<Thread, StackTraceElement[]> getAllStackTraces();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ ClassLoader getContextClassLoader();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void setContextClassLoader(/*@ nullable */ ClassLoader cl);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static /*@ nullable */ Thread.UncaughtExceptionHandler getDefaultUncaughtExceptionHandler();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static void setDefaultUncaughtExceptionHandler(/*@ nullable */ Thread.UncaughtExceptionHandler ueh);
+
+    // null if the thread has terminated
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ Thread.UncaughtExceptionHandler getUncaughtExceptionHandler();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public void setUncaughtExceptionHandler(/*@ nullable */ Thread.UncaughtExceptionHandler ueh);
+
+    // pure and not spec_pure, for these methods: other threads can change the results (#1392)
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final String getName();
+
+    //@ public normal_behavior
+    //@   recommends name != null else NullPointerException;
+    //@   assignable objectState;
+    public final synchronized void setName(/*@ nullable */ String name);
+
+    //@ public normal_behavior
+    //@   ensures MIN_PRIORITY <= \result <= MAX_PRIORITY;
+    //@ pure
+    public final int getPriority();
+
+    //@ public normal_behavior
+    //@   recommends MIN_PRIORITY <= newPriority <= MAX_PRIORITY else IllegalArgumentException;
+    //@   assignable objectState;
+    public final void setPriority(int newPriority);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+    //@ pure
+    public StackTraceElement[] getStackTrace();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Thread.State getState();
+
+    // null if the thread has terminated
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final /*@ nullable */ ThreadGroup getThreadGroup();
+
+    //@ public normal_behavior
+    //@   recommends obj != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static native boolean holdsLock(/*@ nullable */ Object obj);
+
+    //@ public behavior
+    //@   recommends millis >= 0 else IllegalArgumentException;
+    //@   assignable dead;
+    //@   signals (InterruptedException e) \not_modified(dead);
+    //@   signals_only InterruptedException;
+    public final synchronized void join(long millis) throws InterruptedException;
+
+    //@ public behavior
+    //@   recommends millis >= 0 && 0 <= nanos <= 999999 else IllegalArgumentException;
+    //@   assignable dead;
+    //@   signals (InterruptedException e) \not_modified(dead);
+    //@   signals_only InterruptedException;
+    public final synchronized void join(long millis, int nanos) throws InterruptedException;
+
+    //@ non_null_by_default
+    public sealed static interface Builder permits Builder.OfPlatform, Builder.OfVirtual {
+
+      //@ public normal_behavior
+      //@   recommends name != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      Builder name(/*@ nullable */ String name);
+
+      //@ public normal_behavior
+      //@   recommends prefix != null else NullPointerException;
+      //@   recommends start >= 0 else IllegalArgumentException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      Builder name(/*@ nullable */ String prefix, long start);
+
+      //@ public normal_behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      Builder inheritInheritableThreadLocals(boolean inherit);
+
+      //@ public normal_behavior
+      //@   recommends ueh != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      Builder uncaughtExceptionHandler(/*@ nullable */ UncaughtExceptionHandler ueh);
+
+      //@ public normal_behavior
+      //@   recommends task != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \fresh(\result);
+      Thread unstarted(/*@ nullable */ Runnable task);
+
+      //@ public behavior
+      //@   recommends task != null else NullPointerException;
+      //@   assignable \everything;
+      //@   ensures \fresh(\result);
+      //@   signals_only RuntimeException;
+      Thread start(/*@ nullable */ Runnable task);
+
+      //@ public normal_behavior
+      //@   ensures \fresh(\result);
+      //@ pure
+      ThreadFactory factory();
+
+      //@ non_null_by_default
+      sealed static interface OfPlatform extends Builder permits ThreadBuilders.PlatformThreadBuilder {
+
+        OfPlatform name(/*@ nullable */ String name);
+
+        OfPlatform name(/*@ nullable */ String prefix, long start);
+
+        OfPlatform inheritInheritableThreadLocals(boolean inherit);
+
+        OfPlatform uncaughtExceptionHandler(/*@ nullable */ UncaughtExceptionHandler ueh);
+
+        //@ public normal_behavior
+        //@   recommends group != null else NullPointerException;
+        //@   assignable objectState;
+        //@   ensures \result == this;
+        OfPlatform group(/*@ nullable */ ThreadGroup group);
+
+        //@ public normal_behavior
+        //@   assignable objectState;
+        //@   ensures \result == this;
+        OfPlatform daemon(boolean on);
+
+        //@ public normal_behavior
+        //@   assignable objectState;
+        //@   ensures \result == this;
+        default OfPlatform daemon();
+
+        //@ public normal_behavior
+        //@   recommends MIN_PRIORITY <= priority <= MAX_PRIORITY else IllegalArgumentException;
+        //@   assignable objectState;
+        //@   ensures \result == this;
+        OfPlatform priority(int priority);
+
+        //@ public normal_behavior
+        //@   recommends stackSize >= 0 else IllegalArgumentException;
+        //@   assignable objectState;
+        //@   ensures \result == this;
+        OfPlatform stackSize(long stackSize);
+      }
+      //@ non_null_by_default
+      sealed static interface OfVirtual extends Builder permits ThreadBuilders.VirtualThreadBuilder {
+
+        OfVirtual name(/*@ nullable */ String name);
+
+        OfVirtual name(/*@ nullable */ String prefix, long start);
+
+        OfVirtual inheritInheritableThreadLocals(boolean inherit);
+
+        OfVirtual uncaughtExceptionHandler(/*@ nullable */ UncaughtExceptionHandler ueh);
+      }
+    }
+    //@ non_null_by_default
+    public static enum State {
+      NEW,
+      RUNNABLE,
+      BLOCKED,
+      WAITING,
+      TIMED_WAITING,
+      TERMINATED,
+    }
+    @FunctionalInterface
+    //@ non_null_by_default
+    public static interface UncaughtExceptionHandler {
+
+      //@ public behavior
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      void uncaughtException(/*@ nullable */ Thread t, /*@ nullable */ Throwable e);
+    }
 }

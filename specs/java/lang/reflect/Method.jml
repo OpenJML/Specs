@@ -1,5 +1,7 @@
 package java.lang.reflect;
 
+import java.lang.annotation.Annotation;
+
 public final
 //@ non_null_by_default
 class Method extends Executable {
@@ -53,23 +55,6 @@ class Method extends Executable {
 
     public /*@ pure @*/ String toString();
 
-    //+ESC@ requires !Modifier.isStatic(getModifiers()) ==> obj != null;
-    /*@ ensures getReturnType() == boolean.class ==> \result instanceof Boolean;
-      @ ensures getReturnType() == byte.class    ==> \result instanceof Byte;
-      @ ensures getReturnType() == char.class    ==> \result instanceof Character;
-      @ ensures getReturnType() == int.class     ==> \result instanceof Integer;
-      @ ensures getReturnType() == long.class    ==> \result instanceof Long;
-      @ ensures getReturnType() == short.class   ==> \result instanceof Short;
-      @ ensures getReturnType() == double.class  ==> \result instanceof Double;
-      @ ensures getReturnType() == float.class   ==> \result instanceof Float;
-      @ ensures getReturnType() == void.class    ==> \result == null;
-      @ ensures_redundantly 
-      @     getReturnType().isPrimitive() && getReturnType() != void.class 
-      @         ==> \result != null;
-      @*/
-    public /*@ nullable */ Object invoke(/*@nullable*/Object obj, Object[] args)
-    throws IllegalAccessException, IllegalArgumentException,
-               InvocationTargetException;
 
     // MethodAccessor is not a public class, it's a sun proprietary class
     // MethodAccessor getMethodAccessor();
@@ -77,4 +62,76 @@ class Method extends Executable {
     // void setMethodAccessor(MethodAccessor accessor);
 
 //    static Class[] copy(Class[] in);
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   ensures getReturnType() == boolean.class ==> \result instanceof Boolean;
+    //@   ensures getReturnType() == byte.class ==> \result instanceof Byte;
+    //@   ensures getReturnType() == char.class ==> \result instanceof Character;
+    //@   ensures getReturnType() == int.class ==> \result instanceof Integer;
+    //@   ensures getReturnType() == long.class ==> \result instanceof Long;
+    //@   ensures getReturnType() == short.class ==> \result instanceof Short;
+    //@   ensures getReturnType() == double.class ==> \result instanceof Double;
+    //@   ensures getReturnType() == float.class ==> \result instanceof Float;
+    //@   ensures getReturnType() == void.class ==> \result == null;
+    //@   signals_only IllegalAccessException, IllegalArgumentException, InvocationTargetException;
+    public /*@ nullable */ Object invoke(/*@ nullable */ Object obj, /*@ nullable */ Object... args) throws IllegalAccessException, InvocationTargetException;
+
+    public void setAccessible(boolean flag);
+
+    //@ pure
+    public TypeVariable<Method>[] getTypeParameters();
+
+    //@ public behavior
+    //@   ensures true;
+    //@   signals_only GenericSignatureFormatError, TypeNotPresentException, MalformedParameterizedTypeException;
+    //@ pure
+    public Type getGenericReturnType();
+
+    //@ spec_pure
+    public int getParameterCount();
+
+    //@ pure
+    public Type[] getGenericParameterTypes();
+
+    //@ pure
+    public Type[] getGenericExceptionTypes();
+
+    //@ pure
+    public String toGenericString();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isBridge();
+
+    //@ spec_pure
+    public boolean isVarArgs();
+
+    //@ spec_pure
+    public boolean isSynthetic();
+
+    //@ public normal_behavior
+    //@   ensures \result == (Modifier.isPublic(getModifiers()) && !Modifier.isAbstract(getModifiers()) && !Modifier.isStatic(getModifiers()) && getDeclaringClass().isInterface());
+    //@ spec_pure
+    public boolean isDefault();
+
+    //@ public behavior
+    //@   ensures true;
+    //@   signals_only TypeNotPresentException;
+    //@ pure
+    public /*@ nullable */ Object getDefaultValue();
+
+    //@ pure
+    public <T extends Annotation> /*@ nullable */ T getAnnotation(/*@ nullable */ Class<T> annotationClass);
+
+    //@ pure
+    public Annotation[] getDeclaredAnnotations();
+
+    //@ pure
+    public Annotation[][] getParameterAnnotations();
+
+    //@ pure
+    public AnnotatedType getAnnotatedReturnType();
 }

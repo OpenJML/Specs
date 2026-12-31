@@ -1,0 +1,251 @@
+package java.lang;
+
+import java.io.*;
+import java.net.URL;
+import java.security.ProtectionDomain;
+import java.util.Enumeration;
+import java.util.stream.Stream;
+
+// INCOMPLETE: which classes and resources are found
+//@ non_null_by_default
+public abstract class ClassLoader {
+
+  //-RAC@ public final model nullable String _loaderName;
+  //-RAC@ public final model nullable ClassLoader _parentLoader;
+
+  //@ protected normal_behavior
+  //@   recommends name == null || name.length() > 0 else IllegalArgumentException;
+  //-RAC@   ensures _loaderName == name && _parentLoader == parent;
+  //+RAC@   ensures getName() == name && getParent() == parent;
+  //@ pure
+  protected ClassLoader(/*@ nullable */ String name, /*@ nullable */ ClassLoader parent);
+
+  //@ protected normal_behavior
+  //-RAC@   ensures _loaderName == null && _parentLoader == parent;
+  //+RAC@   ensures getName() == null && getParent() == parent;
+  //@ pure
+  protected ClassLoader(/*@ nullable */ ClassLoader parent);
+
+  //@ protected normal_behavior
+  //-RAC@   ensures _loaderName == null;
+  //+RAC@   ensures getName() == null;
+  //@ pure
+  protected ClassLoader();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _loaderName;
+  //@ spec_pure
+  public /*@ nullable */ String getName();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only ClassNotFoundException, RuntimeException;
+  public Class<?> loadClass(/*@ nullable */ String name) throws ClassNotFoundException;
+
+  //@ protected behavior
+  //@   assignable \everything;
+  //@   signals_only ClassNotFoundException, RuntimeException;
+  protected Class<?> loadClass(/*@ nullable */ String name, boolean resolve) throws ClassNotFoundException;
+
+  //@ protected behavior
+  //@   assignable objectState;
+  //@   signals_only RuntimeException;
+  protected Object getClassLoadingLock(/*@ nullable */ String className);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  //@   signals_only ClassNotFoundException, RuntimeException;
+  protected Class<?> findClass(/*@ nullable */ String name) throws ClassNotFoundException;
+
+  //@ protected behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  protected /*@ nullable */ Class<?> findClass(/*@ nullable */ String moduleName, /*@ nullable */ String name);
+
+  // A ClassFormatError or another LinkageError if the bytes are not those of a class that can be defined
+  //@ protected behavior
+  //@   recommends b != null else NullPointerException;
+  //@   recommends b == null || (0 <= off && 0 <= len && off + len <= b.length) else IndexOutOfBoundsException;
+  //@   assignable objectState;
+  //@   signals_only RuntimeException;
+  @Deprecated(since = "1.1") protected final Class<?> defineClass(byte /*@ nullable */ [] b, int off, int len) throws ClassFormatError;
+
+  //@ protected behavior
+  //@   recommends b != null else NullPointerException;
+  //@   recommends b == null || (0 <= off && 0 <= len && off + len <= b.length) else IndexOutOfBoundsException;
+  //@   assignable objectState;
+  //@   signals_only RuntimeException;
+  protected final Class<?> defineClass(/*@ nullable */ String name, byte /*@ nullable */ [] b, int off, int len) throws ClassFormatError;
+
+  //@ protected behavior
+  //@   recommends b != null else NullPointerException;
+  //@   recommends b == null || (0 <= off && 0 <= len && off + len <= b.length) else IndexOutOfBoundsException;
+  //@   assignable objectState;
+  //@   signals_only RuntimeException;
+  protected final Class<?> defineClass(/*@ nullable */ String name, byte /*@ nullable */ [] b, int off, int len, /*@ nullable */ ProtectionDomain protectionDomain) throws ClassFormatError;
+
+  //@ protected behavior
+  //@   recommends b != null else NullPointerException;
+  //@   assignable objectState, b.objectState;
+  //@   signals_only RuntimeException;
+  protected final Class<?> defineClass(/*@ nullable */ String name, /*@ nullable */ java.nio.ByteBuffer b, /*@ nullable */ ProtectionDomain protectionDomain) throws ClassFormatError;
+
+  //@ protected normal_behavior
+  //@   recommends c != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  protected final void resolveClass(/*@ nullable */ Class<?> c);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  //@   signals_only ClassNotFoundException, RuntimeException;
+  protected final Class<?> findSystemClass(/*@ nullable */ String name) throws ClassNotFoundException;
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected final /*@ nullable */ Class<?> findLoadedClass(/*@ nullable */ String name);
+
+  //@ protected normal_behavior
+  //@   recommends c != null else NullPointerException;
+  //@   assignable objectState;
+  protected final void setSigners(/*@ nullable */ Class<?> c, Object /*@ nullable */ [] signers);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  //@   signals_only IOException, RuntimeException;
+  protected /*@ nullable */ URL findResource(/*@ nullable */ String moduleName, /*@ nullable */ String name) throws IOException;
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public /*@ nullable */ URL getResource(/*@ nullable */ String name);
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only IOException, RuntimeException;
+  public Enumeration<URL> getResources(/*@ nullable */ String name) throws IOException;
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public Stream<URL> resources(/*@ nullable */ String name);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  protected /*@ nullable */ URL findResource(/*@ nullable */ String name);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  //@   signals_only IOException, RuntimeException;
+  protected Enumeration<URL> findResources(/*@ nullable */ String name) throws IOException;
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected static boolean registerAsParallelCapable();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final boolean isRegisteredAsParallelCapable();
+
+  //@ public normal_behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public static /*@ nullable */ URL getSystemResource(/*@ nullable */ String name);
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   signals_only IOException;
+  //@ pure
+  public static Enumeration<URL> getSystemResources(/*@ nullable */ String name) throws IOException;
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public /*@ nullable */ InputStream getResourceAsStream(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public static /*@ nullable */ InputStream getSystemResourceAsStream(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _parentLoader;
+  //@ spec_pure
+  public final /*@ nullable */ ClassLoader getParent();
+
+  //@ public normal_behavior
+  //@   ensures !\result.isNamed();
+  //@ pure
+  public final Module getUnnamedModule();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static ClassLoader getPlatformClassLoader();
+
+  //@ public behavior
+  //@   signals_only RuntimeException;
+  //@ pure
+  public static ClassLoader getSystemClassLoader();
+
+  // An IllegalArgumentException if the loader has defined a package of that name
+  //@ protected behavior
+  //@   recommends name != null else NullPointerException;
+  //@   assignable objectState;
+  //@   signals_only IllegalArgumentException;
+  protected Package definePackage(/*@ nullable */ String name, /*@ nullable */ String specTitle, /*@ nullable */ String specVersion, /*@ nullable */ String specVendor, /*@ nullable */ String implTitle, /*@ nullable */ String implVersion, /*@ nullable */ String implVendor, /*@ nullable */ URL sealBase);
+
+  //@ public normal_behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public final /*@ nullable */ Package getDefinedPackage(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  public final Package[] getDefinedPackages();
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated(since = "9") protected /*@ nullable */ Package getPackage(/*@ nullable */ String name);
+
+  //@ protected normal_behavior
+  //@   ensures \fresh(\result);
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  protected Package[] getPackages();
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected /*@ nullable */ String findLibrary(/*@ nullable */ String libname);
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  public void setDefaultAssertionStatus(boolean enabled);
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  public void setPackageAssertionStatus(/*@ nullable */ String packageName, boolean enabled);
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  public void setClassAssertionStatus(/*@ nullable */ String className, boolean enabled);
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  public void clearAssertionStatus();
+}

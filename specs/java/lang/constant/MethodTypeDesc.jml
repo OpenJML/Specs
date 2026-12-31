@@ -1,0 +1,120 @@
+package java.lang.constant;
+
+import java.lang.invoke.*;
+import java.util.List;
+
+//@ non_null_by_default
+public sealed interface MethodTypeDesc extends ConstantDesc, TypeDescriptor.OfMethod<ClassDesc, MethodTypeDesc> permits MethodTypeDescImpl {
+
+  //@ public behavior
+  //@   recommends descriptor != null else NullPointerException;
+  //@   ensures true;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static MethodTypeDesc ofDescriptor(/*@ nullable */ String descriptor);
+
+  //@ public normal_behavior
+  //@   recommends returnDesc != null else NullPointerException;
+  //@   ensures \result.returnType() == returnDesc;
+  //@   ensures \result.parameterCount() == 0;
+  //@ pure
+  static MethodTypeDesc of(/*@ nullable */ ClassDesc returnDesc);
+
+  // A NullPointerException also if paramDescs has a null element
+  //@ public behavior
+  //@   recommends returnDesc != null else NullPointerException;
+  //@   recommends paramDescs != null else NullPointerException;
+  //@   ensures \result.returnType() == returnDesc;
+  //@   ensures \result.parameterCount() == paramDescs.size();
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  static MethodTypeDesc of(/*@ nullable */ ClassDesc returnDesc, /*@ nullable */ List<ClassDesc> paramDescs);
+
+  //@ public behavior
+  //@   recommends returnDesc != null else NullPointerException;
+  //@   recommends paramDescs != null else NullPointerException;
+  //@   recommends paramDescs == null || (\forall int i; 0 <= i < paramDescs.length; paramDescs[i] != null) else NullPointerException;
+  //@   ensures \result.returnType() == returnDesc;
+  //@   ensures \result.parameterCount() == paramDescs.length;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static MethodTypeDesc of(/*@ nullable */ ClassDesc returnDesc, /*@ nullable */ ClassDesc... paramDescs);
+
+  //@ also public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  ClassDesc returnType();
+
+  //@ also public normal_behavior
+  //@   ensures 0 <= \result;
+  //@ spec_pure
+  int parameterCount();
+
+  //@ also public normal_behavior
+  //@   recommends 0 <= index < parameterCount() else IndexOutOfBoundsException;
+  //@   ensures true;
+  //@ spec_pure
+  ClassDesc parameterType(int index);
+
+  //@ also public normal_behavior
+  //@   ensures \result.size() == parameterCount();
+  //@ pure
+  List<ClassDesc> parameterList();
+
+  //@ also public normal_behavior
+  //@   ensures \result.length == parameterCount();
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  ClassDesc[] parameterArray();
+
+  //@ also public normal_behavior
+  //@   recommends returnType != null else NullPointerException;
+  //@   ensures \result.returnType() == returnType;
+  //@   ensures \result.parameterCount() == parameterCount();
+  //@ pure
+  MethodTypeDesc changeReturnType(/*@ nullable */ ClassDesc returnType);
+
+  //@ also public behavior
+  //@   recommends paramType != null else NullPointerException;
+  //@   recommends 0 <= index < parameterCount() else IndexOutOfBoundsException;
+  //@   ensures \result.returnType() == returnType();
+  //@   ensures \result.parameterCount() == parameterCount();
+  //@   ensures \result.parameterType(index) == paramType;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  MethodTypeDesc changeParameterType(int index, /*@ nullable */ ClassDesc paramType);
+
+  //@ also public normal_behavior
+  //@   recommends 0 <= start <= end <= parameterCount() else IndexOutOfBoundsException;
+  //@   ensures \result.returnType() == returnType();
+  //@   ensures \result.parameterCount() == parameterCount() - (end - start);
+  //@ pure
+  MethodTypeDesc dropParameterTypes(int start, int end);
+
+  //@ also public behavior
+  //@   recommends paramTypes != null else NullPointerException;
+  //@   recommends paramTypes == null || (\forall int i; 0 <= i < paramTypes.length; paramTypes[i] != null) else NullPointerException;
+  //@   recommends 0 <= pos <= parameterCount() else IndexOutOfBoundsException;
+  //@   ensures \result.returnType() == returnType();
+  //@   ensures \result.parameterCount() == parameterCount() + paramTypes.length;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  MethodTypeDesc insertParameterTypes(int pos, /*@ nullable */ ClassDesc... paramTypes);
+
+  //@ pure
+  String descriptorString();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  default String displayDescriptor();
+
+  //@ also public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only ReflectiveOperationException;
+  MethodType resolveConstantDesc(/*@ nullable */ MethodHandles.Lookup lookup) throws ReflectiveOperationException;
+
+  //@ spec_pure
+  boolean equals(/*@ nullable */ Object o);
+}
