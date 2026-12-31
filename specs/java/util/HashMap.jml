@@ -1,5 +1,7 @@
 package java.util;
 
+import java.util.function.*;
+
 //@ non_null_by_default
 public class HashMap<K,V> extends AbstractMap<K,V> implements Map<K,V>, Cloneable, java.io.Serializable {
     //-RAC@ public invariant nullKeysPermitted && nullValuesPermitted && !nullQueryThrows && !typedQueries; // nulls permitted; queries never throw (#1380)
@@ -38,4 +40,72 @@ public class HashMap<K,V> extends AbstractMap<K,V> implements Map<K,V>, Cloneabl
     //-RAC@   ensures (_size == 0 & !nullPresent) && (\forall \bigint i;; !keys[i]);
     //@ pure
     public HashMap();
+
+    //@ public normal_behavior
+    //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+    //@   recommends loadFactor > 0 else IllegalArgumentException;
+    //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+    //@   ensures isEmpty();
+    //@ pure
+    public HashMap(int initialCapacity, float loadFactor);
+
+    //@ public normal_behavior
+    //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+    //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+    //@   ensures isEmpty();
+    //@ pure
+    public HashMap(int initialCapacity);
+
+    //@ spec_pure
+    public boolean isEmpty();
+
+    public void putAll(/*@ nullable */ Map<? extends K, ? extends V> m);
+
+    public void clear();
+
+    //@ pure
+    public Set<K> keySet();
+
+    //@ pure
+    public Collection<V> values();
+
+    //@ pure
+    public Set<Map.Entry<K, V>> entrySet();
+
+    //@ spec_pure
+    public /*@ nullable */ V getOrDefault(/*@ nullable */ Object key, /*@ nullable */ V defaultValue);
+
+    public /*@ nullable */ V putIfAbsent(/*@ nullable */ K key, /*@ nullable */ V value);
+
+    public boolean remove(/*@ nullable */ Object key, /*@ nullable */ Object value);
+
+    public boolean replace(/*@ nullable */ K key, /*@ nullable */ V oldValue, /*@ nullable */ V newValue);
+
+    public /*@ nullable */ V replace(/*@ nullable */ K key, /*@ nullable */ V value);
+
+    public /*@ nullable */ V computeIfAbsent(/*@ nullable */ K key, /*@ nullable */ Function<? super K, ? extends V> mappingFunction);
+
+    public /*@ nullable */ V computeIfPresent(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
+
+    public /*@ nullable */ V compute(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
+
+    public /*@ nullable */ V merge(/*@ nullable */ K key, /*@ nullable */ V value, /*@ nullable */ BiFunction<? super V, ? super V, ? extends V> remappingFunction);
+
+    public void forEach(/*@ nullable */ BiConsumer<? super K, ? super V> action);
+
+    public void replaceAll(/*@ nullable */ BiFunction<? super K, ? super V, ? extends V> function);
+
+    // The last clause: the invariant, which is not known for a result of type Object (#1462)
+    //-RAC@ also public normal_behavior
+    //-RAC@   ensures \result instanceof HashMap && \fresh(\result);
+    //-RAC@   ensures ((HashMap<K,V>)\result)._size == _size && ((HashMap<K,V>)\result).keys == keys && ((HashMap<K,V>)\result).modelMap == modelMap && ((HashMap<K,V>)\result).nullPresent == nullPresent && ((HashMap<K,V>)\result).nullValue == nullValue;
+    //-RAC@   ensures ((HashMap<K,V>)\result).nullKeysPermitted && ((HashMap<K,V>)\result).nullValuesPermitted && !((HashMap<K,V>)\result).nullQueryThrows && !((HashMap<K,V>)\result).typedQueries;
+    //@ pure
+    @SuppressWarnings("unchecked") public Object clone();
+
+    //@ public normal_behavior
+    //@   recommends numMappings >= 0 else IllegalArgumentException;
+    //@   ensures \result.isEmpty();
+    //@ pure
+    public static <K, V> HashMap<K, V> newHashMap(int numMappings);
 }
