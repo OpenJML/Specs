@@ -1,0 +1,471 @@
+package java.util.concurrent;
+
+import java.util.function.*;
+
+// done, cancelled, failed and value are as in Future: what the current thread knows. The functions of dependent stages may run in the
+// calling thread when a future is completed. That such a function calls obtrudeValue or obtrudeException is not modeled.
+//@ non_null_by_default
+public class CompletableFuture<T> implements Future<T>, CompletionStage<T> {
+
+  //@ non_null_by_default
+  public static interface AsynchronousCompletionTask {
+  }
+
+  //@ public normal_behavior
+  //-RAC@   ensures !done;
+  //@ pure
+  public CompletableFuture();
+
+  //@ public normal_behavior
+  //@   recommends supplier != null else NullPointerException;
+  //@   assignable \everything;
+  public static <U> CompletableFuture<U> supplyAsync(/*@ nullable */ Supplier<U> supplier);
+
+  //@ public behavior
+  //@   recommends supplier != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public static <U> CompletableFuture<U> supplyAsync(/*@ nullable */ Supplier<U> supplier, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends runnable != null else NullPointerException;
+  //@   assignable \everything;
+  public static CompletableFuture<Void> runAsync(/*@ nullable */ Runnable runnable);
+
+  //@ public behavior
+  //@   recommends runnable != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public static CompletableFuture<Void> runAsync(/*@ nullable */ Runnable runnable, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures \result.done && !\result.cancelled && !\result.failed && \result.value == value;
+  //@ pure
+  public static <U> CompletableFuture<U> completedFuture(/*@ nullable */ U value);
+
+  public boolean isDone();
+
+  public /*@ nullable */ T get() throws InterruptedException, ExecutionException;
+
+  public /*@ nullable */ T get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException;
+
+  //@ public behavior
+  //-RAC@   requires !done;
+  //@   assignable \everything;
+  //-RAC@   ensures done && !cancelled && !failed && \result == value;
+  //@   signals_only CancellationException, CompletionException;
+  //-RAC@   signals (CompletionException e) done && !cancelled && failed;
+  //-RAC@   signals (CancellationException e) done && cancelled;
+  //-RAC@ also public behavior
+  //-RAC@   requires done;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures !cancelled && !failed && \result == value;
+  //-RAC@   signals_only CancellationException, CompletionException;
+  //-RAC@   signals (CompletionException e) !cancelled && failed;
+  //-RAC@   signals (CancellationException e) cancelled;
+  public /*@ nullable */ T join();
+
+  //@ public behavior
+  //-RAC@   ensures done ==> !cancelled && !failed && \result == value;
+  //@   signals_only CancellationException, CompletionException;
+  //-RAC@   signals (CompletionException e) done ==> !cancelled && failed;
+  //-RAC@   signals (CancellationException e) done ==> cancelled;
+  //@ pure
+  public /*@ nullable */ T getNow(/*@ nullable */ T valueIfAbsent);
+
+  public /*@ nullable */ T resultNow();
+
+  public /*@ nullable */ Throwable exceptionNow();
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done;
+  //-RAC@   ensures \result ==> !cancelled && !failed && this.value == value;
+  //-RAC@   ensures \old(done) ==> !\result;
+  //-RAC@   ensures \old(done) ==> cancelled == \old(cancelled) && failed == \old(failed) && this.value == \old(this.value);
+  public boolean complete(/*@ nullable */ T value);
+
+  //@ public normal_behavior
+  //@   recommends ex != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   ensures done;
+  //-RAC@   ensures \result ==> cancelled == (ex instanceof CancellationException) && failed == !cancelled;
+  //-RAC@   ensures \old(done) ==> !\result;
+  //-RAC@   ensures \old(done) ==> cancelled == \old(cancelled) && failed == \old(failed) && value == \old(value);
+  public boolean completeExceptionally(/*@ nullable */ Throwable ex);
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> thenApply(/*@ nullable */ Function<? super T, ? extends U> fn);
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> thenApplyAsync(/*@ nullable */ Function<? super T, ? extends U> fn);
+
+  //@ also public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> thenApplyAsync(/*@ nullable */ Function<? super T, ? extends U> fn, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> thenAccept(/*@ nullable */ Consumer<? super T> action);
+
+  //@ also public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> thenAcceptAsync(/*@ nullable */ Consumer<? super T> action);
+
+  //@ also public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> thenAcceptAsync(/*@ nullable */ Consumer<? super T> action, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> thenRun(/*@ nullable */ Runnable action);
+
+  //@ also public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> thenRunAsync(/*@ nullable */ Runnable action);
+
+  //@ also public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> thenRunAsync(/*@ nullable */ Runnable action, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U, V> CompletableFuture<V> thenCombine(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiFunction<? super T, ? super U, ? extends V> fn);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U, V> CompletableFuture<V> thenCombineAsync(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiFunction<? super T, ? super U, ? extends V> fn);
+
+  //@ also public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U, V> CompletableFuture<V> thenCombineAsync(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiFunction<? super T, ? super U, ? extends V> fn, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<Void> thenAcceptBoth(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiConsumer<? super T, ? super U> action);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<Void> thenAcceptBothAsync(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiConsumer<? super T, ? super U> action);
+
+  //@ also public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<Void> thenAcceptBothAsync(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiConsumer<? super T, ? super U> action, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> runAfterBoth(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> runAfterBothAsync(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action);
+
+  //@ also public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> runAfterBothAsync(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> applyToEither(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Function<? super T, U> fn);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> applyToEitherAsync(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Function<? super T, U> fn);
+
+  //@ also public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> applyToEitherAsync(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Function<? super T, U> fn, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> acceptEither(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Consumer<? super T> action);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> acceptEitherAsync(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Consumer<? super T> action);
+
+  //@ also public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> acceptEitherAsync(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Consumer<? super T> action, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> runAfterEither(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action);
+
+  //@ also public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> runAfterEitherAsync(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action);
+
+  //@ also public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> runAfterEitherAsync(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> thenCompose(/*@ nullable */ Function<? super T, ? extends CompletionStage<U>> fn);
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> thenComposeAsync(/*@ nullable */ Function<? super T, ? extends CompletionStage<U>> fn);
+
+  //@ also public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> thenComposeAsync(/*@ nullable */ Function<? super T, ? extends CompletionStage<U>> fn, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<T> whenComplete(/*@ nullable */ BiConsumer<? super T, ? super Throwable> action);
+
+  //@ also public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<T> whenCompleteAsync(/*@ nullable */ BiConsumer<? super T, ? super Throwable> action);
+
+  //@ also public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<T> whenCompleteAsync(/*@ nullable */ BiConsumer<? super T, ? super Throwable> action, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> handle(/*@ nullable */ BiFunction<? super T, Throwable, ? extends U> fn);
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> handleAsync(/*@ nullable */ BiFunction<? super T, Throwable, ? extends U> fn);
+
+  //@ also public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletableFuture<U> handleAsync(/*@ nullable */ BiFunction<? super T, Throwable, ? extends U> fn, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   ensures \result == this;
+  //@ pure
+  public CompletableFuture<T> toCompletableFuture();
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<T> exceptionally(/*@ nullable */ Function<Throwable, ? extends T> fn);
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<T> exceptionallyAsync(/*@ nullable */ Function<Throwable, ? extends T> fn);
+
+  //@ also public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<T> exceptionallyAsync(/*@ nullable */ Function<Throwable, ? extends T> fn, /*@ nullable */ Executor executor);
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<T> exceptionallyCompose(/*@ nullable */ Function<Throwable, ? extends CompletionStage<T>> fn);
+
+  //@ also public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<T> exceptionallyComposeAsync(/*@ nullable */ Function<Throwable, ? extends CompletionStage<T>> fn);
+
+  //@ also public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<T> exceptionallyComposeAsync(/*@ nullable */ Function<Throwable, ? extends CompletionStage<T>> fn, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends cfs != null else NullPointerException;
+  //@   recommends cfs == null || (\forall int i; 0 <= i < cfs.length; cfs[i] != null) else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures cfs.length == 0 ==> \result.done && !\result.cancelled && !\result.failed && \result.value == null;
+  //@ pure
+  public static CompletableFuture<Void> allOf(/*@ nullable */ CompletableFuture<?> /*@ nullable */ ... cfs);
+
+  //@ public normal_behavior
+  //@   recommends cfs != null else NullPointerException;
+  //@   recommends cfs == null || (\forall int i; 0 <= i < cfs.length; cfs[i] != null) else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures cfs.length == 0 ==> !\result.done;
+  //@ pure
+  public static CompletableFuture<Object> anyOf(/*@ nullable */ CompletableFuture<?> /*@ nullable */ ... cfs);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   assignable \everything;
+  //-RAC@   ensures done && \result == cancelled;
+  public boolean cancel(boolean mayInterruptIfRunning);
+
+  public boolean isCancelled();
+
+  //@ public normal_behavior
+  //-RAC@   ensures done ==> \result == (cancelled || failed);
+  //@ pure
+  public boolean isCompletedExceptionally();
+
+  public State state();
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done && !cancelled && !failed && this.value == value;
+  public void obtrudeValue(/*@ nullable */ T value);
+
+  //@ public normal_behavior
+  //@   recommends ex != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   ensures done && cancelled == (ex instanceof CancellationException) && failed == !cancelled;
+  public void obtrudeException(/*@ nullable */ Throwable ex);
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getNumberOfDependents();
+
+  //-RAC@ public represents toStringModeled = false;
+
+  public String toString();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result) && !\result.done;
+  //@ pure
+  public <U> CompletableFuture<U> newIncompleteFuture();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Executor defaultExecutor();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures done && !cancelled && !failed ==> \result.done && !\result.cancelled && !\result.failed && \result.value == value;
+  //@ pure
+  public CompletableFuture<T> copy();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public CompletionStage<T> minimalCompletionStage();
+
+  //@ public behavior
+  //@   recommends supplier != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == this;
+  public CompletableFuture<T> completeAsync(/*@ nullable */ Supplier<? extends T> supplier, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends supplier != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == this;
+  public CompletableFuture<T> completeAsync(/*@ nullable */ Supplier<? extends T> supplier);
+
+  //@ public normal_behavior
+  //@   recommends unit != null else NullPointerException;
+  //@   ensures \result == this;
+  //@ pure
+  public CompletableFuture<T> orTimeout(long timeout, /*@ nullable */ TimeUnit unit);
+
+  //@ public normal_behavior
+  //@   recommends unit != null else NullPointerException;
+  //@   ensures \result == this;
+  //@ pure
+  public CompletableFuture<T> completeOnTimeout(/*@ nullable */ T value, long timeout, /*@ nullable */ TimeUnit unit);
+
+  //@ public normal_behavior
+  //@   recommends unit != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static Executor delayedExecutor(long delay, /*@ nullable */ TimeUnit unit, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends unit != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static Executor delayedExecutor(long delay, /*@ nullable */ TimeUnit unit);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static <U> CompletionStage<U> completedStage(/*@ nullable */ U value);
+
+  //@ public normal_behavior
+  //@   recommends ex != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures \result.done && \result.cancelled == (ex instanceof CancellationException) && \result.failed == !\result.cancelled;
+  //@ pure
+  public static <U> CompletableFuture<U> failedFuture(/*@ nullable */ Throwable ex);
+
+  //@ public normal_behavior
+  //@   recommends ex != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static <U> CompletionStage<U> failedStage(/*@ nullable */ Throwable ex);
+}

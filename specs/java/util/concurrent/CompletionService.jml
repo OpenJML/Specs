@@ -1,0 +1,35 @@
+package java.util.concurrent;
+
+//@ non_null_by_default
+public interface CompletionService<V> {
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  Future<V> submit(/*@ nullable */ Callable<V> task);
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  Future<V> submit(/*@ nullable */ Runnable task, /*@ nullable */ V result);
+
+  // Returns a future that is done, after waiting for one if necessary
+  //@ public behavior
+  //@   assignable \everything;
+  //-RAC@   ensures \result.done;
+  //@   signals_only InterruptedException;
+  Future<V> take() throws InterruptedException;
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result != null ==> \result.done;
+  /*@ nullable */ Future<V> poll();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //-RAC@   ensures \result != null ==> \result.done;
+  //@   signals_only InterruptedException;
+  /*@ nullable */ Future<V> poll(long timeout, TimeUnit unit) throws InterruptedException;
+}

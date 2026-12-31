@@ -1,0 +1,73 @@
+package java.util.concurrent.atomic;
+
+//@ non_null_by_default
+public class LongAdder extends Striped64 implements java.io.Serializable {
+
+  // The methods are specified for use by one thread; an update by another thread that is concurrent with a call may be missed
+  //-RAC@ public model long total; in objectState;
+
+  //@ public normal_behavior
+  //@   ensures sum() == 0;
+  //@ pure
+  public LongAdder();
+
+  //@ public normal_behavior
+  //@   requires Long.MIN_VALUE <= sum() + x <= Long.MAX_VALUE;
+  //-RAC@   assignable total;
+  //@   ensures sum() == \old(sum()) + x;
+  public void add(long x);
+
+  //@ public normal_behavior
+  //@   requires sum() < Long.MAX_VALUE;
+  //-RAC@   assignable total;
+  //@   ensures sum() == \old(sum()) + 1;
+  public void increment();
+
+  //@ public normal_behavior
+  //@   requires sum() > Long.MIN_VALUE;
+  //-RAC@   assignable total;
+  //@   ensures sum() == \old(sum()) - 1;
+  public void decrement();
+
+  //@ public normal_behavior
+  //-RAC@   reads total;
+  //-RAC@   ensures \result == total;
+  //@ spec_pure helper
+  public long sum();
+
+  //@ public normal_behavior
+  //-RAC@   assignable total;
+  //@   ensures sum() == 0;
+  public void reset();
+
+  //@ public normal_behavior
+  //-RAC@   assignable total;
+  //@   ensures \result == \old(sum());
+  //@   ensures sum() == 0;
+  public long sumThenReset();
+
+  //@ also public normal_behavior
+  //@   ensures (* the string representation of the current value *);
+  //@ pure
+  public String toString();
+
+  //@ also public normal_behavior
+  //@   ensures \result == sum();
+  //@ spec_pure helper
+  public long longValue();
+
+  //@ also public normal_behavior
+  //@   ensures \result == \java_math((int)sum());
+  //@ spec_pure helper
+  public int intValue();
+
+  //@ also public normal_behavior
+  //@   ensures \result == (float)sum();
+  //@ spec_pure helper
+  public float floatValue();
+
+  //@ also public normal_behavior
+  //@   ensures \result == (double)sum();
+  //@ spec_pure helper
+  public double doubleValue();
+}

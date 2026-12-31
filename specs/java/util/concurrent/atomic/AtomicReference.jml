@@ -1,0 +1,202 @@
+package java.util.concurrent.atomic;
+
+import java.util.function.*;
+
+//@ non_null_by_default
+public class AtomicReference<V> implements java.io.Serializable {
+
+  //@ spec_public nullable
+  private volatile V value;
+
+  //@ public normal_behavior
+  //@   ensures get() == initialValue;
+  //@ pure
+  public AtomicReference(/*@ nullable */ V initialValue);
+
+  //@ public normal_behavior
+  //@   ensures get() == null;
+  //@ pure
+  public AtomicReference();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == value;
+  //@ strictly_pure helper
+  public final /*@ nullable */ V get();
+
+  //@ public normal_behavior
+  //-RAC@   assignable value;
+  //@   ensures get() == newValue;
+  public final void set(/*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //-RAC@   assignable value;
+  //@   ensures get() == newValue;
+  public final void lazySet(/*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //-RAC@   assignable value;
+  //@   ensures \result == \old(get());
+  //@   ensures get() == newValue;
+  public final /*@ nullable */ V getAndSet(/*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   requires get() == expectedValue;
+  //-RAC@   assignable value;
+  //@   ensures \result;
+  //@   ensures get() == newValue;
+  //@ also public normal_behavior
+  //@   requires get() != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean compareAndSet(/*@ nullable */ V expectedValue, /*@ nullable */ V newValue);
+
+  // INCOMPLETE: the new value is not specified, because nothing is known about an arbitrary function; that the function
+  // has no side effects, as the documentation demands, and throws no exception is presumed
+  //@ public normal_behavior
+  //@   recommends updateFunction != null else NullPointerException;
+  //-RAC@   assignable value;
+  //@   ensures \result == \old(get());
+  public final /*@ nullable */ V getAndUpdate(/*@ nullable */ UnaryOperator<V> updateFunction);
+
+  //@ public normal_behavior
+  //@   recommends updateFunction != null else NullPointerException;
+  //-RAC@   assignable value;
+  //@   ensures \result == get();
+  public final /*@ nullable */ V updateAndGet(/*@ nullable */ UnaryOperator<V> updateFunction);
+
+  //@ public normal_behavior
+  //@   recommends accumulatorFunction != null else NullPointerException;
+  //-RAC@   assignable value;
+  //@   ensures \result == \old(get());
+  public final /*@ nullable */ V getAndAccumulate(/*@ nullable */ V x, /*@ nullable */ BinaryOperator<V> accumulatorFunction);
+
+  //@ public normal_behavior
+  //@   recommends accumulatorFunction != null else NullPointerException;
+  //-RAC@   assignable value;
+  //@   ensures \result == get();
+  public final /*@ nullable */ V accumulateAndGet(/*@ nullable */ V x, /*@ nullable */ BinaryOperator<V> accumulatorFunction);
+
+  // The access modes (plain, opaque, acquire, release) are specified as the volatile ones: their weaker
+  // memory-ordering guarantees toward other threads are not modeled
+
+  //@ public normal_behavior
+  //@   ensures \result == get();
+  //@ strictly_pure helper
+  public final /*@ nullable */ V getPlain();
+
+  //@ public normal_behavior
+  //@   ensures \result == get();
+  //@ strictly_pure helper
+  public final /*@ nullable */ V getOpaque();
+
+  //@ public normal_behavior
+  //@   ensures \result == get();
+  //@ strictly_pure helper
+  public final /*@ nullable */ V getAcquire();
+
+  //@ public normal_behavior
+  //-RAC@   assignable value;
+  //@   ensures get() == newValue;
+  public final void setPlain(/*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //-RAC@   assignable value;
+  //@   ensures get() == newValue;
+  public final void setOpaque(/*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //-RAC@   assignable value;
+  //@   ensures get() == newValue;
+  public final void setRelease(/*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   requires get() == expectedValue;
+  //-RAC@   assignable value;
+  //@   ensures \result == expectedValue;
+  //@   ensures get() == newValue;
+  //@ also public normal_behavior
+  //@   requires get() != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures \result == get();
+  public final /*@ nullable */ V compareAndExchange(/*@ nullable */ V expectedValue, /*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   requires get() == expectedValue;
+  //-RAC@   assignable value;
+  //@   ensures \result == expectedValue;
+  //@   ensures get() == newValue;
+  //@ also public normal_behavior
+  //@   requires get() != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures \result == get();
+  public final /*@ nullable */ V compareAndExchangeAcquire(/*@ nullable */ V expectedValue, /*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   requires get() == expectedValue;
+  //-RAC@   assignable value;
+  //@   ensures \result == expectedValue;
+  //@   ensures get() == newValue;
+  //@ also public normal_behavior
+  //@   requires get() != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures \result == get();
+  public final /*@ nullable */ V compareAndExchangeRelease(/*@ nullable */ V expectedValue, /*@ nullable */ V newValue);
+
+  // The weak forms may fail (return false) even if the value is the expected one
+
+  //@ public normal_behavior
+  //@   requires get() == expectedValue;
+  //-RAC@   assignable value;
+  //@   ensures get() == (\result ? newValue : \old(get()));
+  //@ also public normal_behavior
+  //@   requires get() != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean weakCompareAndSetPlain(/*@ nullable */ V expectedValue, /*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   requires get() == expectedValue;
+  //-RAC@   assignable value;
+  //@   ensures get() == (\result ? newValue : \old(get()));
+  //@ also public normal_behavior
+  //@   requires get() != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean weakCompareAndSetVolatile(/*@ nullable */ V expectedValue, /*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   requires get() == expectedValue;
+  //-RAC@   assignable value;
+  //@   ensures get() == (\result ? newValue : \old(get()));
+  //@ also public normal_behavior
+  //@   requires get() != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean weakCompareAndSetAcquire(/*@ nullable */ V expectedValue, /*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   requires get() == expectedValue;
+  //-RAC@   assignable value;
+  //@   ensures get() == (\result ? newValue : \old(get()));
+  //@ also public normal_behavior
+  //@   requires get() != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean weakCompareAndSetRelease(/*@ nullable */ V expectedValue, /*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   requires get() == expectedValue;
+  //-RAC@   assignable value;
+  //@   ensures get() == (\result ? newValue : \old(get()));
+  //@ also public normal_behavior
+  //@   requires get() != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  @Deprecated(since="9")
+  public final boolean weakCompareAndSet(/*@ nullable */ V expectedValue, /*@ nullable */ V newValue);
+
+  //@ also public normal_behavior
+  //@   ensures (* the string representation of the current value *);
+  //@ pure
+  public String toString();
+}

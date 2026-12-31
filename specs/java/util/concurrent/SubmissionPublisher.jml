@@ -1,0 +1,125 @@
+package java.util.concurrent;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.Flow.Subscriber;
+import java.util.function.*;
+
+// The model field is what the current thread knows: another thread may close the publisher. The subscribers are not modeled.
+// INCOMPLETE: that the methods that submit items throw an IllegalStateException if the publisher is closed is not specified
+//@ non_null_by_default
+public class SubmissionPublisher<T> implements Flow.Publisher<T>, AutoCloseable {
+
+  //@ spec_public
+  volatile boolean closed; //@ in objectState;
+
+  //@ public normal_behavior
+  //@   recommends executor != null else NullPointerException;
+  //@   recommends maxBufferCapacity > 0 else IllegalArgumentException;
+  //-RAC@   ensures !closed;
+  //-RAC@   ensures maxBufferCapacity <= 0x40000000 ==> getMaxBufferCapacity() >= maxBufferCapacity;
+  //@   ensures getExecutor() == executor;
+  //@ pure
+  public SubmissionPublisher(/*@ nullable */ Executor executor, int maxBufferCapacity, /*@ nullable */ BiConsumer<? super Subscriber<? super T>, ? super Throwable> handler);
+
+  //@ public normal_behavior
+  //@   recommends executor != null else NullPointerException;
+  //@   recommends maxBufferCapacity > 0 else IllegalArgumentException;
+  //-RAC@   ensures !closed;
+  //-RAC@   ensures maxBufferCapacity <= 0x40000000 ==> getMaxBufferCapacity() >= maxBufferCapacity;
+  //@   ensures getExecutor() == executor;
+  //@ pure
+  public SubmissionPublisher(/*@ nullable */ Executor executor, int maxBufferCapacity);
+
+  //@ public normal_behavior
+  //-RAC@   ensures !closed;
+  //@ pure
+  public SubmissionPublisher();
+
+  public void subscribe(/*@ nullable */ Subscriber<? super T> subscriber);
+
+  //@ public behavior
+  //@   recommends item != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result >= 0;
+  public int submit(/*@ nullable */ T item);
+
+  // A negative result is the number of drops
+  //@ public behavior
+  //@   recommends item != null else NullPointerException;
+  //@   assignable \everything;
+  public int offer(/*@ nullable */ T item, /*@ nullable */ BiPredicate<Subscriber<? super T>, ? super T> onDrop);
+
+  //@ public behavior
+  //@   recommends item != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //@   assignable \everything;
+  public int offer(/*@ nullable */ T item, long timeout, /*@ nullable */ TimeUnit unit, /*@ nullable */ BiPredicate<Subscriber<? super T>, ? super T> onDrop);
+
+  //@ also public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures closed;
+  public void close();
+
+  //@ public normal_behavior
+  //@   recommends error != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   ensures closed;
+  public void closeExceptionally(/*@ nullable */ Throwable error);
+
+  //@ public normal_behavior
+  //-RAC@   ensures closed ==> \result;
+  //@ pure
+  public boolean isClosed();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ Throwable getClosedException();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean hasSubscribers();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getNumberOfSubscribers();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure helper
+  public Executor getExecutor();
+
+  //@ public normal_behavior
+  //@   ensures \result > 0;
+  //@ spec_pure helper
+  public int getMaxBufferCapacity();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public List<Subscriber<? super T>> getSubscribers();
+
+  //@ public normal_behavior
+  //@   recommends subscriber != null else NullPointerException;
+  //@ pure
+  public boolean isSubscribed(/*@ nullable */ Subscriber<? super T> subscriber);
+
+  // Negative if there are items not yet consumed
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public long estimateMinimumDemand();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int estimateMaximumLag();
+
+  //@ public behavior
+  //@   recommends consumer != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletableFuture<Void> consume(/*@ nullable */ Consumer<? super T> consumer);
+}

@@ -1,0 +1,34 @@
+package java.util.function;
+
+//@ non_null_by_default
+@FunctionalInterface
+public interface IntUnaryOperator {
+
+    // Nothing is known about an arbitrary function: it may have side effects, throw an exception or be nondeterministic
+    //@ public behavior
+    //@   assignable \everything;
+    int applyAsInt(int operand);
+
+    //@ public normal_behavior
+    //@   recommends before != null else NullPointerException;
+    //@ pure
+    default IntUnaryOperator compose(/*@ nullable */ IntUnaryOperator before);
+
+    //@ public normal_behavior
+    //@   recommends after != null else NullPointerException;
+    //@ pure
+    default IntUnaryOperator andThen(/*@ nullable */ IntUnaryOperator after);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    static IntUnaryOperator identity();
+
+    /*@ model public static interface Pure extends IntUnaryOperator {
+      @   also public normal_behavior
+      @     ensures true;
+      @   pure
+      @   public int applyAsInt(int operand);
+      @ }
+      @*/
+}

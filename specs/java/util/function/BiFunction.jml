@@ -4,7 +4,14 @@ package java.util.function;
 @FunctionalInterface
 public interface BiFunction<T,U,R> {
 
+      // Nothing is known about an arbitrary function: it may have side effects, throw an exception or be nondeterministic
+      //@ public behavior
+      //@   assignable \everything;
       public abstract /*@ nullable */ R apply(T t, U u);
-      
+
+      //@ public normal_behavior
+      //@   recommends after != null else NullPointerException;
+      //@ pure
+      public default <V> BiFunction<T, U, V> andThen(/*@ nullable */ Function<? super R, ? extends V> after);
 
 }

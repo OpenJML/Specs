@@ -1,0 +1,300 @@
+package java.util.concurrent.atomic;
+
+import java.util.function.*;
+
+//@ non_null_by_default
+public class AtomicLongArray implements java.io.Serializable {
+
+  //@ spec_public
+  private final long[] array;
+
+  // The storage, for contexts in which a parameter hides the field
+  //-RAC@ public normal_behavior
+  //-RAC@   ensures \result == array;
+  //-RAC@ model public strictly_pure helper long[] elements();
+
+  //@ public normal_behavior
+  //@   recommends length >= 0 else NegativeArraySizeException;
+  //-RAC@   ensures \fresh(elements());
+  //@   ensures length() == length;
+  //@   ensures (\forall int i; 0 <= i < length; get(i) == 0);
+  //@ pure
+  public AtomicLongArray(int length);
+
+  // The argument is copied
+  //@ public normal_behavior
+  //@   recommends array != null else NullPointerException;
+  //-RAC@   ensures \fresh(elements());
+  //@   ensures length() == array.length;
+  //@   ensures (\forall int i; 0 <= i < array.length; get(i) == array[i]);
+  //@ pure
+  public AtomicLongArray(long /*@ nullable */ [] array);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == array.length;
+  //@   ensures \result >= 0;
+  //@ strictly_pure helper
+  public final int length();
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //-RAC@   ensures \result == array[i];
+  //@ strictly_pure helper
+  public final long get(int i);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == newValue;
+  public final void set(int i, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == newValue;
+  public final void lazySet(int i, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //-RAC@   assignable array[i];
+  //@   ensures \result == \old(get(i));
+  //@   ensures get(i) == newValue;
+  public final long getAndSet(int i, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) == expectedValue;
+  //-RAC@   assignable array[i];
+  //@   ensures \result;
+  //@   ensures get(i) == newValue;
+  //@ also public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean compareAndSet(int i, long expectedValue, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) < Long.MAX_VALUE;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == \old(get(i)) + 1;
+  //@   ensures \result == \old(get(i));
+  public final long getAndIncrement(int i);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) > Long.MIN_VALUE;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == \old(get(i)) - 1;
+  //@   ensures \result == \old(get(i));
+  public final long getAndDecrement(int i);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires Long.MIN_VALUE <= get(i) + delta <= Long.MAX_VALUE;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == \old(get(i)) + delta;
+  //@   ensures \result == \old(get(i));
+  public final long getAndAdd(int i, long delta);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) < Long.MAX_VALUE;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == \old(get(i)) + 1;
+  //@   ensures \result == get(i);
+  public final long incrementAndGet(int i);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) > Long.MIN_VALUE;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == \old(get(i)) - 1;
+  //@   ensures \result == get(i);
+  public final long decrementAndGet(int i);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires Long.MIN_VALUE <= get(i) + delta <= Long.MAX_VALUE;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == \old(get(i)) + delta;
+  //@   ensures \result == get(i);
+  public long addAndGet(int i, long delta);
+
+  // INCOMPLETE: the new value is not specified, because nothing is known about an arbitrary function; that the function
+  // has no side effects, as the documentation demands, and throws no exception is presumed
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   recommends updateFunction != null else NullPointerException;
+  //-RAC@   assignable array[i];
+  //@   ensures \result == \old(get(i));
+  public final long getAndUpdate(int i, /*@ nullable */ LongUnaryOperator updateFunction);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   recommends updateFunction != null else NullPointerException;
+  //-RAC@   assignable array[i];
+  //@   ensures \result == get(i);
+  public final long updateAndGet(int i, /*@ nullable */ LongUnaryOperator updateFunction);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   recommends accumulatorFunction != null else NullPointerException;
+  //-RAC@   assignable array[i];
+  //@   ensures \result == \old(get(i));
+  public final long getAndAccumulate(int i, long x, /*@ nullable */ LongBinaryOperator accumulatorFunction);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   recommends accumulatorFunction != null else NullPointerException;
+  //-RAC@   assignable array[i];
+  //@   ensures \result == get(i);
+  public final long accumulateAndGet(int i, long x, /*@ nullable */ LongBinaryOperator accumulatorFunction);
+
+  // The access modes (plain, opaque, acquire, release) are specified as the volatile ones: their weaker
+  // memory-ordering guarantees toward other threads are not modeled
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   ensures \result == get(i);
+  //@ strictly_pure helper
+  public final long getPlain(int i);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   ensures \result == get(i);
+  //@ strictly_pure helper
+  public final long getOpaque(int i);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   ensures \result == get(i);
+  //@ strictly_pure helper
+  public final long getAcquire(int i);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == newValue;
+  public final void setPlain(int i, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == newValue;
+  public final void setOpaque(int i, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == newValue;
+  public final void setRelease(int i, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) == expectedValue;
+  //-RAC@   assignable array[i];
+  //@   ensures \result == expectedValue;
+  //@   ensures get(i) == newValue;
+  //@ also public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures \result == get(i);
+  public final long compareAndExchange(int i, long expectedValue, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) == expectedValue;
+  //-RAC@   assignable array[i];
+  //@   ensures \result == expectedValue;
+  //@   ensures get(i) == newValue;
+  //@ also public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures \result == get(i);
+  public final long compareAndExchangeAcquire(int i, long expectedValue, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) == expectedValue;
+  //-RAC@   assignable array[i];
+  //@   ensures \result == expectedValue;
+  //@   ensures get(i) == newValue;
+  //@ also public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures \result == get(i);
+  public final long compareAndExchangeRelease(int i, long expectedValue, long newValue);
+
+  // The weak forms may fail (return false) even if the value is the expected one
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) == expectedValue;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == (\result ? newValue : \old(get(i)));
+  //@ also public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean weakCompareAndSetPlain(int i, long expectedValue, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) == expectedValue;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == (\result ? newValue : \old(get(i)));
+  //@ also public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean weakCompareAndSetVolatile(int i, long expectedValue, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) == expectedValue;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == (\result ? newValue : \old(get(i)));
+  //@ also public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean weakCompareAndSetAcquire(int i, long expectedValue, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) == expectedValue;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == (\result ? newValue : \old(get(i)));
+  //@ also public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public final boolean weakCompareAndSetRelease(int i, long expectedValue, long newValue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) == expectedValue;
+  //-RAC@   assignable array[i];
+  //@   ensures get(i) == (\result ? newValue : \old(get(i)));
+  //@ also public normal_behavior
+  //@   recommends 0 <= i < length() else IndexOutOfBoundsException;
+  //@   requires get(i) != expectedValue;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  @Deprecated(since="9")
+  public final boolean weakCompareAndSet(int i, long expectedValue, long newValue);
+
+  //@ also public normal_behavior
+  //@   ensures (* the string representation of the current value *);
+  //@ pure
+  public String toString();
+}

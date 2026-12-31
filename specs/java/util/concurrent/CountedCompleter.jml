@@ -1,0 +1,113 @@
+package java.util.concurrent;
+
+//@ non_null_by_default
+public abstract class CountedCompleter<T> extends ForkJoinTask<T> {
+
+  //@ spec_public nullable
+  final CountedCompleter<?> completer;
+  //@ spec_public
+  volatile int pending; //@ in objectState;
+
+  //@ protected normal_behavior
+  //-RAC@   ensures !done && this.completer == completer && pending == initialPendingCount;
+  //@ pure
+  protected CountedCompleter(/*@ nullable */ CountedCompleter<?> completer, int initialPendingCount);
+
+  //@ protected normal_behavior
+  //-RAC@   ensures !done && this.completer == completer && pending == 0;
+  //@ pure
+  protected CountedCompleter(/*@ nullable */ CountedCompleter<?> completer);
+
+  //@ protected normal_behavior
+  //-RAC@   ensures !done && this.completer == null && pending == 0;
+  //@ pure
+  protected CountedCompleter();
+
+  //@ public behavior
+  //@   assignable \everything;
+  public abstract void compute();
+
+  //@ public behavior
+  //@   assignable \everything;
+  public void onCompletion(/*@ nullable */ CountedCompleter<?> caller);
+
+  //@ public behavior
+  //@   assignable \everything;
+  public boolean onExceptionalCompletion(/*@ nullable */ Throwable ex, /*@ nullable */ CountedCompleter<?> caller);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == completer;
+  //@ spec_pure helper
+  public final /*@ nullable */ CountedCompleter<?> getCompleter();
+
+  // Not spec_pure: other threads change the count (#1392)
+  //@ public normal_behavior
+  //-RAC@   ensures \result == pending;
+  //@ pure
+  public final int getPendingCount();
+
+  //@ public normal_behavior
+  //-RAC@   assignable pending;
+  //-RAC@   ensures pending == count;
+  public final void setPendingCount(int count);
+
+  //@ public normal_behavior
+  //-RAC@   assignable pending;
+  //-RAC@   ensures Integer.MIN_VALUE <= \old(pending) + (\bigint)delta <= Integer.MAX_VALUE ==> pending == \old(pending) + (\bigint)delta;
+  public final void addToPendingCount(int delta);
+
+  //@ public normal_behavior
+  //-RAC@   assignable pending;
+  //-RAC@   ensures \result == (\old(pending) == expected);
+  //-RAC@   ensures pending == (\result ? count : \old(pending));
+  public final boolean compareAndSetPendingCount(int expected, int count);
+
+  //@ public normal_behavior
+  //-RAC@   assignable pending;
+  //-RAC@   ensures \result == \old(pending);
+  //-RAC@   ensures \old(pending) == 0 ==> pending == 0;
+  //-RAC@   ensures \old(pending) > 0 ==> pending == \old(pending) - 1;
+  public final int decrementPendingCountUnlessZero();
+
+  //@ public normal_behavior
+  //-RAC@   ensures completer == null ==> \result == this;
+  //@   ensures \result.getCompleter() == null;
+  //@ pure
+  public final CountedCompleter<?> getRoot();
+
+  //@ public behavior
+  //@   assignable \everything;
+  public final void tryComplete();
+
+  //@ public behavior
+  //@   assignable \everything;
+  public final void propagateCompletion();
+
+  //-RAC@ also public behavior
+  //-RAC@   assignable \everything;
+  //-RAC@   ensures done;
+  public void complete(/*@ nullable */ T rawResult);
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  public final /*@ nullable */ CountedCompleter<?> firstComplete();
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  public final /*@ nullable */ CountedCompleter<?> nextComplete();
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  public final void quietlyCompleteRoot();
+
+  //@ public behavior
+  //@   assignable \everything;
+  public final void helpComplete(int maxTasks);
+
+  protected final boolean exec();
+
+  // As defined here, returns null; a subclass may define getRawResult and setRawResult
+  public /*@ nullable */ T getRawResult();
+
+  protected void setRawResult(/*@ nullable */ T t);
+}

@@ -1,0 +1,134 @@
+package java.util.concurrent.atomic;
+
+import java.util.function.*;
+
+//@ non_null_by_default
+public abstract class AtomicLongFieldUpdater<T> {
+
+  // The updater works on a field of obj that is known only by its name, so the frame
+  // conditions are not limited to it: obj.* would be the fields of the static type of obj only (OpenJML #1302).
+  // A null obj is a ClassCastException or NullPointerException, depending on the class; it is not specified.
+
+  // The exception is a RuntimeException caused by a NoSuchFieldException if there is no such field, an
+  // IllegalArgumentException if it is not volatile, and a ClassCastException if it has the wrong type
+  //@ public behavior
+  //@   signals_only RuntimeException;
+  //@ pure
+  public static <U> AtomicLongFieldUpdater<U> newUpdater(Class<U> tclass, String fieldName);
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected AtomicLongFieldUpdater();
+
+  //@ public normal_behavior
+  //@   requires get(obj) == expect;
+  //@   assignable \everything;
+  //@   ensures \result;
+  //@   ensures get(obj) == update;
+  //@ also public normal_behavior
+  //@   requires get(obj) != expect;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public abstract boolean compareAndSet(T obj, long expect, long update);
+
+  // May fail (return false) even if the value is the expected one
+  //@ public normal_behavior
+  //@   requires get(obj) == expect;
+  //@   assignable \everything;
+  //@   ensures get(obj) == (\result ? update : \old(get(obj)));
+  //@ also public normal_behavior
+  //@   requires get(obj) != expect;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public abstract boolean weakCompareAndSet(T obj, long expect, long update);
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //@   ensures get(obj) == newValue;
+  public abstract void set(T obj, long newValue);
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //@   ensures get(obj) == newValue;
+  public abstract void lazySet(T obj, long newValue);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public abstract long get(T obj);
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //@   ensures \result == \old(get(obj));
+  //@   ensures get(obj) == newValue;
+  public long getAndSet(T obj, long newValue);
+
+  //@ public normal_behavior
+  //@   requires get(obj) < Long.MAX_VALUE;
+  //@   assignable \everything;
+  //@   ensures get(obj) == \old(get(obj)) + 1;
+  //@   ensures \result == \old(get(obj));
+  public long getAndIncrement(T obj);
+
+  //@ public normal_behavior
+  //@   requires get(obj) > Long.MIN_VALUE;
+  //@   assignable \everything;
+  //@   ensures get(obj) == \old(get(obj)) - 1;
+  //@   ensures \result == \old(get(obj));
+  public long getAndDecrement(T obj);
+
+  //@ public normal_behavior
+  //@   requires Long.MIN_VALUE <= get(obj) + delta <= Long.MAX_VALUE;
+  //@   assignable \everything;
+  //@   ensures get(obj) == \old(get(obj)) + delta;
+  //@   ensures \result == \old(get(obj));
+  public long getAndAdd(T obj, long delta);
+
+  //@ public normal_behavior
+  //@   requires get(obj) < Long.MAX_VALUE;
+  //@   assignable \everything;
+  //@   ensures get(obj) == \old(get(obj)) + 1;
+  //@   ensures \result == get(obj);
+  public long incrementAndGet(T obj);
+
+  //@ public normal_behavior
+  //@   requires get(obj) > Long.MIN_VALUE;
+  //@   assignable \everything;
+  //@   ensures get(obj) == \old(get(obj)) - 1;
+  //@   ensures \result == get(obj);
+  public long decrementAndGet(T obj);
+
+  //@ public normal_behavior
+  //@   requires Long.MIN_VALUE <= get(obj) + delta <= Long.MAX_VALUE;
+  //@   assignable \everything;
+  //@   ensures get(obj) == \old(get(obj)) + delta;
+  //@   ensures \result == get(obj);
+  public long addAndGet(T obj, long delta);
+
+  // INCOMPLETE: the new value is not specified, because nothing is known about an arbitrary function; that the function
+  // has no side effects, as the documentation demands, and throws no exception is presumed
+  //@ public normal_behavior
+  //@   recommends updateFunction != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == \old(get(obj));
+  public final long getAndUpdate(T obj, /*@ nullable */ LongUnaryOperator updateFunction);
+
+  //@ public normal_behavior
+  //@   recommends updateFunction != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == get(obj);
+  public final long updateAndGet(T obj, /*@ nullable */ LongUnaryOperator updateFunction);
+
+  //@ public normal_behavior
+  //@   recommends accumulatorFunction != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == \old(get(obj));
+  public final long getAndAccumulate(T obj, long x, /*@ nullable */ LongBinaryOperator accumulatorFunction);
+
+  //@ public normal_behavior
+  //@   recommends accumulatorFunction != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == get(obj);
+  public final long accumulateAndGet(T obj, long x, /*@ nullable */ LongBinaryOperator accumulatorFunction);
+}

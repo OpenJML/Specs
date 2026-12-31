@@ -1,0 +1,37 @@
+package java.util.concurrent;
+
+import java.util.Collection;
+import java.util.List;
+
+//@ non_null_by_default
+public abstract class AbstractExecutorService implements ExecutorService {
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public AbstractExecutorService();
+
+  //@ protected behavior
+  //@   recommends runnable != null else NullPointerException;
+  //@   assignable \everything;
+  protected <T> RunnableFuture<T> newTaskFor(/*@ nullable */ Runnable runnable, /*@ nullable */ T value);
+
+  //@ protected behavior
+  //@   recommends callable != null else NullPointerException;
+  //@   assignable \everything;
+  protected <T> RunnableFuture<T> newTaskFor(/*@ nullable */ Callable<T> callable);
+
+  public Future<?> submit(/*@ nullable */ Runnable task);
+
+  public <T> Future<T> submit(/*@ nullable */ Runnable task, /*@ nullable */ T result);
+
+  public <T> Future<T> submit(/*@ nullable */ Callable<T> task);
+
+  public <T> /*@ nullable */ T invokeAny(/*@ nullable */ Collection<? extends Callable<T>> tasks) throws InterruptedException, ExecutionException;
+
+  public <T> /*@ nullable */ T invokeAny(/*@ nullable */ Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException;
+
+  public <T> List<Future<T>> invokeAll(/*@ nullable */ Collection<? extends Callable<T>> tasks) throws InterruptedException;
+
+  public <T> List<Future<T>> invokeAll(/*@ nullable */ Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException;
+}

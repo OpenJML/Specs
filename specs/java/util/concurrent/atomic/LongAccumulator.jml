@@ -1,0 +1,69 @@
+package java.util.concurrent.atomic;
+
+import java.util.function.LongBinaryOperator;
+
+//@ non_null_by_default
+public class LongAccumulator extends Striped64 implements java.io.Serializable {
+
+  // The methods are specified for use by one thread; an update by another thread that is concurrent with a call may be missed
+  //-RAC@ public model long current; in objectState;
+
+  //@ spec_public
+  private final long identity;
+
+  // The function is called when values are accumulated, so a null function is not detected here
+  //@ public normal_behavior
+  //@   ensures get() == identity;
+  //-RAC@   ensures this.identity == identity;
+  //@ pure
+  public LongAccumulator(LongBinaryOperator accumulatorFunction, long identity);
+
+  // INCOMPLETE: the new value is not specified, because nothing is known about an arbitrary function; that the function
+  // has no side effects, as the documentation demands, and throws no exception is presumed
+  //@ public normal_behavior
+  //-RAC@   assignable current;
+  //@   ensures true;
+  public void accumulate(long x);
+
+  //@ public normal_behavior
+  //-RAC@   reads current;
+  //-RAC@   ensures \result == current;
+  //@ spec_pure helper
+  public long get();
+
+  //@ public normal_behavior
+  //-RAC@   assignable current;
+  //-RAC@   ensures get() == identity;
+  public void reset();
+
+  //@ public normal_behavior
+  //-RAC@   assignable current;
+  //@   ensures \result == \old(get());
+  //-RAC@   ensures get() == identity;
+  public long getThenReset();
+
+  //@ also public normal_behavior
+  //@   ensures (* the string representation of the current value *);
+  //@ pure
+  public String toString();
+
+  //@ also public normal_behavior
+  //@   ensures \result == get();
+  //@ spec_pure helper
+  public long longValue();
+
+  //@ also public normal_behavior
+  //@   ensures \result == \java_math((int)get());
+  //@ spec_pure helper
+  public int intValue();
+
+  //@ also public normal_behavior
+  //@   ensures \result == (float)get();
+  //@ spec_pure helper
+  public float floatValue();
+
+  //@ also public normal_behavior
+  //@   ensures \result == (double)get();
+  //@ spec_pure helper
+  public double doubleValue();
+}

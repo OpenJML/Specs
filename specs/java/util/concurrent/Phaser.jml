@@ -1,0 +1,124 @@
+package java.util.concurrent;
+
+// INCOMPLETE: the counts of registered and arrived parties are not modeled after construction, as other threads and other phasers change them.
+// A method that may end a phase calls onAdvance, which may do anything. An IllegalStateException means too many parties or too many arrivals.
+//@ non_null_by_default
+public class Phaser {
+
+  //@ spec_public nullable
+  private final Phaser parent;
+  //@ spec_public
+  private final Phaser root;
+
+  //@ public normal_behavior
+  //-RAC@   ensures parent == null && root == this;
+  //@ pure
+  public Phaser();
+
+  //@ public normal_behavior
+  //@   recommends 0 <= parties <= 0xffff else IllegalArgumentException;
+  //-RAC@   ensures parent == null && root == this;
+  //@ pure
+  public Phaser(int parties);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //-RAC@   ensures this.parent == parent && root == (parent == null ? this : parent.root);
+  //@   signals_only IllegalStateException;
+  public Phaser(/*@ nullable */ Phaser parent);
+
+  //@ public behavior
+  //@   recommends 0 <= parties <= 0xffff else IllegalArgumentException;
+  //@   assignable \everything;
+  //-RAC@   ensures this.parent == parent && root == (parent == null ? this : parent.root);
+  //@   signals_only IllegalStateException;
+  public Phaser(/*@ nullable */ Phaser parent, int parties);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only IllegalStateException;
+  public int register();
+
+  //@ public behavior
+  //@   recommends parties >= 0 else IllegalArgumentException;
+  //@   assignable \everything;
+  //@   signals_only IllegalStateException;
+  public int bulkRegister(int parties);
+
+  //@ public behavior
+  //@   assignable \everything;
+  public int arrive();
+
+  //@ public behavior
+  //@   assignable \everything;
+  public int arriveAndDeregister();
+
+  //@ public behavior
+  //@   assignable \everything;
+  public int arriveAndAwaitAdvance();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   ensures phase < 0 ==> \result == phase;
+  public int awaitAdvance(int phase);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   ensures phase < 0 ==> \result == phase;
+  public int awaitAdvanceInterruptibly(int phase) throws InterruptedException;
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   ensures phase < 0 ==> \result == phase;
+  public int awaitAdvanceInterruptibly(int phase, long timeout, TimeUnit unit) throws InterruptedException, TimeoutException;
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  public void forceTermination();
+
+  // Negative if the phaser is terminated
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final int getPhase();
+
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 0xffff;
+  //@ pure
+  public int getRegisteredParties();
+
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 0xffff;
+  //@ pure
+  public int getArrivedParties();
+
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 0xffff;
+  //@ pure
+  public int getUnarrivedParties();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == parent;
+  //@ spec_pure helper
+  public /*@ nullable */ Phaser getParent();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == root;
+  //@ spec_pure helper
+  public Phaser getRoot();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isTerminated();
+
+  // A subclass may define this method
+  //@ protected behavior
+  //@   assignable \everything;
+  //-RAC@   ensures \typeof(this) == \type(Phaser) ==> \result == (registeredParties == 0);
+  protected boolean onAdvance(int phase, int registeredParties);
+
+  //-RAC@ public represents toStringModeled = false;
+
+  public String toString();
+}

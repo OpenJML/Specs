@@ -1,0 +1,92 @@
+package java.util.concurrent.atomic;
+
+import java.util.function.*;
+
+//@ non_null_by_default
+public abstract class AtomicReferenceFieldUpdater<T, V> {
+
+  // The updater works on a field of obj that is known only by its name, so the frame
+  // conditions are not limited to it: obj.* would be the fields of the static type of obj only (OpenJML #1302).
+  // A null obj is a ClassCastException or NullPointerException, depending on the class; it is not specified.
+
+  // The exception is a RuntimeException caused by a NoSuchFieldException if there is no such field, an
+  // IllegalArgumentException if it is not volatile, and a ClassCastException if it has the wrong type
+  //@ public behavior
+  //@   signals_only RuntimeException;
+  //@ pure
+  public static <U, W> AtomicReferenceFieldUpdater<U, W> newUpdater(Class<U> tclass, Class<W> vclass, String fieldName);
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected AtomicReferenceFieldUpdater();
+
+  //@ public normal_behavior
+  //@   requires get(obj) == expect;
+  //@   assignable \everything;
+  //@   ensures \result;
+  //@   ensures get(obj) == update;
+  //@ also public normal_behavior
+  //@   requires get(obj) != expect;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public abstract boolean compareAndSet(T obj, /*@ nullable */ V expect, /*@ nullable */ V update);
+
+  // May fail (return false) even if the value is the expected one
+  //@ public normal_behavior
+  //@   requires get(obj) == expect;
+  //@   assignable \everything;
+  //@   ensures get(obj) == (\result ? update : \old(get(obj)));
+  //@ also public normal_behavior
+  //@   requires get(obj) != expect;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public abstract boolean weakCompareAndSet(T obj, /*@ nullable */ V expect, /*@ nullable */ V update);
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //@   ensures get(obj) == newValue;
+  public abstract void set(T obj, /*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //@   ensures get(obj) == newValue;
+  public abstract void lazySet(T obj, /*@ nullable */ V newValue);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public abstract /*@ nullable */ V get(T obj);
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //@   ensures \result == \old(get(obj));
+  //@   ensures get(obj) == newValue;
+  public /*@ nullable */ V getAndSet(T obj, /*@ nullable */ V newValue);
+
+  // INCOMPLETE: the new value is not specified, because nothing is known about an arbitrary function; that the function
+  // has no side effects, as the documentation demands, and throws no exception is presumed
+  //@ public normal_behavior
+  //@   recommends updateFunction != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == \old(get(obj));
+  public final /*@ nullable */ V getAndUpdate(T obj, /*@ nullable */ UnaryOperator<V> updateFunction);
+
+  //@ public normal_behavior
+  //@   recommends updateFunction != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == get(obj);
+  public final /*@ nullable */ V updateAndGet(T obj, /*@ nullable */ UnaryOperator<V> updateFunction);
+
+  //@ public normal_behavior
+  //@   recommends accumulatorFunction != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == \old(get(obj));
+  public final /*@ nullable */ V getAndAccumulate(T obj, /*@ nullable */ V x, /*@ nullable */ BinaryOperator<V> accumulatorFunction);
+
+  //@ public normal_behavior
+  //@   recommends accumulatorFunction != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == get(obj);
+  public final /*@ nullable */ V accumulateAndGet(T obj, /*@ nullable */ V x, /*@ nullable */ BinaryOperator<V> accumulatorFunction);
+}

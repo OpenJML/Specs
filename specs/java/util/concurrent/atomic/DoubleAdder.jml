@@ -1,0 +1,61 @@
+package java.util.concurrent.atomic;
+
+//@ non_null_by_default
+public class DoubleAdder extends Striped64 implements java.io.Serializable {
+
+  // The methods are specified for use by one thread; an update by another thread that is concurrent with a call may be missed
+  //-RAC@ public model double total; in objectState;
+
+  //@ public normal_behavior
+  //@   ensures sum() == 0.0;
+  //@ pure
+  public DoubleAdder();
+
+  // INCOMPLETE: the new sum is not specified, because the order of the additions, and so the rounding, is not
+  //@ public normal_behavior
+  //-RAC@   assignable total;
+  //@   ensures true;
+  public void add(double x);
+
+  //@ public normal_behavior
+  //-RAC@   reads total;
+  //-RAC@   ensures Double.identical(\result, total);
+  //@ spec_pure helper
+  public double sum();
+
+  //@ public normal_behavior
+  //-RAC@   assignable total;
+  //@   ensures sum() == 0.0;
+  public void reset();
+
+  //@ public normal_behavior
+  //-RAC@   assignable total;
+  //-RAC@   ensures Double.identical(\result, \old(sum()));
+  //@   ensures sum() == 0.0;
+  public double sumThenReset();
+
+  //@ also public normal_behavior
+  //@   ensures (* the string representation of the current value *);
+  //@ pure
+  public String toString();
+
+  //@ also public normal_behavior
+  //-RAC@   ensures Double.identical(\result, sum());
+  //@ spec_pure helper
+  public double doubleValue();
+
+  //@ also public normal_behavior
+  //@   ensures (* the value of sum() converted to long *);
+  //@ spec_pure helper
+  public long longValue();
+
+  //@ also public normal_behavior
+  //@   ensures (* the value of sum() converted to int *);
+  //@ spec_pure helper
+  public int intValue();
+
+  //@ also public normal_behavior
+  //@   ensures (* the value of sum() converted to float *);
+  //@ spec_pure helper
+  public float floatValue();
+}

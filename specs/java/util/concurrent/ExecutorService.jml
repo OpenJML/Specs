@@ -1,0 +1,94 @@
+package java.util.concurrent;
+
+import java.util.Collection;
+import java.util.List;
+
+// The model fields are what the current thread knows: another thread may shut the executor down.
+// A submitted task may run in the calling thread, so the methods that submit tasks or wait for them may change anything.
+//@ non_null_by_default
+public interface ExecutorService extends Executor, AutoCloseable {
+
+  //-RAC@ public instance model boolean shut; in objectState;
+  //-RAC@ public instance model boolean terminated; in objectState;
+  // ForkJoinPool.commonPool() ignores requests to shut down
+  //-RAC@ public instance model final boolean isCommonPool;
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures !isCommonPool ==> shut;
+  //-RAC@   ensures \old(terminated) ==> terminated;
+  void shutdown();
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures !isCommonPool ==> shut;
+  //-RAC@   ensures \old(terminated) ==> terminated;
+  List<Runnable> shutdownNow();
+
+  //@ public normal_behavior
+  //-RAC@   ensures shut || terminated ==> \result;
+  //@ pure
+  boolean isShutdown();
+
+  //@ public normal_behavior
+  //-RAC@   ensures terminated ==> \result;
+  //@ pure
+  boolean isTerminated();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //-RAC@   ensures \result ==> terminated;
+  //-RAC@   ensures \old(shut) ==> shut;
+  //@   signals_only InterruptedException;
+  boolean awaitTermination(long timeout, TimeUnit unit) throws InterruptedException;
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  <T> Future<T> submit(/*@ nullable */ Callable<T> task);
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  <T> Future<T> submit(/*@ nullable */ Runnable task, /*@ nullable */ T result);
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  Future<?> submit(/*@ nullable */ Runnable task);
+
+  // All the futures of the result are done
+  //@ public behavior
+  //@   recommends tasks != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only InterruptedException, RejectedExecutionException, NullPointerException;
+  <T> List<Future<T>> invokeAll(/*@ nullable */ Collection<? extends Callable<T>> tasks) throws InterruptedException;
+
+  //@ public behavior
+  //@   recommends tasks != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only InterruptedException, RejectedExecutionException, NullPointerException;
+  <T> List<Future<T>> invokeAll(/*@ nullable */ Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException;
+
+  //@ public behavior
+  //@   recommends tasks != null else NullPointerException;
+  //@   recommends tasks == null || !tasks.isEmpty() else IllegalArgumentException;
+  //@   assignable \everything;
+  //-RAC@   signals_only InterruptedException, ExecutionException, RejectedExecutionException, NullPointerException;
+  <T> /*@ nullable */ T invokeAny(/*@ nullable */ Collection<? extends Callable<T>> tasks) throws InterruptedException, ExecutionException;
+
+  //@ public behavior
+  //@   recommends tasks != null else NullPointerException;
+  //@   recommends tasks == null || !tasks.isEmpty() else IllegalArgumentException;
+  //@   assignable \everything;
+  //-RAC@   signals_only InterruptedException, ExecutionException, TimeoutException, RejectedExecutionException, NullPointerException;
+  <T> /*@ nullable */ T invokeAny(/*@ nullable */ Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException;
+
+  //@ also public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures !isCommonPool ==> shut && terminated;
+  default void close();
+}
