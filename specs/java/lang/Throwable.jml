@@ -50,7 +50,7 @@ public class Throwable extends Object implements java.io.Serializable
     // The String given to the constructor, which getMessage() returns if it is not overridden; _message describes what
     // getMessage() returns even if it is overridden
     //@ spec_public
-    private /*@ nullable */ String detailMessage; //-RAC@ in _message;
+    private /*@ nullable */ String detailMessage; //-RAC@ in _hasMessage;
     //-RAC@ public model \string _localizedMessage;    in objectState;       // the characters of the localized message, if _hasLocalizedMessage
     //-RAC@ public model boolean _hasLocalizedMessage; in _localizedMessage; // false if the localized message is null
     //-RAC@ public model nullable Throwable _cause; in objectState;
@@ -187,10 +187,14 @@ public class Throwable extends Object implements java.io.Serializable
     /*-RAC@ public normal_behavior
       @   requires !_causeSet;
       @   requires cause != this;
-      @   assignable _cause;
+      @   assignable _cause, _message, _localizedMessage; // an overriding getMessage() may use the cause (#1244)
       @   ensures _causeSet;
       @   ensures _cause == cause;
       @   ensures \result == this;
+      @   ensures detailMessage == \old(detailMessage);
+      @   ensures \typeof(this) == \type(Throwable) ==> _hasMessage == \old(_hasMessage) && _message == \old(_message);
+      @   ensures \typeof(this) == \type(Throwable) ==> _hasLocalizedMessage == \old(_hasLocalizedMessage)
+      @                                               && _localizedMessage == \old(_localizedMessage);
       @ also
       @ public exceptional_behavior
       @   requires _causeSet | cause == this;
@@ -199,9 +203,10 @@ public class Throwable extends Object implements java.io.Serializable
       @   signals (IllegalStateException e) _causeSet & !e._causeSet;
       @   signals (IllegalArgumentException e) cause == this & !e._causeSet;
       @*/
-    public synchronized /*@ non_null*/ Throwable initCause(/*@ nullable*/Throwable cause); // FIXME - does this change the message?
+    public synchronized /*@ non_null*/ Throwable initCause(/*@ nullable*/Throwable cause);
 
     /*-RAC@ also public normal_behavior
+      @   requires \typeof(this) == \type(Throwable);
       @   requires !_hasLocalizedMessage;
       @   reads this.*, _localizedMessage;
       @   ensures \result.chars == this.getClass().getName().chars;

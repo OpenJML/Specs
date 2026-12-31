@@ -72,16 +72,16 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
       @ public normal_behavior
       @   {|
       @    requires b < 0;
-      @    ensures \result != null && \result.length() >= 2 &&  (\result.charAt(0) == '-' & \result.charAt(1) != '0')
-      @        && parseable(\result, 10) && b == parseByte(\result);
+      @    //-RAC@ ensures \result != null && \result.length() >= 2 &&  (\result.charAt(0) == '-' & \result.charAt(1) != '0')
+      @        //-RAC@ && parseable(\result, 10) && b == parseByte(\result);
       @   also
       @    requires b > 0;
-      @    ensures \result != null && \result.length() >= 1 && \result.charAt(0) != '0'
-      @        && parseable(\result, 10) && b == parseByte(\result);
+      @    //-RAC@ ensures \result != null && \result.length() >= 1 && \result.charAt(0) != '0'
+      @        //-RAC@ && parseable(\result, 10) && b == parseByte(\result);
       @   also
       @    requires b == 0;
-      @    ensures \result != null && \result.length() == 1 && \result.charAt(0) == '0'
-      @        && parseable(\result, 10) && b == parseByte(\result);
+      @    //-RAC@ ensures \result != null && \result.length() == 1 && \result.charAt(0) == '0'
+      @        //-RAC@ && parseable(\result, 10) && b == parseByte(\result);
       @   |}
       @ implies_that
       @   public normal_behavior
@@ -93,15 +93,16 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
       @*/
     public static /*@ pure @*/ /*@ non_null @*/ String toString(byte b);
 
-    /*@    public normal_behavior
+    /*-RAC@    public normal_behavior
       @      requires parseable(s, 10) else NumberFormatException;
       @      assignable \nothing;
       @      ensures \result == parseByte(s, 10);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ byte parseByte(String s)
         throws NumberFormatException;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires parseable(s, radix) else NumberFormatException;
       @   assignable \nothing;
       @   ensures (* the byte represented by string s with specified radix *);
@@ -110,31 +111,35 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
       @    requires s.equals("-34")  & radix == 10;
       @    ensures \result == -34;
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ byte parseByte(String s, int radix)
         throws NumberFormatException;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires parseable(s, radix) else NumberFormatException;
       @   assignable \nothing;
       @   ensures \result.byteValue() == parseByte(s, radix);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ pure @*/ /*@ non_null @*/
         Byte valueOf(String s, int radix)
         throws NumberFormatException;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires parseable(s, 10) else NumberFormatException;
       @   assignable \nothing;
       @   ensures \result.byteValue() == parseByte(s);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ spec_pure @*/ /*@ non_null @*/ Byte valueOf(String s)
         throws NumberFormatException;
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires decodeable(nm) else NumberFormatException;
       @   assignable \nothing;
       @   ensures (* \result is a Byte representation of nm *);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public static /*@ pure @*/ /*@ non_null @*/ Byte decode(String nm)
         throws NumberFormatException;
 
@@ -143,10 +148,11 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
       @*/
     public Byte(byte value);
 
-    /*@ public normal_behavior
+    /*-RAC@ public normal_behavior
       @   requires parseable(s, 10) else NumberFormatException;
       @   ensures theByte == parseByte(s);
       @*/
+    /*+RAC@ public behavior signals_only NumberFormatException; */
     public Byte(String s) throws NumberFormatException;
 
     /*@ also
@@ -159,7 +165,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
     /*@ also
       @   public normal_behavior
       @     assignable \nothing;
-      @     ensures \result == (short) theByte;
+      @     //-RAC@ ensures \result == (short) theByte;
       @*/
     //@ strictly_pure helper
     public short shortValue();
@@ -167,7 +173,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
     /*@ also
       @   public normal_behavior
       @     assignable \nothing;
-      @     ensures \result == (int) theByte;
+      @     //-RAC@ ensures \result == (int) theByte;
       @*/
     //@ strictly_pure helper
     public int intValue();
@@ -175,7 +181,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
     /*@ also
       @   public normal_behavior
       @     assignable \nothing;
-      @     ensures \result == (long) theByte;
+      @     //-RAC@ ensures \result == (long) theByte;
       @*/
     //@ strictly_pure helper
     public long longValue();
@@ -183,7 +189,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
     /*@ also
       @   public normal_behavior
       @     assignable \nothing;
-      @     ensures \result == (float) theByte;
+      @     //-RAC@ ensures \result == (float) theByte;
       @*/
     //@ strictly_pure helper
     public float floatValue();
@@ -191,7 +197,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
     /*@ also
       @   public normal_behavior
       @     assignable \nothing;
-      @     ensures \result == (double) theByte;
+      @     //-RAC@ ensures \result == (double) theByte;
       @*/
     //@ strictly_pure helper
     public double doubleValue();
@@ -223,7 +229,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
       @   {|
       @     requires obj instanceof Byte;
       @     assignable \nothing;
-      @     ensures \result == (theByte == ((Byte) obj).byteValue());
+      @     //-RAC@ ensures \result == (theByte == ((Byte) obj).byteValue());
       @   also
       @     requires !(obj instanceof Byte);
       @     assignable \nothing;
@@ -236,15 +242,18 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
 
     /*@ also public normal_behavior
       @ {|
-      @   requires theByte == anotherByte.byteValue();
+      @   //-RAC@ requires theByte == anotherByte.byteValue();
+      @   //+RAC@ requires byteValue() == anotherByte.byteValue();
       @   assignable \nothing;
       @   ensures \result == 0;
       @ also 
-      @   requires theByte < anotherByte.byteValue();
+      @   //-RAC@ requires theByte < anotherByte.byteValue();
+      @   //+RAC@ requires byteValue() < anotherByte.byteValue();
       @   assignable \nothing;
       @   ensures \result < 0;
       @ also
-      @   requires theByte > anotherByte.byteValue();
+      @   //-RAC@ requires theByte > anotherByte.byteValue();
+      @   //+RAC@ requires byteValue() > anotherByte.byteValue();
       @   assignable \nothing;
       @   ensures \result > 0;
       @ |}

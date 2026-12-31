@@ -65,12 +65,12 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == 0.0;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires Double.isFinite(a);
       @   ensures (* result within 1 ulp of exact result *);
@@ -101,12 +101,12 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == 0.0;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires Double.isFinite(a);
       @   ensures (* result within 1 ulp of exact result *);
@@ -122,12 +122,12 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == 0.0;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires Double.isFinite(a) & -1 <= a <= 1;
       @   ensures -PI/2 <= \result <= PI/2;
@@ -157,12 +157,12 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires a == 0.0;  // positive or negative zero
       @   ensures \result == 0.0;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires !Double.isNaN(a);
       @   ensures -PI/2 <= \result <= PI/2;
@@ -196,7 +196,7 @@ public final class StrictMath { // not pure as a class: random is not pure
       @   ensures \result == Double.POSITIVE_INFINITY;
       @ also
       @   requires a == Double.NEGATIVE_INFINITY;
-      @   ensures isPositiveZero(\result);
+      @   //-RAC@ ensures isPositiveZero(\result);
       @ also
       @   requires Double.isFinite(a);
       @   ensures (* result within 1 ulp of exact result *);
@@ -242,16 +242,19 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires a == Double.POSITIVE_INFINITY;
       @   ensures \result == Double.POSITIVE_INFINITY;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires 0.0 < a < Double.POSITIVE_INFINITY;
       @   ensures \result >= 0;
-      @   ensures Math.close(a, \result * \result, 2.0E-6);
+      @   //-RAC@ ensures Math.close(a, \result * \result, 2.0E-6);
+      @ //+RAC@ also
+      @   //+RAC@ requires a == 0.0; // for the cases above that RAC cannot check
+      @   //+RAC@ ensures \result == 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double sqrt(double a);
@@ -277,7 +280,7 @@ public final class StrictMath { // not pure as a class: random is not pure
       @   ensures (2 * (\real)\result == (\real)abs(f2) | -2 * (\real)\result == (\real)abs(f2))
       @               ==> (\bigint)(((\real)f1 - (\real)\result) / (\real)f2) % 2 == 0;
       @   // a zero result has the sign of f1
-      @   ensures \result == 0.0 ==> (isNegativeZero(\result) <==> (isNegativeZero(f1) | f1 < 0.0));
+      @   //-RAC@ ensures \result == 0.0 ==> (isNegativeZero(\result) <==> (isNegativeZero(f1) | f1 < 0.0));
       @ |}
       @*/
     public static /*@ no_state @*/ double IEEEremainder(double f1, double f2);
@@ -291,7 +294,7 @@ public final class StrictMath { // not pure as a class: random is not pure
       @   ensures Double.isNaN(\result);
       @ also
       @   requires -1.0 < a < 0.0;
-      @   ensures isNegativeZero(\result);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also 
       @   requires a == Math.rint(a);
       @   ensures \result == a;
@@ -345,26 +348,26 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ {|
       @   requires Double.isNaN(y) || Double.isNaN(x);
       @   ensures Double.isNaN(\result);
-      @ also
-      @   requires (isPositiveZero(y) & x > 0.0)
-      @         | (0.0 < y < Double.POSITIVE_INFINITY 
-      @             & x == Double.POSITIVE_INFINITY);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires (isNegativeZero(y) & x > 0.0)
-      @         | (Double.NEGATIVE_INFINITY < y < 0.0
-      @             & x == Double.POSITIVE_INFINITY);
-      @   ensures isNegativeZero(\result);
-      @ also
-      @   requires (isPositiveZero(y) & x < 0.0)
-      @         | (0.0 < y < Double.POSITIVE_INFINITY 
-      @             & x == Double.NEGATIVE_INFINITY);
-      @   ensures \result == PI;
-      @ also
-      @   requires (isNegativeZero(y) & x < 0.0)
-      @         | (Double.NEGATIVE_INFINITY < y < 0.0
-      @             & x == Double.NEGATIVE_INFINITY);
-      @   ensures \result == -PI;
+      @ //-RAC@ also
+      @   //-RAC@ requires (isPositiveZero(y) & x > 0.0)
+      @         //-RAC@ | (0.0 < y < Double.POSITIVE_INFINITY
+      @             //-RAC@ & x == Double.POSITIVE_INFINITY);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires (isNegativeZero(y) & x > 0.0)
+      @         //-RAC@ | (Double.NEGATIVE_INFINITY < y < 0.0
+      @             //-RAC@ & x == Double.POSITIVE_INFINITY);
+      @   //-RAC@ ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires (isPositiveZero(y) & x < 0.0)
+      @         //-RAC@ | (0.0 < y < Double.POSITIVE_INFINITY
+      @             //-RAC@ & x == Double.NEGATIVE_INFINITY);
+      @   //-RAC@ ensures \result == PI;
+      @ //-RAC@ also
+      @   //-RAC@ requires (isNegativeZero(y) & x < 0.0)
+      @         //-RAC@ | (Double.NEGATIVE_INFINITY < y < 0.0
+      @             //-RAC@ & x == Double.NEGATIVE_INFINITY);
+      @   //-RAC@ ensures \result == -PI;
       @ also
       @   requires (y > 0.0 & x == 0.0)
       @         | (y == Double.POSITIVE_INFINITY
@@ -414,8 +417,8 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires (Double.isFinite(a) & a < 0.0) && Double.isFinite(b);
       @   ensures Double.isNaN(\result) <==> rint(b) != b; // a negative base needs an integer exponent
-      @   ensures isFiniteEven(b) ==> \result >= 0.0;
-      @   ensures isFiniteOdd(b) ==> \result <= 0.0;
+      @   //-RAC@ ensures isFiniteEven(b) ==> \result >= 0.0;
+      @   //-RAC@ ensures isFiniteOdd(b) ==> \result <= 0.0;
       @ also
       @   requires b == 0.0;
       @   ensures \result == 1.0;
@@ -435,34 +438,36 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires (1.0 < abs(a) & b == Double.NEGATIVE_INFINITY)
       @         | (abs(a) < 1.0 & b == Double.POSITIVE_INFINITY);
-      @   ensures isPositiveZero(\result);
+      @   //-RAC@ ensures isPositiveZero(\result);
       @ also
       @   requires abs(a) == 1.0 & Double.isInfinite(b);
       @   ensures Double.isNaN(\result);
-      @ also
-      @   requires (isPositiveZero(a) & 0.0 < b)
-      @         | (a == Double.POSITIVE_INFINITY & b < 0.0);
-      @   ensures isPositiveZero(\result);
-      @ also 
-      @   requires (isPositiveZero(a) & b < 0.0)
-      @         | (a == Double.POSITIVE_INFINITY & 0.0 < b);
-      @   ensures \result == Double.POSITIVE_INFINITY;
-      @ also
-      @   requires ((isNegativeZero(a) & 0.0 < b) && !isFiniteOdd(b))
-      @         || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && !isFiniteOdd(b));
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires ((isNegativeZero(a) & 0.0 < b) && isFiniteOdd(b))
-      @         || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && isFiniteOdd(b));
-      @   ensures isNegativeZero(\result);
-      @ also
-      @   requires ((isNegativeZero(a) & b < 0.0) && !isFiniteOdd(b))
-      @         || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && !isFiniteOdd(b));
-      @   ensures \result == Double.POSITIVE_INFINITY;
-      @ also
-      @   requires ((isNegativeZero(a) & b < 0.0) && isFiniteOdd(b))
-      @         || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && isFiniteOdd(b));
-      @   ensures \result == Double.NEGATIVE_INFINITY;
+      @ //-RAC@ also
+      @   //-RAC@ requires (isPositiveZero(a) & 0.0 < b)
+      @         //-RAC@ | (a == Double.POSITIVE_INFINITY & b < 0.0);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires (isPositiveZero(a) & b < 0.0)
+      @         //-RAC@ | (a == Double.POSITIVE_INFINITY & 0.0 < b);
+      @   //-RAC@ ensures \result == Double.POSITIVE_INFINITY;
+      @ //-RAC@ also
+      @   //-RAC@ requires ((isNegativeZero(a) & 0.0 < b) && !isFiniteOdd(b))
+      @         //-RAC@ || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && !isFiniteOdd(b));
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires ((isNegativeZero(a) & 0.0 < b) && isFiniteOdd(b))
+      @         //-RAC@ || ((a == Double.NEGATIVE_INFINITY & b < 0.0) && isFiniteOdd(b));
+      @   //-RAC@ ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires ((isNegativeZero(a) & b < 0.0) && !isFiniteOdd(b))
+      @         //-RAC@ || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && !isFiniteOdd(b));
+      @   //-RAC@ ensures \result == Double.POSITIVE_INFINITY;
+      @ //-RAC@ also
+      @   //-RAC@ requires ((isNegativeZero(a) & b < 0.0) && isFiniteOdd(b))
+      @         //-RAC@ || ((a == Double.NEGATIVE_INFINITY & 0.0 < b) && isFiniteOdd(b));
+      @   //-RAC@ ensures \result == Double.NEGATIVE_INFINITY;
+      @ //+RAC@ also
+      @   //+RAC@ requires a == 0.0 || Double.isInfinite(a); // for the cases above that RAC cannot check
 
 //      @ also 
 //      @   requires !Double.isInfinite(a) && a < 0.0;
@@ -524,7 +529,7 @@ public final class StrictMath { // not pure as a class: random is not pure
     /*@ private normal_behavior
       @   requires (sign == 1.0 && isNegativeZero(negativeBoundary) && positiveBoundary == 1.0)
       @         || (sign == -1.0 && negativeBoundary == -1.0 && isPositiveZero(positiveBoundary));
-      @   ensures Double.identical(\result, sign == 1.0 ? Math.ceil(a) : Math.floor(a)); // not proved: needs the exact value of getExponent
+      @   //-RAC@ ensures Double.identical(\result, sign == 1.0 ? Math.ceil(a) : Math.floor(a)); // not proved: needs the exact value of getExponent
       @*/
     //@ no_state
     private static double floorOrCeil(double a, double negativeBoundary, double positiveBoundary, double sign);
@@ -553,7 +558,7 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires a == 0.0;
       @   ensures \result == 0.0;
-      @   ensures isPositiveZero(\result);
+      @   //-RAC@ ensures isPositiveZero(\result);
       @ also
       @   requires Float.isInfinite(a);
       @   ensures \result == Float.POSITIVE_INFINITY;
@@ -578,7 +583,7 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires a == 0.0; 
       @   ensures \result == 0.0;
-      @   ensures isPositiveZero(\result);
+      @   //-RAC@ ensures isPositiveZero(\result);
       @ also
       @   requires Double.isInfinite(a);
       @   ensures \result == Double.POSITIVE_INFINITY;
@@ -759,18 +764,21 @@ public final class StrictMath { // not pure as a class: random is not pure
       @ also
       @   requires a == Double.NEGATIVE_INFINITY;
       @   ensures \result == Double.NEGATIVE_INFINITY;
-      @ also
-      @   requires isPositiveZero(a);
-      @   ensures isPositiveZero(\result);
-      @ also
-      @   requires isNegativeZero(a);
-      @   ensures isNegativeZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isPositiveZero(a);
+      @   //-RAC@ ensures isPositiveZero(\result);
+      @ //-RAC@ also
+      @   //-RAC@ requires isNegativeZero(a);
+      @   //-RAC@ ensures isNegativeZero(\result);
       @ also
       @   requires Double.isFinite(a) && a != 0.0;
       @   ensures Double.isFinite(\result);
       @   ensures a > 0.0 ? \result > 0.0 : \result < 0.0;
-      @   ensures Math.abs(a) <= 1.0E300 // the cube of the result for a larger magnitude can overflow
-      @               ==> Math.close(a, \result * \result * \result, 1.0E-15);
+      @   //-RAC@ ensures Math.abs(a) <= 1.0E300 // the cube of the result for a larger magnitude can overflow
+      @               //-RAC@ ==> Math.close(a, \result * \result * \result, 1.0E-15);
+      @ //+RAC@ also
+      @   //+RAC@ requires a == 0.0; // for the cases above that RAC cannot check
+      @   //+RAC@ ensures \result == 0.0;
       @ |}
       @*/
     public static /*@ no_state @*/ double cbrt(double a);
@@ -1178,17 +1186,17 @@ public final class StrictMath { // not pure as a class: random is not pure
     // These call the methods of Math; the results are identical, also for NaN and the signs of zeros
 
     /*@ public normal_behavior
-      @   ensures Double.identical(\result, Math.ulp(d));
+      @   //-RAC@ ensures Double.identical(\result, Math.ulp(d));
       @*/
     public static /*@ no_state @*/ double ulp(double d);
 
     /*@ public normal_behavior
-      @   ensures Double.identical(\result, Math.signum(d));
+      @   //-RAC@ ensures Double.identical(\result, Math.signum(d));
       @*/
     public static /*@ no_state @*/ double signum(double d);
 
     /*@ public normal_behavior
-      @   ensures Double.identical(\result, Math.copySign(magnitude, Double.isNaN(sign) ? 1.0 : sign));
+      @   //-RAC@ ensures Double.identical(\result, Math.copySign(magnitude, Double.isNaN(sign) ? 1.0 : sign));
       @*/
     public static /*@ no_state @*/ double copySign(double magnitude, double sign);
 
@@ -1198,32 +1206,32 @@ public final class StrictMath { // not pure as a class: random is not pure
     public static /*@ no_state @*/ int getExponent(double d);
 
     /*@ public normal_behavior
-      @   ensures Double.identical(\result, Math.nextAfter(start, direction));
+      @   //-RAC@ ensures Double.identical(\result, Math.nextAfter(start, direction));
       @*/
     public static /*@ no_state @*/ double nextAfter(double start, double direction);
 
     /*@ public normal_behavior
-      @   ensures Double.identical(\result, Math.nextUp(d));
+      @   //-RAC@ ensures Double.identical(\result, Math.nextUp(d));
       @*/
     public static /*@ no_state @*/ double nextUp(double d);
 
     /*@ public normal_behavior
-      @   ensures Double.identical(\result, Math.scalb(d, scaleFactor));
+      @   //-RAC@ ensures Double.identical(\result, Math.scalb(d, scaleFactor));
       @*/
     public static /*@ no_state @*/ double scalb(double d, int scaleFactor);
 
     /*@ public normal_behavior
-      @   ensures Float.identical(\result, Math.ulp(f));
+      @   //-RAC@ ensures Float.identical(\result, Math.ulp(f));
       @*/
     public static /*@ no_state @*/ float ulp(float f);
 
     /*@ public normal_behavior
-      @   ensures Float.identical(\result, Math.signum(f));
+      @   //-RAC@ ensures Float.identical(\result, Math.signum(f));
       @*/
     public static /*@ no_state @*/ float signum(float f);
 
     /*@ public normal_behavior
-      @   ensures Float.identical(\result, Math.copySign(magnitude, Float.isNaN(sign) ? 1.0f : sign));
+      @   //-RAC@ ensures Float.identical(\result, Math.copySign(magnitude, Float.isNaN(sign) ? 1.0f : sign));
       @*/
     public static /*@ no_state @*/ float copySign(float magnitude, float sign);
 
@@ -1233,17 +1241,17 @@ public final class StrictMath { // not pure as a class: random is not pure
     public static /*@ no_state @*/ int getExponent(float f);
 
     /*@ public normal_behavior
-      @   ensures Float.identical(\result, Math.nextAfter(start, direction));
+      @   //-RAC@ ensures Float.identical(\result, Math.nextAfter(start, direction));
       @*/
     public static /*@ no_state @*/ float nextAfter(float start, double direction);
 
     /*@ public normal_behavior
-      @   ensures Float.identical(\result, Math.nextUp(f));
+      @   //-RAC@ ensures Float.identical(\result, Math.nextUp(f));
       @*/
     public static /*@ no_state @*/ float nextUp(float f);
 
     /*@ public normal_behavior
-      @   ensures Float.identical(\result, Math.scalb(f, scaleFactor));
+      @   //-RAC@ ensures Float.identical(\result, Math.scalb(f, scaleFactor));
       @*/
     public static /*@ no_state @*/ float scalb(float f, int scaleFactor);
 
@@ -1251,7 +1259,7 @@ public final class StrictMath { // not pure as a class: random is not pure
       @   recommends !Double.isNaN(min) else IllegalArgumentException;
       @   recommends !Double.isNaN(max) else IllegalArgumentException;
       @   recommends Double.compare(min, max) <= 0 else IllegalArgumentException; // so not min = 0.0, max = -0.0
-      @   ensures Double.identical(\result, Math.clamp(value, min, max));
+      @   //-RAC@ ensures Double.identical(\result, Math.clamp(value, min, max));
       @*/
     public static /*@ spec_pure @*/ double clamp(double value, double min, double max);
 
@@ -1259,29 +1267,29 @@ public final class StrictMath { // not pure as a class: random is not pure
       @   recommends !Float.isNaN(min) else IllegalArgumentException;
       @   recommends !Float.isNaN(max) else IllegalArgumentException;
       @   recommends Float.compare(min, max) <= 0 else IllegalArgumentException; // so not min = 0.0, max = -0.0
-      @   ensures Float.identical(\result, Math.clamp(value, min, max));
+      @   //-RAC@ ensures Float.identical(\result, Math.clamp(value, min, max));
       @*/
     public static /*@ spec_pure @*/ float clamp(float value, float min, float max);
 
     /*@ public normal_behavior
-      @   ensures Double.identical(\result, Math.nextDown(d));
+      @   //-RAC@ ensures Double.identical(\result, Math.nextDown(d));
       @*/
     public static /*@ no_state @*/ double nextDown(double d);
 
     /*@ public normal_behavior
-      @   ensures Float.identical(\result, Math.nextDown(f));
+      @   //-RAC@ ensures Float.identical(\result, Math.nextDown(f));
       @*/
     public static /*@ no_state @*/ float nextDown(float f);
 
     // a * b + c, rounded once
     /*@ public normal_behavior
-      @   ensures Double.identical(\result, Math.fma(a, b, c));
+      @   //-RAC@ ensures Double.identical(\result, Math.fma(a, b, c));
       @*/
     public static /*@ spec_pure @*/ double fma(double a, double b, double c);
 
     // a * b + c, rounded once
     /*@ public normal_behavior
-      @   ensures Float.identical(\result, Math.fma(a, b, c));
+      @   //-RAC@ ensures Float.identical(\result, Math.fma(a, b, c));
       @*/
     public static /*@ spec_pure @*/ float fma(float a, float b, float c);
 

@@ -66,14 +66,14 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   //@ public normal_behavior
   //-RAC@   ensures size == 0;
   //+RAC@   ensures size() == 0;
-  //@   ensures _keyset.isEmpty();
+  //-RAC@   ensures _keyset.isEmpty();
   //@ pure
   public IdentityHashMap();
   
   //@ public normal_behavior
   //-RAC@   ensures size == 0;
   //+RAC@   ensures size() == 0;
-  //@   ensures _keyset.isEmpty();
+  //-RAC@   ensures _keyset.isEmpty();
   //@ pure
   public IdentityHashMap(int expectedMaxSize);
 
@@ -94,27 +94,27 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   
   //@ also public normal_behavior
   //@   requires key == null || \typeof(key) <:= \type(K);
-  //@   ensures \result == (_keyset.contains((K)key) ? _map.get((K)key) : null);
+  //-RAC@   ensures \result == (_keyset.contains((K)key) ? _map.get((K)key) : null);
   //@ spec_pure nullable
   @SuppressWarnings("unchecked")
   public V get(Object key);
   
   //@ also public normal_behavior
   //@   requires key == null || \typeof(key) <:= \type(K);
-  //@   ensures \result == _keyset.contains((K)key);
+  //-RAC@   ensures \result == _keyset.contains((K)key);
   //@ spec_pure
   @SuppressWarnings("unchecked")
   public boolean containsKey(Object key);
 
   //@ also public normal_behavior
-  //@   ensures \result == \exists K k; _keyset.contains(k); value == _map[k];
+  //-RAC@   ensures \result == \exists K k; _keyset.contains(k); value == _map[k];
   //@ spec_pure
   public boolean containsValue(Object value);
 
   //@ also public normal_behavior
   //@   assigns content;
-  //@   ensures _map == \old(_map).put(key,value);
-  //@   ensures _keyset == \old(_keyset).add(key);
+  //-RAC@   ensures _map == \old(_map).put(key,value);
+  //-RAC@   ensures _keyset == \old(_keyset).add(key);
   //-RAC@   ensures size == (\old(_keyset).contains(key) ? \old(size) : \old(size)+1);
   public /*@ nullable */ V put(/*@ nullable */K key, /*@ nullable */V value);
 
@@ -123,14 +123,16 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   public void putAll(/*@ non_null */ Map<? extends K, ? extends V> m); // TODO
 
   //@ also public normal_behavior
-  //@   requires _keyset.contains((K)key);
+  //-RAC@   requires _keyset.contains((K)key);
+  //+RAC@   requires containsKey(key);
   //@   assigns content;
   //-RAC@   ensures size == \old(size) - 1;
   //+RAC@   ensures size() == \old(size()) - 1;
-  //@   ensures _keyset == \old(_keyset).remove((K)key);
-  //@   ensures _map == \old(_map);
+  //-RAC@   ensures _keyset == \old(_keyset).remove((K)key);
+  //-RAC@   ensures _map == \old(_map);
   //@ also public normal_behavior
-  //@   requires !_keyset.contains((K)key);
+  //-RAC@   requires !_keyset.contains((K)key);
+  //+RAC@   requires !containsKey(key);
   //@   assigns \nothing;
   @SuppressWarnings("unchecked")
   public /*@ nullable */ V remove(Object key);
@@ -162,8 +164,8 @@ public class IdentityHashMap<K, V> extends AbstractMap<K, V> implements Map<K, V
   //@   ensures \result instanceof IdentityHashMap;
   //-RAC@   ensures ((IdentityHashMap)\result).size == this.size;
   //+RAC@   ensures ((IdentityHashMap)\result).size() == this.size();
-  //@   ensures ((IdentityHashMap)\result)._keyset == this._keyset;
-  //@   ensures ((IdentityHashMap)\result)._map == this._map;
+  //-RAC@   ensures ((IdentityHashMap)\result)._keyset == this._keyset;
+  //-RAC@   ensures ((IdentityHashMap)\result)._map == this._map;
   public /*@ non_null */ Object clone();
   
   //@ also public normal_behavior
