@@ -1,0 +1,78 @@
+package java.sql;
+
+//@ nullable_by_default
+public class SQLWarning extends SQLException {
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLWarning();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLWarning(String reason);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLWarning(String reason, String SQLState);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == vendorCode & getNextException() == null;
+    //@ pure
+    public SQLWarning(String reason, String SQLState, int vendorCode);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(cause);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLWarning(Throwable cause);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLWarning(String reason, Throwable cause);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public SQLWarning(String reason, String SQLState, Throwable cause);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == vendorCode & getNextException() == null;
+    //@ pure
+    public SQLWarning(String reason, String SQLState, int vendorCode, Throwable cause);
+
+
+    //@ public normal_behavior
+    //@   recommends getNextException() == null || getNextException() instanceof SQLWarning else Error;
+    //@   ensures \result == getNextException();
+    //@ pure
+    public SQLWarning getNextWarning();
+
+    //@ public normal_behavior
+    //@   requires getNextException() == null;
+    //-RAC@   assignable next;
+    //@   ensures getNextException() == w;
+    //@ also public normal_behavior
+    //@   requires getNextException() != null;
+    //@   assignable \everything; // the end of the chain
+    //@   ensures getNextException() == \old(getNextException());
+    public void setNextWarning(SQLWarning w);
+}

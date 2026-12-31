@@ -1,0 +1,98 @@
+package java.security.cert;
+
+import java.security.GeneralSecurityException;
+
+//@ nullable_by_default
+public class CertPathValidatorException extends GeneralSecurityException {
+
+    //@ spec_public
+    private int index;
+    //@ spec_public
+    private final CertPath certPath;
+    //@ spec_public
+    private /*@ non_null */ Reason reason;
+
+    // The values when no certification path is given
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (certPath == null & index == -1 & reason == BasicReason.UNSPECIFIED);
+    //@ public spec_pure helper model boolean noPath();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(null, null);
+    //-RAC@   ensures noPath();
+    //@ pure
+    public CertPathValidatorException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(msg, null);
+    //-RAC@   ensures noPath();
+    //@ pure
+    public CertPathValidatorException(String msg);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(cause);
+    //-RAC@   ensures noPath();
+    //@ pure
+    public CertPathValidatorException(Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(msg, cause);
+    //-RAC@   ensures noPath();
+    //@ pure
+    public CertPathValidatorException(String msg, Throwable cause);
+
+    // With a certPath and an index other than -1, the index must also be less than the number of certificates
+    //@ public behavior
+    //@   recommends certPath != null || index == -1 else IllegalArgumentException;
+    //@   recommends index >= -1 else IndexOutOfBoundsException;
+    //-RAC@   ensures standardThrowable(msg, cause);
+    //-RAC@   ensures this.certPath == certPath;
+    //-RAC@   ensures this.index == index;
+    //-RAC@   ensures this.reason == BasicReason.UNSPECIFIED;
+    //@   signals_only IndexOutOfBoundsException;
+    //@   signals (IndexOutOfBoundsException e) certPath != null && index != -1;
+    //@ pure
+    public CertPathValidatorException(String msg, Throwable cause, CertPath certPath, int index);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public behavior
+    //@   recommends certPath != null || index == -1 else IllegalArgumentException;
+    //@   recommends index >= -1 else IndexOutOfBoundsException;
+    //@   recommends reason != null else NullPointerException;
+    //-RAC@   ensures standardThrowable(msg, cause);
+    //-RAC@   ensures this.certPath == certPath;
+    //-RAC@   ensures this.index == index;
+    //-RAC@   ensures this.reason == reason;
+    //@   signals_only IndexOutOfBoundsException;
+    //@   signals (IndexOutOfBoundsException e) certPath != null && index != -1;
+    //@ pure
+    public CertPathValidatorException(String msg, Throwable cause, CertPath certPath, int index, Reason reason);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == certPath;
+    //@ spec_pure helper
+    public CertPath getCertPath();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == index;
+    //@ spec_pure helper
+    public int getIndex();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == reason;
+    //@ spec_pure helper
+    public /*@ non_null */ Reason getReason();
+
+    public static interface Reason extends java.io.Serializable {
+    }
+
+    public static enum BasicReason implements Reason {
+        UNSPECIFIED,
+        EXPIRED,
+        NOT_YET_VALID,
+        REVOKED,
+        UNDETERMINED_REVOCATION_STATUS,
+        INVALID_SIGNATURE,
+        ALGORITHM_CONSTRAINED
+    }
+}

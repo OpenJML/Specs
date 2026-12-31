@@ -1,0 +1,34 @@
+package javax.management;
+
+//@ nullable_by_default
+public class RuntimeMBeanException extends JMRuntimeException {
+
+    //@ spec_public
+    private RuntimeException runtimeException; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = runtimeException;
+
+    // initCause is not overridden, so what it does to getCause() is not specified (see standardThrowableOwnCause)
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(e);
+    //-RAC@   ensures messageIs(null);
+    //-RAC@   ensures detailMessage == null;
+    //@ pure
+    public RuntimeMBeanException(RuntimeException e);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(e);
+    //-RAC@   ensures messageIs(message);
+    //-RAC@   ensures detailMessage == message;
+    //@ pure
+    public RuntimeMBeanException(RuntimeException e, String message);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == runtimeException;
+    //@ spec_pure helper
+    public RuntimeException getTargetException();
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+}

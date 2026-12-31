@@ -84,6 +84,15 @@ public class Throwable extends Object implements java.io.Serializable
     //-RAC@                       & suppressedExceptions.size() == 0);
     //@ public spec_pure model boolean standardThrowableUnspecifiedMessage(nullable Throwable c);
 
+    // For a class whose getCause() returns a field of its own, but that does not override initCause(). Throwable's own
+    // cause is not set, so initCause() succeeds without changing getCause() (#1538); hence nothing is said about _causeSet.
+    //@ public normal_behavior
+    //@   requires c != this;
+    //-RAC@   ensures \result == (_cause == c
+    //-RAC@                       & \nonnullelements(_stackTrace)
+    //-RAC@                       & suppressedExceptions.size() == 0);
+    //@ public spec_pure model boolean standardThrowableOwnCause(nullable Throwable c);
+
     //@ public normal_behavior
     //@     requires true;
     //-RAC@   ensures \result == (messageIs(s) & detailMessage == s & _cause == null & _causeSet == false

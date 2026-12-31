@@ -1,0 +1,50 @@
+package javax.sql.rowset.spi;
+
+import java.sql.SQLException;
+
+//@ nullable_by_default
+public class SyncProviderException extends SQLException {
+
+    //@ spec_public
+    private SyncResolver syncResolver;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures syncResolver == null;
+    //@ pure
+    public SyncProviderException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(msg);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures syncResolver == null;
+    //@ pure
+    public SyncProviderException(String msg);
+
+    //@ public normal_behavior
+    //@   recommends syncResolver != null else IllegalArgumentException;
+    //-RAC@   ensures standardThrowable();
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures this.syncResolver == syncResolver;
+    //@ pure
+    public SyncProviderException(SyncResolver syncResolver);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // Without a resolver, one is made at the first call; null if that fails
+    //@ public normal_behavior
+    //-RAC@   requires syncResolver != null;
+    //@   assignable \nothing;
+    //-RAC@   ensures \result == syncResolver;
+    //@ also public normal_behavior
+    //-RAC@   requires syncResolver == null;
+    //-RAC@   assignable syncResolver;
+    //-RAC@   ensures \result == syncResolver;
+    public SyncResolver getSyncResolver();
+
+    //@ public normal_behavior
+    //@   recommends syncResolver != null else IllegalArgumentException;
+    //-RAC@   assignable this.syncResolver;
+    //-RAC@   ensures this.syncResolver == syncResolver;
+    public void setSyncResolver(SyncResolver syncResolver);
+}

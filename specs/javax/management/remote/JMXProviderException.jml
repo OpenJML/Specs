@@ -1,0 +1,36 @@
+package javax.management.remote;
+
+//@ nullable_by_default
+public class JMXProviderException extends java.io.IOException {
+
+    //@ spec_public
+    private Throwable cause; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = cause;
+
+    // initCause is not overridden, so what it does to getCause() is not specified (see standardThrowableOwnCause)
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(null);
+    //-RAC@   ensures detailMessage == null;
+    //@ pure
+    public JMXProviderException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(message);
+    //-RAC@   ensures detailMessage == message;
+    //@ pure
+    public JMXProviderException(String message);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(cause);
+    //-RAC@   ensures messageIs(message);
+    //-RAC@   ensures detailMessage == message;
+    //@ pure
+    public JMXProviderException(String message, Throwable cause);
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+}

@@ -1,0 +1,54 @@
+package javax.xml.crypto;
+
+import java.io.PrintStream;
+import java.io.PrintWriter;
+
+//@ nullable_by_default
+public class NoSuchMechanismException extends RuntimeException {
+
+    //@ spec_public
+    private Throwable cause; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = cause;
+
+    // initCause is not overridden, so what it does to getCause() is not specified (see standardThrowableOwnCause)
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(null);
+    //-RAC@   ensures detailMessage == null;
+    //@ pure
+    public NoSuchMechanismException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(message);
+    //-RAC@   ensures detailMessage == message;
+    //@ pure
+    public NoSuchMechanismException(String message);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(cause);
+    //-RAC@   ensures messageIs(message);
+    //-RAC@   ensures detailMessage == message;
+    //@ pure
+    public NoSuchMechanismException(String message, Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(cause);
+    //-RAC@   ensures initMessage(cause);
+    //@ pure
+    public NoSuchMechanismException(Throwable cause);
+
+    // inherits specs
+    public void printStackTrace();
+
+    // inherits specs
+    public void printStackTrace(/*@ non_null */ PrintStream s);
+
+    // inherits specs
+    public void printStackTrace(/*@ non_null */ PrintWriter s);
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+}

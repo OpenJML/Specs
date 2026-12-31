@@ -1,0 +1,65 @@
+package javax.xml.stream;
+
+//@ nullable_by_default
+public class FactoryConfigurationError extends Error {
+
+    //@ spec_public
+    Exception nested; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = nested;
+
+    // initCause is not overridden, so what it does to getCause() is not specified (see standardThrowableOwnCause)
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(null);
+    //-RAC@   ensures detailMessage == null;
+    //@ pure
+    public FactoryConfigurationError();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls initCause, which may change the message (#1419)
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(e);
+    //-RAC@   ensures detailMessage == null;
+    //-RAC@   ensures _hasMessage == (e != null);
+    //@ pure
+    public FactoryConfigurationError(Exception e);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls initCause, which may change the message (#1419)
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(e);
+    //-RAC@   ensures detailMessage == msg;
+    //-RAC@   ensures msg != null | e == null ==> messageIs(msg);
+    //-RAC@   ensures e != null ==> _hasMessage;
+    //@ pure
+    public FactoryConfigurationError(Exception e, String msg);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls initCause, which may change the message (#1419)
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(e);
+    //-RAC@   ensures detailMessage == msg;
+    //-RAC@   ensures msg != null | e == null ==> messageIs(msg);
+    //-RAC@   ensures e != null ==> _hasMessage;
+    //@ pure
+    public FactoryConfigurationError(String msg, Exception e);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(msg);
+    //-RAC@   ensures detailMessage == msg;
+    //@ pure
+    public FactoryConfigurationError(String msg);
+
+    // the message of the exception if this one has none, or else its class
+    // inherits specs
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): the message may be that of another object (#1502)
+    public /*@ pure helper */ String getMessage();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == nested;
+    //@ spec_pure helper
+    public Exception getException();
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+}
