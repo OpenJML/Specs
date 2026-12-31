@@ -1,0 +1,68 @@
+package java.util.zip;
+
+import java.io.*;
+import java.nio.charset.Charset;
+
+// INCOMPLETE: the bytes that are written
+//@ non_null_by_default
+public class ZipOutputStream extends DeflaterOutputStream implements ZipConstants {
+
+  public static final int STORED = ZipEntry.STORED;
+  public static final int DEFLATED = ZipEntry.DEFLATED;
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public ZipOutputStream(/*@ nullable */ OutputStream out);
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public ZipOutputStream(/*@ nullable */ OutputStream out, /*@ nullable */ Charset charset);
+
+  // An IllegalArgumentException if the encoding of the comment is longer than 65535 bytes
+  //@ public behavior
+  //@   assignable objectState;
+  //-RAC@   ensures isOpen == \old(isOpen);
+  //@   signals_only IllegalArgumentException;
+  public void setComment(/*@ nullable */ String comment);
+
+  //@ public normal_behavior
+  //@   recommends method == STORED || method == DEFLATED else IllegalArgumentException;
+  //@   assignable objectState;
+  //-RAC@   ensures isOpen == \old(isOpen);
+  public void setMethod(int method);
+
+  //@ public normal_behavior
+  //@   recommends -1 <= level <= 9 else IllegalArgumentException;
+  //@   assignable objectState;
+  //-RAC@   ensures isOpen == \old(isOpen);
+  public void setLevel(int level);
+
+  // A ZipException if an entry of that name has been written, or if a required attribute is not set
+  //@ public behavior
+  //@   recommends e != null else NullPointerException;
+  //-RAC@   assignable output;
+  //+RAC@   assignable objectState;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  public void putNextEntry(/*@ nullable */ ZipEntry e) throws IOException;
+
+  //@ public behavior
+  //-RAC@   assignable output;
+  //+RAC@   assignable objectState;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  public void closeEntry() throws IOException;
+
+  public synchronized void write(byte /*@ nullable */ [] b, int off, int len) throws IOException;
+
+  public void finish() throws IOException;
+
+  public void close() throws IOException;
+}

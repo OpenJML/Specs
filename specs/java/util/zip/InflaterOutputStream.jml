@@ -1,0 +1,59 @@
+package java.util.zip;
+
+import java.io.*;
+
+// Writes the uncompressed form of the bytes to the underlying stream. INCOMPLETE: the bytes
+//@ non_null_by_default
+public class InflaterOutputStream extends FilterOutputStream {
+
+  //-RAC@ public invariant throwsIfClosed;
+  protected final Inflater inf;
+  //-RAC@ maps inf.objectState \into output;
+  protected final byte[] buf;
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public InflaterOutputStream(/*@ nullable */ OutputStream out);
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends infl != null else NullPointerException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public InflaterOutputStream(/*@ nullable */ OutputStream out, /*@ nullable */ Inflater infl);
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends infl != null else NullPointerException;
+  //@   recommends bufLen > 0 else IllegalArgumentException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public InflaterOutputStream(/*@ nullable */ OutputStream out, /*@ nullable */ Inflater infl, int bufLen);
+
+  public void close() throws IOException;
+
+  //@ also public behavior
+  //-RAC@   requires isOpen;
+  //-RAC@   assignable output;
+  //+RAC@   assignable objectState;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  public void flush() throws IOException;
+
+  // Writes the rest of the output, without closing the underlying stream
+  //@ public behavior
+  //-RAC@   assignable output;
+  //+RAC@   assignable objectState;
+  //-RAC@   ensures isOpen == \old(isOpen);
+  //@   signals_only IOException;
+  public void finish() throws IOException;
+
+  public void write(int b) throws IOException;
+
+  public void write(byte /*@ nullable */ [] b, int off, int len) throws IOException;
+}

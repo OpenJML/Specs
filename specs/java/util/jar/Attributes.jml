@@ -1,0 +1,135 @@
+package java.util.jar;
+
+import java.util.*;
+
+// The keys are Names and the values Strings: others cause a ClassCastException (#1397)
+//@ non_null_by_default
+public class Attributes implements Map<Object,Object>, Cloneable {
+
+  //-RAC@ public invariant nullKeysPermitted && nullValuesPermitted && !nullQueryThrows && !typedQueries;
+  protected Map<Object, Object> map;
+
+  //@ public normal_behavior
+  //-RAC@   ensures (_size == 0 & !nullPresent) && (\forall \bigint i;; !keys[i]);
+  //+RAC@   ensures size() == 0;
+  //@ pure
+  public Attributes();
+
+  //@ public normal_behavior
+  //@   recommends size >= 0 else IllegalArgumentException;
+  //-RAC@   ensures (_size == 0 & !nullPresent) && (\forall \bigint i;; !keys[i]);
+  //+RAC@   ensures size() == 0;
+  //@ pure
+  public Attributes(int size);
+
+  //@ public normal_behavior
+  //@   recommends attr != null else NullPointerException;
+  //-RAC@   ensures _size == attr._size && keys == attr.keys && modelMap == attr.modelMap && nullPresent == attr.nullPresent && nullValue == attr.nullValue;
+  //+RAC@   ensures size() == attr.size();
+  //@ pure
+  public Attributes(/*@ nullable */ Attributes attr);
+
+  //@ spec_pure
+  public /*@ nullable */ Object get(/*@ nullable */ Object name);
+
+  // An IllegalArgumentException if the name is not a valid attribute name
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public /*@ nullable */ String getValue(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   ensures \result == get(name);
+  //@ pure
+  public /*@ nullable */ String getValue(/*@ nullable */ Name name);
+
+  public /*@ nullable */ Object put(/*@ nullable */ Object name, /*@ nullable */ Object value);
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _size > 0;
+  //+RAC@   ensures size() > 0;
+  //@   signals_only IllegalArgumentException;
+  public /*@ nullable */ String putValue(/*@ nullable */ String name, /*@ nullable */ String value);
+
+  public /*@ nullable */ Object remove(/*@ nullable */ Object name);
+
+  //@ spec_pure
+  public boolean containsValue(/*@ nullable */ Object value);
+
+  //@ spec_pure
+  public boolean containsKey(/*@ nullable */ Object name);
+
+  // A ClassCastException if the argument is not an Attributes
+  public void putAll(/*@ nullable */ Map<?, ?> attr);
+
+  public void clear();
+
+  //@ spec_pure
+  public int size();
+
+  //@ spec_pure
+  public boolean isEmpty();
+
+  public Set<Object> keySet();
+
+  public Collection<Object> values();
+
+  public Set<Map.Entry<Object, Object>> entrySet();
+
+  //@ pure
+  public boolean equals(/*@ nullable */ Object o);
+
+  public int hashCode();
+
+  //@ also public normal_behavior
+  //@   ensures \fresh(\result);
+  //@   ensures \result instanceof Attributes;
+  //-RAC@   ensures ((Attributes)\result)._size == _size && ((Attributes)\result).keys == keys && ((Attributes)\result).modelMap == modelMap;
+  //@ pure
+  public Object clone();
+
+  //@ non_null_by_default
+  public static class Name {
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public behavior
+    //@   recommends name != null else NullPointerException;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public Name(/*@ nullable */ String name);
+
+    // The case of letters is ignored
+    //@ also public normal_behavior
+    //@   ensures o == this ==> \result;
+    //@   ensures \result ==> o instanceof Name;
+    //@ pure
+    public boolean equals(/*@ nullable */ Object o);
+
+    public int hashCode();
+
+    //@ pure
+    public String toString();
+
+    public static final Name MANIFEST_VERSION;
+    public static final Name SIGNATURE_VERSION;
+    public static final Name CONTENT_TYPE;
+    public static final Name CLASS_PATH;
+    public static final Name MAIN_CLASS;
+    public static final Name SEALED;
+    public static final Name EXTENSION_LIST;
+    public static final Name EXTENSION_NAME;
+    @Deprecated public static final Name EXTENSION_INSTALLATION;
+    public static final Name IMPLEMENTATION_TITLE;
+    public static final Name IMPLEMENTATION_VERSION;
+    public static final Name IMPLEMENTATION_VENDOR;
+    @Deprecated public static final Name IMPLEMENTATION_VENDOR_ID;
+    @Deprecated public static final Name IMPLEMENTATION_URL;
+    public static final Name SPECIFICATION_TITLE;
+    public static final Name SPECIFICATION_VERSION;
+    public static final Name SPECIFICATION_VENDOR;
+    public static final Name MULTI_RELEASE;
+  }
+}

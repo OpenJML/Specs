@@ -1,0 +1,75 @@
+package java.util.jar;
+
+import java.io.*;
+import java.util.Map;
+
+// INCOMPLETE: the attributes that are read and written
+//@ non_null_by_default
+public class Manifest implements Cloneable {
+
+  //-RAC@ public model Attributes _attributes; in equalityState;
+  //-RAC@ public model Map<String, Attributes> _entries; in equalityState;
+
+  //@ public normal_behavior
+  //@   ensures getMainAttributes().size() == 0 && getEntries().size() == 0;
+  //-RAC@   ensures \fresh(_attributes) && _attributes._size == 0 && \fresh(_entries) && _entries._size == 0;
+  //@ pure
+  public Manifest();
+
+  //@ public behavior
+  //@   recommends is != null else NullPointerException;
+  //@   assignable is.objectState;
+  //@   signals_only IOException;
+  public Manifest(/*@ nullable */ InputStream is) throws IOException;
+
+  //@ public normal_behavior
+  //@   recommends man != null else NullPointerException;
+  //-RAC@   ensures \fresh(_attributes) && _attributes._size == man._attributes._size;
+  //@ pure
+  public Manifest(/*@ nullable */ Manifest man);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _attributes;
+  //@ spec_pure
+  public Attributes getMainAttributes();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _entries;
+  //@ spec_pure
+  public Map<String, Attributes> getEntries();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ Attributes getAttributes(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures _attributes == \old(_attributes) && _entries == \old(_entries);
+  public void clear();
+
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   assignable out.objectState;
+  //@   signals_only IOException;
+  public void write(/*@ nullable */ OutputStream out) throws IOException;
+
+  //@ public behavior
+  //@   recommends is != null else NullPointerException;
+  //@   assignable objectState, is.objectState;
+  //@   signals_only IOException;
+  public void read(/*@ nullable */ InputStream is) throws IOException;
+
+  //@ also public normal_behavior
+  //@   ensures \result ==> o instanceof Manifest;
+  //@ pure
+  public boolean equals(/*@ nullable */ Object o);
+
+  public int hashCode();
+
+  //@ also public normal_behavior
+  //@   ensures \fresh(\result);
+  //@   ensures \result instanceof Manifest;
+  //@ pure
+  public Object clone();
+}

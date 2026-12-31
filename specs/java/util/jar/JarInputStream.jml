@@ -1,0 +1,44 @@
+package java.util.jar;
+
+import java.io.*;
+import java.util.zip.*;
+
+// INCOMPLETE: the entries and their bytes
+//@ non_null_by_default
+public class JarInputStream extends ZipInputStream {
+
+  //@ public behavior
+  //@   recommends in != null else NullPointerException;
+  //@   assignable in.objectState;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@   signals_only IOException;
+  public JarInputStream(/*@ nullable */ InputStream in) throws IOException;
+
+  //@ public behavior
+  //@   recommends in != null else NullPointerException;
+  //@   assignable in.objectState;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@   signals_only IOException;
+  public JarInputStream(/*@ nullable */ InputStream in, boolean verify) throws IOException;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ Manifest getManifest();
+
+  public /*@ nullable */ ZipEntry getNextEntry() throws IOException;
+
+  //@ public behavior
+  //-RAC@   assignable streamState;
+  //+RAC@   assignable objectState;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  public /*@ nullable */ JarEntry getNextJarEntry() throws IOException;
+
+  public int read(byte /*@ nullable */ [] b, int off, int len) throws IOException;
+
+  //@ pure
+  protected ZipEntry createZipEntry(/*@ nullable */ String name);
+}
