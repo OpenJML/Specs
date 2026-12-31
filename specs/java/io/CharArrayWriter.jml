@@ -1,0 +1,141 @@
+package java.io;
+
+//@ non_null_by_default
+public class CharArrayWriter extends Writer {
+
+    // The result of toString changes without a change of modelString
+    //-RAC@ public represents toStringModeled = false;
+
+    // The characters written are the first 'count' elements of buf
+    /*@ spec_public */ protected char[] buf; //-RAC@ in outputText;
+    //-RAC@ maps buf[*] \into outputText;
+    /*@ spec_public */ protected int count; //-RAC@ in outputText;
+
+    // close() has no effect on the operations of the writer
+    //-RAC@ public invariant !throwsIfClosed;
+    //-RAC@ public invariant 0 <= count <= buf.length;
+
+    /*-RAC@ public normal_behavior
+      @   ensures isOpen & count == 0 & \fresh(buf);
+      @*/
+    //@ pure
+    public CharArrayWriter();
+
+    /*-RAC@ public normal_behavior
+      @   recommends initialSize >= 0 else IllegalArgumentException;
+      @   ensures isOpen & count == 0 & \fresh(buf);
+      @*/
+    //@ pure
+    public CharArrayWriter(int initialSize);
+
+    // Each write keeps what was written before; the buffer may be replaced by a new, larger one
+
+    /*-RAC@ also public normal_behavior
+      @   requires count < Integer.MAX_VALUE;
+      @   assigns outputText;
+      @   ensures count == \old(count) + 1 && count <= buf.length && buf[\old(count)] == (char)c;
+      @   ensures (\forall int i; 0 <= i < \old(count); buf[i] == \old(buf[i]));
+      @   ensures buf == \old(buf) || \fresh(buf);
+      @*/
+    public void write(int c);
+
+    /*-RAC@ also public normal_behavior
+      @   recommends off >= 0 & len >= 0 & len <= c.length - off else IndexOutOfBoundsException;
+      @   requires len <= Integer.MAX_VALUE - count;
+      @   assigns outputText;
+      @   ensures count == \old(count) + len && count <= buf.length;
+      @   ensures (\forall int i; 0 <= i < \old(count); buf[i] == \old(buf[i]));
+      @   ensures (\forall int i; \old(count) <= i < count; buf[i] == \old(c[i - count + off]));
+      @   ensures buf == \old(buf) || \fresh(buf);
+      @*/
+    public void write(char[] c, int off, int len);
+
+    // An invalid range is a precondition: a negative len may throw a NegativeArraySizeException or
+    // an IndexOutOfBoundsException
+    /*-RAC@ also public normal_behavior
+      @   requires off >= 0 & len >= 0 & len <= str.length() - off;
+      @   requires len <= Integer.MAX_VALUE - count;
+      @   assigns outputText;
+      @   ensures count == \old(count) + len && count <= buf.length;
+      @   ensures (\forall int i; 0 <= i < \old(count); buf[i] == \old(buf[i]));
+      @   ensures (\forall int i; \old(count) <= i < count; buf[i] == str.charAt(i - \old(count) + off));
+      @   ensures buf == \old(buf) || \fresh(buf);
+      @*/
+    public void write(String str, int off, int len);
+
+    /*-RAC@ public behavior
+      @   assigns out.output;
+      @   signals_only IOException; // from writing to out
+      @*/
+    public void writeTo(Writer out) throws IOException;
+
+    /*-RAC@ also public normal_behavior // appends "null" if csq is null
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   requires n <= Integer.MAX_VALUE - count;
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures count == \old(count) + n && count <= buf.length;
+      @   ensures (\forall int i; 0 <= i < \old(count); buf[i] == \old(buf[i]));
+      @   ensures buf == \old(buf) || \fresh(buf);
+      @*/
+    public CharArrayWriter append(/*@ nullable */ CharSequence csq);
+
+    /*-RAC@ also public normal_behavior // uses "null" if csq is null
+      @   old \bigint n = csq == null ? 4 : csq.length();
+      @   recommends 0 <= start <= end <= n else IndexOutOfBoundsException;
+      @   requires end - start <= Integer.MAX_VALUE - count;
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures count == \old(count) + end - start && count <= buf.length;
+      @   ensures (\forall int i; 0 <= i < \old(count); buf[i] == \old(buf[i]));
+      @   ensures buf == \old(buf) || \fresh(buf);
+      @*/
+    public CharArrayWriter append(/*@ nullable */ CharSequence csq, int start, int end);
+
+    /*-RAC@ also public normal_behavior
+      @   requires count < Integer.MAX_VALUE;
+      @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures count == \old(count) + 1 && count <= buf.length && buf[\old(count)] == c;
+      @   ensures (\forall int i; 0 <= i < \old(count); buf[i] == \old(buf[i]));
+      @   ensures buf == \old(buf) || \fresh(buf);
+      @*/
+    public CharArrayWriter append(char c);
+
+    /*-RAC@ public normal_behavior
+      @   assigns count;
+      @   ensures count == 0;
+      @*/
+    public void reset();
+
+    /*-RAC@ public normal_behavior
+      @   ensures \fresh(\result) && \result.length == count;
+      @   ensures (\forall int i; 0 <= i < count; \result[i] == buf[i]);
+      @*/
+    //@ pure
+    public char[] toCharArray();
+
+    /*-RAC@ public normal_behavior
+      @   ensures \result == count;
+      @*/
+    //@ spec_pure
+    public int size();
+
+    /*-RAC@ also public normal_behavior
+      @   ensures \result.length() == count;
+      @   ensures (\forall int i; 0 <= i < count; \result.charAt(i) == buf[i]);
+      @*/
+    //@ pure
+    public String toString();
+
+    /*-RAC@ also public normal_behavior
+      @   assigns \nothing;
+      @*/
+    public void flush();
+
+    /*-RAC@ also public normal_behavior
+      @   assigns isOpen;
+      @   ensures !isOpen;
+      @*/
+    public void close();
+}

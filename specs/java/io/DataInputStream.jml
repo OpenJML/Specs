@@ -1,0 +1,273 @@
+package java.io;
+
+//@ non_null_by_default
+public class DataInputStream extends FilterInputStream implements DataInput {
+
+    private final byte[] readBuffer;
+    //-RAC@ maps readBuffer[*] \into streamState;
+    private byte[] bytearr; //-RAC@ in streamState;
+    //-RAC@ maps bytearr[*] \into streamState;
+    private char[] chararr; //-RAC@ in streamState;
+    //-RAC@ maps chararr[*] \into streamState;
+    private char /*@ nullable */ [] lineBuffer; //-RAC@ in streamState;
+    //-RAC@ maps lineBuffer[*] \into streamState;
+
+    /*-RAC@ public normal_behavior
+      @   ensures \result == (b >= 0 ? b : b + 256);
+      @ public static spec_pure helper model int unsigned(byte b);
+      @*/
+
+    /*-RAC@ public normal_behavior
+      @   requires in.isOpen;
+      @   ensures initialInputStream();
+      @   ensures this.in == in;
+      @   ensures throwsIfClosed == in.throwsIfClosed;
+      @   ensures _markSupported == in._markSupported;
+      @   ensures inputBytes.length == in.inputBytes.length - in.readPosition;
+      @   ensures (\forall \bigint i; 0 <= i < inputBytes.length; inputBytes[i] == in.inputBytes[i + in.readPosition]);
+      @*/
+    //@ pure
+    public DataInputStream(InputStream in);
+
+    // inherits specs
+    public final int read(byte[] b) throws IOException;
+
+    // inherits specs
+    public final int read(byte[] b, int off, int len) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & b.length <= inputBytes.length - readPosition;
+      @   assigns streamState, b[*];
+      @   ensures isOpen & readPosition == \old(readPosition) + b.length;
+      @   ensures (\forall int i; 0 <= i < b.length; b[i] == inputBytes[\old(readPosition) + i]);
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & b.length > inputBytes.length - readPosition;
+      @   assigns streamState, b[*];
+      @   signals_only IOException;
+      @*/
+    public final void readFully(byte[] b) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & off >= 0 & len >= 0 & len <= b.length - off;
+      @   requires len <= inputBytes.length - readPosition;
+      @   assigns streamState, b[off .. off+len-1];
+      @   ensures isOpen & readPosition == \old(readPosition) + len;
+      @   ensures (\forall int i; off <= i < off + len; b[i] == inputBytes[\old(readPosition) + i - off]);
+      @   ensures (\forall int i; 0 <= i < off || off + len <= i < b.length; b[i] == \old(b[i]));
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & off >= 0 & len >= 0 & len <= b.length - off;
+      @   requires len > inputBytes.length - readPosition;
+      @   assigns streamState, b[off .. off+len-1];
+      @   signals_only IOException;
+      @*/
+    public final void readFully(byte[] b, int off, int len) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + \result;
+      @   signals_only IOException;
+      @*/
+    public final int skipBytes(int n) throws IOException;
+
+    // The multi-byte values are read with the high-order byte first
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 1;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 1;
+      @   ensures \result == (inputBytes[\old(readPosition)] != 0);
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 1;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final boolean readBoolean() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 1;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 1;
+      @   ensures \result == inputBytes[\old(readPosition)];
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 1;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final byte readByte() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 1;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 1;
+      @   ensures \result == unsigned(inputBytes[\old(readPosition)]);
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 1;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final int readUnsignedByte() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 2;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 2;
+      @   ensures \result == inputBytes[\old(readPosition)] * 256 + unsigned(inputBytes[\old(readPosition)+1]);
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 2;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final short readShort() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 2;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 2;
+      @   ensures \result == unsigned(inputBytes[\old(readPosition)]) * 256 + unsigned(inputBytes[\old(readPosition)+1]);
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 2;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final int readUnsignedShort() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 2;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 2;
+      @   ensures \result == unsigned(inputBytes[\old(readPosition)]) * 256 + unsigned(inputBytes[\old(readPosition)+1]);
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 2;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final char readChar() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 4;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 4;
+      @   ensures \result == inputBytes[\old(readPosition)] * 16777216 + unsigned(inputBytes[\old(readPosition)+1]) * 65536 + unsigned(inputBytes[\old(readPosition)+2]) * 256 + unsigned(inputBytes[\old(readPosition)+3]);
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 4;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final int readInt() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 8;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 8;
+      @   ensures \result == (inputBytes[\old(readPosition)] * 16777216 + unsigned(inputBytes[\old(readPosition)+1]) * 65536 + unsigned(inputBytes[\old(readPosition)+2]) * 256 + unsigned(inputBytes[\old(readPosition)+3])) * 65536L * 65536
+      @                  + unsigned(inputBytes[\old(readPosition)+4]) * 16777216 + unsigned(inputBytes[\old(readPosition)+5]) * 65536 + unsigned(inputBytes[\old(readPosition)+6]) * 256 + unsigned(inputBytes[\old(readPosition)+7]);
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 8;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final long readLong() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 4;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 4;
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 4;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final float readFloat() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & inputBytes.length - readPosition >= 8;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition == \old(readPosition) + 8;
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 8;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final double readDouble() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns streamState, in;
+      @   ensures isOpen & (\result == null ==> readPosition == inputBytes.length);
+      @   signals_only IOException;
+      @*/
+    @Deprecated
+    public final /*@ nullable */ String readLine() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns streamState;
+      @   ensures isOpen & readPosition >= \old(readPosition) + 2;
+      @   ensures \result.length() <= readPosition - \old(readPosition) - 2;
+      @   signals_only IOException;
+      @ also public exceptional_behavior // an EOFException
+      @   requires isOpen & inputBytes.length - readPosition < 2;
+      @   assigns streamState;
+      @   signals_only IOException;
+      @*/
+    public final String readUTF() throws IOException;
+
+    /*-RAC@ public behavior
+      @   assigns in.objectState;
+      @   signals_only IOException;
+      @*/
+    public static final String readUTF(DataInput in) throws IOException;
+}

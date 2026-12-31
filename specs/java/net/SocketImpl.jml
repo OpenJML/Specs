@@ -1,0 +1,164 @@
+package java.net;
+
+import java.io.FileDescriptor;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Set;
+
+// The implementation of a socket; its methods are called by Socket and ServerSocket
+//@ non_null_by_default
+public abstract class SocketImpl implements SocketOptions {
+
+    // The result of toString changes without a change of modelString
+    //-RAC@ public represents toStringModeled = false;
+
+    // null until the socket has been created
+    protected /*@ nullable */ FileDescriptor fd; //@ in objectState;
+
+    // The address and port at the other end; null and 0 until the socket is connected
+    protected /*@ nullable */ InetAddress address; //@ in objectState;
+    protected int port; //@ in objectState;
+
+    protected int localport; //@ in objectState;
+
+    //@ protected normal_behavior
+    //-RAC@   ensures fd == null & address == null & port == 0 & localport == 0;
+    //@ pure
+    public SocketImpl();
+
+    // A stream socket if stream, otherwise a datagram socket
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void create(boolean stream) throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void connect(String host, int port) throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void connect(InetAddress address, int port) throws IOException;
+
+    // The timeout is in milliseconds; 0 means no timeout
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException, IllegalArgumentException;
+    protected abstract void connect(SocketAddress address, int timeout) throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void bind(InetAddress host, int port) throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void listen(int backlog) throws IOException;
+
+    // s becomes the accepted connection
+    //@ protected behavior
+    //@   assignable objectState, s.objectState;
+    //@   signals_only IOException;
+    protected abstract void accept(SocketImpl s) throws IOException;
+
+    //@ protected behavior
+    //@   signals_only IOException;
+    //@ pure
+    protected abstract InputStream getInputStream() throws IOException;
+
+    //@ protected behavior
+    //@   signals_only IOException;
+    //@ pure
+    protected abstract OutputStream getOutputStream() throws IOException;
+
+    //@ protected behavior
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    protected abstract int available() throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void close() throws IOException;
+
+    // The method of this class only throws an IOException
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected void shutdownInput() throws IOException;
+
+    // The method of this class only throws an IOException
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected void shutdownOutput() throws IOException;
+
+    //@ protected normal_behavior
+    //@   ensures \result == fd;
+    //@ spec_pure
+    protected /*@ nullable */ FileDescriptor getFileDescriptor();
+
+    //@ protected normal_behavior
+    //@   ensures \result == address;
+    //@ spec_pure
+    protected /*@ nullable */ InetAddress getInetAddress();
+
+    //@ protected normal_behavior
+    //@   ensures \result == port;
+    //@ spec_pure
+    protected int getPort();
+
+    //@ protected normal_behavior
+    //@   ensures \result == localport;
+    //@ spec_pure
+    protected int getLocalPort();
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ also protected code normal_behavior
+    //@   ensures !\result;
+    //@ pure
+    protected boolean supportsUrgentData();
+
+    // Sends the low eight bits of data
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void sendUrgentData(int data) throws IOException;
+
+    // inherits specs
+    public String toString();
+
+    // Only a hint: the relative importance of short connection time, low latency and high bandwidth
+    //@ protected normal_behavior
+    //@   assignable objectState;
+    protected void setPerformancePreferences(int connectionTime, int latency, int bandwidth);
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ also protected code exceptional_behavior
+    //@   assignable \nothing;
+    //@   signals_only UnsupportedOperationException;
+    protected <T> void setOption(SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ protected behavior
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ also protected code exceptional_behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    protected <T> /*@ nullable */ T getOption(SocketOption<T> name) throws IOException;
+
+    // Empty for this class
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected Set<SocketOption<?>> supportedOptions();
+}

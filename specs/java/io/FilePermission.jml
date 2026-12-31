@@ -1,0 +1,40 @@
+package java.io;
+
+import java.security.Permission;
+import java.security.PermissionCollection;
+
+// Not specified: which files a path stands for
+//@ non_null_by_default
+public final class FilePermission extends Permission implements Serializable {
+
+    // IllegalArgumentException if actions is null, empty, or has an action other than read, write, execute, delete, readlink
+    //@ public behavior
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public FilePermission(String path, /*@ nullable */ String actions);
+
+    //@ also public normal_behavior
+    //@   ensures \result ==> p instanceof FilePermission;
+    //@ pure
+    public boolean implies(/*@ nullable */ Permission p);
+
+    //@ also public normal_behavior
+    //@   ensures obj == this ==> \result;
+    //@   ensures \result ==> obj instanceof FilePermission;
+    //@ pure
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+
+    // In the order read, write, execute, delete, readlink, separated by commas
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String getActions();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public PermissionCollection newPermissionCollection();
+}

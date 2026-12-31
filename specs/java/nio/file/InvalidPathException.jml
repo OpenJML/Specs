@@ -1,0 +1,45 @@
+package java.nio.file;
+
+//@ nullable_by_default
+public class InvalidPathException extends IllegalArgumentException {
+
+    //@ spec_public
+    private String input;
+    //@ spec_public
+    private int index;
+
+    // The reason is the message given to the superclass; getMessage() adds the index and input to it
+
+    //@ public normal_behavior
+    //@   recommends input != null & reason != null else NullPointerException;
+    //@   recommends -1 <= index else IllegalArgumentException;
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _hasMessage;
+    //-RAC@   ensures this.input == input & this.index == index & detailMessage == reason;
+    //@ pure
+    public InvalidPathException(String input, String reason, int index);
+
+    //@ public normal_behavior
+    //@   recommends input != null & reason != null else NullPointerException;
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _hasMessage;
+    //-RAC@   ensures this.input == input & this.index == -1 & detailMessage == reason;
+    //@ pure
+    public InvalidPathException(String input, String reason);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == input;
+    public /*@ spec_pure */ String getInput();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == detailMessage;
+    public /*@ spec_pure */ String getReason();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == index;
+    public /*@ spec_pure */ int getIndex();
+
+    //@ also public normal_behavior
+    //@   ensures \result != null;
+    public /*@ pure helper */ String getMessage();
+}

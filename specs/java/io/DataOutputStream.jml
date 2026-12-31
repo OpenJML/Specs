@@ -1,0 +1,206 @@
+package java.io;
+
+//@ non_null_by_default
+public class DataOutputStream extends FilterOutputStream implements DataOutput {
+
+    // The number of bytes written, or Integer.MAX_VALUE if there are more
+    /*@ spec_public */ protected int written; //-RAC@ in outputBytes;
+    private byte /*@ nullable */ [] bytearr; //-RAC@ in outputBytes;
+    //-RAC@ maps bytearr[*] \into outputBytes;
+    private final byte[] writeBuffer;
+    //-RAC@ maps writeBuffer[*] \into outputBytes;
+
+    //-RAC@ public invariant written >= 0;
+
+    /*-RAC@ public normal_behavior
+      @   requires written >= 0 & n >= 0;
+      @   ensures \result == (written + n <= Integer.MAX_VALUE ? written + n : Integer.MAX_VALUE);
+      @ public static spec_pure helper model int added(int written, \bigint n);
+      @*/
+
+    /*-RAC@ public normal_behavior
+      @   ensures underlyingStream == out;
+      @   ensures isOpen & !wasClosed & outputBytes.length == 0 & written == 0;
+      @   ensures throwsIfClosed == out.throwsIfClosed;
+      @*/
+    //@ pure
+    public DataOutputStream(OutputStream out);
+
+    /*-RAC@ private normal_behavior
+      @   requires value >= 0;
+      @   assigns written;
+      @   ensures written == added(\old(written), value);
+      @*/
+    private void incCount(int value);
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 1);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public synchronized void write(int b) throws IOException;
+
+    // The range is a precondition: otherwise, which exception is thrown depends on the underlying stream
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   requires off >= 0 & len >= 0 & len <= b.length - off;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), len);
+      @   signals_only IOException;
+      @*/
+    public synchronized void write(byte[] b, int off, int len) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns output;
+      @   ensures written == \old(written);
+      @   signals_only IOException;
+      @*/
+    public void flush() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 1);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeBoolean(boolean v) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 1);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeByte(int v) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 2);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeShort(int v) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 2);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeChar(int v) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 4);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeInt(int v) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 8);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeLong(long v) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 4);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeFloat(float v) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 8);
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeDouble(double v) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), s.length());
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & s.length() > 0;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeBytes(String s) throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   requires s.length() <= Integer.MAX_VALUE / 2;
+      @   assigns output, written;
+      @   ensures written == added(\old(written), 2 * s.length());
+      @   signals_only IOException;
+      @ also public exceptional_behavior
+      @   requires !isOpen & throwsIfClosed & s.length() > 0;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public final void writeChars(String s) throws IOException;
+
+    // Two bytes for the length, and one to three bytes for each char
+    /*-RAC@ also public behavior
+      @   requires isOpen | !throwsIfClosed;
+      @   requires str.length() <= 65535;
+      @   assigns output, written;
+      @   ensures added(\old(written), 2 + str.length()) <= written <= added(\old(written), 2 + 3 * str.length());
+      @   signals_only IOException; // a UTFDataFormatException if the encoding is longer than 65535 bytes
+      @ also public exceptional_behavior
+      @   requires (!isOpen & throwsIfClosed) | str.length() > 65535;
+      @   assigns output;
+      @   signals_only IOException;
+      @*/
+    public final void writeUTF(String str) throws IOException;
+
+    /*-RAC@ public normal_behavior
+      @   ensures \result == written;
+      @*/
+    //@ spec_pure
+    public final int size();
+}

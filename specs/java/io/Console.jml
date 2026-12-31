@@ -1,0 +1,60 @@
+package java.io;
+
+import java.nio.charset.Charset;
+
+// There is no public constructor: System.console() returns the console, or null if there is none.
+//@ non_null_by_default
+public class Console implements Flushable {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public PrintWriter writer();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Reader reader();
+
+    //@ public behavior
+    //@   assignable objectState, writer().objectState;
+    //@   ensures \result == this;
+    //@   signals_only java.util.IllegalFormatException;
+    public Console format(String fmt, /*@ nullable */ Object... args);
+
+    //@ public behavior
+    //@   assignable objectState, writer().objectState;
+    //@   ensures \result == this;
+    //@   signals_only java.util.IllegalFormatException;
+    public Console printf(String format, /*@ nullable */ Object... args);
+
+    // The methods readLine and readPassword return null at the end of the input
+    //@ public behavior
+    //@   assignable objectState, reader().objectState, writer().objectState;
+    //@   signals_only java.util.IllegalFormatException, IOError;
+    public /*@ nullable */ String readLine(String fmt, /*@ nullable */ Object... args);
+
+    //@ public behavior
+    //@   assignable objectState, reader().objectState;
+    //@   signals_only IOError;
+    public /*@ nullable */ String readLine();
+
+    //@ public behavior
+    //@   assignable objectState, reader().objectState, writer().objectState;
+    //@   signals_only java.util.IllegalFormatException, IOError;
+    public char /*@ nullable */ [] readPassword(String fmt, /*@ nullable */ Object... args);
+
+    //@ public behavior
+    //@   assignable objectState, reader().objectState;
+    //@   signals_only IOError;
+    public char /*@ nullable */ [] readPassword();
+
+    //@ also public normal_behavior
+    //@   assignable objectState, writer().objectState;
+    public void flush();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Charset charset();
+}

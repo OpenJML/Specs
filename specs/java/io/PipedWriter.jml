@@ -1,0 +1,37 @@
+package java.io;
+
+// Writing before the writer is connected, or after either end is closed, results in an IOException.
+//@ non_null_by_default
+public class PipedWriter extends Writer {
+
+    // IOException if it is already connected
+    //@ public behavior
+    //@   assignable snk.objectState;
+    //-RAC@   ensures isOpen;
+    //@   signals_only IOException;
+    public PipedWriter(PipedReader snk) throws IOException;
+
+    //@ public normal_behavior
+    //-RAC@   ensures isOpen;
+    //@ pure
+    public PipedWriter();
+
+    // IOException if one of the two is already connected
+    //@ public behavior
+    //@   assignable objectState, snk.objectState;
+    //-RAC@   ensures isOpen == \old(isOpen) & snk.isOpen == \old(snk.isOpen);
+    //@   signals_only IOException;
+    public synchronized void connect(PipedReader snk) throws IOException;
+
+    // inherits specs
+    public void write(int c) throws IOException;
+
+    // inherits specs
+    public void write(char[] cbuf, int off, int len) throws IOException;
+
+    // inherits specs
+    public synchronized void flush() throws IOException;
+
+    // inherits specs
+    public void close() throws IOException;
+}

@@ -1,0 +1,67 @@
+package java.io;
+
+// Deprecated. The bytes that are read are those of the underlying stream, except that '\r' and "\r\n" become '\n'
+//@ non_null_by_default
+public class LineNumberInputStream extends FilterInputStream {
+
+    // mark assigns only markPosition and markLimit, and reset only readPosition and availableBytes
+    int pushBack; //-RAC@ in readPosition;
+    /*@ spec_public */ int lineNumber; //-RAC@ in readPosition;
+    /*@ spec_public */ int markLineNumber; //-RAC@ in markPosition;
+    int markPushBack; //-RAC@ in markPosition;
+
+    /*-RAC@ public normal_behavior
+      @   requires in.isOpen;
+      @   ensures initialInputStream() & this.in == in;
+      @   ensures lineNumber == 0 & markLineNumber == 0;
+      @   ensures throwsIfClosed == in.throwsIfClosed & _markSupported == in._markSupported;
+      @*/
+    //@ pure
+    public LineNumberInputStream(InputStream in);
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & lineNumber < Integer.MAX_VALUE;
+      @   assigns streamState;
+      @   ensures \result != '\r';
+      @   ensures lineNumber == \old(lineNumber) + (\result == '\n' ? 1 : 0);
+      @   ensures markLineNumber == \old(markLineNumber);
+      @   signals_only IOException;
+      @*/
+    public int read() throws IOException;
+
+    // inherits specs. The line number is increased by the number of '\n' among the bytes read
+    public int read(byte[] b, int off, int len) throws IOException;
+
+    // inherits specs
+    public long skip(long n) throws IOException;
+
+    /*-RAC@ public normal_behavior // does not change the position in the input
+      @   assigns this.lineNumber;
+      @   ensures this.lineNumber == lineNumber;
+      @*/
+    public void setLineNumber(int lineNumber);
+
+    /*-RAC@ public normal_behavior
+      @   ensures \result == lineNumber;
+      @*/
+    //@ spec_pure
+    public int getLineNumber();
+
+    // inherits specs
+    public int available() throws IOException;
+
+    /*-RAC@ also public normal_behavior
+      @   requires isOpen & _markSupported;
+      @   assigns markPosition, markLimit;
+      @   ensures markLineNumber == lineNumber;
+      @*/
+    public void mark(int readlimit);
+
+    /*-RAC@ also public behavior
+      @   requires isOpen & _markSupported;
+      @   assigns readPosition, availableBytes;
+      @   ensures lineNumber == markLineNumber;
+      @   signals_only IOException;
+      @*/
+    public void reset() throws IOException;
+}

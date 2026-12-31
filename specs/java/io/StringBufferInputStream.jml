@@ -1,0 +1,75 @@
+package java.io;
+
+// Deprecated. Only the low eight bits of each character are read. close() has no effect on the operations.
+//@ non_null_by_default
+public class StringBufferInputStream extends InputStream {
+
+    /*@ spec_public */ protected String buffer;
+    /*@ spec_public */ protected int pos; //-RAC@ in readPosition;
+    /*@ spec_public */ protected int count;
+    //-RAC@ represents readPosition = pos;
+
+    //-RAC@ public invariant 0 <= pos <= count & count == buffer.length();
+    //-RAC@ public invariant !_markSupported;
+    //-RAC@ public invariant !throwsIfClosed;
+
+    /*-RAC@ public normal_behavior
+      @   ensures initialInputStream();
+      @   ensures buffer == s & pos == 0 & count == s.length();
+      @   ensures inputBytes.length == s.length();
+      @   ensures (\forall int i; 0 <= i < s.length(); inputBytes[i] == (byte)s.charAt(i));
+      @*/
+    //@ pure
+    public StringBufferInputStream(String s);
+
+    /*-RAC@ also public normal_behavior
+      @   requires pos < count;
+      @   assigns streamState;
+      @   ensures \result == buffer.charAt(\old(pos)) % 256;
+      @   ensures pos == \old(pos) + 1;
+      @ also public normal_behavior
+      @   requires pos == count;
+      @   assigns \nothing;
+      @   ensures \result == -1;
+      @*/
+    public synchronized int read();
+
+    /*-RAC@ also public normal_behavior
+      @   requires 0 <= off & 0 <= len <= b.length - off;
+      @   requires pos == count;
+      @   assigns \nothing;
+      @   ensures \result == -1;
+      @ also public normal_behavior
+      @   requires 0 <= off & 0 <= len <= b.length - off;
+      @   requires pos < count;
+      @   assigns streamState, b[off .. off+len-1];
+      @   ensures \result == \old(Math.min(len, count - pos));
+      @   ensures pos == \old(pos) + \result;
+      @*/
+    public synchronized int read(byte[] b, int off, int len);
+
+    /*-RAC@ also public normal_behavior
+      @   requires n <= 0;
+      @   assigns \nothing;
+      @   ensures \result == 0;
+      @ also public normal_behavior
+      @   requires n > 0;
+      @   assigns streamState;
+      @   ensures \result == \old(Math.min(n, count - pos));
+      @   ensures pos == \old(pos) + \result;
+      @*/
+    public synchronized long skip(long n);
+
+    /*-RAC@ also public normal_behavior
+      @   ensures \result == count - pos;
+      @*/
+    //@ spec_pure
+    public synchronized int available();
+
+    // To the start of the string
+    /*-RAC@ also public normal_behavior
+      @   assigns readPosition, availableBytes;
+      @   ensures pos == 0;
+      @*/
+    public synchronized void reset();
+}

@@ -1,0 +1,183 @@
+package java.nio.charset;
+
+// A coding operation consists of a reset, calls of encode of which only the last one has endOfInput, and flush.
+// The result of the coding is not modeled.
+// The names of java.nio are qualified: see Charset
+//@ non_null_by_default
+public abstract class CharsetEncoder {
+
+    //@ spec_public
+    private final Charset charset;
+    //@ spec_public
+    private final float averageBytesPerChar;
+    //@ spec_public
+    private final float maxBytesPerChar;
+    //@ spec_public
+    private byte[] replacement; //@ in objectState;
+    //@ spec_public
+    private CodingErrorAction malformedInputAction; //@ in objectState;
+    //@ spec_public
+    private CodingErrorAction unmappableCharacterAction; //@ in objectState;
+    //@ spec_public
+    private static final int ST_RESET = 0;
+    //@ spec_public
+    private static final int ST_CODING = 1;
+    //@ spec_public
+    private static final int ST_END = 2;
+    //@ spec_public
+    private static final int ST_FLUSHED = 3;
+    //@ spec_public
+    private int state; //@ in objectState;
+
+    //-RAC@ public invariant ST_RESET <= state <= ST_FLUSHED;
+    //-RAC@ public invariant 0 < averageBytesPerChar <= maxBytesPerChar;
+
+    //@ protected behavior
+    //@   recommends 0 < averageBytesPerChar <= maxBytesPerChar else IllegalArgumentException;
+    //@   recommends 0 < replacement.length <= maxBytesPerChar else IllegalArgumentException;
+    //-RAC@   ensures state == ST_RESET & charset() == cs;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    protected CharsetEncoder(Charset cs, float averageBytesPerChar, float maxBytesPerChar, byte[] replacement);
+
+    //@ protected behavior
+    //@   recommends 0 < averageBytesPerChar <= maxBytesPerChar else IllegalArgumentException;
+    //-RAC@   ensures state == ST_RESET & charset() == cs;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    protected CharsetEncoder(Charset cs, float averageBytesPerChar, float maxBytesPerChar);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == charset;
+    //@ spec_pure
+    public final Charset charset();
+
+    // A copy
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) & \result.length == replacement.length;
+    //@ pure
+    public final byte[] replacement();
+
+    // IllegalArgumentException if the replacement is not legal
+    //@ public behavior
+    //@   recommends newReplacement.length > 0 else IllegalArgumentException;
+    //-RAC@   recommends newReplacement.length <= maxBytesPerChar else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this & malformedInputAction() == \old(malformedInputAction()) & unmappableCharacterAction() == \old(unmappableCharacterAction());
+    //-RAC@   ensures state == \old(state);
+    //@   signals_only IllegalArgumentException;
+    public final CharsetEncoder replaceWith(byte[] newReplacement);
+
+    // The impl methods do nothing in this class; subclasses can override them
+    //@ protected normal_behavior
+    //@   assignable objectState;
+    protected void implReplaceWith(byte[] newReplacement);
+
+    //@ public normal_behavior
+    //@   assignable privateState;
+    public boolean isLegalReplacement(byte[] repl);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == malformedInputAction;
+    //@ spec_pure
+    public CodingErrorAction malformedInputAction();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == this & malformedInputAction() == newAction & unmappableCharacterAction() == \old(unmappableCharacterAction());
+    //-RAC@   ensures state == \old(state);
+    public final CharsetEncoder onMalformedInput(CodingErrorAction newAction);
+
+    //@ protected normal_behavior
+    //@   assignable objectState;
+    protected void implOnMalformedInput(CodingErrorAction newAction);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == unmappableCharacterAction;
+    //@ spec_pure
+    public CodingErrorAction unmappableCharacterAction();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == this & unmappableCharacterAction() == newAction & malformedInputAction() == \old(malformedInputAction());
+    //-RAC@   ensures state == \old(state);
+    public final CharsetEncoder onUnmappableCharacter(CodingErrorAction newAction);
+
+    //@ protected normal_behavior
+    //@   assignable objectState;
+    protected void implOnUnmappableCharacter(CodingErrorAction newAction);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == averageBytesPerChar;
+    //@   ensures \result > 0;
+    //@ spec_pure
+    public final float averageBytesPerChar();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == maxBytesPerChar;
+    //@   ensures \result > 0;
+    //@ spec_pure
+    public final float maxBytesPerChar();
+
+    //@ public behavior
+    //-RAC@   recommends state == ST_RESET | state == ST_CODING | (endOfInput & state == ST_END) else IllegalStateException;
+    //-RAC@   assignable objectState, in.position, out.position, out.hb[*];
+    //@   ensures malformedInputAction() == \old(malformedInputAction()) & unmappableCharacterAction() == \old(unmappableCharacterAction());
+    //-RAC@   ensures state == (endOfInput ? ST_END : ST_CODING);
+    //@   ensures in.position() >= \old(in.position()) & in.limit() == \old(in.limit());
+    //@   ensures out.position() >= \old(out.position()) & out.limit() == \old(out.limit());
+    //@   signals_only IllegalStateException, CoderMalfunctionError, java.nio.ReadOnlyBufferException;
+    public final CoderResult encode(java.nio.CharBuffer in, java.nio.ByteBuffer out, boolean endOfInput);
+
+    //@ public behavior
+    //-RAC@   recommends state == ST_END | state == ST_FLUSHED else IllegalStateException;
+    //-RAC@   assignable objectState, out.position, out.hb[*];
+    //@   ensures malformedInputAction() == \old(malformedInputAction()) & unmappableCharacterAction() == \old(unmappableCharacterAction());
+    //-RAC@   ensures state == (\result.isUnderflow() ? ST_FLUSHED : ST_END);
+    //@   signals_only IllegalStateException, java.nio.ReadOnlyBufferException;
+    public final CoderResult flush(java.nio.ByteBuffer out);
+
+    //@ protected behavior
+    //-RAC@   assignable objectState, out.position, out.hb[*];
+    protected CoderResult implFlush(java.nio.ByteBuffer out);
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == this & malformedInputAction() == \old(malformedInputAction()) & unmappableCharacterAction() == \old(unmappableCharacterAction());
+    //-RAC@   ensures state == ST_RESET;
+    public final CharsetEncoder reset();
+
+    //@ protected normal_behavior
+    //@   assignable objectState;
+    protected void implReset();
+
+    //@ protected behavior
+    //-RAC@   assignable objectState, in.position, out.position, out.hb[*];
+    protected abstract CoderResult encodeLoop(java.nio.CharBuffer in, java.nio.ByteBuffer out);
+
+    // A whole coding operation; the elements of the result are from its position to its limit
+    //@ public behavior
+    //-RAC@   assignable objectState, in.position;
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures \result.position() == 0;
+    //@   ensures malformedInputAction() == \old(malformedInputAction()) & unmappableCharacterAction() == \old(unmappableCharacterAction());
+    //@   signals_only CharacterCodingException, IllegalStateException, CoderMalfunctionError;
+    public final java.nio.ByteBuffer encode(java.nio.CharBuffer in) throws CharacterCodingException;
+
+    // The encoders of many charsets override this method; those do not reset the encoder, and do not throw
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures malformedInputAction() == \old(malformedInputAction()) & unmappableCharacterAction() == \old(unmappableCharacterAction());
+    //-RAC@   ensures state == ST_RESET | state == \old(state);
+    //@   signals_only IllegalStateException;
+    //-RAC@   signals (IllegalStateException) \old(state != ST_RESET & state != ST_FLUSHED);
+    public boolean canEncode(char c);
+
+    //@ public behavior
+    //-RAC@   recommends state == ST_RESET | state == ST_FLUSHED else IllegalStateException;
+    //@   assignable objectState;
+    //@   ensures malformedInputAction() == \old(malformedInputAction()) & unmappableCharacterAction() == \old(unmappableCharacterAction());
+    //-RAC@   ensures state == ST_RESET;
+    //@   signals_only IllegalStateException;
+    public boolean canEncode(CharSequence cs);
+}

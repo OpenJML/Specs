@@ -1,0 +1,203 @@
+package java.nio.file.spi;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URI;
+import java.nio.channels.AsynchronousFileChannel;
+import java.nio.channels.FileChannel;
+import java.nio.channels.SeekableByteChannel;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+
+// The methods are called by Files and FileSystems and are specified as they are. The file system is not modeled, so
+// pure also applies to methods that change it. The paths must belong to this provider.
+//@ non_null_by_default
+public abstract class FileSystemProvider {
+
+    // SecurityException only if there is a security manager
+    //@ protected behavior
+    //@   signals_only SecurityException;
+    //@ pure
+    protected FileSystemProvider();
+
+    // The first one is the provider of the default file system
+    //@ public normal_behavior
+    //@   ensures !\result.isEmpty();
+    //@ pure
+    public static List<FileSystemProvider> installedProviders();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public abstract String getScheme();
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, IllegalArgumentException, FileSystemAlreadyExistsException;
+    //@ pure
+    public abstract FileSystem newFileSystem(URI uri, Map<String,?> env) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IllegalArgumentException, FileSystemNotFoundException;
+    //@ pure
+    public abstract FileSystem getFileSystem(URI uri);
+
+    //@ public behavior
+    //@   signals_only IllegalArgumentException, FileSystemNotFoundException;
+    //@ pure
+    public abstract Path getPath(URI uri);
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public FileSystem newFileSystem(Path path, Map<String,?> env) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.initialInputStream();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public InputStream newInputStream(Path path, OpenOption... options) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen & !\result.wasClosed & \result.outputBytes.length == 0;
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public OutputStream newOutputStream(Path path, OpenOption... options) throws IOException;
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public FileChannel newFileChannel(Path path, Set<? extends OpenOption> options, FileAttribute<?>... attrs) throws IOException;
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public AsynchronousFileChannel newAsynchronousFileChannel(Path path, Set<? extends OpenOption> options, /*@ nullable */ ExecutorService executor, FileAttribute<?>... attrs) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public abstract SeekableByteChannel newByteChannel(Path path, Set<? extends OpenOption> options, FileAttribute<?>... attrs) throws IOException;
+
+    // The filter is called by the iterator of the stream
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen;
+    //@   signals_only IOException;
+    //@ pure
+    public abstract DirectoryStream<Path> newDirectoryStream(Path dir, DirectoryStream.Filter<? super Path> filter) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public abstract void createDirectory(Path dir, FileAttribute<?>... attrs) throws IOException;
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public void createSymbolicLink(Path link, Path target, FileAttribute<?>... attrs) throws IOException;
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public void createLink(Path link, Path existing) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public abstract void delete(Path path) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public boolean deleteIfExists(Path path) throws IOException;
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public Path readSymbolicLink(Path link) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public abstract void copy(Path source, Path target, CopyOption... options) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public abstract void move(Path source, Path target, CopyOption... options) throws IOException;
+
+    //@ public behavior
+    //@   ensures path == path2 ==> \result;
+    //@   signals_only IOException;
+    //@ pure
+    public abstract boolean isSameFile(Path path, Path path2) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public abstract boolean isHidden(Path path) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public abstract FileStore getFileStore(Path path) throws IOException;
+
+    // Without modes: whether the file exists. An exception says that there is no access
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public abstract void checkAccess(Path path, AccessMode... modes) throws IOException;
+
+    // null if the kind of view is not available
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract <V extends FileAttributeView> /*@ nullable */ V getFileAttributeView(Path path, Class<V> type, LinkOption... options);
+
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public abstract <A extends BasicFileAttributes> A readAttributes(Path path, Class<A> type, LinkOption... options) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public abstract Map<String,Object> readAttributes(Path path, String attributes, LinkOption... options) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException, ClassCastException;
+    //@ pure
+    public abstract void setAttribute(Path path, String attribute, /*@ nullable */ Object value, LinkOption... options) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public boolean exists(Path path, LinkOption... options);
+
+    // null if there is no such file
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException;
+    //@ pure
+    public <A extends BasicFileAttributes> /*@ nullable */ A readAttributesIfExists(Path path, Class<A> type, LinkOption... options) throws IOException;
+}

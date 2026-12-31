@@ -1,0 +1,139 @@
+package java.net.http;
+
+import java.net.URI;
+import java.nio.ByteBuffer;
+import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+
+//@ non_null_by_default
+public interface WebSocket {
+
+    int NORMAL_CLOSURE = 1000;
+
+    //@ non_null_by_default
+    interface Builder {
+
+        // An invalid name or value is reported by the future of buildAsync
+        //@ public normal_behavior
+        //@   assignable objectState;
+        //@   ensures \result == this;
+        Builder header(String name, String value);
+
+        // Likewise for a duration that is not positive
+        //@ public normal_behavior
+        //@   assignable objectState;
+        //@   ensures \result == this;
+        Builder connectTimeout(Duration timeout);
+
+        //@ public normal_behavior
+        //@   assignable objectState;
+        //@   ensures \result == this;
+        Builder subprotocols(String mostPreferred, String... lesserPreferred);
+
+        // The listener is called by other threads
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        CompletableFuture<WebSocket> buildAsync(URI uri, Listener listener);
+    }
+
+    // The methods are to be overridden; by default they request the next message
+    //@ non_null_by_default
+    interface Listener {
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        default public void onOpen(WebSocket webSocket);
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        default public /*@ nullable */ CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last);
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        default public /*@ nullable */ CompletionStage<?> onBinary(WebSocket webSocket, ByteBuffer data, boolean last);
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        default public /*@ nullable */ CompletionStage<?> onPing(WebSocket webSocket, ByteBuffer message);
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        default public /*@ nullable */ CompletionStage<?> onPong(WebSocket webSocket, ByteBuffer message);
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        default public /*@ nullable */ CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason);
+
+        //@ public behavior
+        //@   assignable \everything;
+        //@   signals_only RuntimeException;
+        default public void onError(WebSocket webSocket, Throwable error);
+    }
+
+    // The future is completed with an exception if the message cannot be sent
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures true;
+    CompletableFuture<WebSocket> sendText(CharSequence data, boolean last);
+
+    // The future is completed with an exception if the message cannot be sent
+    //@ public normal_behavior
+    //@   assignable objectState, data.objectState;
+    //@   ensures true;
+    CompletableFuture<WebSocket> sendBinary(ByteBuffer data, boolean last);
+
+    // The future is completed with an exception if the message cannot be sent
+    //@ public normal_behavior
+    //@   assignable objectState, message.objectState;
+    //@   ensures true;
+    CompletableFuture<WebSocket> sendPing(ByteBuffer message);
+
+    // The future is completed with an exception if the message cannot be sent
+    //@ public normal_behavior
+    //@   assignable objectState, message.objectState;
+    //@   ensures true;
+    CompletableFuture<WebSocket> sendPong(ByteBuffer message);
+
+    // The future is completed with an exception if the message cannot be sent
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures true;
+    CompletableFuture<WebSocket> sendClose(int statusCode, String reason);
+
+    // Allows n more calls of the listener
+    //@ public normal_behavior
+    //@   recommends n > 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures true;
+    void request(long n);
+
+    // Empty if there is none
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    String getSubprotocol();
+
+    // Either may be closed at any time, by the other end or an error
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    boolean isOutputClosed();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    boolean isInputClosed();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures isInputClosed() & isOutputClosed();
+    void abort();
+}

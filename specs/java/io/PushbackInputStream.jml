@@ -1,0 +1,130 @@
+package java.io;
+
+// The bytes pushed back must be the ones just read, as far as the specifications say what is read afterwards: the
+// model of an InputStream has a fixed content, inputBytes, and unread moves the position in it back. The JDK also
+// accepts other bytes.
+//@ non_null_by_default
+public class PushbackInputStream extends FilterInputStream {
+
+    // The bytes pushed back and not yet read again are buf[pos .. buf.length-1]; close() sets buf to null
+    /*@ spec_public */ protected byte /*@ nullable */ [] buf; //-RAC@ in isOpen;
+    //-RAC@ maps buf[*] \into streamState;
+    /*@ spec_public */ protected int pos; //-RAC@ in streamState;
+
+    //-RAC@ public invariant throwsIfClosed; // whatever the underlying stream does
+    //-RAC@ public invariant !_markSupported;
+    //-RAC@ public invariant isOpen <==> buf != null;
+    //-RAC@ public invariant 0 <= pos;
+    //-RAC@ public invariant buf != null ==> pos <= buf.length;
+
+    /*-RAC@ public normal_behavior
+      @   requires in.isOpen;
+      @   recommends size > 0 else IllegalArgumentException;
+      @   ensures initialInputStream() & this.in == in & \fresh(buf) & buf.length == size & pos == size;
+      @   ensures inputBytes.length == in.inputBytes.length - in.readPosition;
+      @   ensures (\forall \bigint i; 0 <= i < inputBytes.length; inputBytes[i] == in.inputBytes[i + in.readPosition]);
+      @*/
+    //@ pure
+    public PushbackInputStream(InputStream in, int size);
+
+    /*-RAC@ public normal_behavior
+      @   requires in.isOpen;
+      @   ensures initialInputStream() & this.in == in & \fresh(buf) & buf.length == 1 & pos == 1;
+      @   ensures inputBytes.length == in.inputBytes.length - in.readPosition;
+      @   ensures (\forall \bigint i; 0 <= i < inputBytes.length; inputBytes[i] == in.inputBytes[i + in.readPosition]);
+      @*/
+    //@ pure
+    public PushbackInputStream(InputStream in);
+
+    /*-RAC@ private normal_behavior
+      @   requires buf != null;
+      @   assigns \nothing;
+      @ also private exceptional_behavior
+      @   requires buf == null;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    private void ensureOpen() throws IOException;
+
+    /*-RAC@ also public normal_behavior // a byte that was pushed back is read without reading the underlying stream
+      @   requires isOpen && pos < buf.length && readPosition < inputBytes.length;
+      @   assigns streamState;
+      @   ensures pos == \old(pos) + 1;
+      @ also public behavior
+      @   requires isOpen && pos == buf.length;
+      @   assigns streamState;
+      @   ensures pos == \old(pos);
+      @   signals_only IOException;
+      @*/
+    public int read() throws IOException;
+
+    // inherits specs
+    public int read(byte[] b, int off, int len) throws IOException;
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen & pos > 0;
+      @   requires readPosition > 0 && (b - inputBytes[readPosition-1]) % 256 == 0; // the byte is (byte)b
+      @   assigns streamState;
+      @   ensures isOpen & pos == \old(pos) - 1 & buf == \old(buf);
+      @   ensures readPosition == \old(readPosition) - 1;
+      @ also public exceptional_behavior // the buffer is full, or this stream is closed
+      @   requires !isOpen | pos == 0;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void unread(int b) throws IOException;
+
+    // The range is a precondition: the JDK leaves this object in an inconsistent state if it is wrong (#1474)
+    /*-RAC@ public normal_behavior
+      @   requires isOpen & 0 <= len <= pos;
+      @   requires 0 <= off <= b.length - len;
+      @   requires len <= readPosition;
+      @   requires (\forall int i; off <= i < off + len; inputBytes[readPosition - len + i - off] == b[i]);
+      @   assigns streamState;
+      @   ensures isOpen & pos == \old(pos) - len & buf == \old(buf);
+      @   ensures readPosition == \old(readPosition) - len;
+      @ also public exceptional_behavior
+      @   requires !isOpen | len > pos;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void unread(byte[] b, int off, int len) throws IOException;
+
+    /*-RAC@ public normal_behavior
+      @   requires isOpen & b.length <= pos;
+      @   requires b.length <= readPosition;
+      @   requires (\forall int i; 0 <= i < b.length; inputBytes[readPosition - b.length + i] == b[i]);
+      @   assigns streamState;
+      @   ensures isOpen & pos == \old(pos) - b.length & buf == \old(buf);
+      @   ensures readPosition == \old(readPosition) - b.length;
+      @ also public exceptional_behavior
+      @   requires !isOpen | b.length > pos;
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void unread(byte[] b) throws IOException;
+
+    // inherits specs
+    public int available() throws IOException;
+
+    // inherits specs
+    public long skip(long n) throws IOException;
+
+    // inherits specs. Marks are not supported
+    public boolean markSupported();
+
+    // inherits specs. Has no effect
+    public void mark(int readlimit);
+
+    /*-RAC@ also public exceptional_behavior
+      @   assigns \nothing;
+      @   signals_only IOException;
+      @*/
+    public void reset() throws IOException;
+
+    // inherits specs
+    public void close() throws IOException;
+
+    // inherits specs
+    public long transferTo(OutputStream out) throws IOException;
+}

@@ -1,0 +1,49 @@
+package java.nio.file;
+
+import java.io.IOException;
+
+// The paths are relative to the open directory. The changes of the file system are not modeled.
+//@ non_null_by_default
+public interface SecureDirectoryStream<T> extends DirectoryStream<T> {
+
+    //@ public behavior
+    //@   requires \nonnullelements(options);
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, ClosedDirectoryStreamException, SecurityException;
+    //@ pure
+    public SecureDirectoryStream<T> newDirectoryStream(T path, LinkOption... options) throws IOException;
+
+    //@ public behavior
+    //@   requires \nonnullelements(attrs);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, ClosedDirectoryStreamException, SecurityException, IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    public java.nio.channels.SeekableByteChannel newByteChannel(T path, java.util.Set<? extends OpenOption> options, java.nio.file.attribute.FileAttribute<?>... attrs) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException, ClosedDirectoryStreamException, SecurityException;
+    //@ pure
+    public void deleteFile(T path) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException, ClosedDirectoryStreamException, SecurityException;
+    //@ pure
+    public void deleteDirectory(T path) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException, ClosedDirectoryStreamException, SecurityException;
+    //@ pure
+    public void move(T srcpath, SecureDirectoryStream<T> targetdir, T targetpath) throws IOException;
+
+    // null if the view is not available
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public <V extends java.nio.file.attribute.FileAttributeView> /*@ nullable */ V getFileAttributeView(Class<V> type);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public <V extends java.nio.file.attribute.FileAttributeView> /*@ nullable */ V getFileAttributeView(T path, Class<V> type, LinkOption... options);
+}

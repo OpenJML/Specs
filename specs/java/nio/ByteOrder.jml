@@ -1,0 +1,28 @@
+package java.nio;
+
+//@ non_null_by_default
+public final class ByteOrder {
+
+    //@ spec_public
+    private final String name; //-RAC@ in modelString;
+
+    //-RAC@ public represents modelString = name.chars;
+
+    public static final ByteOrder BIG_ENDIAN;
+    public static final ByteOrder LITTLE_ENDIAN;
+
+    //-RAC@ public static final invariant BIG_ENDIAN.name == "BIG_ENDIAN";
+    //-RAC@ public static final invariant LITTLE_ENDIAN.name == "LITTLE_ENDIAN";
+    //@ public static final invariant BIG_ENDIAN != LITTLE_ENDIAN;
+
+    // The order of the hardware
+    //@ public normal_behavior
+    //@   ensures \result == BIG_ENDIAN | \result == LITTLE_ENDIAN;
+    //@ spec_pure
+    public static ByteOrder nativeOrder();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == name;
+    //@ spec_pure
+    public String toString();
+}

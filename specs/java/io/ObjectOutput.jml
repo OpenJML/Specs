@@ -1,0 +1,29 @@
+package java.io;
+
+//@ non_null_by_default
+public interface ObjectOutput extends DataOutput, AutoCloseable {
+
+    // May call methods of the object (writeObject, writeExternal, writeReplace)
+    //@ public behavior
+    //@   assignable \everything;
+    public void writeObject(/*@ nullable */ Object obj) throws IOException;
+
+    // inherits specs
+    public void write(int b) throws IOException;
+
+    // inherits specs
+    public void write(byte[] b) throws IOException;
+
+    // inherits specs
+    public void write(byte[] b, int off, int len) throws IOException;
+
+    //@ public behavior
+    //-RAC@   assigns objectState;
+    //@   signals_only IOException;
+    public void flush() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assigns objectState;
+    //@   signals_only IOException;
+    public void close() throws IOException;
+}

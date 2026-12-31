@@ -1,78 +1,256 @@
 package java.text;
 
+import java.io.InvalidObjectException;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
+
+// Not specified: the texts and dates produced. Formatting and parsing use the calendar, so they change its time.
 //@ non_null_by_default
 public abstract class DateFormat extends Format {
+
+    // The constructor leaves these two fields null: the constructor of a subclass must set them
     //@ spec_public
-    protected java.util.Calendar calendar;
+    protected Calendar calendar; //@ in equalityState; maps calendar.objectState \into equalityState;
+
     //@ spec_public
-    protected NumberFormat numberFormat;
-      
-//      public static final int ERA_FIELD;
-//      public static final int YEAR_FIELD;
-//      public static final int MONTH_FIELD;
-//      public static final int DATE_FIELD;
-//      public static final int HOUR_OF_DAY1_FIELD;
-//      public static final int HOUR_OF_DAY0_FIELD;
-//      public static final int MINUTE_FIELD;
-//      public static final int SECOND_FIELD;
-//      public static final int MILLISECOND_FIELD;
-//      public static final int DAY_OF_WEEK_FIELD;
-//      public static final int DAY_OF_YEAR_FIELD;
-//      public static final int DAY_OF_WEEK_IN_MONTH_FIELD;
-//      public static final int WEEK_OF_YEAR_FIELD;
-//      public static final int WEEK_OF_MONTH_FIELD;
-//      public static final int AM_PM_FIELD;
-//      public static final int HOUR1_FIELD;
-//      public static final int HOUR0_FIELD;
-//      public static final int TIMEZONE_FIELD;
-//      private static final long serialVersionUID;
-//      public static final int FULL;
-//      public static final int LONG;
-//      public static final int MEDIUM;
-//      public static final int SHORT;
-//      public static final int DEFAULT;
-//      public final java.lang.StringBuffer format(java.lang.Object o, java.lang.StringBuffer sb, FieldPosition fp);
-//      public abstract java.lang.StringBuffer format(java.util.Date date, java.lang.StringBuffer sb, FieldPosition fp);
+    protected NumberFormat numberFormat; //@ in equalityState; maps numberFormat.objectState \into equalityState;
+
+    // FIXME - remove when #1468 is fixed: the declarations say this
+    //-RAC@ public invariant calendar != null & numberFormat != null;
+
+    public static final int ERA_FIELD = 0;
+    public static final int YEAR_FIELD = 1;
+    public static final int MONTH_FIELD = 2;
+    public static final int DATE_FIELD = 3;
+    public static final int HOUR_OF_DAY1_FIELD = 4;
+    public static final int HOUR_OF_DAY0_FIELD = 5;
+    public static final int MINUTE_FIELD = 6;
+    public static final int SECOND_FIELD = 7;
+    public static final int MILLISECOND_FIELD = 8;
+    public static final int DAY_OF_WEEK_FIELD = 9;
+    public static final int DAY_OF_YEAR_FIELD = 10;
+    public static final int DAY_OF_WEEK_IN_MONTH_FIELD = 11;
+    public static final int WEEK_OF_YEAR_FIELD = 12;
+    public static final int WEEK_OF_MONTH_FIELD = 13;
+    public static final int AM_PM_FIELD = 14;
+    public static final int HOUR1_FIELD = 15;
+    public static final int HOUR0_FIELD = 16;
+    public static final int TIMEZONE_FIELD = 17;
+
+    public static final int FULL = 0;
+    public static final int LONG = 1;
+    public static final int MEDIUM = 2;
+    public static final int SHORT = 3;
+    public static final int DEFAULT = MEDIUM;
+
+    // obj must be a Date or a Number
+    //@ also public behavior
+    //@   assignable toAppendTo.objectState, fieldPosition.objectState, calendar.objectState;
+    //@   ensures obj instanceof Date || obj instanceof Number;
+    //@   signals_only IllegalArgumentException;
+    public final StringBuffer format(/*@ nullable */ Object obj, StringBuffer toAppendTo, FieldPosition fieldPosition);
+
+    //@ public normal_behavior
+    //@   assignable toAppendTo.objectState, fieldPosition.objectState, calendar.objectState;
+    //@   ensures \result == toAppendTo;
+    public abstract StringBuffer format(Date date, StringBuffer toAppendTo, FieldPosition fieldPosition);
+
+    //@ public normal_behavior
+    //@   assignable calendar.objectState;
+    public final String format(Date date);
+
+    // Need not use all of source
+    //@ public behavior
+    //@   assignable calendar.objectState;
+    //@   signals_only ParseException;
+    public Date parse(String source) throws ParseException;
+
+    // null if the text cannot be parsed
+    //@ public normal_behavior
+    //@   old int index = pos.getIndex(); // not \old in the clause below, because of #1483
+    //@   assignable pos.objectState, calendar.objectState;
+    //@   ensures \result == null ==> pos.getIndex() == index;
+    public abstract /*@ nullable */ Date parse(String source, ParsePosition pos);
+
+    // inherits specs
+    public /*@ nullable */ Object parseObject(String source, ParsePosition pos);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getTimeInstance();
+
+    // The styles are FULL, LONG, MEDIUM and SHORT
+    //@ public normal_behavior
+    //@   recommends 0 <= style <= 3 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getTimeInstance(int style);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= style <= 3 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getTimeInstance(int style, Locale aLocale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getDateInstance();
+
+    //@ public normal_behavior
+    //@   recommends 0 <= style <= 3 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getDateInstance(int style);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= style <= 3 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getDateInstance(int style, Locale aLocale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getDateTimeInstance();
+
+    //@ public normal_behavior
+    //@   recommends 0 <= dateStyle <= 3 else IllegalArgumentException;
+    //@   recommends 0 <= timeStyle <= 3 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getDateTimeInstance(int dateStyle, int timeStyle);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= dateStyle <= 3 else IllegalArgumentException;
+    //@   recommends 0 <= timeStyle <= 3 else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getDateTimeInstance(int dateStyle, int timeStyle, Locale aLocale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.calendar != null & \result.numberFormat != null;
+    //@ pure
+    public static final DateFormat getInstance();
 
     //@ public normal_behavior
     //@   ensures \nonnullelements(\result);
     //@ pure
-    public static java.util.Locale[] getAvailableLocales();
-    
+    public static Locale[] getAvailableLocales();
+
+    // Not a copy
+    //@ public normal_behavior
+    //@   assignable calendar;
+    //-RAC@   ensures calendar == newCalendar;
+    public void setCalendar(Calendar newCalendar);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == calendar;
+    //@ spec_pure
+    public Calendar getCalendar();
+
+    // Not a copy
+    //@ public normal_behavior
+    //@   assignable numberFormat;
+    //-RAC@   ensures numberFormat == newNumberFormat;
+    public void setNumberFormat(NumberFormat newNumberFormat);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == numberFormat;
+    //@ spec_pure
+    public NumberFormat getNumberFormat();
+
+    //@ public normal_behavior
+    //@   assignable calendar.objectState;
+    public void setTimeZone(TimeZone zone);
+
     //@ public normal_behavior
     //@   ensures true;
     //@ pure
-    public final java.lang.String format(java.util.Date date);
-//      public java.util.Date parse(java.lang.String s) throws ParseException;
-//      public abstract java.util.Date parse(java.lang.String s, ParsePosition pp);
-//      public java.lang.Object parseObject(java.lang.String s, ParsePosition pp);
-//      public static final DateFormat getTimeInstance();
-//      public static final DateFormat getTimeInstance(int t);
-//      public static final DateFormat getTimeInstance(int t, java.util.Locale locale);
-//      public static final DateFormat getDateInstance();
-//      public static final DateFormat getDateInstance(int t);
-//      public static final DateFormat getDateInstance(int t, java.util.Locale locale);
-//      public static final DateFormat getDateTimeInstance();
-//      public static final DateFormat getDateTimeInstance(int t, int tt);
-//      public static final DateFormat getDateTimeInstance(int t, int tt, java.util.Locale locale);
-//      public static final DateFormat getInstance();
-//      public static java.util.Locale[] getAvailableLocales();
-//      public void setCalendar(java.util.Calendar calendar);
-//      public java.util.Calendar getCalendar();
-//      public void setNumberFormat(NumberFormat format);
-//      public NumberFormat getNumberFormat();
-//      public void setTimeZone(java.util.TimeZone tzone);
-//      public java.util.TimeZone getTimeZone();
-//      public void setLenient(boolean lenient);
-//      public boolean isLenient();
-//      public int hashCode();
-//      public boolean equals(java.lang.Object o);
-//      public java.lang.Object clone();
-//      private static DateFormat get(int a, int b, int c, java.util.Locale locale);
-      //private static DateFormat get(sun.util.locale.provider.LocaleProviderAdapter adapter, int a, int b, java.util.Locale locale);
+    public TimeZone getTimeZone();
 
-      //@ protected normal_behavior
-      //-RAC@   ensures calendar == null;
-      //@ pure
-      protected DateFormat();
+    //@ public normal_behavior
+    //@   assignable calendar.objectState;
+    //@   ensures isLenient() == lenient;
+    public void setLenient(boolean lenient);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isLenient();
+
+    // inherits specs
+    public int hashCode();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures obj == null ==> !\result;
+    //@   ensures this == obj ==> \result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // Copies the calendar and the number format too
+    // inherits specs
+    public Object clone();
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected DateFormat();
+
+    public static class Field extends Format.Field {
+
+        // null for a field that is only for formats
+        //@ public normal_behavior
+        //@   recommends 0 <= calendarField < Calendar.FIELD_COUNT else IllegalArgumentException;
+        //@ pure
+        public static /*@ nullable */ Field ofCalendarField(int calendarField);
+
+        //@ protected normal_behavior
+        //-RAC@   ensures this.name == name;
+        //@   ensures getCalendarField() == calendarField;
+        //@ pure
+        protected Field(String name, int calendarField);
+
+        // -1 if there is no such field
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ spec_pure
+        public int getCalendarField();
+
+        // inherits specs
+        protected Object readResolve() throws InvalidObjectException;
+
+        public static final Field ERA;
+        public static final Field YEAR;
+        public static final Field MONTH;
+        public static final Field DAY_OF_MONTH;
+        public static final Field HOUR_OF_DAY1;
+        public static final Field HOUR_OF_DAY0;
+        public static final Field MINUTE;
+        public static final Field SECOND;
+        public static final Field MILLISECOND;
+        public static final Field DAY_OF_WEEK;
+        public static final Field DAY_OF_YEAR;
+        public static final Field DAY_OF_WEEK_IN_MONTH;
+        public static final Field WEEK_OF_YEAR;
+        public static final Field WEEK_OF_MONTH;
+        public static final Field AM_PM;
+        public static final Field HOUR1;
+        public static final Field HOUR0;
+        public static final Field TIME_ZONE;
+    }
 }

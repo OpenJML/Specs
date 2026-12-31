@@ -1,0 +1,81 @@
+package java.net;
+
+import java.io.IOException;
+
+// The methods are called by URL. The fields of a URL that is being parsed are null until setURL has been called.
+//@ non_null_by_default
+public abstract class URLStreamHandler {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public URLStreamHandler();
+
+    // Does not connect yet
+    //@ protected behavior
+    //@   signals_only IOException;
+    //@ pure
+    protected abstract URLConnection openConnection(URL u) throws IOException;
+
+    // The method of this class only throws UnsupportedOperationException
+    //@ protected behavior
+    //@   recommends u != null & p != null else IllegalArgumentException;
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ pure
+    protected URLConnection openConnection(/*@ nullable */ URL u, /*@ nullable */ Proxy p) throws IOException;
+
+    // Parses the part of spec from start up to limit; the exceptions are not specified
+    //@ protected behavior
+    //@   assignable u.objectState;
+    //@   signals_only RuntimeException;
+    protected void parseURL(URL u, String spec, int start, int limit);
+
+    // -1 if there is none
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    protected int getDefaultPort();
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected boolean equals(URL u1, URL u2);
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected int hashCode(URL u);
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected boolean sameFile(URL u1, URL u2);
+
+    // null if the host is not known
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected /*@ nullable */ InetAddress getHostAddress(URL u);
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected boolean hostsEqual(URL u1, URL u2);
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected String toExternalForm(URL u);
+
+    // SecurityException if this is not the handler of u; the protocol does not change
+    //@ protected behavior
+    //@   assignable u.objectState;
+    //@   signals_only SecurityException, IllegalArgumentException;
+    protected void setURL(URL u, /*@ nullable */ String protocol, /*@ nullable */ String host, int port, /*@ nullable */ String authority, /*@ nullable */ String userInfo, /*@ nullable */ String path, /*@ nullable */ String query, /*@ nullable */ String ref);
+
+    // Deprecated
+    //@ protected behavior
+    //@   assignable u.objectState;
+    //@   signals_only SecurityException, IllegalArgumentException;
+    protected void setURL(URL u, /*@ nullable */ String protocol, /*@ nullable */ String host, int port, /*@ nullable */ String file, /*@ nullable */ String ref);
+}

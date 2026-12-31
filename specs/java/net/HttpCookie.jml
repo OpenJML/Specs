@@ -1,0 +1,209 @@
+package java.net;
+
+// Not specified: which headers parse accepts, the rules of domainMatches, and the text of toString.
+//@ non_null_by_default
+public final class HttpCookie implements Cloneable {
+
+    //@ spec_public
+    private final String name; //@ in equalityState;
+    //@ spec_public
+    private /*@ nullable */ String value;
+    //@ spec_public
+    private /*@ nullable */ String comment;
+    //@ spec_public
+    private /*@ nullable */ String commentURL;
+    //@ spec_public
+    private boolean toDiscard;
+    //@ spec_public
+    private /*@ nullable */ String domain; //@ in equalityState;
+    //@ spec_public
+    private long maxAge; // in seconds; negative if not set
+    //@ spec_public
+    private /*@ nullable */ String path; //@ in equalityState;
+    //@ spec_public
+    private /*@ nullable */ String portlist;
+    //@ spec_public
+    private boolean secure;
+    //@ spec_public
+    private boolean httpOnly;
+    //@ spec_public
+    private int version;
+
+    //-RAC@ public invariant version == 0 | version == 1;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // A name without surrounding white space, that has only printable ASCII chars other than , and ; and that does not begin with $
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (name.length() > 0 && name.charAt(0) != '$'
+    //-RAC@                         && (\forall int i; 0 <= i < name.length(); ' ' < name.charAt(i) < 127 & name.charAt(i) != ',' & name.charAt(i) != ';'));
+    //@ public static model pure helper boolean validName(String name);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires validName(name);
+    //-RAC@   ensures this.name == name & this.value == value;
+    //-RAC@   ensures comment == null & commentURL == null & domain == null & path == null & portlist == null;
+    //-RAC@   ensures !toDiscard & !secure & !httpOnly & maxAge == -1 & version == 1;
+    //-RAC@ also
+    //@ public behavior // white space around the name is dropped
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public HttpCookie(String name, /*@ nullable */ String value);
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static java.util.List<HttpCookie> parse(String header);
+
+    // Otherwise, the result depends on the current time
+    //@ public normal_behavior
+    //-RAC@   ensures maxAge == 0 ==> \result;
+    //-RAC@   ensures maxAge < 0 ==> !\result;
+    //@ pure
+    public boolean hasExpired();
+
+    //@ public normal_behavior
+    //-RAC@   assigns comment;
+    //-RAC@   ensures comment == purpose;
+    public void setComment(/*@ nullable */ String purpose);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == comment;
+    //@ spec_pure
+    public /*@ nullable */ String getComment();
+
+    //@ public normal_behavior
+    //-RAC@   assigns commentURL;
+    //-RAC@   ensures commentURL == purpose;
+    public void setCommentURL(/*@ nullable */ String purpose);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == commentURL;
+    //@ spec_pure
+    public /*@ nullable */ String getCommentURL();
+
+    //@ public normal_behavior
+    //-RAC@   assigns toDiscard;
+    //-RAC@   ensures toDiscard == discard;
+    public void setDiscard(boolean discard);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == toDiscard;
+    //@ spec_pure
+    public boolean getDiscard();
+
+    //@ public normal_behavior
+    //-RAC@   assigns portlist;
+    //-RAC@   ensures portlist == ports;
+    public void setPortlist(/*@ nullable */ String ports);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == portlist;
+    //@ spec_pure
+    public /*@ nullable */ String getPortlist();
+
+    //@ public normal_behavior
+    //-RAC@   assigns maxAge;
+    //-RAC@   ensures maxAge == expiry;
+    public void setMaxAge(long expiry);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == maxAge;
+    //@ spec_pure
+    public long getMaxAge();
+
+    //@ public normal_behavior
+    //-RAC@   assigns path;
+    //-RAC@   ensures path == uri;
+    public void setPath(/*@ nullable */ String uri);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == path;
+    //@ spec_pure
+    public /*@ nullable */ String getPath();
+
+    //@ public normal_behavior
+    //-RAC@   assigns secure;
+    //-RAC@   ensures secure == flag;
+    public void setSecure(boolean flag);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == secure;
+    //@ spec_pure
+    public boolean getSecure();
+
+    // The domain is stored in lower case
+    //@ public normal_behavior
+    //-RAC@   assigns domain;
+    //-RAC@   ensures domain == null <==> pattern == null;
+    public void setDomain(/*@ nullable */ String pattern);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == domain;
+    //@ spec_pure
+    public /*@ nullable */ String getDomain();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == name;
+    //@ spec_pure
+    public String getName();
+
+    //@ public normal_behavior
+    //-RAC@   assigns value;
+    //-RAC@   ensures value == newValue;
+    public void setValue(/*@ nullable */ String newValue);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == value;
+    //@ spec_pure
+    public /*@ nullable */ String getValue();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == version;
+    //@ spec_pure
+    public int getVersion();
+
+    //@ public normal_behavior
+    //@   recommends v == 0 | v == 1 else IllegalArgumentException;
+    //-RAC@   assigns version;
+    //-RAC@   ensures version == v;
+    public void setVersion(int v);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == httpOnly;
+    //@ spec_pure
+    public boolean isHttpOnly();
+
+    //@ public normal_behavior
+    //-RAC@   assigns this.httpOnly;
+    //-RAC@   ensures this.httpOnly == httpOnly;
+    public void setHttpOnly(boolean httpOnly);
+
+    //@ public normal_behavior
+    //@   ensures domain == null | host == null ==> !\result;
+    //@ pure
+    public static boolean domainMatches(/*@ nullable */ String domain, /*@ nullable */ String host);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    // Cookies are equal if their names and domains (ignoring case) and paths are
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof HttpCookie) ==> !\result;
+    //@   ensures obj == this ==> \result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result instanceof HttpCookie;
+    //-RAC@   ensures ((HttpCookie)\result).name == name & ((HttpCookie)\result).value == value;
+    //@ pure
+    public Object clone();
+}

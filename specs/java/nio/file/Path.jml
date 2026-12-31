@@ -1,101 +1,190 @@
 package java.nio.file;
 
+import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.util.Iterator;
+
+// Not specified: the names that make up a path, except for their number, and anything about the file system.
 //@ non_null_by_default
-public interface Path extends java.lang.Comparable<Path>, java.lang.Iterable<Path>, Watchable {
-//    public abstract FileSystem getFileSystem();
-    
-    //@ public normal_behavior
-    //@   requires true;
-    //@ spec_pure
-    public abstract boolean isAbsolute();
+public interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
 
-    //@ public normal_behavior
-    //@   requires true;
+    //@ public behavior
+    //@   signals_only InvalidPathException;
     //@ pure
-    public abstract /*@ nullable */ Path getRoot();
+    public static Path of(String first, String... more);
 
-    //@ public normal_behavior
-    //@   requires true;
+    //@ public behavior
+    //@   signals_only IllegalArgumentException, FileSystemNotFoundException;
     //@ pure
-    public abstract /*@ nullable */ Path getFileName();
+    public static Path of(URI uri);
 
     //@ public normal_behavior
-    //@   requires true;
-    //@ pure
-    public abstract /*@ nullable */ Path getParent();
-
-    //@ public normal_behavior
-    //@   requires true;
-    //@ spec_pure
-    public abstract int getNameCount();
-
-//    public abstract Path getName(int);
-//    public abstract Path subpath(int, int);
-
-    //@ public normal_behavior
-    //@   requires true;
-    //@ spec_pure
-    public abstract boolean startsWith(Path path);
-
-    //@ public normal_behavior
-    //@   requires true;
-    //@ spec_pure
-    public abstract boolean startsWith(java.lang.String s);
-
-    //@ public normal_behavior
-    //@   requires true;
-    //@ spec_pure
-    public abstract boolean endsWith(Path path);
-
-    //@ public normal_behavior
-    //@   requires true;
-    //@ spec_pure
-    public abstract boolean endsWith(java.lang.String s);
-
-    //@ public normal_behavior
-    //@   requires true;
-    //@ pure
-    public abstract Path normalize();
-    
-    //@ model public instance String[] canonicalPath;
-    
-    //@ public normal_behavior
-    //@   requires path.canonicalPath.length == 0;
-    //@   ensures \result == this;
-    //@ also public normal_behavior
-    //@   requires path.isAbsolute() & path.canonicalPath.length != 0;
-    //@   ensures \result == path;
-    //@ also public normal_behavior
-    //@   requires !path.isAbsolute() & path.canonicalPath.length != 0;
-    //@   ensures \result.canonicalPath.length == this.canonicalPath.length + path.canonicalPath.length;
-    //@   ensures java.util.Arrays.equalArrays(\result.canonicalPath, 0, this.canonicalPath, 0, this.canonicalPath.length);
-    //@   ensures java.util.Arrays.equalArrays(\result.canonicalPath, this.canonicalPath.length, path.canonicalPath, 0, path.canonicalPath.length);
-    //@ pure
-    public abstract Path resolve(Path path);
-
-    //@ public normal_behavior
-    //@   requires true;
     //@   ensures true;
+    //@ spec_pure
+    FileSystem getFileSystem();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    boolean isAbsolute();
+
+    //@ public normal_behavior
+    //@   ensures isAbsolute() ==> \result != null;
+    //@   ensures \result != null ==> \result.getNameCount() == 0;
     //@ pure
-    public abstract Path resolve(java.lang.String pathString);
-    
-//    public abstract Path resolveSibling(Path);
-//    public abstract Path resolveSibling(java.lang.String);
-//    public abstract Path relativize(Path);
-//    public abstract java.net.URI toUri();
-//    public abstract Path toAbsolutePath();
-//    public abstract Path toRealPath(LinkOption...) throws java.io.IOException;
-//    public abstract java.io.File toFile();
-//    public abstract WatchKey register(WatchService, WatchEvent$Kind<?>[], WatchEvent$Modifier...) throws java.io.IOException;
-//    public abstract WatchKey register(WatchService, WatchEvent$Kind<?>...) throws java.io.IOException;
-//    public abstract java.util.Iterator<Path> iterator();
-//    public abstract int compareTo(Path);
-//    public abstract boolean equals(java.lang.Object);
-//    public abstract int hashCode();
+    /*@ nullable */ Path getRoot();
+
+    //@ public normal_behavior
+    //@   ensures (\result == null) == (getNameCount() == 0);
+    //@ pure
+    /*@ nullable */ Path getFileName();
+
+    //@ public normal_behavior
+    //@   ensures getNameCount() == 0 ==> \result == null;
+    //@   ensures isAbsolute() & getNameCount() > 0 ==> \result != null;
+    //@   ensures getNameCount() > 1 ==> \result != null;
+    //@   ensures \result != null ==> \result.getNameCount() == getNameCount() - 1 & \result.isAbsolute() == isAbsolute();
+    //@ pure
+    /*@ nullable */ Path getParent();
+
+    // 0 if the path is only a root
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    int getNameCount();
+
+    //@ public normal_behavior
+    //@   recommends 0 <= index < getNameCount() else IllegalArgumentException;
+    //@   ensures \result.getNameCount() == 1;
+    //@   ensures !\result.isAbsolute();
+    //@ pure
+    Path getName(int index);
+
+    //@ public normal_behavior
+    //@   recommends 0 <= beginIndex < endIndex & endIndex <= getNameCount() else IllegalArgumentException;
+    //@   ensures \result.getNameCount() == endIndex - beginIndex;
+    //@   ensures !\result.isAbsolute();
+    //@ pure
+    Path subpath(int beginIndex, int endIndex);
+
+    //@ public normal_behavior
+    //@   ensures other == this ==> \result;
+    //@   ensures other.getNameCount() > getNameCount() ==> !\result;
+    //@   ensures other.isAbsolute() != isAbsolute() ==> !\result;
+    //@ spec_pure
+    boolean startsWith(Path other);
+
+    //@ public behavior
+    //@   signals_only InvalidPathException;
+    //@ spec_pure
+    default boolean startsWith(String other);
+
+    //@ public normal_behavior
+    //@   ensures other == this ==> \result;
+    //@   ensures other.getNameCount() > getNameCount() ==> !\result;
+    //@   ensures other.isAbsolute() & !isAbsolute() ==> !\result;
+    //@ spec_pure
+    boolean endsWith(Path other);
+
+    //@ public behavior
+    //@   signals_only InvalidPathException;
+    //@ spec_pure
+    default boolean endsWith(String other);
+
+    //@ public normal_behavior
+    //@   ensures \result.isAbsolute() == isAbsolute();
+    //@   ensures \result.getNameCount() <= getNameCount();
+    //@ pure
+    Path normalize();
+
+    //@ model public instance String[] canonicalPath;
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires other.canonicalPath.length == 0;
+    //-RAC@   ensures \result == this;
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires other.isAbsolute() & other.canonicalPath.length != 0;
+    //-RAC@   ensures \result == other;
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires !other.isAbsolute() & other.canonicalPath.length != 0;
+    //-RAC@   ensures \result.canonicalPath.length == this.canonicalPath.length + other.canonicalPath.length;
+    //-RAC@   ensures java.util.Arrays.equalArrays(\result.canonicalPath, 0, this.canonicalPath, 0, this.canonicalPath.length);
+    //-RAC@   ensures java.util.Arrays.equalArrays(\result.canonicalPath, this.canonicalPath.length, other.canonicalPath, 0, other.canonicalPath.length);
+    //@ pure
+    Path resolve(Path other);
+
+    //@ public behavior
+    //@   signals_only InvalidPathException;
+    //@ pure
+    default Path resolve(String other);
+
+    // Resolved against the parent of this path; other if there is no parent
+    //@ public normal_behavior
+    //@   ensures other.isAbsolute() ==> \result == other;
+    //@ pure
+    default Path resolveSibling(Path other);
+
+    //@ public behavior
+    //@   signals_only InvalidPathException;
+    //@ pure
+    default Path resolveSibling(String other);
+
+    // IllegalArgumentException for instance if only one of the paths is absolute
+    //@ public behavior
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    Path relativize(Path other);
+
+    //@ public behavior
+    //@   signals_only java.io.IOError;
+    //@ pure
+    URI toUri();
+
+    //@ public behavior
+    //@   ensures \result.isAbsolute();
+    //@   ensures isAbsolute() ==> \result == this;
+    //@   signals_only java.io.IOError;
+    //@ pure
+    Path toAbsolutePath();
+
+    //@ public behavior
+    //@   ensures \result.isAbsolute();
+    //@   signals_only IOException;
+    //@ pure
+    Path toRealPath(LinkOption... options) throws IOException;
+
+    // UnsupportedOperationException if this path is not of the default file system
+    //@ public behavior
+    //@   ensures \result.isAbsolute() == isAbsolute();
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    default File toFile();
+
+    // inherits specs
+    WatchKey register(WatchService watcher, WatchEvent.Kind<?>[] events, WatchEvent.Modifier... modifiers) throws IOException;
+
+    // inherits specs
+    default WatchKey register(WatchService watcher, WatchEvent.Kind<?>... events) throws IOException;
+
+    // Over the names of the path, without the root
+    // inherits specs
+    default Iterator<Path> iterator();
+
+    // ClassCastException if other is of another kind of file system
+    // inherits specs
+    int compareTo(Path other);
+
+    // FIXME - add \result == isEqualTo(other), once #1378 is fixed
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(other instanceof Path) ==> !\result;
+    boolean equals(/*@ nullable */ Object other);
+
+    // inherits specs
+    int hashCode();
 
     //@ also public normal_behavior
     //-RAC@   ensures \result.chars == modelString;
-    public abstract java.lang.String toString();
-    
-//    public int compareTo(java.lang.Object);
+    String toString();
 }

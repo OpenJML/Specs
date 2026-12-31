@@ -3,30 +3,36 @@ package java.nio.channels.spi;
 //@ non_null_by_default
 public abstract class AbstractInterruptibleChannel implements java.nio.channels.Channel,java.nio.channels.InterruptibleChannel {
 
-    //@ model public instance \datagroup channelCloseContent;
+    //@ model public instance \datagroup channelCloseContent; in objectState;
     
     //    private final java.lang.Object closeLock;
-//    private volatile boolean open;
-//    private sun.nio.ch.Interruptible interruptor;
-//    private volatile java.lang.Thread interrupted;
     //@ protected normal_behavior
     //@   requires true;
     //@ pure
     protected AbstractInterruptibleChannel();
     
     //@ also public behavior
-    //@   assignable channelCloseContent;
-    //@   ensures !_isOpen;
+    //-RAC@   assignable channelCloseContent, autocloseableContent;
+    //-RAC@   ensures !isOpen;
     //@   signals_only java.io.IOException;
     public final void close() throws java.io.IOException;
-    
-//    protected abstract void implCloseChannel() throws java.io.IOException;
-//    public final boolean isOpen();
-//    protected final void begin();
-//    protected final void end(boolean) throws java.nio.channels.AsynchronousCloseException;
-//    static void blockedOn(sun.nio.ch.Interruptible);
-//    static java.lang.Object access$000(java.nio.channels.spi.AbstractInterruptibleChannel);
-//    static boolean access$100(java.nio.channels.spi.AbstractInterruptibleChannel);
-//    static boolean access$102(java.nio.channels.spi.AbstractInterruptibleChannel, boolean);
-//    static java.lang.Thread access$202(java.nio.channels.spi.AbstractInterruptibleChannel, java.lang.Thread);
+
+    //@ protected behavior
+    //@   assignable channelCloseContent;
+    //@   signals_only java.io.IOException;
+    protected abstract void implCloseChannel() throws java.io.IOException;
+
+    // inherits specs
+    //@ spec_pure
+    public final boolean isOpen();
+
+    // begin and end are called before and after a blocking operation
+    //@ protected normal_behavior
+    //@   assignable privateState;
+    protected final void begin();
+
+    //@ protected behavior
+    //@   assignable privateState;
+    //@   signals_only java.nio.channels.AsynchronousCloseException;
+    protected final void end(boolean completed) throws java.nio.channels.AsynchronousCloseException;
 }

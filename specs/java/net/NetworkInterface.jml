@@ -1,0 +1,140 @@
+package java.net;
+
+import java.util.Enumeration;
+import java.util.List;
+import java.util.stream.Stream;
+
+// Not specified: which interfaces there are, and the text of toString.
+//@ non_null_by_default
+public final class NetworkInterface {
+
+    //-RAC@ public represents toStringModeled = false;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String getName();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Enumeration<InetAddress> getInetAddresses();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures true;
+    //@ pure
+    public Stream<InetAddress> inetAddresses();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public List<InterfaceAddress> getInterfaceAddresses();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Enumeration<NetworkInterface> getSubInterfaces();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   ensures true;
+    //@ pure
+    public Stream<NetworkInterface> subInterfaces();
+
+    // null if this is not a virtual interface
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ NetworkInterface getParent();
+
+    // -1 if the index is not known
+    //@ public normal_behavior
+    //@   ensures \result >= -1;
+    //@ pure
+    public int getIndex();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ String getDisplayName();
+
+    // null if there is none
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public static /*@ nullable */ NetworkInterface getByName(String name) throws SocketException;
+
+    //@ public behavior
+    //@   recommends index >= 0 else IllegalArgumentException;
+    //@   signals_only SocketException;
+    //@ pure
+    public static /*@ nullable */ NetworkInterface getByIndex(int index) throws SocketException;
+
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public static /*@ nullable */ NetworkInterface getByInetAddress(InetAddress addr) throws SocketException;
+
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public static Enumeration<NetworkInterface> getNetworkInterfaces() throws SocketException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only SocketException;
+    //@ pure
+    public static Stream<NetworkInterface> networkInterfaces() throws SocketException;
+
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean isUp() throws SocketException;
+
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean isLoopback() throws SocketException;
+
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean isPointToPoint() throws SocketException;
+
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public boolean supportsMulticast() throws SocketException;
+
+    // null if there is none or it is not accessible
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result) | \result == null;
+    //@   signals_only SocketException;
+    //@ pure
+    public byte /*@ nullable */ [] getHardwareAddress() throws SocketException;
+
+    //@ public behavior
+    //@   signals_only SocketException;
+    //@ pure
+    public int getMTU() throws SocketException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public boolean isVirtual();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof NetworkInterface) ==> !\result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+}

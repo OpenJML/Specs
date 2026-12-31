@@ -1,0 +1,24 @@
+package java.io;
+
+//@ nullable_by_default
+public class UncheckedIOException extends RuntimeException {
+
+    // The cause is set by the constructor and so cannot be changed by initCause
+    //-RAC@ public invariant _causeSet && _cause instanceof java.io.IOException;
+
+    //@ public normal_behavior
+    //@   recommends cause != null else NullPointerException;
+    //-RAC@   ensures standardThrowable(message, cause);
+    //@ pure
+    public UncheckedIOException(String message, IOException cause);
+
+    //@ public normal_behavior
+    //@   recommends cause != null else NullPointerException;
+    //-RAC@   ensures standardThrowable(cause);
+    //@ pure
+    public UncheckedIOException(IOException cause);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == _cause;
+    public /*@ spec_pure helper */ java.io.IOException getCause();
+}

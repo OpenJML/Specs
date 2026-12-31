@@ -1,0 +1,267 @@
+package java.text;
+
+import java.math.RoundingMode;
+import java.util.Currency;
+import java.util.Locale;
+
+// Not specified: the text produced, and the number that is parsed.
+// Formatting throws an ArithmeticException if it needs rounding and the rounding mode is UNNECESSARY, and an
+// ArrayIndexOutOfBoundsException for a ChoiceFormat without choices.
+//@ non_null_by_default
+public abstract class NumberFormat extends Format {
+
+    public static final int INTEGER_FIELD = 0;
+    public static final int FRACTION_FIELD = 1;
+
+    //@ protected normal_behavior
+    //@   ensures getMaximumIntegerDigits() == 40 & getMinimumIntegerDigits() == 1;
+    //@   ensures getMaximumFractionDigits() == 3 & getMinimumFractionDigits() == 0;
+    //@   ensures isGroupingUsed() & !isParseIntegerOnly();
+    //@ pure
+    protected NumberFormat();
+
+    // IllegalArgumentException if number is not a Number
+    // inherits specs
+    public StringBuffer format(/*@ nullable */ Object number, StringBuffer toAppendTo, FieldPosition pos);
+
+    // inherits specs
+    public final /*@ nullable */ Object parseObject(String source, ParsePosition pos);
+
+    //@ public behavior
+    //@   signals_only ArithmeticException, ArrayIndexOutOfBoundsException;
+    //@ pure
+    public final String format(double number);
+
+    //@ public behavior
+    //@   signals_only ArithmeticException, ArrayIndexOutOfBoundsException;
+    //@ pure
+    public final String format(long number);
+
+    //@ public behavior
+    //@   assignable toAppendTo.objectState, pos.objectState;
+    //@   ensures \result == toAppendTo;
+    //@   signals_only ArithmeticException, ArrayIndexOutOfBoundsException;
+    public abstract StringBuffer format(double number, StringBuffer toAppendTo, FieldPosition pos);
+
+    //@ public behavior
+    //@   assignable toAppendTo.objectState, pos.objectState;
+    //@   ensures \result == toAppendTo;
+    //@   signals_only ArithmeticException, ArrayIndexOutOfBoundsException;
+    public abstract StringBuffer format(long number, StringBuffer toAppendTo, FieldPosition pos);
+
+    // If the text cannot be parsed, returns null (NaN for a ChoiceFormat) and leaves the index as it is
+    //@ public normal_behavior
+    //@   assignable objectState, parsePosition.objectState;
+    //@   ensures \result == null ==> parsePosition.getIndex() == \old(parsePosition.getIndex());
+    public abstract /*@ nullable */ Number parse(String source, ParsePosition parsePosition);
+
+    // Need not use all of source
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only ParseException;
+    public Number parse(String source) throws ParseException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isParseIntegerOnly();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures isParseIntegerOnly() == value;
+    public void setParseIntegerOnly(boolean value);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static final NumberFormat getInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static NumberFormat getInstance(Locale inLocale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static final NumberFormat getNumberInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static NumberFormat getNumberInstance(Locale inLocale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static final NumberFormat getIntegerInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static NumberFormat getIntegerInstance(Locale inLocale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static final NumberFormat getCurrencyInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static NumberFormat getCurrencyInstance(Locale inLocale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static final NumberFormat getPercentInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static NumberFormat getPercentInstance(Locale inLocale);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static NumberFormat getCompactNumberInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static NumberFormat getCompactNumberInstance(Locale locale, NumberFormat.Style formatStyle);
+
+    //@ public normal_behavior
+    //@   ensures \nonnullelements(\result);
+    //@ pure
+    public static Locale[] getAvailableLocales();
+
+    // inherits specs
+    public int hashCode();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures obj == null ==> !\result;
+    //@   ensures this == obj ==> \result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Object clone();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isGroupingUsed();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures isGroupingUsed() == newValue;
+    public void setGroupingUsed(boolean newValue);
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0 & \result >= getMinimumIntegerDigits();
+    //@ spec_pure
+    public int getMaximumIntegerDigits();
+
+    // A negative value is taken as 0. The minimum is lowered if necessary.
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getMaximumIntegerDigits() == (newValue > 0 ? newValue : 0);
+    //@   ensures getMinimumIntegerDigits() == (\old(getMinimumIntegerDigits()) < getMaximumIntegerDigits() ? \old(getMinimumIntegerDigits()) : getMaximumIntegerDigits());
+    //@   ensures getMaximumFractionDigits() == \old(getMaximumFractionDigits()) & getMinimumFractionDigits() == \old(getMinimumFractionDigits());
+    public void setMaximumIntegerDigits(int newValue);
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public int getMinimumIntegerDigits();
+
+    // A negative value is taken as 0. The maximum is raised if necessary.
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getMinimumIntegerDigits() == (newValue > 0 ? newValue : 0);
+    //@   ensures getMaximumIntegerDigits() == (\old(getMaximumIntegerDigits()) > getMinimumIntegerDigits() ? \old(getMaximumIntegerDigits()) : getMinimumIntegerDigits());
+    //@   ensures getMaximumFractionDigits() == \old(getMaximumFractionDigits()) & getMinimumFractionDigits() == \old(getMinimumFractionDigits());
+    public void setMinimumIntegerDigits(int newValue);
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0 & \result >= getMinimumFractionDigits();
+    //@ spec_pure
+    public int getMaximumFractionDigits();
+
+    // A negative value is taken as 0. The minimum is lowered if necessary.
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getMaximumFractionDigits() == (newValue > 0 ? newValue : 0);
+    //@   ensures getMinimumFractionDigits() == (\old(getMinimumFractionDigits()) < getMaximumFractionDigits() ? \old(getMinimumFractionDigits()) : getMaximumFractionDigits());
+    //@   ensures getMaximumIntegerDigits() == \old(getMaximumIntegerDigits()) & getMinimumIntegerDigits() == \old(getMinimumIntegerDigits());
+    public void setMaximumFractionDigits(int newValue);
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ spec_pure
+    public int getMinimumFractionDigits();
+
+    // A negative value is taken as 0. The maximum is raised if necessary.
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getMinimumFractionDigits() == (newValue > 0 ? newValue : 0);
+    //@   ensures getMaximumFractionDigits() == (\old(getMaximumFractionDigits()) > getMinimumFractionDigits() ? \old(getMaximumFractionDigits()) : getMinimumFractionDigits());
+    //@   ensures getMaximumIntegerDigits() == \old(getMaximumIntegerDigits()) & getMinimumIntegerDigits() == \old(getMinimumIntegerDigits());
+    public void setMinimumFractionDigits(int newValue);
+
+    // UnsupportedOperationException if this kind of format does not have a currency
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public /*@ nullable */ Currency getCurrency();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only UnsupportedOperationException;
+    public void setCurrency(Currency currency);
+
+    // UnsupportedOperationException if this kind of format does not have a rounding mode
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public RoundingMode getRoundingMode();
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only UnsupportedOperationException;
+    public void setRoundingMode(RoundingMode roundingMode);
+
+    public static class Field extends Format.Field {
+
+        //@ protected normal_behavior
+        //-RAC@   ensures this.name == name;
+        //@ pure
+        protected Field(String name);
+
+        public static final Field INTEGER;
+        public static final Field FRACTION;
+        public static final Field EXPONENT;
+        public static final Field DECIMAL_SEPARATOR;
+        public static final Field SIGN;
+        public static final Field GROUPING_SEPARATOR;
+        public static final Field EXPONENT_SYMBOL;
+        public static final Field PERCENT;
+        public static final Field PERMILLE;
+        public static final Field CURRENCY;
+        public static final Field EXPONENT_SIGN;
+        public static final Field PREFIX;
+        public static final Field SUFFIX;
+
+        // inherits specs
+        protected Object readResolve() throws java.io.InvalidObjectException;
+    }
+
+    public enum Style {
+        SHORT,
+        LONG
+    }
+}

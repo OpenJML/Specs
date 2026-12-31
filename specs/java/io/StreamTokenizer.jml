@@ -1,0 +1,135 @@
+package java.io;
+
+// Not specified: how the input is divided into tokens. The deprecated constructor is omitted.
+//@ non_null_by_default
+public class StreamTokenizer {
+
+    //@ public model \datagroup tokenizerState; in objectState;
+
+    //@ spec_public
+    private /*@ nullable */ Reader reader; //@ in tokenizerState; maps reader.objectState \into tokenizerState;
+    private /*@ nullable */ InputStream input; //@ in tokenizerState; maps input.objectState \into tokenizerState;
+    private char[] buf; //@ in tokenizerState; maps buf[*] \into tokenizerState;
+    private int peekc; //@ in tokenizerState;
+    //@ spec_public
+    private boolean pushedBack; //@ in tokenizerState;
+    //@ spec_public
+    private boolean forceLower; //@ in tokenizerState;
+    //@ spec_public
+    private int LINENO; //@ in tokenizerState;
+    //@ spec_public
+    private boolean eolIsSignificantP; //@ in tokenizerState;
+    //@ spec_public
+    private boolean slashSlashCommentsP; //@ in tokenizerState;
+    //@ spec_public
+    private boolean slashStarCommentsP; //@ in tokenizerState;
+    //@ spec_public
+    private final byte[] ctype; //@ maps ctype[*] \into tokenizerState;
+
+    //-RAC@ public invariant ctype.length == 256;
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // The kind of the current token: a char, or one of the constants. -4 before the first token.
+    public int ttype; //@ in tokenizerState;
+
+    public static final int TT_EOF = -1;
+    public static final int TT_EOL = '\n';
+    public static final int TT_NUMBER = -2;
+    public static final int TT_WORD = -3;
+
+    // The text of a word or a quoted string
+    public /*@ nullable */ String sval; //@ in tokenizerState;
+    public double nval; //@ in tokenizerState;
+
+    //@ public normal_behavior
+    //-RAC@   ensures reader == r & !pushedBack & LINENO == 1;
+    //@   ensures ttype == -4 & sval == null & lineno() == 1;
+    //@ pure
+    public StreamTokenizer(Reader r);
+
+    // Deprecated. Each byte is a character
+    //@ public normal_behavior
+    //-RAC@   ensures reader == null & !pushedBack & LINENO == 1;
+    //@   ensures ttype == -4 & sval == null & lineno() == 1;
+    //@ pure
+    public StreamTokenizer(InputStream is);
+
+    // Chars outside 0 .. 255 are ignored by these methods
+    //@ public normal_behavior
+    //-RAC@   assigns ctype[*];
+    public void resetSyntax();
+
+    //@ public normal_behavior
+    //-RAC@   assigns ctype[*];
+    public void wordChars(int low, int hi);
+
+    //@ public normal_behavior
+    //-RAC@   assigns ctype[*];
+    public void whitespaceChars(int low, int hi);
+
+    //@ public normal_behavior
+    //-RAC@   assigns ctype[*];
+    public void ordinaryChars(int low, int hi);
+
+    //@ public normal_behavior
+    //-RAC@   assigns ctype[*];
+    public void ordinaryChar(int ch);
+
+    //@ public normal_behavior
+    //-RAC@   assigns ctype[*];
+    public void commentChar(int ch);
+
+    //@ public normal_behavior
+    //-RAC@   assigns ctype[*];
+    public void quoteChar(int ch);
+
+    //@ public normal_behavior
+    //-RAC@   assigns ctype[*];
+    public void parseNumbers();
+
+    //@ public normal_behavior
+    //-RAC@   assigns eolIsSignificantP;
+    public void eolIsSignificant(boolean flag);
+
+    //@ public normal_behavior
+    //-RAC@   assigns slashStarCommentsP;
+    public void slashStarComments(boolean flag);
+
+    //@ public normal_behavior
+    //-RAC@   assigns slashSlashCommentsP;
+    public void slashSlashComments(boolean flag);
+
+    //@ public normal_behavior
+    //-RAC@   assigns forceLower;
+    public void lowerCaseMode(boolean fl);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   requires pushedBack;
+    //-RAC@   assigns pushedBack;
+    //-RAC@   ensures !pushedBack & \result == ttype;
+    //-RAC@ also
+    //@ public behavior
+    //-RAC@   assigns tokenizerState;
+    //-RAC@   ensures !pushedBack;
+    //@   ensures \result == ttype;
+    //@   ensures ttype == TT_WORD ==> sval != null;
+    //@   signals_only IOException;
+    public int nextToken() throws IOException;
+
+    // The next call of nextToken returns the current token again; does nothing before the first token
+    //@ public normal_behavior
+    //-RAC@   assigns pushedBack;
+    //-RAC@   ensures pushedBack == (\old(pushedBack) | ttype != -4);
+    public void pushBack();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == LINENO;
+    //@ spec_pure
+    public int lineno();
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+}

@@ -1,0 +1,56 @@
+package java.nio.file;
+
+import java.io.IOException;
+import java.net.URI;
+import java.util.Map;
+
+// Providers of file systems may be installed by the user, so little can be said about the ones other than the default
+//@ non_null_by_default
+public final class FileSystems {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public static FileSystem getDefault();
+
+    //@ public behavior
+    //@   signals_only IllegalArgumentException, FileSystemNotFoundException, ProviderNotFoundException;
+    //@ pure
+    public static FileSystem getFileSystem(URI uri);
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, IllegalArgumentException, ProviderNotFoundException, FileSystemAlreadyExistsException;
+    //@ pure
+    public static FileSystem newFileSystem(URI uri, Map<String,?> env) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, IllegalArgumentException, ProviderNotFoundException, FileSystemAlreadyExistsException;
+    //@ pure
+    public static FileSystem newFileSystem(URI uri, Map<String,?> env, /*@ nullable */ ClassLoader loader) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, IllegalArgumentException, ProviderNotFoundException;
+    //@ pure
+    public static FileSystem newFileSystem(Path path, /*@ nullable */ ClassLoader loader) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, IllegalArgumentException, ProviderNotFoundException;
+    //@ pure
+    public static FileSystem newFileSystem(Path path, Map<String,?> env) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, IllegalArgumentException, ProviderNotFoundException;
+    //@ pure
+    public static FileSystem newFileSystem(Path path) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IOException, IllegalArgumentException, ProviderNotFoundException;
+    //@ pure
+    public static FileSystem newFileSystem(Path path, Map<String,?> env, /*@ nullable */ ClassLoader loader) throws IOException;
+}

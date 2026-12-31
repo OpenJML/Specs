@@ -1,15 +1,36 @@
 package java.nio.channels;
 
+import java.io.IOException;
+
 //@ non_null_by_default
 public interface NetworkChannel extends Channel {
-    
+
     // A null address means an automatically assigned one
     //@ public behavior
-    //@   signals_only java.io.IOException, AlreadyBoundException, UnsupportedAddressTypeException, ClosedChannelException, SecurityException;
-    public abstract java.nio.channels.NetworkChannel bind(/*@ nullable */ java.net.SocketAddress addr) throws java.io.IOException;
-    public abstract java.net.SocketAddress getLocalAddress() throws java.io.IOException;
-    public abstract <T> java.nio.channels.NetworkChannel setOption(java.net.SocketOption<T> option, T t) throws java.io.IOException;
-    public abstract <T> T getOption(java.net.SocketOption<T> option) throws java.io.IOException;
-    public abstract java.util.Set<java.net.SocketOption<?>> supportedOptions();
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, AlreadyBoundException, UnsupportedAddressTypeException, SecurityException;
+    NetworkChannel bind(/*@ nullable */ java.net.SocketAddress local) throws IOException;
 
+    // null if the channel is not bound
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    /*@ nullable */ java.net.SocketAddress getLocalAddress() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException, ClassCastException;
+    <T> NetworkChannel setOption(java.net.SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException, ClassCastException;
+    //@ pure
+    <T> /*@ nullable */ T getOption(java.net.SocketOption<T> name) throws IOException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    java.util.Set<java.net.SocketOption<?>> supportedOptions();
 }

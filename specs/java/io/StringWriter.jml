@@ -5,20 +5,25 @@ package java.io;
 //@ non_null_by_default
 public class StringWriter extends java.io.Writer {
 
-    // private StringBuffer buf;
+    // The result of toString changes without a change of modelString
+    //-RAC@ public represents toStringModeled = false;
+
+    // What was written is the content of buf, which a client can also change, using getBuffer
+    /*@ spec_public */ private final StringBuffer buf;
+    //-RAC@ maps buf.chars \into outputText;
 
     // close() has no effect on the operations of the writer
     //-RAC@ public invariant !throwsIfClosed;
 
     /*-RAC@ public normal_behavior
-      @   ensures isOpen;
+      @   ensures isOpen & \fresh(buf) & buf.chars.length == 0;
       @*/
     //@ pure
     public StringWriter();
 
     /*-RAC@ public normal_behavior
       @   recommends initialSize >= 0 else IllegalArgumentException;
-      @   ensures isOpen;
+      @   ensures isOpen & \fresh(buf) & buf.chars.length == 0;
       @*/
     //@ pure
     public StringWriter(int initialSize);
@@ -36,34 +41,50 @@ public class StringWriter extends java.io.Writer {
     public void flush();
 
     /*-RAC@ also public normal_behavior
+      @   requires 0 <= c <= Character.MAX_VALUE;
       @   assigns outputText;
+      @   ensures buf.chars.length == \old(buf.chars.length) + 1 && buf.chars[\old(buf.chars.length)] == c;
+      @   ensures buf.chars.substring(0, \old(buf.chars.length)) == \old(buf.chars);
+      @ also public normal_behavior // writes the low 16 bits of c
+      @   requires c < 0 | c > Character.MAX_VALUE;
+      @   assigns outputText;
+      @   ensures buf.chars.length == \old(buf.chars.length) + 1;
+      @   ensures buf.chars.substring(0, \old(buf.chars.length)) == \old(buf.chars);
       @*/
     public void write(int c);
 
     /*-RAC@ also public normal_behavior
       @   recommends off >= 0 & len >= 0 & len <= cbuf.length - off else IndexOutOfBoundsException;
       @   assigns outputText;
+      @   ensures buf.chars.length == \old(buf.chars.length) + len;
+      @   ensures (\forall \bigint i; 0 <= i < buf.chars.length;
+      @             buf.chars[i] == (i < \old(buf.chars.length) ? \old(buf.chars)[i] : cbuf[i - \old(buf.chars.length) + off]));
       @*/
     public void write(char /*@ non_null*/ [] cbuf, int off, int len);
 
     /*-RAC@ also public normal_behavior
       @   assigns \nothing;
+      @   ensures \result.chars == buf.chars;
       @*/
     public /*@ non_null*/ String toString();
 
     /*-RAC@ also public normal_behavior
       @   assigns outputText;
+      @   ensures buf.chars == \old(buf.chars).append(str.chars);
       @*/
     public void write(/*@ non_null*/ String str);
 
     /*-RAC@ also public normal_behavior
       @   recommends off >= 0 & len >= 0 & len <= str.length() - off else IndexOutOfBoundsException;
       @   assigns outputText;
+      @   ensures buf.chars == \old(buf.chars).append(str.chars.substring(off, off + len));
       @*/
     public void write(/*@ non_null*/ String str, int off, int len);
 
     /*-RAC@ also public normal_behavior
       @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures buf.chars == \old(buf.chars).append(csq == null ? "null".chars : \old(csq.chars));
       @*/
     public StringWriter append(/*@ nullable */ CharSequence csq);
 
@@ -71,16 +92,20 @@ public class StringWriter extends java.io.Writer {
       @   old \bigint n = csq == null ? 4 : csq.length();
       @   recommends 0 <= start <= end <= n else IndexOutOfBoundsException;
       @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures buf.chars == \old(buf.chars).append((csq == null ? "null".chars : \old(csq.chars)).substring(start, end));
       @*/
     public StringWriter append(/*@ nullable */ CharSequence csq, int start, int end);
 
     /*-RAC@ also public normal_behavior
       @   assigns outputText;
+      @   ensures \result == this;
+      @   ensures buf.chars == \old(buf.chars).append(c);
       @*/
     public StringWriter append(char c);
 
     /*-RAC@ public normal_behavior
-      @   ensures (* the buffer itself, not a copy *);
+      @   ensures \result == buf; // not a copy
       @*/
     //@ pure
     public /*@ non_null*/ StringBuffer getBuffer();

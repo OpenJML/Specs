@@ -313,14 +313,13 @@ public abstract class InputStream implements Closeable {
     @   assigns \nothing;
     @   ensures \result == 0;
     @ also public behavior
-    @   requires isOpen & n > 0 & availableBytes > 0;
-    @   old \bigint dataAvailable = availableBytes;
+    @   requires isOpen & n > 0;
     @   old \bigint oldPosition = readPosition;
     @   old \bigint amountToRead = inputBytes.length - readPosition;
     @   assigns streamState;
     @   ensures \not_modified(markPosition,markLimit);
     @   ensures isOpen;
-    @   ensures 0 <= \result <= n & \result <= dataAvailable & \result <= amountToRead;
+    @   ensures 0 <= \result <= n & \result <= amountToRead; // may block, so may be more than was available
     @   ensures readPosition == \old(readPosition) + \result;
     @ also public exceptional_behavior
     @   requires !isOpen & throwsIfClosed;

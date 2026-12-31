@@ -1,0 +1,68 @@
+package java.nio.channels;
+
+import java.io.IOException;
+
+// The connections and the options are not modeled.
+//@ non_null_by_default
+public abstract class AsynchronousServerSocketChannel implements AsynchronousChannel, NetworkChannel {
+
+    //@ spec_public
+    private final java.nio.channels.spi.AsynchronousChannelProvider provider;
+
+    //@ protected normal_behavior
+    //@   ensures provider() == provider;
+    //-RAC@   ensures this.provider == provider;
+    //@ pure
+    protected AsynchronousServerSocketChannel(java.nio.channels.spi.AsynchronousChannelProvider provider);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == provider;
+    //@ spec_pure
+    public final java.nio.channels.spi.AsynchronousChannelProvider provider();
+
+    // null means the default group
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, ShutdownChannelGroupException;
+    //@ pure
+    public static AsynchronousServerSocketChannel open(/*@ nullable */ AsynchronousChannelGroup group) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException;
+    //@ pure
+    public static AsynchronousServerSocketChannel open() throws IOException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, AlreadyBoundException, UnsupportedAddressTypeException, SecurityException;
+    public final AsynchronousServerSocketChannel bind(/*@ nullable */ java.net.SocketAddress local) throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, AlreadyBoundException, UnsupportedAddressTypeException, SecurityException;
+    public abstract AsynchronousServerSocketChannel bind(/*@ nullable */ java.net.SocketAddress local, int backlog) throws IOException;
+
+    //@ also public behavior
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException, ClassCastException;
+    public abstract <T> AsynchronousServerSocketChannel setOption(java.net.SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only AcceptPendingException, NotYetBoundException, ShutdownChannelGroupException;
+    public abstract <A> void accept(/*@ nullable */ A attachment, CompletionHandler<AsynchronousSocketChannel,? super A> handler);
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only AcceptPendingException, NotYetBoundException;
+    public abstract java.util.concurrent.Future<AsynchronousSocketChannel> accept();
+
+    // inherits specs
+    public abstract /*@ nullable */ java.net.SocketAddress getLocalAddress() throws IOException;
+}

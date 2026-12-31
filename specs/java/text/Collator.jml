@@ -1,0 +1,102 @@
+package java.text;
+
+import java.util.Locale;
+
+// Not specified: the order.
+//@ non_null_by_default
+public abstract class Collator implements java.util.Comparator<Object>, Cloneable {
+
+    public static final int PRIMARY = 0;
+    public static final int SECONDARY = 1;
+    public static final int TERTIARY = 2;
+    public static final int IDENTICAL = 3;
+
+    public static final int NO_DECOMPOSITION = 0;
+    public static final int CANONICAL_DECOMPOSITION = 1;
+    public static final int FULL_DECOMPOSITION = 2;
+
+    //@ spec_public
+    private int strength; //@ in equalityState;
+    //@ spec_public
+    private int decmp; //@ in equalityState;
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static synchronized Collator getInstance();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static Collator getInstance(Locale desiredLocale);
+
+    //@ public normal_behavior
+    //@   ensures source == target ==> \result == 0;
+    //@ pure
+    public abstract int compare(String source, String target);
+
+    // ClassCastException if an argument is not a String
+    //@ also public normal_behavior
+    //@   requires o1 instanceof String & o2 instanceof String;
+    //@ pure
+    public int compare(/*@ nullable */ Object o1, /*@ nullable */ Object o2);
+
+    //@ public normal_behavior
+    //@   ensures \result.getSourceString() == source;
+    //@ pure
+    public abstract CollationKey getCollationKey(String source);
+
+    //@ public normal_behavior
+    //@   ensures source == target ==> \result;
+    //@ pure
+    public boolean equals(String source, String target);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == strength;
+    //@ spec_pure
+    public synchronized int getStrength();
+
+    //@ public normal_behavior
+    //@   recommends newStrength == PRIMARY | newStrength == SECONDARY | newStrength == TERTIARY | newStrength == IDENTICAL else IllegalArgumentException;
+    //@   assignable objectState;
+    //-RAC@   ensures strength == newStrength & decmp == \old(decmp);
+    public synchronized void setStrength(int newStrength);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == decmp;
+    //@ spec_pure
+    public synchronized int getDecomposition();
+
+    //@ public normal_behavior
+    //@   recommends decompositionMode == NO_DECOMPOSITION | decompositionMode == CANONICAL_DECOMPOSITION | decompositionMode == FULL_DECOMPOSITION else IllegalArgumentException;
+    //@   assignable objectState;
+    //-RAC@   ensures decmp == decompositionMode & strength == \old(strength);
+    public synchronized void setDecomposition(int decompositionMode);
+
+    //@ public normal_behavior
+    //@   ensures \nonnullelements(\result);
+    //@ pure
+    public static synchronized Locale[] getAvailableLocales();
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \typeof(\result) == \typeof(this);
+    //-RAC@   ensures ((Collator)\result).strength == strength & ((Collator)\result).decmp == decmp;
+    //@ pure
+    public Object clone();
+
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures that == null ==> !\result;
+    //@   ensures this == that ==> \result;
+    //-RAC@   ensures that instanceof Collator && (((Collator)that).strength != strength | ((Collator)that).decmp != decmp) ==> !\result;
+    //-RAC@   ensures \result == isEqualTo(that);
+    public boolean equals(/*@ nullable */ Object that);
+
+    // inherits specs
+    public abstract int hashCode();
+
+    //@ protected normal_behavior
+    //-RAC@   ensures strength == TERTIARY & decmp == CANONICAL_DECOMPOSITION;
+    //@ pure
+    protected Collator();
+}

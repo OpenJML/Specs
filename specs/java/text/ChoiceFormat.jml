@@ -1,0 +1,99 @@
+package java.text;
+
+// Not specified: which pattern gives which choices, and the choice that is made.
+//@ non_null_by_default
+public class ChoiceFormat extends NumberFormat {
+
+    //@ spec_public
+    private double[] choiceLimits; //@ in equalityState; maps choiceLimits[*] \into equalityState;
+    //@ spec_public
+    private String[] choiceFormats; //@ in equalityState; maps choiceFormats[*] \into equalityState;
+
+    //-RAC@ public invariant choiceLimits.length == choiceFormats.length;
+
+    // IllegalArgumentException if the pattern is not valid; NumberFormatException is a subclass of it
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IllegalArgumentException;
+    public void applyPattern(String newPattern);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toPattern();
+
+    //@ public behavior
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public ChoiceFormat(String newPattern);
+
+    // Copies the arrays. The limits should be in ascending order.
+    //@ public normal_behavior
+    //@   recommends limits.length == formats.length else IllegalArgumentException;
+    //-RAC@   ensures choiceLimits.length == limits.length & choiceFormats.length == formats.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < formats.length; choiceFormats[i] == formats[i]);
+    //-RAC@   ensures (\forall int i; 0 <= i < limits.length; choiceLimits[i] == limits[i] | Double.isNaN(limits[i]));
+    //@ pure
+    public ChoiceFormat(double[] limits, String[] formats);
+
+    //@ public normal_behavior
+    //@   recommends limits.length == formats.length else IllegalArgumentException;
+    //@   assignable objectState;
+    //-RAC@   ensures \fresh(choiceLimits) & \fresh(choiceFormats);
+    //-RAC@   ensures choiceLimits.length == limits.length & choiceFormats.length == formats.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < formats.length; choiceFormats[i] == \old(formats[i]));
+    //-RAC@   ensures (\forall int i; 0 <= i < limits.length; choiceLimits[i] == \old(limits[i]) | Double.isNaN(\old(limits[i])));
+    public void setChoices(double[] limits, String[] formats);
+
+    // A copy
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.length == choiceLimits.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < \result.length; \result[i] == choiceLimits[i] | Double.isNaN(choiceLimits[i]));
+    //@ pure
+    public double[] getLimits();
+
+    // A copy; the elements are Strings
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.length == choiceFormats.length;
+    //-RAC@   ensures (\forall int i; 0 <= i < \result.length; \result[i] == choiceFormats[i]);
+    //@ pure
+    public Object[] getFormats();
+
+    // inherits specs
+    public StringBuffer format(long number, StringBuffer toAppendTo, FieldPosition status);
+
+    // inherits specs
+    public StringBuffer format(double number, StringBuffer toAppendTo, FieldPosition status);
+
+    // NaN if the text does not begin with any of the formats
+    //@ also public normal_behavior
+    //@   assignable objectState, status.objectState;
+    //@   ensures \result instanceof Double;
+    public Number parse(String text, ParsePosition status);
+
+    //@ public normal_behavior
+    //@   ensures Double.isNaN(d) ? Double.isNaN(\result) : \result >= d;
+    //@ pure
+    public static final double nextDouble(double d);
+
+    //@ public normal_behavior
+    //@   ensures Double.isNaN(d) ? Double.isNaN(\result) : \result <= d;
+    //@ pure
+    public static final double previousDouble(double d);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Object clone();
+
+    // inherits specs
+    public int hashCode();
+
+    // inherits specs
+    public boolean equals(/*@ nullable */ Object obj);
+
+    //@ public normal_behavior
+    //@   ensures Double.isNaN(d) ? Double.isNaN(\result) : positive ? \result >= d : \result <= d;
+    //@ pure
+    public static double nextDouble(double d, boolean positive);
+}

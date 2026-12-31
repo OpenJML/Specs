@@ -1,0 +1,167 @@
+package java.net;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+// Not specified: how a String is divided into the parts of a URL, and what the connections give.
+//@ non_null_by_default
+public final class URL implements java.io.Serializable {
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // Port -1 means the default one of the protocol
+    //@ public behavior
+    //@   ensures getPort() == port & port >= -1;
+    //@   signals_only MalformedURLException;
+    //@ pure
+    public URL(String protocol, /*@ nullable */ String host, int port, String file) throws MalformedURLException;
+
+    //@ public behavior
+    //@   ensures getPort() == -1;
+    //@   signals_only MalformedURLException;
+    //@ pure
+    public URL(String protocol, /*@ nullable */ String host, String file) throws MalformedURLException;
+
+    //@ public behavior
+    //@   ensures getPort() == port & port >= -1;
+    //@   signals_only MalformedURLException;
+    //@ pure
+    public URL(String protocol, /*@ nullable */ String host, int port, String file, /*@ nullable */ URLStreamHandler handler) throws MalformedURLException;
+
+    //@ public behavior
+    //@   signals_only MalformedURLException;
+    //@ pure
+    public URL(String spec) throws MalformedURLException;
+
+    //@ public behavior
+    //@   signals_only MalformedURLException;
+    //@ pure
+    public URL(/*@ nullable */ URL context, String spec) throws MalformedURLException;
+
+    //@ public behavior
+    //@   signals_only MalformedURLException;
+    //@ pure
+    public URL(/*@ nullable */ URL context, String spec, /*@ nullable */ URLStreamHandler handler) throws MalformedURLException;
+
+    // IllegalArgumentException if uri is not absolute, or the protocol does not allow another handler
+    //@ public behavior
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only MalformedURLException, IllegalArgumentException;
+    //@ pure
+    public static URL of(URI uri, /*@ nullable */ URLStreamHandler handler) throws MalformedURLException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ String getQuery();
+
+    // Empty if there is none
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ String getPath();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ String getUserInfo();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ String getAuthority();
+
+    // -1 if the port is not set
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public int getPort();
+
+    // -1 if the protocol has none
+    //@ public normal_behavior
+    //@   ensures \result >= -1;
+    //@ pure
+    public int getDefaultPort();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getProtocol();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ String getHost();
+
+    // The path and the query
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getFile();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ String getRef();
+
+    // May look up the host names, and takes hosts with the same address to be equal, so the result may change
+    //@ also public normal_behavior
+    //@   assignable privateState;
+    //@   ensures !(obj instanceof URL) ==> !\result;
+    //-RAC@   ensures \result == isEqualTo(obj);
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public synchronized int hashCode();
+
+    //@ public normal_behavior
+    //@   assignable privateState;
+    public boolean sameFile(URL other);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toString();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toExternalForm();
+
+    //@ public behavior
+    //@   signals_only URISyntaxException;
+    //@ pure
+    public URI toURI() throws URISyntaxException;
+
+    // Does not connect yet
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public URLConnection openConnection() throws IOException;
+
+    //@ public behavior
+    //@   recommends proxy != null else IllegalArgumentException;
+    //@   signals_only IOException, UnsupportedOperationException, IllegalArgumentException;
+    //@ pure
+    public URLConnection openConnection(/*@ nullable */ Proxy proxy) throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public final InputStream openStream() throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public final /*@ nullable */ Object getContent() throws IOException;
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ pure
+    public final /*@ nullable */ Object getContent(Class<?>[] classes) throws IOException;
+
+    // Can be called only once: otherwise it throws an Error
+    //@ public behavior
+    //@   assignable \everything;
+    public static void setURLStreamHandlerFactory(/*@ nullable */ URLStreamHandlerFactory fac);
+}

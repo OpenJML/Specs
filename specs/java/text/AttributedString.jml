@@ -1,0 +1,86 @@
+package java.text;
+
+import java.text.AttributedCharacterIterator.Attribute;
+import java.util.Map;
+
+// Not specified: which attributes the chars have.
+//@ non_null_by_default
+public class AttributedString {
+
+    // The length of the text, which does not change
+    //-RAC@ model public final int _length;
+    //-RAC@ public invariant 0 <= _length;
+
+    //@ public normal_behavior
+    //-RAC@   ensures _length == text.length();
+    //@ pure
+    public AttributedString(String text);
+
+    //@ public normal_behavior
+    //@   recommends text.length() > 0 | attributes.isEmpty() else IllegalArgumentException;
+    //-RAC@   ensures _length == text.length();
+    //@ pure
+    public AttributedString(String text, Map<? extends Attribute, ?> attributes);
+
+    // These read the whole text, so they move the iterator
+    //@ public normal_behavior
+    //@   assignable text.objectState;
+    //-RAC@   ensures _length == \old(text.getEndIndex() - text.getBeginIndex());
+    public AttributedString(AttributedCharacterIterator text);
+
+    //@ public normal_behavior
+    //@   recommends text.getBeginIndex() <= beginIndex <= endIndex & endIndex <= text.getEndIndex() else IllegalArgumentException;
+    //@   assignable text.objectState;
+    //-RAC@   ensures _length == endIndex - beginIndex;
+    public AttributedString(AttributedCharacterIterator text, int beginIndex, int endIndex);
+
+    // All attributes if the array is null
+    //@ public normal_behavior
+    //@   recommends text.getBeginIndex() <= beginIndex <= endIndex & endIndex <= text.getEndIndex() else IllegalArgumentException;
+    //@   assignable text.objectState;
+    //-RAC@   ensures _length == endIndex - beginIndex;
+    public AttributedString(AttributedCharacterIterator text, int beginIndex, int endIndex, Attribute /*@ nullable */ [] attributes);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends _length > 0 else IllegalArgumentException;
+    //-RAC@   assignable objectState;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalArgumentException;
+    public void addAttribute(Attribute attribute, /*@ nullable */ Object value);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends 0 <= beginIndex < endIndex & endIndex <= _length else IllegalArgumentException;
+    //-RAC@   assignable objectState;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalArgumentException;
+    public void addAttribute(Attribute attribute, /*@ nullable */ Object value, int beginIndex, int endIndex);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends 0 <= beginIndex <= endIndex & endIndex <= _length else IllegalArgumentException;
+    //-RAC@   recommends beginIndex < endIndex | attributes.isEmpty() else IllegalArgumentException;
+    //-RAC@   assignable objectState;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalArgumentException;
+    public void addAttributes(Map<? extends Attribute, ?> attributes, int beginIndex, int endIndex);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.getBeginIndex() == 0 & \result.getEndIndex() == _length & \result.getIndex() == 0;
+    //@ pure
+    public AttributedCharacterIterator getIterator();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.getBeginIndex() == 0 & \result.getEndIndex() == _length & \result.getIndex() == 0;
+    //@ pure
+    public AttributedCharacterIterator getIterator(Attribute /*@ nullable */ [] attributes);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends 0 <= beginIndex <= endIndex & endIndex <= _length else IllegalArgumentException;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.getBeginIndex() == beginIndex & \result.getEndIndex() == endIndex & \result.getIndex() == beginIndex;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalArgumentException;
+    //@ pure
+    public AttributedCharacterIterator getIterator(Attribute /*@ nullable */ [] attributes, int beginIndex, int endIndex);
+}

@@ -1,0 +1,66 @@
+package java.net;
+
+import java.io.IOException;
+
+// A URL jar:<url>!/<entry>. The contents of the jar file are not modeled.
+//@ non_null_by_default
+public abstract class JarURLConnection extends URLConnection {
+
+    // The connection to the URL of the jar file; null before connect
+    protected /*@ nullable */ URLConnection jarFileURLConnection;
+
+    // The URL must contain !/
+    //@ protected behavior
+    //@   signals_only MalformedURLException;
+    //@ pure
+    protected JarURLConnection(URL url) throws MalformedURLException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public URL getJarFileURL();
+
+    // null if the URL is of the jar file itself
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ String getEntryName();
+
+    // Connects if necessary, as do the methods below
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public abstract java.util.jar.JarFile getJarFile() throws IOException;
+
+    // null if there is none
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public /*@ nullable */ java.util.jar.Manifest getManifest() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \old(getEntryName()) == null ==> \result == null;
+    //@   signals_only IOException;
+    public /*@ nullable */ java.util.jar.JarEntry getJarEntry() throws IOException;
+
+    // Of the entry
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \old(getEntryName()) == null ==> \result == null;
+    //@   signals_only IOException;
+    public /*@ nullable */ java.util.jar.Attributes getAttributes() throws IOException;
+
+    // Of the jar file
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public /*@ nullable */ java.util.jar.Attributes getMainAttributes() throws IOException;
+
+    // Of the entry
+    //@ public behavior
+    //@   assignable objectState;
+    //@   ensures \old(getEntryName()) == null ==> \result == null;
+    //@   signals_only IOException;
+    public java.security.cert.Certificate /*@ nullable */ [] getCertificates() throws IOException;
+}

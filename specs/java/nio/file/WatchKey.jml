@@ -1,0 +1,32 @@
+package java.nio.file;
+
+import java.util.List;
+
+//@ non_null_by_default
+public interface WatchKey {
+
+    // The service may also invalidate the key at any time; not modeled
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    boolean isValid();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    List<WatchEvent<?>> pollEvents();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures \result == isValid();
+    boolean reset();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures !isValid();
+    void cancel();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    Watchable watchable();
+}

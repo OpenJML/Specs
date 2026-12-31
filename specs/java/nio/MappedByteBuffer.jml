@@ -1,0 +1,63 @@
+package java.nio;
+
+// A ByteBuffer whose content is a region of a file; what other programs change in the file is not modeled.
+//@ non_null_by_default
+public abstract class MappedByteBuffer extends ByteBuffer {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final boolean isLoaded();
+
+    //@ public normal_behavior
+    //@   ensures \result == this;
+    //@ pure
+    public final MappedByteBuffer load();
+
+    // Writes what has changed to the storage device
+    //@ public behavior
+    //@   ensures \result == this;
+    //@   signals_only java.io.UncheckedIOException;
+    //@ pure
+    public final MappedByteBuffer force();
+
+    //@ public behavior
+    //@   recommends 0 <= index & 0 <= length <= limit() - index else IndexOutOfBoundsException;
+    //@   ensures \result == this;
+    //@   signals_only java.io.UncheckedIOException;
+    //@ pure
+    public final MappedByteBuffer force(int index, int length);
+
+    // inherits specs
+    public final MappedByteBuffer position(int newPosition);
+
+    // inherits specs
+    public final MappedByteBuffer limit(int newLimit);
+
+    // inherits specs
+    public final MappedByteBuffer mark();
+
+    // inherits specs
+    public final MappedByteBuffer reset();
+
+    // inherits specs
+    public final MappedByteBuffer clear();
+
+    // inherits specs
+    public final MappedByteBuffer flip();
+
+    // inherits specs
+    public final MappedByteBuffer rewind();
+
+    // inherits specs
+    public abstract MappedByteBuffer slice();
+
+    // inherits specs
+    public abstract MappedByteBuffer slice(int index, int length);
+
+    // inherits specs
+    public abstract MappedByteBuffer duplicate();
+
+    // inherits specs
+    public abstract MappedByteBuffer compact();
+}

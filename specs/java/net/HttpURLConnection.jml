@@ -1,0 +1,183 @@
+package java.net;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.security.Permission;
+
+// Not specified: what is sent and received
+//@ non_null_by_default
+public abstract class HttpURLConnection extends URLConnection {
+
+    //@ spec_public
+    protected String method; //-RAC@ in objectState;
+
+    // -1 if the size of the chunks is not set
+    //@ spec_public
+    protected int chunkLength; //-RAC@ in objectState;
+
+    // -1 if the length is not set by setFixedLengthStreamingMode(int)
+    //@ spec_public
+    protected int fixedContentLength; //-RAC@ in objectState;
+
+    // -1 if the length is not set by setFixedLengthStreamingMode(long)
+    //@ spec_public
+    protected long fixedContentLengthLong; //-RAC@ in objectState;
+
+    //@ spec_public
+    protected int responseCode; //-RAC@ in objectState;
+
+    //@ spec_public
+    protected /*@ nullable */ String responseMessage; //-RAC@ in objectState;
+
+    //@ spec_public
+    private static boolean followRedirects;
+
+    //@ spec_public
+    protected boolean instanceFollowRedirects; //-RAC@ in objectState;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only UnsupportedOperationException, IllegalStateException;
+    public void setAuthenticator(Authenticator auth);
+
+    // inherits specs
+    public /*@ nullable */ String getHeaderFieldKey(int n);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected & chunkLength == -1 else IllegalStateException;
+    //-RAC@   recommends contentLength >= 0 else IllegalArgumentException;
+    //-RAC@   assignable fixedContentLength;
+    //-RAC@   ensures fixedContentLength == contentLength;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException, IllegalArgumentException;
+    public void setFixedLengthStreamingMode(int contentLength);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected & chunkLength == -1 else IllegalStateException;
+    //-RAC@   recommends contentLength >= 0 else IllegalArgumentException;
+    //-RAC@   assignable fixedContentLengthLong;
+    //-RAC@   ensures fixedContentLengthLong == contentLength;
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException, IllegalArgumentException;
+    public void setFixedLengthStreamingMode(long contentLength);
+
+    // A chunklen <= 0 means the default
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !connected & fixedContentLength == -1 & fixedContentLengthLong == -1 else IllegalStateException;
+    //-RAC@   assignable chunkLength;
+    //-RAC@   ensures chunkLength == (chunklen <= 0 ? 4096 : chunklen);
+    //+RAC@ public behavior
+    //+RAC@   signals_only IllegalStateException;
+    public void setChunkedStreamingMode(int chunklen);
+
+    // inherits specs
+    public /*@ nullable */ String getHeaderField(int n);
+
+    //@ protected normal_behavior
+    //-RAC@   ensures this.url == u & !connected & method.equals("GET") & responseCode == -1 & responseMessage == null;
+    //-RAC@   ensures chunkLength == -1 & fixedContentLength == -1 & fixedContentLengthLong == -1;
+    //-RAC@   ensures instanceFollowRedirects == followRedirects;
+    //@ pure
+    protected HttpURLConnection(URL u);
+
+    //@ public normal_behavior
+    //-RAC@   assignable followRedirects;
+    //-RAC@   ensures followRedirects == set;
+    public static void setFollowRedirects(boolean set);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == followRedirects;
+    //@ spec_pure
+    public static boolean getFollowRedirects();
+
+    //@ public normal_behavior
+    //-RAC@   assignable instanceFollowRedirects;
+    //-RAC@   ensures instanceFollowRedirects == followRedirects;
+    public void setInstanceFollowRedirects(boolean followRedirects);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == instanceFollowRedirects;
+    //@ spec_pure
+    public boolean getInstanceFollowRedirects();
+
+    // ProtocolException if the method is not one of HTTP, or if already connected
+    //@ public behavior
+    //-RAC@   assignable this.method;
+    //-RAC@   ensures !connected & this.method == method;
+    //@   signals_only ProtocolException;
+    public void setRequestMethod(String method) throws ProtocolException;
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == method;
+    //@ spec_pure
+    public String getRequestMethod();
+
+    // -1 if there is no code in the response
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public int getResponseCode() throws IOException;
+
+    //@ public behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    public /*@ nullable */ String getResponseMessage() throws IOException;
+
+    // inherits specs
+    public long getHeaderFieldDate(/*@ nullable */ String name, long defaultValue);
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    public abstract void disconnect();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public abstract boolean usingProxy();
+
+    // inherits specs
+    public /*@ nullable */ Permission getPermission() throws IOException;
+
+    // null if there was no error or nothing was sent
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ InputStream getErrorStream();
+
+    public static final int HTTP_OK = 200;
+    public static final int HTTP_CREATED = 201;
+    public static final int HTTP_ACCEPTED = 202;
+    public static final int HTTP_NOT_AUTHORITATIVE = 203;
+    public static final int HTTP_NO_CONTENT = 204;
+    public static final int HTTP_RESET = 205;
+    public static final int HTTP_PARTIAL = 206;
+    public static final int HTTP_MULT_CHOICE = 300;
+    public static final int HTTP_MOVED_PERM = 301;
+    public static final int HTTP_MOVED_TEMP = 302;
+    public static final int HTTP_SEE_OTHER = 303;
+    public static final int HTTP_NOT_MODIFIED = 304;
+    public static final int HTTP_USE_PROXY = 305;
+    public static final int HTTP_BAD_REQUEST = 400;
+    public static final int HTTP_UNAUTHORIZED = 401;
+    public static final int HTTP_PAYMENT_REQUIRED = 402;
+    public static final int HTTP_FORBIDDEN = 403;
+    public static final int HTTP_NOT_FOUND = 404;
+    public static final int HTTP_BAD_METHOD = 405;
+    public static final int HTTP_NOT_ACCEPTABLE = 406;
+    public static final int HTTP_PROXY_AUTH = 407;
+    public static final int HTTP_CLIENT_TIMEOUT = 408;
+    public static final int HTTP_CONFLICT = 409;
+    public static final int HTTP_GONE = 410;
+    public static final int HTTP_LENGTH_REQUIRED = 411;
+    public static final int HTTP_PRECON_FAILED = 412;
+    public static final int HTTP_ENTITY_TOO_LARGE = 413;
+    public static final int HTTP_REQ_TOO_LONG = 414;
+    public static final int HTTP_UNSUPPORTED_TYPE = 415;
+    public static final int HTTP_SERVER_ERROR = 500;
+    public static final int HTTP_INTERNAL_ERROR = 500;
+    public static final int HTTP_NOT_IMPLEMENTED = 501;
+    public static final int HTTP_BAD_GATEWAY = 502;
+    public static final int HTTP_UNAVAILABLE = 503;
+    public static final int HTTP_GATEWAY_TIMEOUT = 504;
+    public static final int HTTP_VERSION = 505;
+}

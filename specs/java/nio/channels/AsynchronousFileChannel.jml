@@ -1,0 +1,114 @@
+package java.nio.channels;
+
+import java.io.IOException;
+
+// The operations go on after the methods return, and may then change the buffer; the handler is called by another
+// thread. This is not modeled, except that a method with a handler can change everything.
+//@ non_null_by_default
+public abstract class AsynchronousFileChannel implements AsynchronousChannel {
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected AsynchronousFileChannel();
+
+    // These may create a file, which is not modeled
+    //@ public behavior
+    //@   requires \nonnullelements(attrs);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException, SecurityException;
+    //@ pure
+    public static AsynchronousFileChannel open(java.nio.file.Path file, java.util.Set<? extends java.nio.file.OpenOption> options, /*@ nullable */ java.util.concurrent.ExecutorService executor, java.nio.file.attribute.FileAttribute<?>... attrs) throws IOException;
+
+    //@ public behavior
+    //@   requires \nonnullelements(options);
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.isOpen();
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException, SecurityException;
+    //@ pure
+    public static AsynchronousFileChannel open(java.nio.file.Path file, java.nio.file.OpenOption... options) throws IOException;
+
+    //@ public behavior
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    public abstract long size() throws IOException;
+
+    //@ public behavior
+    //@   recommends size >= 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IOException, NonWritableChannelException;
+    public abstract AsynchronousFileChannel truncate(long size) throws IOException;
+
+    //@ public behavior
+    //@   assignable privateState;
+    //@   signals_only IOException;
+    public abstract void force(boolean metaData) throws IOException;
+
+    //@ public behavior
+    //@   recommends position >= 0 & size >= 0 else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - position else IllegalArgumentException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public abstract <A> void lock(long position, long size, boolean shared, /*@ nullable */ A attachment, CompletionHandler<FileLock,? super A> handler);
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public final <A> void lock(/*@ nullable */ A attachment, CompletionHandler<FileLock,? super A> handler);
+
+    //@ public behavior
+    //@   recommends position >= 0 & size >= 0 else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - position else IllegalArgumentException;
+    //@   assignable privateState;
+    //@   signals_only IllegalArgumentException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public abstract java.util.concurrent.Future<FileLock> lock(long position, long size, boolean shared);
+
+    //@ public behavior
+    //@   assignable privateState;
+    //@   signals_only IllegalArgumentException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public final java.util.concurrent.Future<FileLock> lock();
+
+    // null if another program has a lock on a part of the region
+    //@ public behavior
+    //@   recommends position >= 0 & size >= 0 else IllegalArgumentException;
+    //@   recommends size <= Long.MAX_VALUE - position else IllegalArgumentException;
+    //@   assignable privateState;
+    //@   ensures \result != null ==> (\result.acquiredBy() == this & \result.position() == position & \result.isShared() == shared & \result.isValid());
+    //@   signals_only IOException, IllegalArgumentException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public abstract /*@ nullable */ FileLock tryLock(long position, long size, boolean shared) throws IOException;
+
+    //@ public behavior
+    //@   assignable privateState;
+    //@   ensures \result != null ==> (\result.acquiredBy() == this & \result.position() == 0 & !\result.isShared() & \result.isValid());
+    //@   signals_only IOException, IllegalArgumentException, OverlappingFileLockException, NonReadableChannelException, NonWritableChannelException;
+    public final /*@ nullable */ FileLock tryLock() throws IOException;
+
+    //@ public behavior
+    //@   recommends position >= 0 else IllegalArgumentException;
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, NonReadableChannelException;
+    public abstract <A> void read(java.nio.ByteBuffer dst, long position, /*@ nullable */ A attachment, CompletionHandler<Integer,? super A> handler);
+
+    //@ public behavior
+    //@   recommends position >= 0 else IllegalArgumentException;
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //@   assignable objectState, dst.objectState;
+    //@   signals_only IllegalArgumentException, NonReadableChannelException;
+    public abstract java.util.concurrent.Future<Integer> read(java.nio.ByteBuffer dst, long position);
+
+    //@ public behavior
+    //@   recommends position >= 0 else IllegalArgumentException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, NonWritableChannelException;
+    public abstract <A> void write(java.nio.ByteBuffer src, long position, /*@ nullable */ A attachment, CompletionHandler<Integer,? super A> handler);
+
+    //@ public behavior
+    //@   recommends position >= 0 else IllegalArgumentException;
+    //@   assignable objectState, src.objectState;
+    //@   signals_only IllegalArgumentException, NonWritableChannelException;
+    public abstract java.util.concurrent.Future<Integer> write(java.nio.ByteBuffer src, long position);
+}

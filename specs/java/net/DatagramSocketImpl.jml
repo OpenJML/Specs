@@ -1,0 +1,144 @@
+package java.net;
+
+import java.io.FileDescriptor;
+import java.io.IOException;
+import java.util.Set;
+
+// The implementation of a datagram socket; its methods are called by DatagramSocket and MulticastSocket
+//@ non_null_by_default
+public abstract class DatagramSocketImpl implements SocketOptions {
+
+    protected int localPort; //@ in objectState;
+
+    // null until the socket has been created
+    protected /*@ nullable */ FileDescriptor fd; //@ in objectState;
+
+    //@ protected normal_behavior
+    //-RAC@   ensures localPort == 0 & fd == null;
+    //@ pure
+    public DatagramSocketImpl();
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only SocketException;
+    protected abstract void create() throws SocketException;
+
+    // Port 0: any free port
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only SocketException;
+    protected abstract void bind(int lport, InetAddress laddr) throws SocketException;
+
+    //@ protected behavior
+    //@   assignable objectState, p.objectState;
+    //@   signals_only IOException;
+    protected abstract void send(DatagramPacket p) throws IOException;
+
+    // The method of this class only throws a SocketException
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only SocketException;
+    protected void connect(InetAddress address, int port) throws SocketException;
+
+    // The method of this class only throws an UncheckedIOException
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only java.io.UncheckedIOException;
+    protected void disconnect();
+
+    // Sets i to the address of the sender; returns the port
+    //@ protected behavior
+    //@   assignable objectState, i.objectState;
+    //@   signals_only IOException;
+    protected abstract int peek(InetAddress i) throws IOException;
+
+    // Returns the port of the sender. The data stay available
+    //@ protected behavior
+    //@   assignable objectState, p.objectState;
+    //@   signals_only IOException;
+    protected abstract int peekData(DatagramPacket p) throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState, p.objectState;
+    //@   signals_only IOException;
+    protected abstract void receive(DatagramPacket p) throws IOException;
+
+    // Deprecated
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void setTTL(byte ttl) throws IOException;
+
+    // Deprecated
+    //@ protected behavior
+    //@   signals_only IOException;
+    //@ pure
+    protected abstract byte getTTL() throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void setTimeToLive(int ttl) throws IOException;
+
+    //@ protected behavior
+    //@   signals_only IOException;
+    //@ pure
+    protected abstract int getTimeToLive() throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void join(InetAddress inetaddr) throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void leave(InetAddress inetaddr) throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void joinGroup(SocketAddress mcastaddr, /*@ nullable */ NetworkInterface netIf) throws IOException;
+
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException;
+    protected abstract void leaveGroup(SocketAddress mcastaddr, /*@ nullable */ NetworkInterface netIf) throws IOException;
+
+    //@ protected normal_behavior
+    //@   assignable objectState;
+    protected abstract void close();
+
+    //@ protected normal_behavior
+    //@   ensures \result == localPort;
+    //@ spec_pure
+    protected int getLocalPort();
+
+    //@ protected normal_behavior
+    //@   ensures \result == fd;
+    //@ spec_pure
+    protected /*@ nullable */ FileDescriptor getFileDescriptor();
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ protected behavior
+    //@   assignable objectState;
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ also protected code exceptional_behavior
+    //@   assignable \nothing;
+    //@   signals_only UnsupportedOperationException;
+    protected <T> void setOption(SocketOption<T> name, /*@ nullable */ T value) throws IOException;
+
+    // The method of this class only throws an UnsupportedOperationException
+    //@ protected behavior
+    //@   signals_only IOException, IllegalArgumentException, UnsupportedOperationException;
+    //@ also protected code exceptional_behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    protected <T> /*@ nullable */ T getOption(SocketOption<T> name) throws IOException;
+
+    // Empty for this class
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected Set<SocketOption<?>> supportedOptions();
+}

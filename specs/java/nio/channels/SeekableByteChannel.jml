@@ -1,0 +1,61 @@
+package java.nio.channels;
+
+import java.io.IOException;
+
+// The position and the size are modeled, not the content. The size can also be changed by others.
+// ClosedChannelException, an IOException, if the channel is closed.
+//@ non_null_by_default
+public interface SeekableByteChannel extends ByteChannel {
+
+    //-RAC@ model public instance long _position; in objectState;
+    //-RAC@ public invariant _position >= 0;
+
+    // Returns -1 at the end
+    //@ also public behavior
+    //@   recommends !dst.isReadOnly() else IllegalArgumentException;
+    //-RAC@   assignable objectState, dst.position, dst.hb[*];
+    //@   ensures -1 <= \result <= \old(dst.remaining());
+    //@   ensures dst.position() == \old(dst.position()) + (\result == -1 ? 0 : \result) & dst.limit() == \old(dst.limit());
+    //-RAC@   ensures _position == \old(_position) + (\result == -1 ? 0 : \result);
+    //@   signals_only IOException, IllegalArgumentException, NonReadableChannelException;
+    int read(java.nio.ByteBuffer dst) throws IOException;
+
+    // A channel opened for appending first moves to the end
+    //@ also public behavior
+    //-RAC@   assignable objectState, src.position;
+    //@   ensures 0 <= \result <= \old(src.remaining());
+    //@   ensures src.position() == \old(src.position()) + \result & src.limit() == \old(src.limit());
+    //-RAC@   ensures _position >= \result;
+    //@   signals_only IOException, NonWritableChannelException;
+    int write(java.nio.ByteBuffer src) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures \result == _position;
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ spec_pure
+    long position() throws IOException;
+
+    // The position can be beyond the end
+    //@ public behavior
+    //@   recommends newPosition >= 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //-RAC@   ensures _position == newPosition;
+    //@   signals_only IOException;
+    SeekableByteChannel position(long newPosition) throws IOException;
+
+    //@ public behavior
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    long size() throws IOException;
+
+    //@ public behavior
+    //@   recommends size >= 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //-RAC@   ensures _position == (\old(_position) <= size ? \old(_position) : size);
+    //@   signals_only IOException, NonWritableChannelException;
+    SeekableByteChannel truncate(long size) throws IOException;
+}

@@ -1,0 +1,273 @@
+package java.io;
+
+import java.nio.channels.FileChannel;
+
+// Specified through the file pointer. Not specified: the content and the length of the file.
+// Every operation on a closed file throws an IOException.
+//@ non_null_by_default
+public class RandomAccessFile implements DataOutput, DataInput, Closeable {
+
+    //-RAC@ model public \bigint _filePointer; in objectState;
+    //-RAC@ public invariant _filePointer >= 0;
+
+    // The modes are r, rw, rws and rwd; opening for writing creates the file if necessary
+    //@ public behavior
+    //@   recommends mode.equals("r") || mode.equals("rw") || mode.equals("rws") || mode.equals("rwd") else IllegalArgumentException;
+    //-RAC@   ensures isOpen & _filePointer == 0;
+    //@   signals_only FileNotFoundException;
+    //@ pure
+    public RandomAccessFile(String name, String mode) throws FileNotFoundException;
+
+    // The modes are r, rw, rws and rwd
+    //@ public behavior
+    //@   recommends mode.equals("r") || mode.equals("rw") || mode.equals("rws") || mode.equals("rwd") else IllegalArgumentException;
+    //-RAC@   ensures isOpen & _filePointer == 0;
+    //@   signals_only FileNotFoundException;
+    //@ pure
+    public RandomAccessFile(File file, String mode) throws FileNotFoundException;
+
+    //@ public behavior
+    //@   signals_only IOException;
+    //@ spec_pure
+    public final FileDescriptor getFD() throws IOException;
+
+    // The channel shares the file pointer
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final FileChannel getChannel();
+
+    //@ public behavior
+    //-RAC@   assignable objectState;
+    //@   ensures -1 <= \result <= 255;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == (\result == -1 ? \old(_filePointer) : \old(_filePointer) + 1);
+    //@   signals_only IOException;
+    public int read() throws IOException;
+
+    //@ public behavior
+    //@   recommends off >= 0 & len >= 0 & len <= b.length - off else IndexOutOfBoundsException;
+    //-RAC@   assignable objectState, b[off .. off+len-1];
+    //@   ensures len > 0 ==> \result == -1 | 0 < \result <= len;
+    //@   ensures len == 0 ==> \result == 0;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == (\result == -1 ? \old(_filePointer) : \old(_filePointer) + \result);
+    //@   signals_only IOException;
+    public int read(byte[] b, int off, int len) throws IOException;
+
+    //@ public behavior
+    //-RAC@   assignable objectState, b[*];
+    //@   ensures b.length > 0 ==> \result == -1 | 0 < \result <= b.length;
+    //@   ensures b.length == 0 ==> \result == 0;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == (\result == -1 ? \old(_filePointer) : \old(_filePointer) + \result);
+    //@   signals_only IOException;
+    public int read(byte[] b) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState, b[*];
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + b.length;
+    //@   signals_only IOException;
+    public final void readFully(byte[] b) throws IOException;
+
+    //@ also public behavior
+    //@   recommends off >= 0 & len >= 0 & len <= b.length - off else IndexOutOfBoundsException;
+    //-RAC@   assignable objectState, b[off .. off+len-1];
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + len;
+    //@   signals_only IOException;
+    public final void readFully(byte[] b, int off, int len) throws IOException;
+
+    // Does not skip past the end of the file
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + \result;
+    //@   signals_only IOException;
+    public int skipBytes(int n) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 1;
+    //@   signals_only IOException;
+    public void write(int b) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + b.length;
+    //@   signals_only IOException;
+    public void write(byte[] b) throws IOException;
+
+    //@ also public behavior
+    //@   recommends off >= 0 & len >= 0 & len <= b.length - off else IndexOutOfBoundsException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + len;
+    //@   signals_only IOException;
+    public void write(byte[] b, int off, int len) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures isOpen & \result == _filePointer;
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    public native long getFilePointer() throws IOException;
+
+    // May go past the end of the file, which then grows with the next write
+    //@ public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == pos;
+    //@   ensures pos >= 0;
+    //@   signals_only IOException;
+    public void seek(long pos) throws IOException;
+
+    //@ public behavior
+    //-RAC@   ensures isOpen;
+    //@   ensures \result >= 0;
+    //@   signals_only IOException;
+    //@ pure
+    public long length() throws IOException;
+
+    // The file pointer goes back to the new end if it is after that
+    //@ public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == (\old(_filePointer) > newLength ? newLength : \old(_filePointer));
+    //@   ensures newLength >= 0;
+    //@   signals_only IOException;
+    public void setLength(long newLength) throws IOException;
+
+    // inherits specs
+    public void close() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 1;
+    //@   signals_only IOException;
+    public final boolean readBoolean() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 1;
+    //@   signals_only IOException;
+    public final byte readByte() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 1;
+    //@   signals_only IOException;
+    public final int readUnsignedByte() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 2;
+    //@   signals_only IOException;
+    public final short readShort() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 2;
+    //@   signals_only IOException;
+    public final int readUnsignedShort() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 2;
+    //@   signals_only IOException;
+    public final char readChar() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 4;
+    //@   signals_only IOException;
+    public final int readInt() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 8;
+    //@   signals_only IOException;
+    public final long readLong() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 4;
+    //@   signals_only IOException;
+    public final float readFloat() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 8;
+    //@   signals_only IOException;
+    public final double readDouble() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen;
+    //@   signals_only IOException;
+    public final /*@ nullable */ String readLine() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen;
+    //@   signals_only IOException;
+    public final String readUTF() throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 1;
+    //@   signals_only IOException;
+    public final void writeBoolean(boolean v) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 1;
+    //@   signals_only IOException;
+    public final void writeByte(int v) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 2;
+    //@   signals_only IOException;
+    public final void writeShort(int v) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 2;
+    //@   signals_only IOException;
+    public final void writeChar(int v) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 4;
+    //@   signals_only IOException;
+    public final void writeInt(int v) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 8;
+    //@   signals_only IOException;
+    public final void writeLong(long v) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 4;
+    //@   signals_only IOException;
+    public final void writeFloat(float v) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 8;
+    //@   signals_only IOException;
+    public final void writeDouble(double v) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + s.length();
+    //@   signals_only IOException;
+    public final void writeBytes(String s) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen & _filePointer == \old(_filePointer) + 2 * s.length();
+    //@   signals_only IOException;
+    public final void writeChars(String s) throws IOException;
+
+    //@ also public behavior
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \old(isOpen) & isOpen;
+    //@   signals_only IOException;
+    public final void writeUTF(String str) throws IOException;
+}

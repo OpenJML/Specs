@@ -1,0 +1,34 @@
+package java.net;
+
+//@ non_null_by_default
+public interface CookiePolicy {
+
+    // The syntax requires initializers; these stand for the ones in the source
+    public static final CookiePolicy ACCEPT_ALL = new CookiePolicy() {
+        public boolean shouldAccept(URI uri, HttpCookie cookie);
+    };
+    public static final CookiePolicy ACCEPT_NONE = new CookiePolicy() {
+        public boolean shouldAccept(URI uri, HttpCookie cookie);
+    };
+    public static final CookiePolicy ACCEPT_ORIGINAL_SERVER = new CookiePolicy() {
+        public boolean shouldAccept(URI uri, HttpCookie cookie);
+    };
+
+    //@ public static final invariant ACCEPT_ALL != ACCEPT_NONE & ACCEPT_ALL != ACCEPT_ORIGINAL_SERVER & ACCEPT_NONE != ACCEPT_ORIGINAL_SERVER;
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@ also public normal_behavior
+    //@   requires this == ACCEPT_ALL;
+    //@   assignable \nothing;
+    //@   ensures \result;
+    //@ also public normal_behavior
+    //@   requires this == ACCEPT_NONE;
+    //@   assignable \nothing;
+    //@   ensures !\result;
+    //@ also public normal_behavior
+    //@   requires this == ACCEPT_ORIGINAL_SERVER;
+    //@   assignable \nothing;
+    //@   ensures uri == null | cookie == null ==> !\result;
+    public boolean shouldAccept(/*@ nullable */ URI uri, /*@ nullable */ HttpCookie cookie);
+}

@@ -1,0 +1,100 @@
+package java.text;
+
+import java.util.Map;
+import java.util.Set;
+
+// A run is a longest range around the current index in which the given attributes (or all) do not change.
+//@ non_null_by_default
+public interface AttributedCharacterIterator extends CharacterIterator {
+
+    public static class Attribute implements java.io.Serializable {
+
+        //@ spec_public
+        private String name;
+
+        //-RAC@ public represents toStringModeled = false;
+
+        public static final Attribute LANGUAGE;
+        public static final Attribute READING;
+        public static final Attribute INPUT_METHOD_SEGMENT;
+
+        //@ public static final invariant LANGUAGE != READING & LANGUAGE != INPUT_METHOD_SEGMENT & READING != INPUT_METHOD_SEGMENT;
+
+        //@ protected normal_behavior
+        //-RAC@   ensures this.name == name;
+        //@ pure
+        protected Attribute(String name);
+
+        // The same object
+        //@ also public normal_behavior
+        //@   ensures \result == (this == obj);
+        public final boolean equals(/*@ nullable */ Object obj);
+
+        // inherits specs
+        public final int hashCode();
+
+        //@ also public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public String toString();
+
+        //@ protected normal_behavior
+        //-RAC@   ensures \result == name;
+        //@ spec_pure
+        protected String getName();
+
+        //@ protected behavior
+        //@   signals_only java.io.InvalidObjectException;
+        //@ pure
+        protected Object readResolve() throws java.io.InvalidObjectException;
+    }
+
+    //@ public normal_behavior
+    //@   ensures getBeginIndex() <= \result <= getIndex();
+    //@ spec_pure
+    public int getRunStart();
+
+    //@ public normal_behavior
+    //@   ensures getIndex() <= \result <= getEndIndex();
+    //@   ensures getIndex() < getEndIndex() ==> getIndex() < \result;
+    //@ spec_pure
+    public int getRunLimit();
+
+    //@ public normal_behavior
+    //@   ensures getBeginIndex() <= \result <= getIndex();
+    //@ spec_pure
+    public int getRunStart(Attribute attribute);
+
+    //@ public normal_behavior
+    //@   ensures getIndex() <= \result <= getEndIndex();
+    //@   ensures getIndex() < getEndIndex() ==> getIndex() < \result;
+    //@ spec_pure
+    public int getRunLimit(Attribute attribute);
+
+    //@ public normal_behavior
+    //@   ensures getBeginIndex() <= \result <= getIndex();
+    //@ spec_pure
+    public int getRunStart(Set<? extends Attribute> attributes);
+
+    //@ public normal_behavior
+    //@   ensures getIndex() <= \result <= getEndIndex();
+    //@   ensures getIndex() < getEndIndex() ==> getIndex() < \result;
+    //@ spec_pure
+    public int getRunLimit(Set<? extends Attribute> attributes);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Map<Attribute,Object> getAttributes();
+
+    // null if the current character does not have the attribute
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ Object getAttribute(Attribute attribute);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Set<Attribute> getAllAttributeKeys();
+}

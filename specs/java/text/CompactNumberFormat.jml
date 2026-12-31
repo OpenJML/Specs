@@ -1,0 +1,109 @@
+package java.text;
+
+import java.math.RoundingMode;
+
+// Not specified: the format, for example "1K" for 1000.
+//@ non_null_by_default
+public final class CompactNumberFormat extends NumberFormat {
+
+    // IllegalArgumentException if a pattern or a rule is not valid
+    //@ public behavior
+    //@   requires \nonnullelements(compactPatterns);
+    //-RAC@   ensures getRoundingMode() == RoundingMode.HALF_EVEN;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public CompactNumberFormat(String decimalPattern, DecimalFormatSymbols symbols, String[] compactPatterns);
+
+    //@ public behavior
+    //@   requires \nonnullelements(compactPatterns);
+    //-RAC@   ensures getRoundingMode() == RoundingMode.HALF_EVEN;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public CompactNumberFormat(String decimalPattern, DecimalFormatSymbols symbols, String[] compactPatterns, String pluralRules);
+
+    // inherits specs
+    public final StringBuffer format(/*@ nullable */ Object number, StringBuffer toAppendTo, FieldPosition fieldPosition);
+
+    // inherits specs
+    public StringBuffer format(double number, StringBuffer result, FieldPosition fieldPosition);
+
+    // inherits specs
+    public StringBuffer format(long number, StringBuffer result, FieldPosition fieldPosition);
+
+    // inherits specs
+    public AttributedCharacterIterator formatToCharacterIterator(Object obj);
+
+    // The JDK violates these specs: if the suffix does not match, it returns null but moves the index, and if only integers
+    // are parsed and the number ends the text, it throws a StringIndexOutOfBoundsException
+    // inherits specs
+    public /*@ nullable */ Number parse(String text, ParsePosition pos);
+
+    // inherits specs
+    public void setMaximumIntegerDigits(int newValue);
+
+    // inherits specs
+    public void setMinimumIntegerDigits(int newValue);
+
+    // inherits specs
+    public void setMaximumFractionDigits(int newValue);
+
+    // inherits specs
+    public void setMinimumFractionDigits(int newValue);
+
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public RoundingMode getRoundingMode();
+
+    //@ also public normal_behavior
+    //@   assignable objectState;
+    //@   ensures getRoundingMode() == roundingMode;
+    public void setRoundingMode(RoundingMode roundingMode);
+
+    //@ public normal_behavior
+    //@   ensures 0 <= \result <= 127;
+    //@ spec_pure
+    public int getGroupingSize();
+
+    //@ public normal_behavior
+    //@   recommends 0 <= newValue <= 127 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures getGroupingSize() == newValue;
+    public void setGroupingSize(int newValue);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == ((NumberFormat)this).isGroupingUsed(); // FIXME - remove when #1469 is fixed
+    //@ spec_pure
+    public boolean isGroupingUsed();
+
+    // inherits specs
+    public void setGroupingUsed(boolean newValue);
+
+    //@ also public normal_behavior
+    //-RAC@   ensures \result == ((NumberFormat)this).isParseIntegerOnly(); // FIXME - remove when #1469 is fixed
+    //@ spec_pure
+    public boolean isParseIntegerOnly();
+
+    // inherits specs
+    public void setParseIntegerOnly(boolean value);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isParseBigDecimal();
+
+    //@ public normal_behavior
+    //@   assignable objectState;
+    //@   ensures isParseBigDecimal() == newValue;
+    public void setParseBigDecimal(boolean newValue);
+
+    // inherits specs
+    public boolean equals(/*@ nullable */ Object obj);
+
+    // inherits specs
+    public int hashCode();
+
+    // inherits specs
+    //@ pure
+    public CompactNumberFormat clone();
+}

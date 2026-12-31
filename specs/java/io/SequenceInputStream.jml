@@ -1,0 +1,50 @@
+package java.io;
+
+import java.util.Enumeration;
+
+// The content is that of the underlying streams, one after the other; each is closed when its end has been reached.
+// After close() the stream is at its end, but the methods do not throw an exception.
+//@ non_null_by_default
+public class SequenceInputStream extends InputStream {
+
+    private final Enumeration<? extends InputStream> e;
+    private /*@ nullable */ InputStream in; //-RAC@ in streamState;
+
+    //-RAC@ public invariant !_markSupported;
+    //-RAC@ public invariant !throwsIfClosed;
+
+    // Reads the first element of e
+    /*-RAC@ public behavior
+      @   assignable e.objectState;
+      @   ensures initialInputStream();
+      @   signals_only RuntimeException;
+      @*/
+    public SequenceInputStream(Enumeration<? extends InputStream> e);
+
+    /*-RAC@ public normal_behavior
+      @   requires s1.isOpen & s2.isOpen & s1 != s2;
+      @   ensures initialInputStream();
+      @   ensures inputBytes.length == s1.inputBytes.length - s1.readPosition + s2.inputBytes.length - s2.readPosition;
+      @   ensures (\forall \bigint i; 0 <= i < s1.inputBytes.length - s1.readPosition; inputBytes[i] == s1.inputBytes[i + s1.readPosition]);
+      @   ensures (\forall \bigint i; s1.inputBytes.length - s1.readPosition <= i < inputBytes.length;
+      @              inputBytes[i] == s2.inputBytes[i - (s1.inputBytes.length - s1.readPosition) + s2.readPosition]);
+      @*/
+    //@ pure
+    public SequenceInputStream(InputStream s1, InputStream s2);
+
+    // Only for the underlying stream that is being read
+    // inherits specs
+    public int available() throws IOException;
+
+    // inherits specs
+    public int read() throws IOException;
+
+    // inherits specs. At the end the arguments are not checked
+    public int read(byte[] b, int off, int len) throws IOException;
+
+    // inherits specs. Also closes the underlying streams
+    public void close() throws IOException;
+
+    // inherits specs
+    public long transferTo(OutputStream out) throws IOException;
+}

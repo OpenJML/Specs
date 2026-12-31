@@ -1,0 +1,38 @@
+package java.io;
+
+//@ non_null_by_default
+public abstract class FilterWriter extends Writer {
+
+    // Writing, flushing and closing this writer do the same to the underlying writer
+    /*@ spec_public */ protected Writer out;
+    //-RAC@ maps out.output \into output;
+    //-RAC@ maps out.outputText \into outputText;
+    //-RAC@ maps out.isOpen \into isOpen;
+
+    /*-RAC@ protected normal_behavior
+      @   ensures isOpen & this.out == out;
+      @   ensures throwsIfClosed == out.throwsIfClosed; // a derived class may differ, if it overrides write
+      @*/
+    //@ pure
+    protected FilterWriter(Writer out);
+
+    // inherits specs
+    public void write(int c) throws IOException;
+
+    // inherits specs
+    public void write(char[] cbuf, int off, int len) throws IOException;
+
+    // inherits specs
+    public void write(String str, int off, int len) throws IOException;
+
+    // inherits specs
+    public void flush() throws IOException;
+
+    /*-RAC@ also public behavior
+      @   requires isOpen;
+      @   assigns output, isOpen;
+      @   ensures !out.isOpen;
+      @   signals_only IOException;
+      @*/
+    public void close() throws IOException;
+}
