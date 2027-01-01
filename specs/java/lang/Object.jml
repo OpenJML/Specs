@@ -55,11 +55,6 @@ public class Object {
         // NB It is inconvenient to include __owner in objectState,
         // because generally we do not change the __owner after initialization
 
-    // A value shared by exactly the objects equal to this one by isEqualTo, e.g. to index a model of a Map.
-    // No class gives it a represents clause: the link in isEqualTo determines it, so values of unrelated
-    // classes cannot collide (#1255).
-    //@ model public \bigint uniqueHash; in objectState;
-
     /*@ public normal_behavior
       @   assignable \nothing;
       @   reads \nothing;
@@ -246,8 +241,7 @@ public class Object {
     // protected void finalize();
 
     // The state on which equals and isEqualTo depend; it excludes privateState, which equals may assign (#8)
-    // equalityState is in uniqueHash, so a write to it may change uniqueHash (#1255)
-    //@ model public \datagroup equalityState; in uniqueHash;
+    //@ model public \datagroup equalityState; in objectState;
 
     // The value of equals(obj), for use in specifications. An override restates the reads clause, puts the fields
     // its definition reads in equalityState, and states 'ensures \result == isEqualTo(o)' on its own equals (#8).
@@ -257,9 +251,21 @@ public class Object {
       @     ensures obj == null ==> !\result;
       @     ensures this == obj ==> \result;
       @     ensures obj != null && \typeof(this) == \type(Object) ==> (\result <==> this == obj);
-      @     ensures obj != null ==> (\result <==> uniqueHash == obj.uniqueHash);
+      @     ensures obj != null ==> (\result <==> uniqueHash() == obj.uniqueHash());
       @     ensures \result ==> theHashCode() == obj.theHashCode();
       @ public model pure boolean isEqualTo(nullable Object obj);
+      @*/
+
+    // A value shared by exactly the objects equal to this one by isEqualTo, e.g. to index a model of a Map.
+    // No class defines it further: the link in isEqualTo determines it, so values of unrelated classes cannot collide (#1255).
+    // A method, not a model field: a write to an element of a container changes the container's value, and only a
+    // reads clause can follow that (#1254).
+    /*-RAC@ public normal_behavior
+      @     reads this.equalityState;
+      @     // Equal strings have equal values, also where no isEqualTo or equals term triggers the link (#1094).
+      @     // Stated here, not as an axiom or in String, so that it holds in every state and for any static type.
+      @     ensures this instanceof String ==> \result == String.contentHash(((String)this).chars);
+      @ public model pure \bigint uniqueHash();
       @*/
 
     // The value hashCode returns, for use in specifications; a class that overrides hashCode defines it (#1255)
