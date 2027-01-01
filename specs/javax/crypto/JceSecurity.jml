@@ -1,0 +1,42 @@
+package javax.crypto;
+
+import java.security.*;
+import sun.security.jca.GetInstance.Instance;
+
+// The lookup of the implementation of an algorithm; see sun.security.jca.GetInstance
+//@ non_null_by_default
+final class JceSecurity {
+
+    //@ behavior
+    //@   requires provider != null && !provider.isEmpty() else IllegalArgumentException;
+    //@   ensures \fresh(\result) && clazz.isInstance(\result.impl);
+    //@   ensures \invariant_for(\result.provider);
+    //@   signals_only NoSuchAlgorithmException, NoSuchProviderException;
+    //@ pure
+    static Instance getInstance(String type, Class<?> clazz, String algorithm, /*@ nullable */ String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
+
+    //@ behavior
+    //@   requires provider != null else IllegalArgumentException;
+    //@   ensures \fresh(\result) && clazz.isInstance(\result.impl);
+    //@   ensures \result.provider == provider;
+    //@   signals_only NoSuchAlgorithmException, SecurityException; // SecurityException: the provider cannot be authenticated
+    //@ pure
+    static Instance getInstance(String type, Class<?> clazz, String algorithm, /*@ nullable */ Provider provider) throws NoSuchAlgorithmException;
+
+    //@ behavior
+    //@   ensures \fresh(\result) && clazz.isInstance(\result.impl);
+    //@   ensures \invariant_for(\result.provider);
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    static Instance getInstance(String type, Class<?> clazz, String algorithm) throws NoSuchAlgorithmException;
+
+    //@ normal_behavior
+    //@   ensures true;
+    //@ pure
+    static /*@ nullable */ Exception getVerificationResult(Provider p);
+
+    //@ normal_behavior
+    //@   ensures true;
+    //@ pure
+    static boolean canUseProvider(Provider p);
+}

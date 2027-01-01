@@ -16,21 +16,43 @@ public class KeyFactory {
       //-RAC@   ensures this.algorithm == algorithm && this.provider == provider;
       //@ pure
       protected KeyFactory(KeyFactorySpi keyFacSpi, Provider provider, java.lang.String algorithm);
-      private KeyFactory(java.lang.String algorithm) throws NoSuchAlgorithmException;
       
       //@ public normal_behavior
       //@ pure
       //@ model public static boolean validAlgorithm(String s);
       
+      //-RAC@ private normal_behavior
+      //-RAC@   requires validAlgorithm(algorithm) else NoSuchAlgorithmException;
+      //-RAC@   ensures this.algorithm == algorithm;
+      //+RAC@ private behavior
+      //+RAC@   signals_only NoSuchAlgorithmException;
+      //@ pure
+      private KeyFactory(java.lang.String algorithm) throws NoSuchAlgorithmException;
+
       // RAC form: the model method validAlgorithm cannot be evaluated at run time
       //-RAC@ public normal_behavior
       //-RAC@   requires validAlgorithm(algorithm) else NoSuchAlgorithmException;
+      //-RAC@   ensures \fresh(\result);
       //-RAC@   ensures \result.algorithm == algorithm;
       //+RAC@ public behavior
+      //+RAC@   ensures \fresh(\result);
       //+RAC@   signals_only NoSuchAlgorithmException;
       //@ pure
       public static KeyFactory getInstance(java.lang.String algorithm) throws NoSuchAlgorithmException;
+
+      //@ public behavior
+      //@   ensures \fresh(\result);
+      //-RAC@   ensures \result.algorithm == algorithm;
+      //@   signals_only NoSuchAlgorithmException, NoSuchProviderException, IllegalArgumentException;
+      //@ pure
       public static KeyFactory getInstance(java.lang.String algorithm, java.lang.String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
+
+      //@ public behavior
+      //@   ensures \fresh(\result);
+      //-RAC@   ensures \result.algorithm == algorithm;
+      //-RAC@   ensures \result.provider == provider;
+      //@   signals_only NoSuchAlgorithmException;
+      //@ pure
       public static KeyFactory getInstance(java.lang.String algorithm, Provider provider) throws NoSuchAlgorithmException;
       // The provider can change when a key is generated: another provider is tried if one fails
       //@ public normal_behavior
@@ -49,7 +71,20 @@ public class KeyFactory {
       //@   signals_only java.security.spec.InvalidKeySpecException;
       //@ pure
       public final PublicKey generatePublic(java.security.spec.KeySpec keySpec) throws java.security.spec.InvalidKeySpecException;
+
+      //@ public behavior
+      //@   signals_only java.security.spec.InvalidKeySpecException;
+      //@ pure
       public final PrivateKey generatePrivate(java.security.spec.KeySpec keySpec) throws java.security.spec.InvalidKeySpecException;
+
+      //@ public behavior
+      //@   ensures keySpec.isInstance(\result);
+      //@   signals_only java.security.spec.InvalidKeySpecException;
+      //@ pure
       public final <T extends java.security.spec.KeySpec> T getKeySpec(Key key, java.lang.Class<T> keySpec) throws java.security.spec.InvalidKeySpecException;
+
+      //@ public behavior
+      //@   signals_only InvalidKeyException;
+      //@ pure
       public final Key translateKey(Key key) throws InvalidKeyException;
 }

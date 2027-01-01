@@ -1,0 +1,136 @@
+package sun.security.jca;
+
+import java.security.*;
+import java.security.Provider.Service;
+import java.util.List;
+
+// The lookup of the implementation of an algorithm, as far as the specs of the getInstance methods of the public classes need it.
+// Which algorithms are available is not modeled. The lookup only changes internal caches.
+//@ non_null_by_default
+public class GetInstance {
+
+    //@ non_null_by_default
+    public static final class Instance {
+
+        public final Provider provider;
+        public final Object impl;
+
+        //@ private normal_behavior
+        //@   ensures this.provider == provider && this.impl == impl;
+        //@ pure
+        private Instance(Provider provider, Object impl);
+
+        //@ public normal_behavior
+        //@   ensures \fresh(\result) && \result.length == 2;
+        //@   ensures \result[0] == impl && \result[1] == provider;
+        //@ pure
+        public Object[] toArray();
+    }
+
+    //@ public behavior
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static Service getService(String type, String algorithm) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   requires provider != null && !provider.isEmpty() else IllegalArgumentException;
+    //@   signals_only NoSuchAlgorithmException, NoSuchProviderException;
+    //@ pure
+    public static Service getService(String type, String algorithm, /*@ nullable */ String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
+
+    //@ public behavior
+    //@   requires provider != null else IllegalArgumentException;
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static Service getService(String type, String algorithm, /*@ nullable */ Provider provider) throws NoSuchAlgorithmException;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static List<Service> getServices(String type, String algorithm);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    @Deprecated
+    public static List<Service> getServices(String type, List<String> algorithms);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static List<Service> getServices(List<ServiceId> ids);
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //@   ensures clazz == null || clazz.isInstance(\result.impl);
+    //@   ensures \invariant_for(\result.provider);
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static Instance getInstance(String type, /*@ nullable */ Class<?> clazz, String algorithm) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //@   ensures clazz == null || clazz.isInstance(\result.impl);
+    //@   ensures \invariant_for(\result.provider);
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static Instance getInstance(String type, /*@ nullable */ Class<?> clazz, String algorithm, /*@ nullable */ Object param) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   requires provider != null && !provider.isEmpty() else IllegalArgumentException;
+    //@   ensures \fresh(\result);
+    //@   ensures clazz == null || clazz.isInstance(\result.impl);
+    //@   ensures \invariant_for(\result.provider);
+    //@   signals_only NoSuchAlgorithmException, NoSuchProviderException;
+    //@ pure
+    public static Instance getInstance(String type, /*@ nullable */ Class<?> clazz, String algorithm, /*@ nullable */ String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
+
+    //@ public behavior
+    //@   requires provider != null && !provider.isEmpty() else IllegalArgumentException;
+    //@   ensures \fresh(\result);
+    //@   ensures clazz == null || clazz.isInstance(\result.impl);
+    //@   ensures \invariant_for(\result.provider);
+    //@   signals_only NoSuchAlgorithmException, NoSuchProviderException;
+    //@ pure
+    public static Instance getInstance(String type, /*@ nullable */ Class<?> clazz, String algorithm, /*@ nullable */ Object param, /*@ nullable */ String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
+
+    //@ public behavior
+    //@   requires provider != null else IllegalArgumentException;
+    //@   ensures \fresh(\result);
+    //@   ensures clazz == null || clazz.isInstance(\result.impl);
+    //@   ensures \result.provider == provider; // trusted: a Service of a provider names that provider
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static Instance getInstance(String type, /*@ nullable */ Class<?> clazz, String algorithm, /*@ nullable */ Provider provider) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   requires provider != null else IllegalArgumentException;
+    //@   ensures \fresh(\result);
+    //@   ensures clazz == null || clazz.isInstance(\result.impl);
+    //@   ensures \result.provider == provider; // trusted: a Service of a provider names that provider
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static Instance getInstance(String type, /*@ nullable */ Class<?> clazz, String algorithm, /*@ nullable */ Object param, /*@ nullable */ Provider provider) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //@   ensures clazz == null || clazz.isInstance(\result.impl);
+    //@   ensures \invariant_for(\result.provider);
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static Instance getInstance(Service s, /*@ nullable */ Class<?> clazz) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   ensures \fresh(\result);
+    //@   ensures clazz == null || clazz.isInstance(\result.impl);
+    //@   ensures \invariant_for(\result.provider);
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static Instance getInstance(Service s, /*@ nullable */ Class<?> clazz, /*@ nullable */ Object param) throws NoSuchAlgorithmException;
+
+    //@ public behavior
+    //@   ensures superClass == null || superClass.isAssignableFrom(subClass);
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    public static void checkSuperClass(Service s, Class<?> subClass, /*@ nullable */ Class<?> superClass) throws NoSuchAlgorithmException;
+}
