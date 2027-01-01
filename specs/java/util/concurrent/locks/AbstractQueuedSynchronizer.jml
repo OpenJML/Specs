@@ -4,12 +4,12 @@ import java.util.Date;
 
 import java.util.Collection;
 
-// The state is modeled; the queue of waiting threads is not
+// The state is modeled, and shared mode by what a subclass says about it; the queue of waiting threads is not
 //@ non_null_by_default
 public abstract class AbstractQueuedSynchronizer extends AbstractOwnableSynchronizer implements java.io.Serializable {
 
     //@ spec_public
-    private volatile int state; //@ in objectState;
+    private volatile int state; //@ in objectState, acquiredShared, releasedState;
     private transient volatile /*@ nullable */ Node head; //@ in privateState;
     private transient volatile /*@ nullable */ Node tail; //@ in privateState;
 
@@ -35,6 +35,16 @@ public abstract class AbstractQueuedSynchronizer extends AbstractOwnableSynchron
     //-RAC@   ensures !\result ==> state == \old(state);
     protected final boolean compareAndSetState(int expect, int update);
 
+    // tryAcquireShared and tryReleaseShared, which a subclass defines, may do anything. If they change only the state and throw
+    // no exceptions, the subclass can say what they do: it declares 'represents sharedModeled = true;' and represents clauses for
+    // acquiredShared and releasedState. CountDownLatch is an example.
+    //-RAC@ model public instance boolean sharedModeled;
+    //-RAC@ public represents sharedModeled = false;
+    // What holds after a successful tryAcquireShared
+    //@ model public instance boolean acquiredShared; in objectState;
+    // The state that tryReleaseShared changes the present state to
+    //@ model public instance int releasedState; in objectState;
+
     // The methods that a subclass defines (tryAcquire, tryRelease, ...) may do anything. As defined here they throw UnsupportedOperationException.
     //@ protected behavior
     //@   assignable \everything;
@@ -44,12 +54,28 @@ public abstract class AbstractQueuedSynchronizer extends AbstractOwnableSynchron
     //@   assignable \everything;
     protected boolean tryRelease(int arg);
 
-    //@ protected behavior
-    //@   assignable \everything;
+    //-RAC@ protected behavior
+    //-RAC@   requires sharedModeled;
+    //-RAC@   assignable state;
+    //-RAC@   ensures \result >= 0 ==> acquiredShared;
+    //-RAC@   signals_only \nothing;
+    //-RAC@ also protected behavior
+    //-RAC@   requires !sharedModeled;
+    //-RAC@   assignable \everything;
+    //+RAC@ protected behavior
+    //+RAC@   assignable \everything;
     protected int tryAcquireShared(int arg);
 
-    //@ protected behavior
-    //@   assignable \everything;
+    //-RAC@ protected behavior
+    //-RAC@   requires sharedModeled;
+    //-RAC@   assignable state;
+    //-RAC@   ensures state == \old(releasedState);
+    //-RAC@   signals_only \nothing;
+    //-RAC@ also protected behavior
+    //-RAC@   requires !sharedModeled;
+    //-RAC@   assignable \everything;
+    //+RAC@ protected behavior
+    //+RAC@   assignable \everything;
     protected boolean tryReleaseShared(int arg);
 
     //@ protected behavior
@@ -72,20 +98,52 @@ public abstract class AbstractQueuedSynchronizer extends AbstractOwnableSynchron
     //@   assignable \everything;
     public final boolean release(int arg);
 
-    //@ public behavior
-    //@   assignable \everything;
+    //-RAC@ public behavior
+    //-RAC@   requires sharedModeled;
+    //-RAC@   assignable state;
+    //-RAC@   ensures acquiredShared;
+    //-RAC@   signals_only \nothing;
+    //-RAC@ also public behavior
+    //-RAC@   requires !sharedModeled;
+    //-RAC@   assignable \everything;
+    //+RAC@ public behavior
+    //+RAC@   assignable \everything;
     public final void acquireShared(int arg);
 
-    //@ public behavior
-    //@   assignable \everything;
+    //-RAC@ public behavior
+    //-RAC@   requires sharedModeled;
+    //-RAC@   assignable state;
+    //-RAC@   ensures acquiredShared;
+    //-RAC@   signals_only InterruptedException;
+    //-RAC@ also public behavior
+    //-RAC@   requires !sharedModeled;
+    //-RAC@   assignable \everything;
+    //+RAC@ public behavior
+    //+RAC@   assignable \everything;
     public final void acquireSharedInterruptibly(int arg) throws InterruptedException;
 
-    //@ public behavior
-    //@   assignable \everything;
+    //-RAC@ public behavior
+    //-RAC@   requires sharedModeled;
+    //-RAC@   assignable state;
+    //-RAC@   ensures \result ==> acquiredShared;
+    //-RAC@   signals_only InterruptedException;
+    //-RAC@ also public behavior
+    //-RAC@   requires !sharedModeled;
+    //-RAC@   assignable \everything;
+    //+RAC@ public behavior
+    //+RAC@   assignable \everything;
     public final boolean tryAcquireSharedNanos(int arg, long nanosTimeout) throws InterruptedException;
 
-    //@ public behavior
-    //@   assignable \everything;
+    //-RAC@ public behavior
+    //-RAC@   requires sharedModeled;
+    //-RAC@   assignable state;
+    //-RAC@   ensures state == \old(releasedState);
+    //-RAC@   signals_only \nothing;
+    //-RAC@ also public behavior
+    //-RAC@   requires !sharedModeled;
+    //-RAC@   assignable \everything;
+    //+RAC@ public behavior
+    //+RAC@   assignable \everything;
     public final boolean releaseShared(int arg);
 
     // The queries about waiting threads are not spec_pure: other threads begin and end waiting (#1392)

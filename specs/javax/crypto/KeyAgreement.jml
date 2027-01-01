@@ -38,11 +38,28 @@ public class KeyAgreement {
       //+RAC@   signals_only java.security.NoSuchAlgorithmException;
       //@ pure
       public static final KeyAgreement getInstance(java.lang.String algorithm) throws java.security.NoSuchAlgorithmException;
+
+      //@ public behavior
+      //@   ensures \fresh(\result);
+      //-RAC@   ensures \result.algorithm == algorithm;
+      //@   signals_only java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException, IllegalArgumentException;
+      //@ pure
       public static final KeyAgreement getInstance(java.lang.String algorithm, java.lang.String provider) throws java.security.NoSuchAlgorithmException, java.security.NoSuchProviderException;
+
+      //@ public behavior
+      //@   ensures \fresh(\result);
+      //-RAC@   ensures \result.algorithm == algorithm;
+      //@   signals_only java.security.NoSuchAlgorithmException, SecurityException; // SecurityException: the provider cannot be authenticated
+      //@ pure
       public static final KeyAgreement getInstance(java.lang.String algorithm, java.security.Provider provider) throws java.security.NoSuchAlgorithmException;
       void chooseFirstProvider();
       private void implInit(KeyAgreementSpi spi, int type, java.security.Key key, java.security.spec.AlgorithmParameterSpec params, java.security.SecureRandom random) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
       private void chooseProvider(int initType, java.security.Key key, java.security.spec.AlgorithmParameterSpec params, java.security.SecureRandom random) throws java.security.InvalidKeyException, java.security.InvalidAlgorithmParameterException;
+
+      // The provider is chosen when it is first needed
+      //@ public behavior
+      //@   signals_only java.security.ProviderException; // if there is none
+      //@ pure
       public final java.security.Provider getProvider();
 
       //@ public behavior
@@ -81,7 +98,18 @@ public class KeyAgreement {
       //@   signals_only IllegalStateException;
       //@ pure
       public final byte[] generateSecret() throws java.lang.IllegalStateException;
+
+      //@ public behavior
+      //@   requires 0 <= offset;
+      //@   assignable sharedSecret[offset ..];
+      //@   ensures 0 <= \result <= sharedSecret.length - offset;
+      //-RAC@   ensures \result == _secret.length;
+      //@   signals_only IllegalStateException, ShortBufferException;
       public final int generateSecret(byte[] sharedSecret, int offset) throws java.lang.IllegalStateException, ShortBufferException;
+
+      //@ public behavior
+      //@   signals_only IllegalStateException, java.security.NoSuchAlgorithmException, java.security.InvalidKeyException;
+      //@ pure
       public final SecretKey generateSecret(java.lang.String algorithm) throws java.lang.IllegalStateException, java.security.NoSuchAlgorithmException, java.security.InvalidKeyException;
 
 }
