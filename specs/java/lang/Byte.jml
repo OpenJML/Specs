@@ -145,6 +145,7 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
 
     /*-RAC@ public normal_behavior
       @   ensures theByte == value;
+      @   ensures this != cached(value);
       @*/
     public Byte(byte value);
 
@@ -204,8 +205,15 @@ public /*@ pure @*/ final class Byte extends Number implements Comparable<Byte>,
     
     //@ public normal_behavior
     //-RAC@  ensures \result.theByte == b;
+    //-RAC@  ensures \result == cached(b);
     //@ spec_pure helper
     public static Byte valueOf(byte b);
+
+    // The object cached for b, which valueOf returns for each byte value (OpenJML/OpenJML#1554)
+    //@ public normal_behavior
+    //-RAC@   ensures \result.theByte == b;
+    //@   ensures \typeof(\result) == \type(Byte);
+    //@ model public static helper no_state non_null Byte cached(byte b);
 
     // specification inherited from Object
     public /*@ non_null @*/ String toString();

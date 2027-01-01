@@ -193,11 +193,19 @@ public  /*@ pure @*/ final
     /*@ public normal_behavior
      @   ensures \result.intValue() == i;
      @   ensures \typeof(\result) == \type(Integer);
+     @   //-RAC@ ensures -128 <= i <= 127 ==> \result == cached(i);
      @*/
     public static /*@ pure @*/ /*@ non_null @*/ Integer valueOf(int i);
 
+    // The object that valueOf returns for i in -128..127; for other values it says nothing about valueOf (OpenJML/OpenJML#1554)
+    //@ public normal_behavior
+    //-RAC@   ensures \result.theInteger == i;
+    //@   ensures \typeof(\result) == \type(Integer);
+    //@ model public static helper no_state non_null Integer cached(int i);
+
     /*-RAC@ public normal_behavior
       @   ensures theInteger == value;
+      @   ensures -128 <= value <= 127 ==> this != cached(value);
       @*/
     //@ pure
     public Integer(int value);

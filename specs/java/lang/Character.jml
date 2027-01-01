@@ -133,14 +133,22 @@ public final
 
     /*@  public normal_behavior
       @   //-RAC@ ensures theCharacter == value;
+      @   //-RAC@ ensures value <= 127 ==> this != cached(value);
       @*/
     public Character(char value);
 
     /*@ public normal_behavior
       @   //-RAC@ ensures \result.theCharacter == c;
+      @   //-RAC@ ensures c <= 127 ==> \result == cached(c);
       @ pure helper
       @*/
     public static java.lang.Character valueOf(char c);
+
+    // The object that valueOf returns for c in 0..127; for other values it says nothing about valueOf (OpenJML/OpenJML#1554)
+    //@ public normal_behavior
+    //-RAC@   ensures \result.theCharacter == c;
+    //@   ensures \typeof(\result) == \type(Character);
+    //@ model public static helper no_state non_null Character cached(char c);
 
     //---------------------------------------------------------------------
     // Character.java Methods

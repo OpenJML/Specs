@@ -191,12 +191,20 @@ public /*@ pure @*/ final
 
   /*@ public normal_behavior
     @   ensures \result.longValue() == l;
+    @   //-RAC@ ensures -128 <= l <= 127 ==> \result == cached(l);
     @*/
    public static /*@ pure @*/ /*@ non_null @*/ Long valueOf(long l);
+
+    // The object that valueOf returns for l in -128..127; for other values it says nothing about valueOf (OpenJML/OpenJML#1554)
+    //@ public normal_behavior
+    //-RAC@   ensures \result.theLong == l;
+    //@   ensures \typeof(\result) == \type(Long);
+    //@ model public static helper no_state non_null Long cached(long l);
 
    /*-RAC@
       @ public normal_behavior
       @   ensures theLong == value;
+      @   ensures -128 <= value <= 127 ==> this != cached(value);
       @*/
    /*@ pure */ public Long(long value);
 
