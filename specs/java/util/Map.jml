@@ -346,7 +346,7 @@ public interface Map<K,V> {
     // INCOMPLETE: the optional ClassCastException for a key of an incompatible type is not specified (#1397)
     //-RAC@ public normal_behavior
     //-RAC@   recommends !(key == null && !nullKeysPermitted && nullQueryThrows) else NullPointerException;
-    //-RAC@   ensures \result == ((key == null ? nullPresent : keys[key.uniqueHash]) ? (key == null ? nullValue : modelMap[key.uniqueHash]) : defaultValue);
+    //-RAC@   ensures \result == ((key == null ? nullPresent : keys[key.uniqueHash()]) ? (key == null ? nullValue : modelMap[key.uniqueHash()]) : defaultValue);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ spec_pure
@@ -369,36 +369,36 @@ public interface Map<K,V> {
 
     // A null value counts as absent
     //-RAC@ public normal_behavior
-    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) != null;
+    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) != null;
     //-RAC@   assignable objectState;
-    //-RAC@   ensures \result == \old(key == null ? nullValue : modelMap[key.uniqueHash]);
+    //-RAC@   ensures \result == \old(key == null ? nullValue : modelMap[key.uniqueHash()]);
     //-RAC@   ensures keys == \old(keys) & modelMap == \old(modelMap) & nullPresent == \old(nullPresent) & nullValue == \old(nullValue) & _size == \old(_size);
     //-RAC@ also public normal_behavior
-    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) != null);
+    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) != null);
     //-RAC@   recommends (key != null || nullKeysPermitted) && (value != null || nullValuesPermitted) else NullPointerException;
     //-RAC@   assignable objectState;
     //-RAC@   ensures \result == null;
     //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
-    //-RAC@   ensures (key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) == value;
-    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+    //-RAC@   ensures (key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) == value;
+    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash(); keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
     //-RAC@   ensures key != null ==> nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
-    //-RAC@   ensures _size == \old(_size) + (\old(key == null ? nullPresent : keys[key.uniqueHash]) ? 0 : 1);
+    //-RAC@   ensures _size == \old(_size) + (\old(key == null ? nullPresent : keys[key.uniqueHash()]) ? 0 : 1);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     default /*@ nullable */ V putIfAbsent(/*@ nullable */ K key, /*@ nullable */ V value);
 
     // INCOMPLETE: UnsupportedOperationException is not specified for this and the following methods
     //-RAC@ public normal_behavior
-    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash]) && Collection.nullequals((key == null ? nullValue : modelMap[key.uniqueHash]), value);
+    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash()]) && Collection.nullequals((key == null ? nullValue : modelMap[key.uniqueHash()]), value);
     //-RAC@   assignable objectState;
     //-RAC@   ensures \result;
     //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
-    //-RAC@   ensures !(key == null ? nullPresent : keys[key.uniqueHash]);
-    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+    //-RAC@   ensures !(key == null ? nullPresent : keys[key.uniqueHash()]);
+    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash(); keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
     //-RAC@   ensures key != null ==> nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
     //-RAC@   ensures _size == \old(_size) - 1;
     //-RAC@ also public normal_behavior
-    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash]) && Collection.nullequals((key == null ? nullValue : modelMap[key.uniqueHash]), value));
+    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash()]) && Collection.nullequals((key == null ? nullValue : modelMap[key.uniqueHash()]), value));
     //-RAC@   recommends !(key == null && !nullKeysPermitted && nullQueryThrows) else NullPointerException;
     //-RAC@   assignable objectState;
     //-RAC@   ensures !\result;
@@ -408,17 +408,17 @@ public interface Map<K,V> {
     default boolean remove(/*@ nullable */ Object key, /*@ nullable */ Object value);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash]) && Collection.nullequals((key == null ? nullValue : modelMap[key.uniqueHash]), oldValue);
+    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash()]) && Collection.nullequals((key == null ? nullValue : modelMap[key.uniqueHash()]), oldValue);
     //-RAC@   recommends newValue != null || nullValuesPermitted else NullPointerException;
     //-RAC@   assignable objectState;
     //-RAC@   ensures \result;
     //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
-    //-RAC@   ensures (key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) == newValue;
-    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+    //-RAC@   ensures (key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) == newValue;
+    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash(); keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
     //-RAC@   ensures key != null ==> nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
     //-RAC@   ensures _size == \old(_size);
     //-RAC@ also public normal_behavior
-    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash]) && Collection.nullequals((key == null ? nullValue : modelMap[key.uniqueHash]), oldValue));
+    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash()]) && Collection.nullequals((key == null ? nullValue : modelMap[key.uniqueHash()]), oldValue));
     //-RAC@   requires (oldValue != null && newValue != null) || nullValuesPermitted;
     //-RAC@   recommends !(key == null && !nullKeysPermitted && nullQueryThrows) else NullPointerException;
     //-RAC@   assignable objectState;
@@ -429,17 +429,17 @@ public interface Map<K,V> {
     default boolean replace(/*@ nullable */ K key, /*@ nullable */ V oldValue, /*@ nullable */ V newValue);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash]);
+    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash()]);
     //-RAC@   recommends value != null || nullValuesPermitted else NullPointerException;
     //-RAC@   assignable objectState;
-    //-RAC@   ensures \result == \old(key == null ? nullValue : modelMap[key.uniqueHash]);
+    //-RAC@   ensures \result == \old(key == null ? nullValue : modelMap[key.uniqueHash()]);
     //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
-    //-RAC@   ensures (key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) == value;
-    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+    //-RAC@   ensures (key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) == value;
+    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash(); keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
     //-RAC@   ensures key != null ==> nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
     //-RAC@   ensures _size == \old(_size);
     //-RAC@ also public normal_behavior
-    //-RAC@   requires !(key == null ? nullPresent : keys[key.uniqueHash]);
+    //-RAC@   requires !(key == null ? nullPresent : keys[key.uniqueHash()]);
     //-RAC@   requires value != null || nullValuesPermitted;
     //-RAC@   recommends !(key == null && !nullKeysPermitted && nullQueryThrows) else NullPointerException;
     //-RAC@   assignable objectState;
@@ -451,37 +451,37 @@ public interface Map<K,V> {
 
     // The function may do anything, so only what is known about key afterwards is specified
     //-RAC@ public normal_behavior
-    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) != null;
+    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) != null;
     //-RAC@   recommends mappingFunction != null else NullPointerException;
     //-RAC@   assignable objectState;
-    //-RAC@   ensures \result == \old(key == null ? nullValue : modelMap[key.uniqueHash]);
+    //-RAC@   ensures \result == \old(key == null ? nullValue : modelMap[key.uniqueHash()]);
     //-RAC@   ensures keys == \old(keys) & modelMap == \old(modelMap) & nullPresent == \old(nullPresent) & nullValue == \old(nullValue) & _size == \old(_size);
     //-RAC@ also public behavior
-    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) != null);
+    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) != null);
     //-RAC@   recommends mappingFunction != null else NullPointerException;
     //-RAC@   recommends key != null || nullKeysPermitted else NullPointerException;
     //-RAC@   assignable \everything;
     //-RAC@   ensures \not_modified(nullKeysPermitted, nullValuesPermitted, nullQueryThrows, typedQueries);
     //-RAC@   signals (Exception) \not_modified(nullKeysPermitted, nullValuesPermitted, nullQueryThrows, typedQueries);
-    //-RAC@   ensures \result != null ==> (key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) == \result;
+    //-RAC@   ensures \result != null ==> (key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) == \result;
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     default /*@ nullable */ V computeIfAbsent(/*@ nullable */ K key, /*@ nullable */ Function<? super K, ? extends V> mappingFunction);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) != null);
+    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) != null);
     //-RAC@   recommends remappingFunction != null else NullPointerException;
     //-RAC@   recommends !(key == null && !nullKeysPermitted && nullQueryThrows) else NullPointerException;
     //-RAC@   assignable objectState;
     //-RAC@   ensures \result == null;
     //-RAC@   ensures keys == \old(keys) & modelMap == \old(modelMap) & nullPresent == \old(nullPresent) & nullValue == \old(nullValue) & _size == \old(_size);
     //-RAC@ also public behavior
-    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) != null;
+    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) != null;
     //-RAC@   recommends remappingFunction != null else NullPointerException;
     //-RAC@   assignable \everything;
     //-RAC@   ensures \not_modified(nullKeysPermitted, nullValuesPermitted, nullQueryThrows, typedQueries);
     //-RAC@   signals (Exception) \not_modified(nullKeysPermitted, nullValuesPermitted, nullQueryThrows, typedQueries);
-    //-RAC@   ensures \result == null ? !(key == null ? nullPresent : keys[key.uniqueHash]) : ((key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) == \result);
+    //-RAC@   ensures \result == null ? !(key == null ? nullPresent : keys[key.uniqueHash()]) : ((key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) == \result);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     default /*@ nullable */ V computeIfPresent(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
@@ -492,31 +492,31 @@ public interface Map<K,V> {
     //-RAC@   assignable \everything;
     //-RAC@   ensures \not_modified(nullKeysPermitted, nullValuesPermitted, nullQueryThrows, typedQueries);
     //-RAC@   signals (Exception) \not_modified(nullKeysPermitted, nullValuesPermitted, nullQueryThrows, typedQueries);
-    //-RAC@   ensures \result == null ? !(key == null ? nullPresent : keys[key.uniqueHash]) : ((key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) == \result);
+    //-RAC@   ensures \result == null ? !(key == null ? nullPresent : keys[key.uniqueHash()]) : ((key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) == \result);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     default /*@ nullable */ V compute(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
 
     //-RAC@ public normal_behavior
-    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) != null);
+    //-RAC@   requires !((key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) != null);
     //-RAC@   recommends remappingFunction != null else NullPointerException;
     //-RAC@   recommends value != null else NullPointerException;
     //-RAC@   recommends key != null || nullKeysPermitted else NullPointerException;
     //-RAC@   assignable objectState;
     //-RAC@   ensures \result == value;
     //-RAC@   ensures keySetView.viewedMap == this && valuesView.viewedMap == this && entrySetView.viewedMap == this;
-    //-RAC@   ensures (key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) == value;
-    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash; keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
+    //-RAC@   ensures (key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) == value;
+    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash(); keys[i] == \old(keys[i]) & modelMap[i] == \old(modelMap[i]));
     //-RAC@   ensures key != null ==> nullPresent == \old(nullPresent) & nullValue == \old(nullValue);
-    //-RAC@   ensures _size == \old(_size) + (\old(key == null ? nullPresent : keys[key.uniqueHash]) ? 0 : 1);
+    //-RAC@   ensures _size == \old(_size) + (\old(key == null ? nullPresent : keys[key.uniqueHash()]) ? 0 : 1);
     //-RAC@ also public behavior
-    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) != null;
+    //-RAC@   requires (key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) != null;
     //-RAC@   recommends remappingFunction != null else NullPointerException;
     //-RAC@   recommends value != null else NullPointerException;
     //-RAC@   assignable \everything;
     //-RAC@   ensures \not_modified(nullKeysPermitted, nullValuesPermitted, nullQueryThrows, typedQueries);
     //-RAC@   signals (Exception) \not_modified(nullKeysPermitted, nullValuesPermitted, nullQueryThrows, typedQueries);
-    //-RAC@   ensures \result == null ? !(key == null ? nullPresent : keys[key.uniqueHash]) : ((key == null ? nullPresent : keys[key.uniqueHash]) && (key == null ? nullValue : modelMap[key.uniqueHash]) == \result);
+    //-RAC@   ensures \result == null ? !(key == null ? nullPresent : keys[key.uniqueHash()]) : ((key == null ? nullPresent : keys[key.uniqueHash()]) && (key == null ? nullValue : modelMap[key.uniqueHash()]) == \result);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     default /*@ nullable */ V merge(/*@ nullable */ K key, /*@ nullable */ V value, /*@ nullable */ BiFunction<? super V, ? super V, ? extends V> remappingFunction);
@@ -536,8 +536,8 @@ public interface Map<K,V> {
     //-RAC@   recommends k1 != null && v1 != null else NullPointerException;
     //-RAC@   ensures \result._size == 1;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -545,12 +545,12 @@ public interface Map<K,V> {
 
     //-RAC@ public normal_behavior
     //-RAC@   recommends k1 != null && k2 != null && v1 != null && v2 != null else NullPointerException;
-    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash != k2.uniqueHash) else IllegalArgumentException;
+    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash() != k2.uniqueHash()) else IllegalArgumentException;
     //-RAC@   ensures \result._size == 2;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures \result.keys[k2.uniqueHash] && \result.modelMap[k2.uniqueHash] == v2;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash && i != k2.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures \result.keys[k2.uniqueHash()] && \result.modelMap[k2.uniqueHash()] == v2;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash() && i != k2.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -558,13 +558,13 @@ public interface Map<K,V> {
 
     //-RAC@ public normal_behavior
     //-RAC@   recommends k1 != null && k2 != null && k3 != null && v1 != null && v2 != null && v3 != null else NullPointerException;
-    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash != k2.uniqueHash) && (k1 == null || k3 == null || k1.uniqueHash != k3.uniqueHash) && (k2 == null || k3 == null || k2.uniqueHash != k3.uniqueHash) else IllegalArgumentException;
+    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash() != k2.uniqueHash()) && (k1 == null || k3 == null || k1.uniqueHash() != k3.uniqueHash()) && (k2 == null || k3 == null || k2.uniqueHash() != k3.uniqueHash()) else IllegalArgumentException;
     //-RAC@   ensures \result._size == 3;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures \result.keys[k2.uniqueHash] && \result.modelMap[k2.uniqueHash] == v2;
-    //-RAC@   ensures \result.keys[k3.uniqueHash] && \result.modelMap[k3.uniqueHash] == v3;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash && i != k2.uniqueHash && i != k3.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures \result.keys[k2.uniqueHash()] && \result.modelMap[k2.uniqueHash()] == v2;
+    //-RAC@   ensures \result.keys[k3.uniqueHash()] && \result.modelMap[k3.uniqueHash()] == v3;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash() && i != k2.uniqueHash() && i != k3.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -572,14 +572,14 @@ public interface Map<K,V> {
 
     //-RAC@ public normal_behavior
     //-RAC@   recommends k1 != null && k2 != null && k3 != null && k4 != null && v1 != null && v2 != null && v3 != null && v4 != null else NullPointerException;
-    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash != k2.uniqueHash) && (k1 == null || k3 == null || k1.uniqueHash != k3.uniqueHash) && (k1 == null || k4 == null || k1.uniqueHash != k4.uniqueHash) && (k2 == null || k3 == null || k2.uniqueHash != k3.uniqueHash) && (k2 == null || k4 == null || k2.uniqueHash != k4.uniqueHash) && (k3 == null || k4 == null || k3.uniqueHash != k4.uniqueHash) else IllegalArgumentException;
+    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash() != k2.uniqueHash()) && (k1 == null || k3 == null || k1.uniqueHash() != k3.uniqueHash()) && (k1 == null || k4 == null || k1.uniqueHash() != k4.uniqueHash()) && (k2 == null || k3 == null || k2.uniqueHash() != k3.uniqueHash()) && (k2 == null || k4 == null || k2.uniqueHash() != k4.uniqueHash()) && (k3 == null || k4 == null || k3.uniqueHash() != k4.uniqueHash()) else IllegalArgumentException;
     //-RAC@   ensures \result._size == 4;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures \result.keys[k2.uniqueHash] && \result.modelMap[k2.uniqueHash] == v2;
-    //-RAC@   ensures \result.keys[k3.uniqueHash] && \result.modelMap[k3.uniqueHash] == v3;
-    //-RAC@   ensures \result.keys[k4.uniqueHash] && \result.modelMap[k4.uniqueHash] == v4;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash && i != k2.uniqueHash && i != k3.uniqueHash && i != k4.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures \result.keys[k2.uniqueHash()] && \result.modelMap[k2.uniqueHash()] == v2;
+    //-RAC@   ensures \result.keys[k3.uniqueHash()] && \result.modelMap[k3.uniqueHash()] == v3;
+    //-RAC@   ensures \result.keys[k4.uniqueHash()] && \result.modelMap[k4.uniqueHash()] == v4;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash() && i != k2.uniqueHash() && i != k3.uniqueHash() && i != k4.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -587,15 +587,15 @@ public interface Map<K,V> {
 
     //-RAC@ public normal_behavior
     //-RAC@   recommends k1 != null && k2 != null && k3 != null && k4 != null && k5 != null && v1 != null && v2 != null && v3 != null && v4 != null && v5 != null else NullPointerException;
-    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash != k2.uniqueHash) && (k1 == null || k3 == null || k1.uniqueHash != k3.uniqueHash) && (k1 == null || k4 == null || k1.uniqueHash != k4.uniqueHash) && (k1 == null || k5 == null || k1.uniqueHash != k5.uniqueHash) && (k2 == null || k3 == null || k2.uniqueHash != k3.uniqueHash) && (k2 == null || k4 == null || k2.uniqueHash != k4.uniqueHash) && (k2 == null || k5 == null || k2.uniqueHash != k5.uniqueHash) && (k3 == null || k4 == null || k3.uniqueHash != k4.uniqueHash) && (k3 == null || k5 == null || k3.uniqueHash != k5.uniqueHash) && (k4 == null || k5 == null || k4.uniqueHash != k5.uniqueHash) else IllegalArgumentException;
+    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash() != k2.uniqueHash()) && (k1 == null || k3 == null || k1.uniqueHash() != k3.uniqueHash()) && (k1 == null || k4 == null || k1.uniqueHash() != k4.uniqueHash()) && (k1 == null || k5 == null || k1.uniqueHash() != k5.uniqueHash()) && (k2 == null || k3 == null || k2.uniqueHash() != k3.uniqueHash()) && (k2 == null || k4 == null || k2.uniqueHash() != k4.uniqueHash()) && (k2 == null || k5 == null || k2.uniqueHash() != k5.uniqueHash()) && (k3 == null || k4 == null || k3.uniqueHash() != k4.uniqueHash()) && (k3 == null || k5 == null || k3.uniqueHash() != k5.uniqueHash()) && (k4 == null || k5 == null || k4.uniqueHash() != k5.uniqueHash()) else IllegalArgumentException;
     //-RAC@   ensures \result._size == 5;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures \result.keys[k2.uniqueHash] && \result.modelMap[k2.uniqueHash] == v2;
-    //-RAC@   ensures \result.keys[k3.uniqueHash] && \result.modelMap[k3.uniqueHash] == v3;
-    //-RAC@   ensures \result.keys[k4.uniqueHash] && \result.modelMap[k4.uniqueHash] == v4;
-    //-RAC@   ensures \result.keys[k5.uniqueHash] && \result.modelMap[k5.uniqueHash] == v5;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash && i != k2.uniqueHash && i != k3.uniqueHash && i != k4.uniqueHash && i != k5.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures \result.keys[k2.uniqueHash()] && \result.modelMap[k2.uniqueHash()] == v2;
+    //-RAC@   ensures \result.keys[k3.uniqueHash()] && \result.modelMap[k3.uniqueHash()] == v3;
+    //-RAC@   ensures \result.keys[k4.uniqueHash()] && \result.modelMap[k4.uniqueHash()] == v4;
+    //-RAC@   ensures \result.keys[k5.uniqueHash()] && \result.modelMap[k5.uniqueHash()] == v5;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash() && i != k2.uniqueHash() && i != k3.uniqueHash() && i != k4.uniqueHash() && i != k5.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -603,16 +603,16 @@ public interface Map<K,V> {
 
     //-RAC@ public normal_behavior
     //-RAC@   recommends k1 != null && k2 != null && k3 != null && k4 != null && k5 != null && k6 != null && v1 != null && v2 != null && v3 != null && v4 != null && v5 != null && v6 != null else NullPointerException;
-    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash != k2.uniqueHash) && (k1 == null || k3 == null || k1.uniqueHash != k3.uniqueHash) && (k1 == null || k4 == null || k1.uniqueHash != k4.uniqueHash) && (k1 == null || k5 == null || k1.uniqueHash != k5.uniqueHash) && (k1 == null || k6 == null || k1.uniqueHash != k6.uniqueHash) && (k2 == null || k3 == null || k2.uniqueHash != k3.uniqueHash) && (k2 == null || k4 == null || k2.uniqueHash != k4.uniqueHash) && (k2 == null || k5 == null || k2.uniqueHash != k5.uniqueHash) && (k2 == null || k6 == null || k2.uniqueHash != k6.uniqueHash) && (k3 == null || k4 == null || k3.uniqueHash != k4.uniqueHash) && (k3 == null || k5 == null || k3.uniqueHash != k5.uniqueHash) && (k3 == null || k6 == null || k3.uniqueHash != k6.uniqueHash) && (k4 == null || k5 == null || k4.uniqueHash != k5.uniqueHash) && (k4 == null || k6 == null || k4.uniqueHash != k6.uniqueHash) && (k5 == null || k6 == null || k5.uniqueHash != k6.uniqueHash) else IllegalArgumentException;
+    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash() != k2.uniqueHash()) && (k1 == null || k3 == null || k1.uniqueHash() != k3.uniqueHash()) && (k1 == null || k4 == null || k1.uniqueHash() != k4.uniqueHash()) && (k1 == null || k5 == null || k1.uniqueHash() != k5.uniqueHash()) && (k1 == null || k6 == null || k1.uniqueHash() != k6.uniqueHash()) && (k2 == null || k3 == null || k2.uniqueHash() != k3.uniqueHash()) && (k2 == null || k4 == null || k2.uniqueHash() != k4.uniqueHash()) && (k2 == null || k5 == null || k2.uniqueHash() != k5.uniqueHash()) && (k2 == null || k6 == null || k2.uniqueHash() != k6.uniqueHash()) && (k3 == null || k4 == null || k3.uniqueHash() != k4.uniqueHash()) && (k3 == null || k5 == null || k3.uniqueHash() != k5.uniqueHash()) && (k3 == null || k6 == null || k3.uniqueHash() != k6.uniqueHash()) && (k4 == null || k5 == null || k4.uniqueHash() != k5.uniqueHash()) && (k4 == null || k6 == null || k4.uniqueHash() != k6.uniqueHash()) && (k5 == null || k6 == null || k5.uniqueHash() != k6.uniqueHash()) else IllegalArgumentException;
     //-RAC@   ensures \result._size == 6;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures \result.keys[k2.uniqueHash] && \result.modelMap[k2.uniqueHash] == v2;
-    //-RAC@   ensures \result.keys[k3.uniqueHash] && \result.modelMap[k3.uniqueHash] == v3;
-    //-RAC@   ensures \result.keys[k4.uniqueHash] && \result.modelMap[k4.uniqueHash] == v4;
-    //-RAC@   ensures \result.keys[k5.uniqueHash] && \result.modelMap[k5.uniqueHash] == v5;
-    //-RAC@   ensures \result.keys[k6.uniqueHash] && \result.modelMap[k6.uniqueHash] == v6;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash && i != k2.uniqueHash && i != k3.uniqueHash && i != k4.uniqueHash && i != k5.uniqueHash && i != k6.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures \result.keys[k2.uniqueHash()] && \result.modelMap[k2.uniqueHash()] == v2;
+    //-RAC@   ensures \result.keys[k3.uniqueHash()] && \result.modelMap[k3.uniqueHash()] == v3;
+    //-RAC@   ensures \result.keys[k4.uniqueHash()] && \result.modelMap[k4.uniqueHash()] == v4;
+    //-RAC@   ensures \result.keys[k5.uniqueHash()] && \result.modelMap[k5.uniqueHash()] == v5;
+    //-RAC@   ensures \result.keys[k6.uniqueHash()] && \result.modelMap[k6.uniqueHash()] == v6;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash() && i != k2.uniqueHash() && i != k3.uniqueHash() && i != k4.uniqueHash() && i != k5.uniqueHash() && i != k6.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -620,17 +620,17 @@ public interface Map<K,V> {
 
     //-RAC@ public normal_behavior
     //-RAC@   recommends k1 != null && k2 != null && k3 != null && k4 != null && k5 != null && k6 != null && k7 != null && v1 != null && v2 != null && v3 != null && v4 != null && v5 != null && v6 != null && v7 != null else NullPointerException;
-    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash != k2.uniqueHash) && (k1 == null || k3 == null || k1.uniqueHash != k3.uniqueHash) && (k1 == null || k4 == null || k1.uniqueHash != k4.uniqueHash) && (k1 == null || k5 == null || k1.uniqueHash != k5.uniqueHash) && (k1 == null || k6 == null || k1.uniqueHash != k6.uniqueHash) && (k1 == null || k7 == null || k1.uniqueHash != k7.uniqueHash) && (k2 == null || k3 == null || k2.uniqueHash != k3.uniqueHash) && (k2 == null || k4 == null || k2.uniqueHash != k4.uniqueHash) && (k2 == null || k5 == null || k2.uniqueHash != k5.uniqueHash) && (k2 == null || k6 == null || k2.uniqueHash != k6.uniqueHash) && (k2 == null || k7 == null || k2.uniqueHash != k7.uniqueHash) && (k3 == null || k4 == null || k3.uniqueHash != k4.uniqueHash) && (k3 == null || k5 == null || k3.uniqueHash != k5.uniqueHash) && (k3 == null || k6 == null || k3.uniqueHash != k6.uniqueHash) && (k3 == null || k7 == null || k3.uniqueHash != k7.uniqueHash) && (k4 == null || k5 == null || k4.uniqueHash != k5.uniqueHash) && (k4 == null || k6 == null || k4.uniqueHash != k6.uniqueHash) && (k4 == null || k7 == null || k4.uniqueHash != k7.uniqueHash) && (k5 == null || k6 == null || k5.uniqueHash != k6.uniqueHash) && (k5 == null || k7 == null || k5.uniqueHash != k7.uniqueHash) && (k6 == null || k7 == null || k6.uniqueHash != k7.uniqueHash) else IllegalArgumentException;
+    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash() != k2.uniqueHash()) && (k1 == null || k3 == null || k1.uniqueHash() != k3.uniqueHash()) && (k1 == null || k4 == null || k1.uniqueHash() != k4.uniqueHash()) && (k1 == null || k5 == null || k1.uniqueHash() != k5.uniqueHash()) && (k1 == null || k6 == null || k1.uniqueHash() != k6.uniqueHash()) && (k1 == null || k7 == null || k1.uniqueHash() != k7.uniqueHash()) && (k2 == null || k3 == null || k2.uniqueHash() != k3.uniqueHash()) && (k2 == null || k4 == null || k2.uniqueHash() != k4.uniqueHash()) && (k2 == null || k5 == null || k2.uniqueHash() != k5.uniqueHash()) && (k2 == null || k6 == null || k2.uniqueHash() != k6.uniqueHash()) && (k2 == null || k7 == null || k2.uniqueHash() != k7.uniqueHash()) && (k3 == null || k4 == null || k3.uniqueHash() != k4.uniqueHash()) && (k3 == null || k5 == null || k3.uniqueHash() != k5.uniqueHash()) && (k3 == null || k6 == null || k3.uniqueHash() != k6.uniqueHash()) && (k3 == null || k7 == null || k3.uniqueHash() != k7.uniqueHash()) && (k4 == null || k5 == null || k4.uniqueHash() != k5.uniqueHash()) && (k4 == null || k6 == null || k4.uniqueHash() != k6.uniqueHash()) && (k4 == null || k7 == null || k4.uniqueHash() != k7.uniqueHash()) && (k5 == null || k6 == null || k5.uniqueHash() != k6.uniqueHash()) && (k5 == null || k7 == null || k5.uniqueHash() != k7.uniqueHash()) && (k6 == null || k7 == null || k6.uniqueHash() != k7.uniqueHash()) else IllegalArgumentException;
     //-RAC@   ensures \result._size == 7;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures \result.keys[k2.uniqueHash] && \result.modelMap[k2.uniqueHash] == v2;
-    //-RAC@   ensures \result.keys[k3.uniqueHash] && \result.modelMap[k3.uniqueHash] == v3;
-    //-RAC@   ensures \result.keys[k4.uniqueHash] && \result.modelMap[k4.uniqueHash] == v4;
-    //-RAC@   ensures \result.keys[k5.uniqueHash] && \result.modelMap[k5.uniqueHash] == v5;
-    //-RAC@   ensures \result.keys[k6.uniqueHash] && \result.modelMap[k6.uniqueHash] == v6;
-    //-RAC@   ensures \result.keys[k7.uniqueHash] && \result.modelMap[k7.uniqueHash] == v7;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash && i != k2.uniqueHash && i != k3.uniqueHash && i != k4.uniqueHash && i != k5.uniqueHash && i != k6.uniqueHash && i != k7.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures \result.keys[k2.uniqueHash()] && \result.modelMap[k2.uniqueHash()] == v2;
+    //-RAC@   ensures \result.keys[k3.uniqueHash()] && \result.modelMap[k3.uniqueHash()] == v3;
+    //-RAC@   ensures \result.keys[k4.uniqueHash()] && \result.modelMap[k4.uniqueHash()] == v4;
+    //-RAC@   ensures \result.keys[k5.uniqueHash()] && \result.modelMap[k5.uniqueHash()] == v5;
+    //-RAC@   ensures \result.keys[k6.uniqueHash()] && \result.modelMap[k6.uniqueHash()] == v6;
+    //-RAC@   ensures \result.keys[k7.uniqueHash()] && \result.modelMap[k7.uniqueHash()] == v7;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash() && i != k2.uniqueHash() && i != k3.uniqueHash() && i != k4.uniqueHash() && i != k5.uniqueHash() && i != k6.uniqueHash() && i != k7.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -638,18 +638,18 @@ public interface Map<K,V> {
 
     //-RAC@ public normal_behavior
     //-RAC@   recommends k1 != null && k2 != null && k3 != null && k4 != null && k5 != null && k6 != null && k7 != null && k8 != null && v1 != null && v2 != null && v3 != null && v4 != null && v5 != null && v6 != null && v7 != null && v8 != null else NullPointerException;
-    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash != k2.uniqueHash) && (k1 == null || k3 == null || k1.uniqueHash != k3.uniqueHash) && (k1 == null || k4 == null || k1.uniqueHash != k4.uniqueHash) && (k1 == null || k5 == null || k1.uniqueHash != k5.uniqueHash) && (k1 == null || k6 == null || k1.uniqueHash != k6.uniqueHash) && (k1 == null || k7 == null || k1.uniqueHash != k7.uniqueHash) && (k1 == null || k8 == null || k1.uniqueHash != k8.uniqueHash) && (k2 == null || k3 == null || k2.uniqueHash != k3.uniqueHash) && (k2 == null || k4 == null || k2.uniqueHash != k4.uniqueHash) && (k2 == null || k5 == null || k2.uniqueHash != k5.uniqueHash) && (k2 == null || k6 == null || k2.uniqueHash != k6.uniqueHash) && (k2 == null || k7 == null || k2.uniqueHash != k7.uniqueHash) && (k2 == null || k8 == null || k2.uniqueHash != k8.uniqueHash) && (k3 == null || k4 == null || k3.uniqueHash != k4.uniqueHash) && (k3 == null || k5 == null || k3.uniqueHash != k5.uniqueHash) && (k3 == null || k6 == null || k3.uniqueHash != k6.uniqueHash) && (k3 == null || k7 == null || k3.uniqueHash != k7.uniqueHash) && (k3 == null || k8 == null || k3.uniqueHash != k8.uniqueHash) && (k4 == null || k5 == null || k4.uniqueHash != k5.uniqueHash) && (k4 == null || k6 == null || k4.uniqueHash != k6.uniqueHash) && (k4 == null || k7 == null || k4.uniqueHash != k7.uniqueHash) && (k4 == null || k8 == null || k4.uniqueHash != k8.uniqueHash) && (k5 == null || k6 == null || k5.uniqueHash != k6.uniqueHash) && (k5 == null || k7 == null || k5.uniqueHash != k7.uniqueHash) && (k5 == null || k8 == null || k5.uniqueHash != k8.uniqueHash) && (k6 == null || k7 == null || k6.uniqueHash != k7.uniqueHash) && (k6 == null || k8 == null || k6.uniqueHash != k8.uniqueHash) && (k7 == null || k8 == null || k7.uniqueHash != k8.uniqueHash) else IllegalArgumentException;
+    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash() != k2.uniqueHash()) && (k1 == null || k3 == null || k1.uniqueHash() != k3.uniqueHash()) && (k1 == null || k4 == null || k1.uniqueHash() != k4.uniqueHash()) && (k1 == null || k5 == null || k1.uniqueHash() != k5.uniqueHash()) && (k1 == null || k6 == null || k1.uniqueHash() != k6.uniqueHash()) && (k1 == null || k7 == null || k1.uniqueHash() != k7.uniqueHash()) && (k1 == null || k8 == null || k1.uniqueHash() != k8.uniqueHash()) && (k2 == null || k3 == null || k2.uniqueHash() != k3.uniqueHash()) && (k2 == null || k4 == null || k2.uniqueHash() != k4.uniqueHash()) && (k2 == null || k5 == null || k2.uniqueHash() != k5.uniqueHash()) && (k2 == null || k6 == null || k2.uniqueHash() != k6.uniqueHash()) && (k2 == null || k7 == null || k2.uniqueHash() != k7.uniqueHash()) && (k2 == null || k8 == null || k2.uniqueHash() != k8.uniqueHash()) && (k3 == null || k4 == null || k3.uniqueHash() != k4.uniqueHash()) && (k3 == null || k5 == null || k3.uniqueHash() != k5.uniqueHash()) && (k3 == null || k6 == null || k3.uniqueHash() != k6.uniqueHash()) && (k3 == null || k7 == null || k3.uniqueHash() != k7.uniqueHash()) && (k3 == null || k8 == null || k3.uniqueHash() != k8.uniqueHash()) && (k4 == null || k5 == null || k4.uniqueHash() != k5.uniqueHash()) && (k4 == null || k6 == null || k4.uniqueHash() != k6.uniqueHash()) && (k4 == null || k7 == null || k4.uniqueHash() != k7.uniqueHash()) && (k4 == null || k8 == null || k4.uniqueHash() != k8.uniqueHash()) && (k5 == null || k6 == null || k5.uniqueHash() != k6.uniqueHash()) && (k5 == null || k7 == null || k5.uniqueHash() != k7.uniqueHash()) && (k5 == null || k8 == null || k5.uniqueHash() != k8.uniqueHash()) && (k6 == null || k7 == null || k6.uniqueHash() != k7.uniqueHash()) && (k6 == null || k8 == null || k6.uniqueHash() != k8.uniqueHash()) && (k7 == null || k8 == null || k7.uniqueHash() != k8.uniqueHash()) else IllegalArgumentException;
     //-RAC@   ensures \result._size == 8;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures \result.keys[k2.uniqueHash] && \result.modelMap[k2.uniqueHash] == v2;
-    //-RAC@   ensures \result.keys[k3.uniqueHash] && \result.modelMap[k3.uniqueHash] == v3;
-    //-RAC@   ensures \result.keys[k4.uniqueHash] && \result.modelMap[k4.uniqueHash] == v4;
-    //-RAC@   ensures \result.keys[k5.uniqueHash] && \result.modelMap[k5.uniqueHash] == v5;
-    //-RAC@   ensures \result.keys[k6.uniqueHash] && \result.modelMap[k6.uniqueHash] == v6;
-    //-RAC@   ensures \result.keys[k7.uniqueHash] && \result.modelMap[k7.uniqueHash] == v7;
-    //-RAC@   ensures \result.keys[k8.uniqueHash] && \result.modelMap[k8.uniqueHash] == v8;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash && i != k2.uniqueHash && i != k3.uniqueHash && i != k4.uniqueHash && i != k5.uniqueHash && i != k6.uniqueHash && i != k7.uniqueHash && i != k8.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures \result.keys[k2.uniqueHash()] && \result.modelMap[k2.uniqueHash()] == v2;
+    //-RAC@   ensures \result.keys[k3.uniqueHash()] && \result.modelMap[k3.uniqueHash()] == v3;
+    //-RAC@   ensures \result.keys[k4.uniqueHash()] && \result.modelMap[k4.uniqueHash()] == v4;
+    //-RAC@   ensures \result.keys[k5.uniqueHash()] && \result.modelMap[k5.uniqueHash()] == v5;
+    //-RAC@   ensures \result.keys[k6.uniqueHash()] && \result.modelMap[k6.uniqueHash()] == v6;
+    //-RAC@   ensures \result.keys[k7.uniqueHash()] && \result.modelMap[k7.uniqueHash()] == v7;
+    //-RAC@   ensures \result.keys[k8.uniqueHash()] && \result.modelMap[k8.uniqueHash()] == v8;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash() && i != k2.uniqueHash() && i != k3.uniqueHash() && i != k4.uniqueHash() && i != k5.uniqueHash() && i != k6.uniqueHash() && i != k7.uniqueHash() && i != k8.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -657,19 +657,19 @@ public interface Map<K,V> {
 
     //-RAC@ public normal_behavior
     //-RAC@   recommends k1 != null && k2 != null && k3 != null && k4 != null && k5 != null && k6 != null && k7 != null && k8 != null && k9 != null && v1 != null && v2 != null && v3 != null && v4 != null && v5 != null && v6 != null && v7 != null && v8 != null && v9 != null else NullPointerException;
-    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash != k2.uniqueHash) && (k1 == null || k3 == null || k1.uniqueHash != k3.uniqueHash) && (k1 == null || k4 == null || k1.uniqueHash != k4.uniqueHash) && (k1 == null || k5 == null || k1.uniqueHash != k5.uniqueHash) && (k1 == null || k6 == null || k1.uniqueHash != k6.uniqueHash) && (k1 == null || k7 == null || k1.uniqueHash != k7.uniqueHash) && (k1 == null || k8 == null || k1.uniqueHash != k8.uniqueHash) && (k1 == null || k9 == null || k1.uniqueHash != k9.uniqueHash) && (k2 == null || k3 == null || k2.uniqueHash != k3.uniqueHash) && (k2 == null || k4 == null || k2.uniqueHash != k4.uniqueHash) && (k2 == null || k5 == null || k2.uniqueHash != k5.uniqueHash) && (k2 == null || k6 == null || k2.uniqueHash != k6.uniqueHash) && (k2 == null || k7 == null || k2.uniqueHash != k7.uniqueHash) && (k2 == null || k8 == null || k2.uniqueHash != k8.uniqueHash) && (k2 == null || k9 == null || k2.uniqueHash != k9.uniqueHash) && (k3 == null || k4 == null || k3.uniqueHash != k4.uniqueHash) && (k3 == null || k5 == null || k3.uniqueHash != k5.uniqueHash) && (k3 == null || k6 == null || k3.uniqueHash != k6.uniqueHash) && (k3 == null || k7 == null || k3.uniqueHash != k7.uniqueHash) && (k3 == null || k8 == null || k3.uniqueHash != k8.uniqueHash) && (k3 == null || k9 == null || k3.uniqueHash != k9.uniqueHash) && (k4 == null || k5 == null || k4.uniqueHash != k5.uniqueHash) && (k4 == null || k6 == null || k4.uniqueHash != k6.uniqueHash) && (k4 == null || k7 == null || k4.uniqueHash != k7.uniqueHash) && (k4 == null || k8 == null || k4.uniqueHash != k8.uniqueHash) && (k4 == null || k9 == null || k4.uniqueHash != k9.uniqueHash) && (k5 == null || k6 == null || k5.uniqueHash != k6.uniqueHash) && (k5 == null || k7 == null || k5.uniqueHash != k7.uniqueHash) && (k5 == null || k8 == null || k5.uniqueHash != k8.uniqueHash) && (k5 == null || k9 == null || k5.uniqueHash != k9.uniqueHash) && (k6 == null || k7 == null || k6.uniqueHash != k7.uniqueHash) && (k6 == null || k8 == null || k6.uniqueHash != k8.uniqueHash) && (k6 == null || k9 == null || k6.uniqueHash != k9.uniqueHash) && (k7 == null || k8 == null || k7.uniqueHash != k8.uniqueHash) && (k7 == null || k9 == null || k7.uniqueHash != k9.uniqueHash) && (k8 == null || k9 == null || k8.uniqueHash != k9.uniqueHash) else IllegalArgumentException;
+    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash() != k2.uniqueHash()) && (k1 == null || k3 == null || k1.uniqueHash() != k3.uniqueHash()) && (k1 == null || k4 == null || k1.uniqueHash() != k4.uniqueHash()) && (k1 == null || k5 == null || k1.uniqueHash() != k5.uniqueHash()) && (k1 == null || k6 == null || k1.uniqueHash() != k6.uniqueHash()) && (k1 == null || k7 == null || k1.uniqueHash() != k7.uniqueHash()) && (k1 == null || k8 == null || k1.uniqueHash() != k8.uniqueHash()) && (k1 == null || k9 == null || k1.uniqueHash() != k9.uniqueHash()) && (k2 == null || k3 == null || k2.uniqueHash() != k3.uniqueHash()) && (k2 == null || k4 == null || k2.uniqueHash() != k4.uniqueHash()) && (k2 == null || k5 == null || k2.uniqueHash() != k5.uniqueHash()) && (k2 == null || k6 == null || k2.uniqueHash() != k6.uniqueHash()) && (k2 == null || k7 == null || k2.uniqueHash() != k7.uniqueHash()) && (k2 == null || k8 == null || k2.uniqueHash() != k8.uniqueHash()) && (k2 == null || k9 == null || k2.uniqueHash() != k9.uniqueHash()) && (k3 == null || k4 == null || k3.uniqueHash() != k4.uniqueHash()) && (k3 == null || k5 == null || k3.uniqueHash() != k5.uniqueHash()) && (k3 == null || k6 == null || k3.uniqueHash() != k6.uniqueHash()) && (k3 == null || k7 == null || k3.uniqueHash() != k7.uniqueHash()) && (k3 == null || k8 == null || k3.uniqueHash() != k8.uniqueHash()) && (k3 == null || k9 == null || k3.uniqueHash() != k9.uniqueHash()) && (k4 == null || k5 == null || k4.uniqueHash() != k5.uniqueHash()) && (k4 == null || k6 == null || k4.uniqueHash() != k6.uniqueHash()) && (k4 == null || k7 == null || k4.uniqueHash() != k7.uniqueHash()) && (k4 == null || k8 == null || k4.uniqueHash() != k8.uniqueHash()) && (k4 == null || k9 == null || k4.uniqueHash() != k9.uniqueHash()) && (k5 == null || k6 == null || k5.uniqueHash() != k6.uniqueHash()) && (k5 == null || k7 == null || k5.uniqueHash() != k7.uniqueHash()) && (k5 == null || k8 == null || k5.uniqueHash() != k8.uniqueHash()) && (k5 == null || k9 == null || k5.uniqueHash() != k9.uniqueHash()) && (k6 == null || k7 == null || k6.uniqueHash() != k7.uniqueHash()) && (k6 == null || k8 == null || k6.uniqueHash() != k8.uniqueHash()) && (k6 == null || k9 == null || k6.uniqueHash() != k9.uniqueHash()) && (k7 == null || k8 == null || k7.uniqueHash() != k8.uniqueHash()) && (k7 == null || k9 == null || k7.uniqueHash() != k9.uniqueHash()) && (k8 == null || k9 == null || k8.uniqueHash() != k9.uniqueHash()) else IllegalArgumentException;
     //-RAC@   ensures \result._size == 9;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures \result.keys[k2.uniqueHash] && \result.modelMap[k2.uniqueHash] == v2;
-    //-RAC@   ensures \result.keys[k3.uniqueHash] && \result.modelMap[k3.uniqueHash] == v3;
-    //-RAC@   ensures \result.keys[k4.uniqueHash] && \result.modelMap[k4.uniqueHash] == v4;
-    //-RAC@   ensures \result.keys[k5.uniqueHash] && \result.modelMap[k5.uniqueHash] == v5;
-    //-RAC@   ensures \result.keys[k6.uniqueHash] && \result.modelMap[k6.uniqueHash] == v6;
-    //-RAC@   ensures \result.keys[k7.uniqueHash] && \result.modelMap[k7.uniqueHash] == v7;
-    //-RAC@   ensures \result.keys[k8.uniqueHash] && \result.modelMap[k8.uniqueHash] == v8;
-    //-RAC@   ensures \result.keys[k9.uniqueHash] && \result.modelMap[k9.uniqueHash] == v9;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash && i != k2.uniqueHash && i != k3.uniqueHash && i != k4.uniqueHash && i != k5.uniqueHash && i != k6.uniqueHash && i != k7.uniqueHash && i != k8.uniqueHash && i != k9.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures \result.keys[k2.uniqueHash()] && \result.modelMap[k2.uniqueHash()] == v2;
+    //-RAC@   ensures \result.keys[k3.uniqueHash()] && \result.modelMap[k3.uniqueHash()] == v3;
+    //-RAC@   ensures \result.keys[k4.uniqueHash()] && \result.modelMap[k4.uniqueHash()] == v4;
+    //-RAC@   ensures \result.keys[k5.uniqueHash()] && \result.modelMap[k5.uniqueHash()] == v5;
+    //-RAC@   ensures \result.keys[k6.uniqueHash()] && \result.modelMap[k6.uniqueHash()] == v6;
+    //-RAC@   ensures \result.keys[k7.uniqueHash()] && \result.modelMap[k7.uniqueHash()] == v7;
+    //-RAC@   ensures \result.keys[k8.uniqueHash()] && \result.modelMap[k8.uniqueHash()] == v8;
+    //-RAC@   ensures \result.keys[k9.uniqueHash()] && \result.modelMap[k9.uniqueHash()] == v9;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash() && i != k2.uniqueHash() && i != k3.uniqueHash() && i != k4.uniqueHash() && i != k5.uniqueHash() && i != k6.uniqueHash() && i != k7.uniqueHash() && i != k8.uniqueHash() && i != k9.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -677,20 +677,20 @@ public interface Map<K,V> {
 
     //-RAC@ public normal_behavior
     //-RAC@   recommends k1 != null && k2 != null && k3 != null && k4 != null && k5 != null && k6 != null && k7 != null && k8 != null && k9 != null && k10 != null && v1 != null && v2 != null && v3 != null && v4 != null && v5 != null && v6 != null && v7 != null && v8 != null && v9 != null && v10 != null else NullPointerException;
-    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash != k2.uniqueHash) && (k1 == null || k3 == null || k1.uniqueHash != k3.uniqueHash) && (k1 == null || k4 == null || k1.uniqueHash != k4.uniqueHash) && (k1 == null || k5 == null || k1.uniqueHash != k5.uniqueHash) && (k1 == null || k6 == null || k1.uniqueHash != k6.uniqueHash) && (k1 == null || k7 == null || k1.uniqueHash != k7.uniqueHash) && (k1 == null || k8 == null || k1.uniqueHash != k8.uniqueHash) && (k1 == null || k9 == null || k1.uniqueHash != k9.uniqueHash) && (k1 == null || k10 == null || k1.uniqueHash != k10.uniqueHash) && (k2 == null || k3 == null || k2.uniqueHash != k3.uniqueHash) && (k2 == null || k4 == null || k2.uniqueHash != k4.uniqueHash) && (k2 == null || k5 == null || k2.uniqueHash != k5.uniqueHash) && (k2 == null || k6 == null || k2.uniqueHash != k6.uniqueHash) && (k2 == null || k7 == null || k2.uniqueHash != k7.uniqueHash) && (k2 == null || k8 == null || k2.uniqueHash != k8.uniqueHash) && (k2 == null || k9 == null || k2.uniqueHash != k9.uniqueHash) && (k2 == null || k10 == null || k2.uniqueHash != k10.uniqueHash) && (k3 == null || k4 == null || k3.uniqueHash != k4.uniqueHash) && (k3 == null || k5 == null || k3.uniqueHash != k5.uniqueHash) && (k3 == null || k6 == null || k3.uniqueHash != k6.uniqueHash) && (k3 == null || k7 == null || k3.uniqueHash != k7.uniqueHash) && (k3 == null || k8 == null || k3.uniqueHash != k8.uniqueHash) && (k3 == null || k9 == null || k3.uniqueHash != k9.uniqueHash) && (k3 == null || k10 == null || k3.uniqueHash != k10.uniqueHash) && (k4 == null || k5 == null || k4.uniqueHash != k5.uniqueHash) && (k4 == null || k6 == null || k4.uniqueHash != k6.uniqueHash) && (k4 == null || k7 == null || k4.uniqueHash != k7.uniqueHash) && (k4 == null || k8 == null || k4.uniqueHash != k8.uniqueHash) && (k4 == null || k9 == null || k4.uniqueHash != k9.uniqueHash) && (k4 == null || k10 == null || k4.uniqueHash != k10.uniqueHash) && (k5 == null || k6 == null || k5.uniqueHash != k6.uniqueHash) && (k5 == null || k7 == null || k5.uniqueHash != k7.uniqueHash) && (k5 == null || k8 == null || k5.uniqueHash != k8.uniqueHash) && (k5 == null || k9 == null || k5.uniqueHash != k9.uniqueHash) && (k5 == null || k10 == null || k5.uniqueHash != k10.uniqueHash) && (k6 == null || k7 == null || k6.uniqueHash != k7.uniqueHash) && (k6 == null || k8 == null || k6.uniqueHash != k8.uniqueHash) && (k6 == null || k9 == null || k6.uniqueHash != k9.uniqueHash) && (k6 == null || k10 == null || k6.uniqueHash != k10.uniqueHash) && (k7 == null || k8 == null || k7.uniqueHash != k8.uniqueHash) && (k7 == null || k9 == null || k7.uniqueHash != k9.uniqueHash) && (k7 == null || k10 == null || k7.uniqueHash != k10.uniqueHash) && (k8 == null || k9 == null || k8.uniqueHash != k9.uniqueHash) && (k8 == null || k10 == null || k8.uniqueHash != k10.uniqueHash) && (k9 == null || k10 == null || k9.uniqueHash != k10.uniqueHash) else IllegalArgumentException;
+    //-RAC@   recommends (k1 == null || k2 == null || k1.uniqueHash() != k2.uniqueHash()) && (k1 == null || k3 == null || k1.uniqueHash() != k3.uniqueHash()) && (k1 == null || k4 == null || k1.uniqueHash() != k4.uniqueHash()) && (k1 == null || k5 == null || k1.uniqueHash() != k5.uniqueHash()) && (k1 == null || k6 == null || k1.uniqueHash() != k6.uniqueHash()) && (k1 == null || k7 == null || k1.uniqueHash() != k7.uniqueHash()) && (k1 == null || k8 == null || k1.uniqueHash() != k8.uniqueHash()) && (k1 == null || k9 == null || k1.uniqueHash() != k9.uniqueHash()) && (k1 == null || k10 == null || k1.uniqueHash() != k10.uniqueHash()) && (k2 == null || k3 == null || k2.uniqueHash() != k3.uniqueHash()) && (k2 == null || k4 == null || k2.uniqueHash() != k4.uniqueHash()) && (k2 == null || k5 == null || k2.uniqueHash() != k5.uniqueHash()) && (k2 == null || k6 == null || k2.uniqueHash() != k6.uniqueHash()) && (k2 == null || k7 == null || k2.uniqueHash() != k7.uniqueHash()) && (k2 == null || k8 == null || k2.uniqueHash() != k8.uniqueHash()) && (k2 == null || k9 == null || k2.uniqueHash() != k9.uniqueHash()) && (k2 == null || k10 == null || k2.uniqueHash() != k10.uniqueHash()) && (k3 == null || k4 == null || k3.uniqueHash() != k4.uniqueHash()) && (k3 == null || k5 == null || k3.uniqueHash() != k5.uniqueHash()) && (k3 == null || k6 == null || k3.uniqueHash() != k6.uniqueHash()) && (k3 == null || k7 == null || k3.uniqueHash() != k7.uniqueHash()) && (k3 == null || k8 == null || k3.uniqueHash() != k8.uniqueHash()) && (k3 == null || k9 == null || k3.uniqueHash() != k9.uniqueHash()) && (k3 == null || k10 == null || k3.uniqueHash() != k10.uniqueHash()) && (k4 == null || k5 == null || k4.uniqueHash() != k5.uniqueHash()) && (k4 == null || k6 == null || k4.uniqueHash() != k6.uniqueHash()) && (k4 == null || k7 == null || k4.uniqueHash() != k7.uniqueHash()) && (k4 == null || k8 == null || k4.uniqueHash() != k8.uniqueHash()) && (k4 == null || k9 == null || k4.uniqueHash() != k9.uniqueHash()) && (k4 == null || k10 == null || k4.uniqueHash() != k10.uniqueHash()) && (k5 == null || k6 == null || k5.uniqueHash() != k6.uniqueHash()) && (k5 == null || k7 == null || k5.uniqueHash() != k7.uniqueHash()) && (k5 == null || k8 == null || k5.uniqueHash() != k8.uniqueHash()) && (k5 == null || k9 == null || k5.uniqueHash() != k9.uniqueHash()) && (k5 == null || k10 == null || k5.uniqueHash() != k10.uniqueHash()) && (k6 == null || k7 == null || k6.uniqueHash() != k7.uniqueHash()) && (k6 == null || k8 == null || k6.uniqueHash() != k8.uniqueHash()) && (k6 == null || k9 == null || k6.uniqueHash() != k9.uniqueHash()) && (k6 == null || k10 == null || k6.uniqueHash() != k10.uniqueHash()) && (k7 == null || k8 == null || k7.uniqueHash() != k8.uniqueHash()) && (k7 == null || k9 == null || k7.uniqueHash() != k9.uniqueHash()) && (k7 == null || k10 == null || k7.uniqueHash() != k10.uniqueHash()) && (k8 == null || k9 == null || k8.uniqueHash() != k9.uniqueHash()) && (k8 == null || k10 == null || k8.uniqueHash() != k10.uniqueHash()) && (k9 == null || k10 == null || k9.uniqueHash() != k10.uniqueHash()) else IllegalArgumentException;
     //-RAC@   ensures \result._size == 10;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures \result.keys[k1.uniqueHash] && \result.modelMap[k1.uniqueHash] == v1;
-    //-RAC@   ensures \result.keys[k2.uniqueHash] && \result.modelMap[k2.uniqueHash] == v2;
-    //-RAC@   ensures \result.keys[k3.uniqueHash] && \result.modelMap[k3.uniqueHash] == v3;
-    //-RAC@   ensures \result.keys[k4.uniqueHash] && \result.modelMap[k4.uniqueHash] == v4;
-    //-RAC@   ensures \result.keys[k5.uniqueHash] && \result.modelMap[k5.uniqueHash] == v5;
-    //-RAC@   ensures \result.keys[k6.uniqueHash] && \result.modelMap[k6.uniqueHash] == v6;
-    //-RAC@   ensures \result.keys[k7.uniqueHash] && \result.modelMap[k7.uniqueHash] == v7;
-    //-RAC@   ensures \result.keys[k8.uniqueHash] && \result.modelMap[k8.uniqueHash] == v8;
-    //-RAC@   ensures \result.keys[k9.uniqueHash] && \result.modelMap[k9.uniqueHash] == v9;
-    //-RAC@   ensures \result.keys[k10.uniqueHash] && \result.modelMap[k10.uniqueHash] == v10;
-    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash && i != k2.uniqueHash && i != k3.uniqueHash && i != k4.uniqueHash && i != k5.uniqueHash && i != k6.uniqueHash && i != k7.uniqueHash && i != k8.uniqueHash && i != k9.uniqueHash && i != k10.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \result.keys[k1.uniqueHash()] && \result.modelMap[k1.uniqueHash()] == v1;
+    //-RAC@   ensures \result.keys[k2.uniqueHash()] && \result.modelMap[k2.uniqueHash()] == v2;
+    //-RAC@   ensures \result.keys[k3.uniqueHash()] && \result.modelMap[k3.uniqueHash()] == v3;
+    //-RAC@   ensures \result.keys[k4.uniqueHash()] && \result.modelMap[k4.uniqueHash()] == v4;
+    //-RAC@   ensures \result.keys[k5.uniqueHash()] && \result.modelMap[k5.uniqueHash()] == v5;
+    //-RAC@   ensures \result.keys[k6.uniqueHash()] && \result.modelMap[k6.uniqueHash()] == v6;
+    //-RAC@   ensures \result.keys[k7.uniqueHash()] && \result.modelMap[k7.uniqueHash()] == v7;
+    //-RAC@   ensures \result.keys[k8.uniqueHash()] && \result.modelMap[k8.uniqueHash()] == v8;
+    //-RAC@   ensures \result.keys[k9.uniqueHash()] && \result.modelMap[k9.uniqueHash()] == v9;
+    //-RAC@   ensures \result.keys[k10.uniqueHash()] && \result.modelMap[k10.uniqueHash()] == v10;
+    //-RAC@   ensures (\forall \bigint i; i != k1.uniqueHash() && i != k2.uniqueHash() && i != k3.uniqueHash() && i != k4.uniqueHash() && i != k5.uniqueHash() && i != k6.uniqueHash() && i != k7.uniqueHash() && i != k8.uniqueHash() && i != k9.uniqueHash() && i != k10.uniqueHash(); !\result.keys[i]);
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
     //@ pure
@@ -702,7 +702,7 @@ public interface Map<K,V> {
     //-RAC@   recommends entries == null || (\forall int i; 0 <= i < entries.length; entries[i] != null) else NullPointerException;
     //-RAC@   ensures \result._size == entries.length;
     //-RAC@   ensures !\result.nullKeysPermitted && !\result.nullValuesPermitted && \result.nullQueryThrows && !\result.nullPresent;
-    //-RAC@   ensures (\forall int i; 0 <= i < entries.length; \result.keys[entries[i].abstractKey.uniqueHash] && \result.modelMap[entries[i].abstractKey.uniqueHash] == entries[i].abstractValue);
+    //-RAC@   ensures (\forall int i; 0 <= i < entries.length; \result.keys[entries[i].abstractKey.uniqueHash()] && \result.modelMap[entries[i].abstractKey.uniqueHash()] == entries[i].abstractValue);
     //-RAC@   signals_only NullPointerException, IllegalArgumentException;
     //+RAC@ public behavior
     //+RAC@   signals_only RuntimeException;
