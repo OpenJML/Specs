@@ -1,7 +1,8 @@
 package java.util.stream;
+import java.util.List;
 import java.util.function.*;
 
-//@ nullable_by_default
+//@ non_null_by_default
 public interface Stream<T> extends BaseStream<T, Stream<T>> {
     
     //-RAC@ public normal_behavior
@@ -87,18 +88,6 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     //@ pure
     LongStream mapToLong(ToLongFunction<? super T> func);
 
-    DoubleStream mapToDouble(ToDoubleFunction<? super T> func);
-    <R> Stream<R> flatMap(Function<? super T, ? extends Stream<? extends R>> func);
-    IntStream flatMapToInt(Function<? super T, ? extends IntStream> func);
-    LongStream flatMapToLong(Function<? super T, ? extends LongStream> func);
-    DoubleStream flatMapToDouble(Function<? super T, ? extends DoubleStream> func);
-    Stream<T> distinct();
-    Stream<T> sorted();
-    Stream<T> sorted(java.util.Comparator<? super T> comparator);
-    Stream<T> peek(Consumer<? super T> consumer);
-    Stream<T> limit(long limit);
-    Stream<T> skip(long n);
-
     // FIXME - clients should not be able to rely on the actions being ordered
     //@ public normal_behavior 
     //@  requires true;
@@ -124,14 +113,10 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     //@ pure
     <A> A[] toArray(IntFunction<A[]> generator);
 
-    T reduce(T t, BinaryOperator<T> op);
-    java.util.Optional<T> reduce(BinaryOperator<T> op);
-    <U> U reduce(U u, BiFunction<U, ? super T, U> func, BinaryOperator<U> op);
-
     //@ public normal_behavior
     //@   ensures \result != null;
     //@ pure
-    <R> R collect(Supplier<R> supplier, BiConsumer<R, ? super T> consumer, BiConsumer<R, R> consumer2);
+    <R> /*@ nullable */ R collect(Supplier<R> supplier, BiConsumer<R, ? super T> consumer, BiConsumer<R, R> consumer2);
 
     //@ public normal_behavior
     //@   requires collector != null;
@@ -144,11 +129,8 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     // -RAC@   assignable collector.content;
     // -RAC@   ensures \result instanceof java.util.List ==> ((java.util.List)\result).values == this.values; 
     // -RAC@   ensures \result instanceof java.util.Set ==> ((java.util.Set)\result).values == this.values; 
-    <R, A> R collect(Collector<? super T, A, R> collector);
+    <R, A> /*@ nullable */ R collect(Collector<? super T, A, R> collector);
     
-    java.util.Optional<T> min(java.util.Comparator<? super T> comparator);
-    java.util.Optional<T> max(java.util.Comparator<? super T> comparator);
-
     //@ public normal_behavior
     //-RAC@   ensures \result == values.length;
     //@ pure // not spec_pure: consumes the stream (#1392)
@@ -193,8 +175,6 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     //@ pure
     java.util.Optional<T> findAny();
     
-    public static <T> Stream.Builder<T> builder();
-
     //@ public normal_behavior
     //@   ensures \result != null;
     //-RAC@   ensures \result.values.length == 0;
@@ -207,7 +187,7 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     //-RAC@   ensures \result.values.length == 1;
     //-RAC@   ensures \result.values[0] == t;
     //@ pure
-    public static <T> Stream<T> of(T t);
+    public static <T> Stream<T> of(/*@ nullable */ T t);
 
     //@ public normal_behavior
     //@   ensures \result != null;
@@ -218,21 +198,247 @@ public interface Stream<T> extends BaseStream<T, Stream<T>> {
     @SuppressWarnings("unchecked")
     public static <T> Stream<T> of(T... elements);
     
-    //@ public normal_behavior
-    //@   ensures \result != null;
-    public static <T> Stream<T> iterate(T value, UnaryOperator<T> op);
+public static interface Builder<T> extends Consumer<T> {
+      //-RAC@ public model instance \bigint _added; in objectState;
+      //-RAC@ public model instance boolean _built; in objectState;
 
-    //@ public normal_behavior
-    //@   ensures \result != null;
-    public static <T> Stream<T> generate(Supplier<? extends T> supplier);
+      //-RAC@ also public behavior
+      //-RAC@   recommends !_built else IllegalStateException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures _added == \old(_added) + 1 && !_built;
+      //-RAC@   signals_only RuntimeException;
+      //+RAC@ also public behavior
+      //+RAC@   assignable objectState;
+      //+RAC@   signals_only RuntimeException;
+      public abstract void accept(/*@ nullable */ T t);
 
-    //@ public normal_behavior
-    //@   ensures \result != null;
-    public static <T> Stream<T> concat(Stream<? extends T> first, Stream<? extends T> last);
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends !_built else IllegalStateException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures \result == this;
+      //-RAC@   ensures _added == \old(_added) + 1 && !_built;
+      //+RAC@ public behavior
+      //+RAC@   assignable objectState;
+      //+RAC@   ensures \result == this;
+      //+RAC@   signals_only IllegalStateException;
+      public default Builder<T> add(/*@ nullable */ T t);
 
-    public static interface Builder<T> extends java.util.function.Consumer<T> {
-      public abstract void accept(T t);
-      public default Builder<T> add(T t);
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends !_built else IllegalStateException;
+      //-RAC@   assignable objectState;
+      //-RAC@   ensures \fresh(\result);
+      //-RAC@   ensures _built && \result.values.length == _added && _added == \old(_added);
+      //+RAC@ public behavior
+      //+RAC@   assignable objectState;
+      //+RAC@   signals_only IllegalStateException;
       public abstract Stream<T> build();
     }
+
+    //@ public normal_behavior
+    //@   recommends mapper != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+    //@ pure
+    default <R> Stream<R> mapMulti(/*@ nullable */ BiConsumer<? super T, ? super Consumer<R>> mapper);
+
+    //@ public normal_behavior
+    //@   recommends mapper != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+    //@ pure
+    default IntStream mapMultiToInt(/*@ nullable */ BiConsumer<? super T, ? super IntConsumer> mapper);
+
+    //@ public normal_behavior
+    //@   recommends mapper != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+    //@ pure
+    default LongStream mapMultiToLong(/*@ nullable */ BiConsumer<? super T, ? super LongConsumer> mapper);
+
+    //@ public normal_behavior
+    //@   recommends mapper != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+    //@ pure
+    default DoubleStream mapMultiToDouble(/*@ nullable */ BiConsumer<? super T, ? super DoubleConsumer> mapper);
+
+    //@ public normal_behavior
+    //@   recommends predicate != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length <= values.length;
+    //@ pure
+    default Stream<T> takeWhile(/*@ nullable */ Predicate<? super T> predicate);
+
+    //@ public normal_behavior
+    //@   recommends predicate != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length <= values.length;
+    //@ pure
+    default Stream<T> dropWhile(/*@ nullable */ Predicate<? super T> predicate);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.size() == values.length;
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[i]);
+    //@ pure
+    default List<T> toList();
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length == (t == null ? 0 : 1);
+    //-RAC@   ensures t != null ==> \result.values[0] == t;
+    //@ pure
+    public static <T> Stream<T> ofNullable(/*@ nullable */ T t);
+
+    //@ public normal_behavior
+    //@   recommends hasNext != null else NullPointerException;
+    //@   recommends next != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Stream<T> iterate(/*@ nullable */ T seed, /*@ nullable */ Predicate<? super T> hasNext, /*@ nullable */ UnaryOperator<T> next);
+
+    //@ public normal_behavior
+    //@   recommends func != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length == values.length;
+    //@ pure
+    DoubleStream mapToDouble(/*@ nullable */ ToDoubleFunction<? super T> func);
+
+    //@ public normal_behavior
+    //@   recommends func != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+    //@ pure
+    <R> Stream<R> flatMap(/*@ nullable */ Function<? super T, ? extends Stream<? extends R>> func);
+
+    //@ public normal_behavior
+    //@   recommends func != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+    //@ pure
+    IntStream flatMapToInt(/*@ nullable */ Function<? super T, ? extends IntStream> func);
+
+    //@ public normal_behavior
+    //@   recommends func != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+    //@ pure
+    LongStream flatMapToLong(/*@ nullable */ Function<? super T, ? extends LongStream> func);
+
+    //@ public normal_behavior
+    //@   recommends func != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+    //@ pure
+    DoubleStream flatMapToDouble(/*@ nullable */ Function<? super T, ? extends DoubleStream> func);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length <= values.length;
+    //-RAC@   ensures (\result.values.length == 0) == (values.length == 0);
+    //@ pure
+    Stream<T> distinct();
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length == values.length;
+    //@ pure
+    Stream<T> sorted();
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length == values.length;
+    //@ pure
+    Stream<T> sorted(java.util.Comparator<? super T> comparator);
+
+    // The action is run when the elements are used
+    //@ public normal_behavior
+    //@   recommends consumer != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length == values.length;
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[i]);
+    //@ pure
+    Stream<T> peek(/*@ nullable */ Consumer<? super T> consumer);
+
+    //@ public normal_behavior
+    //@   recommends limit >= 0 else IllegalArgumentException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length == (limit < values.length ? limit : values.length);
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; \result.values[i] == values[i]);
+    //@ pure
+    Stream<T> limit(long limit);
+
+    // The result is this stream if n is 0
+    //@ public normal_behavior
+    //@   recommends n >= 0 else IllegalArgumentException;
+    //-RAC@   ensures \result.values.length == (n < values.length ? values.length - n : 0);
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; \result.values[i] == values[i + n]);
+    //@ pure
+    Stream<T> skip(long n);
+
+    //@ public behavior
+    //@   recommends op != null else NullPointerException;
+    //-RAC@   ensures values.length == 0 ==> \result == t;
+    //@   signals_only RuntimeException;
+    //@ pure
+    /*@ nullable */ T reduce(/*@ nullable */ T t, /*@ nullable */ BinaryOperator<T> op);
+
+    //@ public behavior
+    //@   recommends op != null else NullPointerException;
+    //-RAC@   ensures \result.isPresent() == (values.length > 0);
+    //@   signals_only RuntimeException;
+    //@ pure
+    java.util.Optional<T> reduce(/*@ nullable */ BinaryOperator<T> op);
+
+    //@ public behavior
+    //@   recommends func != null else NullPointerException;
+    //@   recommends op != null else NullPointerException;
+    //-RAC@   ensures values.length == 0 ==> \result == u;
+    //@   signals_only RuntimeException;
+    //@ pure
+    <U> /*@ nullable */ U reduce(/*@ nullable */ U u, /*@ nullable */ BiFunction<U, ? super T, U> func, /*@ nullable */ BinaryOperator<U> op);
+
+    //@ public behavior
+    //@   recommends comparator != null else NullPointerException;
+    //-RAC@   ensures \result.isPresent() == (values.length > 0);
+    //@   signals_only RuntimeException;
+    //@ pure
+    java.util.Optional<T> min(/*@ nullable */ java.util.Comparator<? super T> comparator);
+
+    //@ public behavior
+    //@   recommends comparator != null else NullPointerException;
+    //-RAC@   ensures \result.isPresent() == (values.length > 0);
+    //@   signals_only RuntimeException;
+    //@ pure
+    java.util.Optional<T> max(/*@ nullable */ java.util.Comparator<? super T> comparator);
+
+    // The result is infinite
+    //@ public normal_behavior
+    //@   recommends op != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Stream<T> iterate(/*@ nullable */ T value, /*@ nullable */ UnaryOperator<T> op);
+
+    // The result is infinite
+    //@ public normal_behavior
+    //@   recommends supplier != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Stream<T> generate(/*@ nullable */ Supplier<? extends T> supplier);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result.values.length == a.values.length + b.values.length;
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < a.values.length; \result.values[i] == a.values[i]);
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < b.values.length; \result.values[i + a.values.length] == b.values[i]);
+    //@ pure
+    public static <T> Stream<T> concat(/*@ nullable */ Stream<? extends T> a, /*@ nullable */ Stream<? extends T> b);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //-RAC@   ensures \result._added == 0 && !\result._built;
+    //@ pure
+    public static <T> Stream.Builder<T> builder();
 }

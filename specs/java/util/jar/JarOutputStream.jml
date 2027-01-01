@@ -1,0 +1,28 @@
+package java.util.jar;
+
+import java.io.*;
+import java.util.zip.*;
+
+// INCOMPLETE: the bytes that are written
+//@ non_null_by_default
+public class JarOutputStream extends ZipOutputStream {
+
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends man != null else NullPointerException;
+  //@   assignable out.objectState;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed;
+  //@   signals_only IOException;
+  public JarOutputStream(/*@ nullable */ OutputStream out, /*@ nullable */ Manifest man) throws IOException;
+
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@   signals_only IOException;
+  //@ pure
+  public JarOutputStream(/*@ nullable */ OutputStream out) throws IOException;
+
+  public void putNextEntry(/*@ nullable */ ZipEntry ze) throws IOException;
+}

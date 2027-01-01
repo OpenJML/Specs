@@ -1,0 +1,42 @@
+package java.util.spi;
+
+import java.io.*;
+import java.util.Optional;
+
+//@ non_null_by_default
+public interface ToolProvider {
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  String name();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  default Optional<String> description();
+
+  // 0 if the tool succeeds
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends err != null else NullPointerException;
+  //@   recommends args != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  int run(/*@ nullable */ PrintWriter out, /*@ nullable */ PrintWriter err, /*@ nullable */ String... args);
+
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends err != null else NullPointerException;
+  //@   recommends args != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  default int run(/*@ nullable */ PrintStream out, /*@ nullable */ PrintStream err, /*@ nullable */ String... args);
+
+  // Loads the providers, which runs their code
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException, java.util.ServiceConfigurationError;
+  static Optional<ToolProvider> findFirst(/*@ nullable */ String name);
+}

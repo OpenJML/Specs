@@ -1,0 +1,53 @@
+package java.lang;
+
+import java.util.function.Supplier;
+
+// The model fields are about the current thread's copy of the variable
+//@ non_null_by_default
+public class ThreadLocal<T> {
+
+  //-RAC@ public model boolean present; in objectState;
+  //-RAC@ public model nullable Object value; in objectState;
+
+  // May be overridden, to do anything
+  //@ protected behavior
+  //@   assignable \everything;
+  //-RAC@   ensures \erasure(\typeof(this)) == \erasure(\type(ThreadLocal<T>)) ==> \result == null;
+  protected /*@ nullable */ T initialValue();
+
+  //@ public normal_behavior
+  //@   recommends supplier != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.present;
+  //@ pure
+  public static <S> ThreadLocal<S> withInitial(/*@ nullable */ Supplier<? extends S> supplier);
+
+  //@ public normal_behavior
+  //-RAC@   ensures !present;
+  //@ pure
+  public ThreadLocal();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires present;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures \result == value;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires !present && \erasure(\typeof(this)) == \erasure(\type(ThreadLocal<T>));
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures present && \result == null && value == null;
+  //-RAC@ also public behavior
+  //+RAC@ public behavior
+  //-RAC@   requires !present;
+  //@   assignable \everything;
+  //-RAC@   ensures present && \result == value;
+  public /*@ nullable */ T get();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures present && this.value == value;
+  public void set(/*@ nullable */ T value);
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures !present;
+  public void remove();
+}

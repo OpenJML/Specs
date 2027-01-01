@@ -1,0 +1,124 @@
+package java.util.concurrent.locks;
+
+import java.util.Collection;
+import java.util.concurrent.TimeUnit;
+
+//@ non_null_by_default
+public class ReentrantLock implements Lock, java.io.Serializable {
+
+  //-RAC@ public model final boolean fair;
+
+  //@ public normal_behavior
+  //-RAC@   ensures holdCount == 0;
+  //-RAC@   ensures !fair;
+  //@ pure
+  public ReentrantLock();
+
+  //@ public normal_behavior
+  //-RAC@   ensures holdCount == 0;
+  //-RAC@   ensures this.fair == fair;
+  //@ pure
+  public ReentrantLock(boolean fair);
+
+  public void lock();
+
+  public void lockInterruptibly() throws InterruptedException;
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires holdCount > 0;
+  //-RAC@   ensures \result;
+  public boolean tryLock();
+
+  //-RAC@ also public behavior
+  //-RAC@   requires holdCount > 0;
+  //-RAC@   ensures \result;
+  public boolean tryLock(long timeout, TimeUnit unit) throws InterruptedException;
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends holdCount > 0 else IllegalMonitorStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures holdCount == \old(holdCount) - 1;
+  //+RAC@ also public behavior
+  //+RAC@   signals_only IllegalMonitorStateException;
+  public void unlock();
+
+  //@ also public normal_behavior
+  //@   assignable \nothing;
+  //-RAC@   ensures \fresh(\result);
+  public Condition newCondition();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == holdCount;
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getHoldCount();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == (holdCount > 0);
+  //@ pure
+  public boolean isHeldByCurrentThread();
+
+  // Not spec_pure: other threads acquire and release the lock (#1392)
+  //@ public normal_behavior
+  //-RAC@   ensures holdCount > 0 ==> \result;
+  //@ pure
+  public boolean isLocked();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == fair;
+  //@ spec_pure helper
+  public final boolean isFair();
+
+  //@ protected normal_behavior
+  //-RAC@   ensures holdCount > 0 ==> \result != null;
+  //@ pure
+  protected /*@ nullable */ Thread getOwner();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final boolean hasQueuedThreads();
+
+  //@ public normal_behavior
+  //@   recommends thread != null else NullPointerException;
+  //@ pure
+  public final boolean hasQueuedThread(/*@ nullable */ Thread thread);
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public final int getQueueLength();
+
+  //@ protected normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  protected Collection<Thread> getQueuedThreads();
+
+  // The exceptions: the condition is not one of this lock; the lock is not held
+  //@ public behavior
+  //@   requires condition != null else NullPointerException;
+  //-RAC@   ensures holdCount > 0;
+  //@   signals_only IllegalArgumentException, IllegalMonitorStateException;
+  //@ pure
+  public boolean hasWaiters(/*@ nullable */ Condition condition);
+
+  //@ public behavior
+  //@   requires condition != null else NullPointerException;
+  //@   ensures \result >= 0;
+  //-RAC@   ensures holdCount > 0;
+  //@   signals_only IllegalArgumentException, IllegalMonitorStateException;
+  //@ pure
+  public int getWaitQueueLength(/*@ nullable */ Condition condition);
+
+  //@ protected behavior
+  //@   requires condition != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures holdCount > 0;
+  //@   signals_only IllegalArgumentException, IllegalMonitorStateException;
+  //@ pure
+  protected Collection<Thread> getWaitingThreads(/*@ nullable */ Condition condition);
+
+  //-RAC@ public represents toStringModeled = false;
+
+  public String toString();
+}

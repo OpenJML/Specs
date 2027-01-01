@@ -1,4 +1,6 @@
 package java.util.stream;
+import java.util.concurrent.ConcurrentMap;
+import java.util.*;
 import java.util.function.*;
 //@ non_null_by_default
 public final class Collectors {
@@ -134,4 +136,222 @@ public final class Collectors {
 //    private static java.lang.Object lambda$castingIdentity$1(java.lang.Object);
 //    private static java.lang.Object lambda$throwingMerger$0(java.lang.Object, java.lang.Object);
 //    static {};
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, C extends Collection<T>> Collector<T, ?, C> toCollection(Supplier<C> collectionFactory);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, List<T>> toUnmodifiableList();
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Set<T>> toUnmodifiableSet();
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static Collector<CharSequence, ?, String> joining();
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static Collector<CharSequence, ?, String> joining(CharSequence delimiter);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static Collector<CharSequence, ?, String> joining(CharSequence delimiter, CharSequence prefix, CharSequence suffix);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, U, A, R> Collector<T, ?, R> mapping(/*@ nullable */ Function<? super T, ? extends U> mapper, /*@ nullable */ Collector<? super U, A, R> downstream);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, U, A, R> Collector<T, ?, R> flatMapping(/*@ nullable */ Function<? super T, ? extends Stream<? extends U>> mapper, /*@ nullable */ Collector<? super U, A, R> downstream);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, A, R> Collector<T, ?, R> filtering(Predicate<? super T> predicate, /*@ nullable */ Collector<? super T, A, R> downstream);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, A, R, RR> Collector<T, A, RR> collectingAndThen(/*@ nullable */ Collector<T, A, R> downstream, /*@ nullable */ Function<R, RR> finisher);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Long> counting();
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Optional<T>> minBy(Comparator<? super T> comparator);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Optional<T>> maxBy(Comparator<? super T> comparator);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Integer> summingInt(ToIntFunction<? super T> mapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Long> summingLong(ToLongFunction<? super T> mapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Double> summingDouble(ToDoubleFunction<? super T> mapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Double> averagingInt(ToIntFunction<? super T> mapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Double> averagingLong(ToLongFunction<? super T> mapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Double> averagingDouble(ToDoubleFunction<? super T> mapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, T> reducing(/*@ nullable */ T identity, BinaryOperator<T> op);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Optional<T>> reducing(BinaryOperator<T> op);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, U> Collector<T, ?, U> reducing(/*@ nullable */ U identity, /*@ nullable */ Function<? super T, ? extends U> mapper, BinaryOperator<U> op);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K> Collector<T, ?, Map<K, List<T>>> groupingBy(/*@ nullable */ Function<? super T, ? extends K> classifier);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, A, D> Collector<T, ?, Map<K, D>> groupingBy(/*@ nullable */ Function<? super T, ? extends K> classifier, /*@ nullable */ Collector<? super T, A, D> downstream);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, D, A, M extends Map<K, D>> Collector<T, ?, M> groupingBy(/*@ nullable */ Function<? super T, ? extends K> classifier, Supplier<M> mapFactory, /*@ nullable */ Collector<? super T, A, D> downstream);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K> Collector<T, ?, ConcurrentMap<K, List<T>>> groupingByConcurrent(/*@ nullable */ Function<? super T, ? extends K> classifier);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, A, D> Collector<T, ?, ConcurrentMap<K, D>> groupingByConcurrent(/*@ nullable */ Function<? super T, ? extends K> classifier, /*@ nullable */ Collector<? super T, A, D> downstream);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, A, D, M extends ConcurrentMap<K, D>> Collector<T, ?, M> groupingByConcurrent(/*@ nullable */ Function<? super T, ? extends K> classifier, Supplier<M> mapFactory, /*@ nullable */ Collector<? super T, A, D> downstream);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, Map<Boolean, List<T>>> partitioningBy(Predicate<? super T> predicate);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, D, A> Collector<T, ?, Map<Boolean, D>> partitioningBy(Predicate<? super T> predicate, /*@ nullable */ Collector<? super T, A, D> downstream);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, U> Collector<T, ?, Map<K, U>> toMap(/*@ nullable */ Function<? super T, ? extends K> keyMapper, /*@ nullable */ Function<? super T, ? extends U> valueMapper);
+
+    //@ public normal_behavior
+    //@   recommends keyMapper != null else NullPointerException;
+    //@   recommends valueMapper != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, U> Collector<T, ?, Map<K, U>> toUnmodifiableMap(/*@ nullable */ Function<? super T, ? extends K> keyMapper, /*@ nullable */ Function<? super T, ? extends U> valueMapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, U> Collector<T, ?, Map<K, U>> toMap(/*@ nullable */ Function<? super T, ? extends K> keyMapper, /*@ nullable */ Function<? super T, ? extends U> valueMapper, BinaryOperator<U> mergeFunction);
+
+    //@ public normal_behavior
+    //@   recommends keyMapper != null else NullPointerException;
+    //@   recommends valueMapper != null else NullPointerException;
+    //@   recommends mergeFunction != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, U> Collector<T, ?, Map<K, U>> toUnmodifiableMap(/*@ nullable */ Function<? super T, ? extends K> keyMapper, /*@ nullable */ Function<? super T, ? extends U> valueMapper, /*@ nullable */ BinaryOperator<U> mergeFunction);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, U, M extends Map<K, U>> Collector<T, ?, M> toMap(/*@ nullable */ Function<? super T, ? extends K> keyMapper, /*@ nullable */ Function<? super T, ? extends U> valueMapper, BinaryOperator<U> mergeFunction, Supplier<M> mapFactory);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, U> Collector<T, ?, ConcurrentMap<K, U>> toConcurrentMap(/*@ nullable */ Function<? super T, ? extends K> keyMapper, /*@ nullable */ Function<? super T, ? extends U> valueMapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, U> Collector<T, ?, ConcurrentMap<K, U>> toConcurrentMap(/*@ nullable */ Function<? super T, ? extends K> keyMapper, /*@ nullable */ Function<? super T, ? extends U> valueMapper, BinaryOperator<U> mergeFunction);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, K, U, M extends ConcurrentMap<K, U>> Collector<T, ?, M> toConcurrentMap(/*@ nullable */ Function<? super T, ? extends K> keyMapper, /*@ nullable */ Function<? super T, ? extends U> valueMapper, BinaryOperator<U> mergeFunction, Supplier<M> mapFactory);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, IntSummaryStatistics> summarizingInt(ToIntFunction<? super T> mapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, LongSummaryStatistics> summarizingLong(ToLongFunction<? super T> mapper);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Collector<T, ?, DoubleSummaryStatistics> summarizingDouble(ToDoubleFunction<? super T> mapper);
+
+    //@ public normal_behavior
+    //@   recommends downstream1 != null else NullPointerException;
+    //@   recommends downstream2 != null else NullPointerException;
+    //@   recommends merger != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static <T, R1, R2, R> Collector<T, ?, R> teeing(/*@ nullable */ Collector<? super T, ?, R1> downstream1, /*@ nullable */ Collector<? super T, ?, R2> downstream2, /*@ nullable */ BiFunction<? super R1, ? super R2, R> merger);
 }

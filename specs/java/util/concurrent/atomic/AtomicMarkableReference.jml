@@ -1,0 +1,75 @@
+package java.util.concurrent.atomic;
+
+//@ non_null_by_default
+public class AtomicMarkableReference<V> {
+
+  //-RAC@ public model nullable V reference; in objectState;
+  //-RAC@ public model boolean mark; in objectState;
+
+  //@ public normal_behavior
+  //@   ensures getReference() == initialRef;
+  //@   ensures isMarked() == initialMark;
+  //@ pure
+  public AtomicMarkableReference(/*@ nullable */ V initialRef, boolean initialMark);
+
+  //@ public normal_behavior
+  //-RAC@   reads reference;
+  //-RAC@   ensures \result == reference;
+  //@ spec_pure helper
+  public /*@ nullable */ V getReference();
+
+  //@ public normal_behavior
+  //-RAC@   reads mark;
+  //-RAC@   ensures \result == mark;
+  //@ spec_pure helper
+  public boolean isMarked();
+
+  //@ public normal_behavior
+  //@   recommends markHolder != null else NullPointerException;
+  //@   recommends markHolder == null || markHolder.length >= 1 else ArrayIndexOutOfBoundsException;
+  //@   assignable markHolder[0];
+  //@   ensures \result == getReference();
+  //@   ensures markHolder[0] == isMarked();
+  public /*@ nullable */ V get(boolean /*@ nullable */ [] markHolder);
+
+  // May fail (return false) even if the reference and mark are the expected ones
+  //@ public normal_behavior
+  //@   requires getReference() == expectedReference && isMarked() == expectedMark;
+  //-RAC@   assignable reference, mark;
+  //@   ensures \result ==> getReference() == newReference && isMarked() == newMark;
+  //@   ensures !\result ==> getReference() == expectedReference && isMarked() == expectedMark;
+  //@ also public normal_behavior
+  //@   requires !(getReference() == expectedReference && isMarked() == expectedMark);
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public boolean weakCompareAndSet(/*@ nullable */ V expectedReference, /*@ nullable */ V newReference, boolean expectedMark, boolean newMark);
+
+  //@ public normal_behavior
+  //@   requires getReference() == expectedReference && isMarked() == expectedMark;
+  //-RAC@   assignable reference, mark;
+  //@   ensures \result;
+  //@   ensures getReference() == newReference && isMarked() == newMark;
+  //@ also public normal_behavior
+  //@   requires !(getReference() == expectedReference && isMarked() == expectedMark);
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public boolean compareAndSet(/*@ nullable */ V expectedReference, /*@ nullable */ V newReference, boolean expectedMark, boolean newMark);
+
+  //@ public normal_behavior
+  //-RAC@   assignable reference, mark;
+  //@   ensures getReference() == newReference;
+  //@   ensures isMarked() == newMark;
+  public void set(/*@ nullable */ V newReference, boolean newMark);
+
+  // May fail (return false) even if the reference is the expected one
+  //@ public normal_behavior
+  //@   requires getReference() == expectedReference;
+  //-RAC@   assignable mark;
+  //@   ensures isMarked() == (\result ? newMark : \old(isMarked()));
+  //@   ensures \old(isMarked()) == newMark ==> \result;
+  //@ also public normal_behavior
+  //@   requires getReference() != expectedReference;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public boolean attemptMark(/*@ nullable */ V expectedReference, boolean newMark);
+}

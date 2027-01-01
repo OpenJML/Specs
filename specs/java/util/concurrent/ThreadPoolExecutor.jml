@@ -1,0 +1,276 @@
+package java.util.concurrent;
+
+import java.util.Collection;
+import java.util.List;
+
+// INCOMPLETE: the threads and the tasks are not modeled; the counts are estimates
+//@ non_null_by_default
+public class ThreadPoolExecutor extends AbstractExecutorService {
+
+  //@ spec_public
+  private volatile int corePoolSize; //@ in objectState;
+  //@ spec_public
+  private volatile int maximumPoolSize; //@ in objectState;
+  //@ spec_public
+  private volatile boolean allowCoreThreadTimeOut; //@ in objectState;
+  //@ spec_public
+  private volatile long keepAliveTime; //@ in objectState;
+  //@ spec_public
+  private volatile ThreadFactory threadFactory; //@ in objectState;
+  //@ spec_public
+  private volatile RejectedExecutionHandler handler; //@ in objectState;
+  //@ spec_public
+  private final BlockingQueue<Runnable> workQueue;
+
+  //@ public normal_behavior
+  //@   recommends 0 <= corePoolSize && 0 < maximumPoolSize && corePoolSize <= maximumPoolSize && 0 <= keepAliveTime else IllegalArgumentException;
+  //@   recommends workQueue != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && !allowCoreThreadTimeOut;
+  //-RAC@   ensures this.corePoolSize == corePoolSize && this.maximumPoolSize == maximumPoolSize && this.workQueue == workQueue;
+  //-RAC@   ensures this.keepAliveTime == unit.toNanos(keepAliveTime);
+  //@ pure
+  public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, /*@ nullable */ TimeUnit unit, /*@ nullable */ BlockingQueue<Runnable> workQueue);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= corePoolSize && 0 < maximumPoolSize && corePoolSize <= maximumPoolSize && 0 <= keepAliveTime else IllegalArgumentException;
+  //@   recommends workQueue != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //@   recommends threadFactory != null else NullPointerException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && !allowCoreThreadTimeOut;
+  //-RAC@   ensures this.corePoolSize == corePoolSize && this.maximumPoolSize == maximumPoolSize && this.workQueue == workQueue;
+  //-RAC@   ensures this.keepAliveTime == unit.toNanos(keepAliveTime);
+  //-RAC@   ensures this.threadFactory == threadFactory;
+  //@ pure
+  public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, /*@ nullable */ TimeUnit unit, /*@ nullable */ BlockingQueue<Runnable> workQueue, /*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= corePoolSize && 0 < maximumPoolSize && corePoolSize <= maximumPoolSize && 0 <= keepAliveTime else IllegalArgumentException;
+  //@   recommends workQueue != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //@   recommends handler != null else NullPointerException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && !allowCoreThreadTimeOut;
+  //-RAC@   ensures this.corePoolSize == corePoolSize && this.maximumPoolSize == maximumPoolSize && this.workQueue == workQueue;
+  //-RAC@   ensures this.keepAliveTime == unit.toNanos(keepAliveTime);
+  //-RAC@   ensures this.handler == handler;
+  //@ pure
+  public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, /*@ nullable */ TimeUnit unit, /*@ nullable */ BlockingQueue<Runnable> workQueue, /*@ nullable */ RejectedExecutionHandler handler);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= corePoolSize && 0 < maximumPoolSize && corePoolSize <= maximumPoolSize && 0 <= keepAliveTime else IllegalArgumentException;
+  //@   recommends workQueue != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //@   recommends threadFactory != null else NullPointerException;
+  //@   recommends handler != null else NullPointerException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && !allowCoreThreadTimeOut;
+  //-RAC@   ensures this.corePoolSize == corePoolSize && this.maximumPoolSize == maximumPoolSize && this.workQueue == workQueue;
+  //-RAC@   ensures this.keepAliveTime == unit.toNanos(keepAliveTime);
+  //-RAC@   ensures this.threadFactory == threadFactory && this.handler == handler;
+  //@ pure
+  public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, /*@ nullable */ TimeUnit unit, /*@ nullable */ BlockingQueue<Runnable> workQueue, /*@ nullable */ ThreadFactory threadFactory, /*@ nullable */ RejectedExecutionHandler handler);
+
+  public void execute(/*@ nullable */ Runnable command);
+
+  public void shutdown();
+
+  public List<Runnable> shutdownNow();
+
+  public boolean isShutdown();
+
+  //@ public normal_behavior
+  //-RAC@   ensures terminated ==> !\result;
+  //@ pure
+  public boolean isTerminating();
+
+  public boolean isTerminated();
+
+  public boolean awaitTermination(long timeout, TimeUnit unit) throws InterruptedException;
+
+  @Deprecated(since="9", forRemoval=true) @SuppressWarnings("removal") protected void finalize();
+
+  //@ public normal_behavior
+  //@   recommends threadFactory != null else NullPointerException;
+  //-RAC@   assignable this.threadFactory;
+  //-RAC@   ensures this.threadFactory == threadFactory;
+  public void setThreadFactory(/*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == threadFactory;
+  //@ pure
+  public ThreadFactory getThreadFactory();
+
+  //@ public normal_behavior
+  //@   recommends handler != null else NullPointerException;
+  //-RAC@   assignable this.handler;
+  //-RAC@   ensures this.handler == handler;
+  public void setRejectedExecutionHandler(/*@ nullable */ RejectedExecutionHandler handler);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == handler;
+  //@ pure
+  public RejectedExecutionHandler getRejectedExecutionHandler();
+
+  // May start new threads, by the thread factory
+  //-RAC@ public behavior
+  //-RAC@   recommends 0 <= corePoolSize && corePoolSize <= maximumPoolSize else IllegalArgumentException;
+  //-RAC@   assignable \everything;
+  //-RAC@   ensures this.corePoolSize == corePoolSize;
+  //+RAC@ public behavior
+  //+RAC@   signals_only IllegalArgumentException;
+  public void setCorePoolSize(int corePoolSize);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == corePoolSize;
+  //@ pure
+  public int getCorePoolSize();
+
+  //@ public behavior
+  //@   assignable \everything;
+  public boolean prestartCoreThread();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   ensures \result >= 0;
+  public int prestartAllCoreThreads();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == allowCoreThreadTimeOut;
+  //@ pure
+  public boolean allowsCoreThreadTimeOut();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends !value || keepAliveTime > 0 else IllegalArgumentException;
+  //-RAC@   assignable allowCoreThreadTimeOut;
+  //-RAC@   ensures allowCoreThreadTimeOut == value;
+  //+RAC@ public behavior
+  //+RAC@   signals_only IllegalArgumentException;
+  public void allowCoreThreadTimeOut(boolean value);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends 0 < maximumPoolSize && corePoolSize <= maximumPoolSize else IllegalArgumentException;
+  //-RAC@   assignable this.maximumPoolSize;
+  //-RAC@   ensures this.maximumPoolSize == maximumPoolSize;
+  //+RAC@ public behavior
+  //+RAC@   signals_only IllegalArgumentException;
+  public void setMaximumPoolSize(int maximumPoolSize);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == maximumPoolSize;
+  //@ pure
+  public int getMaximumPoolSize();
+
+  // The time is kept in nanoseconds
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends time > 0 || (time == 0 && !allowCoreThreadTimeOut) else IllegalArgumentException;
+  //-RAC@   assignable keepAliveTime;
+  //-RAC@   ensures keepAliveTime == unit.toNanos(time);
+  //+RAC@ public behavior
+  //+RAC@   signals_only IllegalArgumentException;
+  public void setKeepAliveTime(long time, TimeUnit unit);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == unit.convert(keepAliveTime, TimeUnit.NANOSECONDS);
+  //@ pure
+  public long getKeepAliveTime(TimeUnit unit);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == workQueue;
+  //@ pure
+  public BlockingQueue<Runnable> getQueue();
+
+  //@ public behavior
+  //@   assignable \everything;
+  public boolean remove(/*@ nullable */ Runnable task);
+
+  //@ public behavior
+  //@   assignable \everything;
+  public void purge();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getPoolSize();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getActiveCount();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getLargestPoolSize();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public long getTaskCount();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public long getCompletedTaskCount();
+
+  //-RAC@ public represents toStringModeled = false;
+
+  public String toString();
+
+  // A subclass may define these methods
+  //@ protected behavior
+  //@   assignable \everything;
+  protected void beforeExecute(Thread t, Runnable r);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  protected void afterExecute(Runnable r, /*@ nullable */ Throwable t);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  protected void terminated();
+
+  //@ non_null_by_default
+  public static class CallerRunsPolicy implements RejectedExecutionHandler {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public CallerRunsPolicy();
+
+    public void rejectedExecution(Runnable r, ThreadPoolExecutor e);
+  }
+  //@ non_null_by_default
+  public static class AbortPolicy implements RejectedExecutionHandler {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public AbortPolicy();
+
+    //@ also public exceptional_behavior
+    //@   assignable \nothing;
+    //@   signals_only RejectedExecutionException;
+    public void rejectedExecution(Runnable r, ThreadPoolExecutor e);
+  }
+  //@ non_null_by_default
+  public static class DiscardPolicy implements RejectedExecutionHandler {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public DiscardPolicy();
+
+    //@ also public normal_behavior
+    //@   assignable \nothing;
+    public void rejectedExecution(Runnable r, ThreadPoolExecutor e);
+  }
+  //@ non_null_by_default
+  public static class DiscardOldestPolicy implements RejectedExecutionHandler {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public DiscardOldestPolicy();
+
+    public void rejectedExecution(Runnable r, ThreadPoolExecutor e);
+  }
+}

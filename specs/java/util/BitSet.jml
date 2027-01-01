@@ -3,6 +3,10 @@
 // @author David R. Cok
 
 package java.util;
+import java.util.stream.IntStream;
+import java.nio.LongBuffer;
+
+import java.nio.ByteBuffer;
 //@ non_null_by_default
 public class BitSet implements Cloneable, java.io.Serializable{
     // The logical representation is as an array of booleans.
@@ -84,99 +88,55 @@ public class BitSet implements Cloneable, java.io.Serializable{
     //@ spec_pure
     public boolean isEmpty();
 
-    // FIXME - review
-    /*  @ public normal_behavior
-      @   requires index > size(content);
-      @   ensures \result == index;
-      @   ensures !isSet(content,\result);
-      @ also public normal_behavior
-      @   requires 0 <= index && index <= size(content);
-      @   ensures index <= \result;
-      @   ensures (\forall int i; index<=i && i<\result; isSet(content,i));
-      @   ensures !isSet(content,\result);
-      @ also public exceptional_behavior
-      @   requires index < 0;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
+    //@ public normal_behavior
+    //@   recommends 0 <= index else IndexOutOfBoundsException;
+    //-RAC@   ensures !isSet(content,Integer.MAX_VALUE) ==> index <= \result;
+    //-RAC@   ensures index <= \result ==> !isSet(content,\result) && (\forall int i; index <= i < \result; isSet(content,i));
+    //-RAC@   ensures !isSet(content,index) ==> \result == index;
+    //+RAC@   ensures index <= \result ==> !get(\result);
     //@ spec_pure
     public int nextClearBit(int index);
 
-    // FIXME - review
-    /*  @ public normal_behavior
-      @   requires index > size(content);
-      @   ensures \result == -1;
-      @ also public normal_behavior
-      @   requires 0 <= index && index <= size(content);
-      @   ensures \result == -1 ==> (\forall int i; index<=i; !isSet(content,i));
-      @   ensures \result != -1 ==> index <= \result;
-      @   ensures (\forall int i; index<=i && i<\result; !isSet(content,i));
-      @   ensures \result != -1 ==> isSet(content,\result);
-      @ also public exceptional_behavior
-      @   requires index < 0;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
-    //@ public behavior
-    //@   requires index < 0;
-    //@   signals_only IndexOutOfBoundsException;
-    //@ also public behavior
-    //@   requires index >= 0;
+    //@ public normal_behavior
+    //@   recommends 0 <= index else IndexOutOfBoundsException;
+    //@   ensures \result == -1 || index <= \result;
+    //-RAC@   ensures \result == -1 <==> (\forall int i; index <= i; !isSet(content,i));
+    //-RAC@   ensures \result != -1 ==> isSet(content,\result) && (\forall int i; index <= i < \result; !isSet(content,i));
+    //-RAC@   ensures isSet(content,index) ==> \result == index;
+    //+RAC@   ensures \result != -1 ==> get(\result);
     //@ spec_pure
     public int nextSetBit(int index);
 
-    // FIXME - review
-    /* @ public normal_behavior
-      @   requires 0 <= i;
-      @   assignable content;
-      @   ensures isSet(content,i) == false;
-      @   ensures (\forall int j; 0<=j && j != i;
-      @                   isSet(content,j) == \old(isSet(content,j)));
-      @   ensures \old(isSet(content,i)) ==>
-                          cardinality(content) == \old(cardinality(content) - 1);
-      @   ensures \old(!isSet(content,i)) ==>
-                          cardinality(content) == \old(cardinality(content));
-      @ also public exceptional_behavior
-      @   requires i < 0;
-      @   assignable \nothing;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
+    //@ public normal_behavior
+    //@   recommends 0 <= i else IndexOutOfBoundsException;
+    //@   assignable content;
+    //-RAC@   ensures isSet(content,i) == false;
+    //-RAC@   ensures (\forall int j; 0 <= j && j != i; isSet(content,j) == \old(isSet(content,j)));
+    //-RAC@   ensures size(content) == \old(size(content));
+    //-RAC@   ensures cardinality(content) == \old(cardinality(content)) - (\old(isSet(content,i)) ? 1 : 0);
+    //@   ensures !get(i);
+    //@   ensures cardinality() <= \old(cardinality());
     public void clear(int i);
 
-    // FIXME - review
-    /* @ public normal_behavior
-      @   requires 0 <= i;
-      @   assignable content;
-      @   ensures isSet(content,i) == !\old(isSet(content,i));
-      @   ensures (\forall int j; 0<=j && j != i;
-      @                        isSet(content,j) == \old(isSet(content,j)));
-      @   ensures size(content) >= Math.max(\old(size(content)),i+1);
-      @   ensures \old(isSet(content,i)) ==>
-                          cardinality() == \old(cardinality() - 1);
-      @   ensures \old(!isSet(content,i)) ==>
-                          cardinality() == \old(cardinality() + 1);
-      @ also public exceptional_behavior
-      @   requires i < 0;
-      @   assignable \nothing;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
+    //@ public normal_behavior
+    //@   recommends 0 <= i else IndexOutOfBoundsException;
+    //@   assignable content;
+    //-RAC@   ensures isSet(content,i) == !\old(isSet(content,i));
+    //-RAC@   ensures (\forall int j; 0 <= j && j != i; isSet(content,j) == \old(isSet(content,j)));
+    //-RAC@   ensures size(content) >= \old(size(content));
+    //-RAC@   ensures cardinality(content) == \old(cardinality(content)) + (\old(isSet(content,i)) ? -1 : 1);
+    //+RAC@   ensures get(i) == (cardinality() > \old(cardinality()));
     public void flip(int i);
 
-    // FIXME - review
-    /* @ public normal_behavior
-      @   requires 0 <= bitIndex;
-      @   assignable content;
-      @   ensures isSet(content,bitIndex) == true;
-      @   ensures (\forall int j; 0 <= j && j != bitIndex;
-      @                        isSet(content,j) == \old(isSet(content,j)));
-      @   ensures size(content) >= Math.max(\old(size(content)),bitIndex+1);
-      @   ensures \old(!isSet(content,bitIndex)) ==>
-                          cardinality() == \old(cardinality() + 1);
-      @   ensures \old(isSet(content,bitIndex)) ==>
-                          cardinality() == \old(cardinality());
-      @ also public exceptional_behavior
-      @   requires bitIndex < 0;
-      @   assignable \nothing;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
+    //@ public normal_behavior
+    //@   recommends 0 <= bitIndex else IndexOutOfBoundsException;
+    //@   assignable content;
+    //-RAC@   ensures isSet(content,bitIndex) == true;
+    //-RAC@   ensures (\forall int j; 0 <= j && j != bitIndex; isSet(content,j) == \old(isSet(content,j)));
+    //-RAC@   ensures size(content) >= \old(size(content)) && size(content) > bitIndex;
+    //-RAC@   ensures cardinality(content) == \old(cardinality(content)) + (\old(isSet(content,bitIndex)) ? 0 : 1);
+    //@   ensures get(bitIndex);
+    //@   ensures cardinality() >= \old(cardinality());
     public void set(int bitIndex);
 
     /*-RAC@ public normal_behavior
@@ -187,117 +147,60 @@ public class BitSet implements Cloneable, java.io.Serializable{
     //@ spec_pure
     public boolean get(int bitIndex);
 
-    // FIXME - review
-    /* @ public normal_behavior
-      @   requires 0 <= bitIndex;
-      @   assignable content;
-      @   ensures isSet(content,bitIndex) == v;
-      @   ensures (\forall int j; 0 <= j && j != bitIndex;
-      @                        isSet(content,j) == \old(isSet(content,j)));
-      @   ensures v ==> size(content) >= Math.max(\old(size(content)),bitIndex+1);
-      @   ensures (\old(isSet(content,i)) && !v) ==>
-                          cardinality() == \old(cardinality() - 1);
-      @   ensures (\old(!isSet(content,i)) && v) ==>
-                          cardinality() == \old(cardinality() + 1);
-      @   ensures (\old(isSet(content,i)) && v) ==>
-                          cardinality() == \old(cardinality());
-      @   ensures (\old(!isSet(content,i)) && !v) ==>
-                          cardinality() == \old(cardinality());
-      @ also public exceptional_behavior
-      @   requires bitIndex < 0;
-      @   assignable \nothing;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
+    //@ public normal_behavior
+    //@   recommends 0 <= bitIndex else IndexOutOfBoundsException;
+    //@   assignable content;
+    //-RAC@   ensures isSet(content,bitIndex) == v;
+    //-RAC@   ensures (\forall int j; 0 <= j && j != bitIndex; isSet(content,j) == \old(isSet(content,j)));
+    //-RAC@   ensures size(content) >= \old(size(content));
+    //-RAC@   ensures cardinality(content) == \old(cardinality(content)) + (v ? 1 : 0) - (\old(isSet(content,bitIndex)) ? 1 : 0);
+    //@   ensures get(bitIndex) == v;
     public void set(int bitIndex, boolean v);
 
-    // FIXME - review
-    /* @ public normal_behavior
-      @   requires 0 <= fromIndex;
-      @   requires fromIndex <= toIndex;
-      @   requires 0 <= toIndex;
-      @   assignable content;
-      @   ensures (\forall int j; fromIndex <= j && j < toIndex;
-      @                   isSet(content,j) == false);
-      @   ensures (\forall int j; ( 0<=j && j < fromIndex ) ||
-      @                            toIndex <= j ;
-      @                   isSet(content,j) == \old(isSet(content,j)));
-      @   ensures cardinality(content) <= \old(cardinality(content));
-      @ also public exceptional_behavior
-      @   requires fromIndex < 0 || toIndex < 0 || fromIndex > toIndex;
-      @   assignable \nothing;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
+    //@ public normal_behavior
+    //@   recommends 0 <= fromIndex <= toIndex else IndexOutOfBoundsException;
+    //@   assignable content;
+    //-RAC@   ensures (\forall int j; fromIndex <= j < toIndex; isSet(content,j) == false);
+    //-RAC@   ensures (\forall int j; 0 <= j < fromIndex || toIndex <= j; isSet(content,j) == \old(isSet(content,j)));
+    //-RAC@   ensures size(content) == \old(size(content));
+    //@   ensures cardinality() <= \old(cardinality());
     public void clear(int fromIndex,int toIndex);
 
-    // FIXME - review
-    /* @ public normal_behavior
-      @   requires 0 <= fromIndex;
-      @   requires fromIndex <= toIndex;
-      @   requires 0 <= toIndex;
-      @   assignable content;
-      @   ensures (\forall int j; fromIndex <= j && j < toIndex;
-      @                   isSet(content,j) == !\old(isSet(content,j)));
-      @   ensures (\forall int j; ( 0<=j && j < fromIndex ) ||
-      @                             toIndex <= j ;
-      @                   isSet(content,j) == \old(isSet(content,j)));
-      @   ensures size(content) >= Math.max(\old(size(content)),toIndex);
-      @ also public exceptional_behavior
-      @   requires fromIndex < 0 || toIndex < 0 || fromIndex > toIndex;
-      @   assignable \nothing;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
+    //@ public normal_behavior
+    //@   recommends 0 <= fromIndex <= toIndex else IndexOutOfBoundsException;
+    //@   assignable content;
+    //-RAC@   ensures (\forall int j; fromIndex <= j < toIndex; isSet(content,j) == !\old(isSet(content,j)));
+    //-RAC@   ensures (\forall int j; 0 <= j < fromIndex || toIndex <= j; isSet(content,j) == \old(isSet(content,j)));
+    //-RAC@   ensures size(content) >= \old(size(content));
+    //@   ensures fromIndex == toIndex ==> cardinality() == \old(cardinality());
     public void flip(int fromIndex, int toIndex);
 
-    // FIXME - review
-    /* @ public normal_behavior
-      @   requires 0 <= fromIndex;
-      @   requires fromIndex <= toIndex;
-      @   requires 0 <= toIndex;
-      @   assignable content;
-      @   ensures (\forall int j; fromIndex <= j && j < toIndex;
-      @                   isSet(content,j) == true);
-      @   ensures (\forall int j; ( 0<=j && j < fromIndex ) ||
-      @                           ( toIndex <= j );
-      @                   isSet(content,j) == \old(isSet(content,j)));
-      @   ensures size(content) >= Math.max(\old(size(content)),toIndex);
-      @   ensures cardinality() >= \old(cardinality());
-      @ also public exceptional_behavior
-      @   requires fromIndex < 0 || toIndex < 0 || fromIndex > toIndex;
-      @   assignable \nothing;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
+    //@ public normal_behavior
+    //@   recommends 0 <= fromIndex <= toIndex else IndexOutOfBoundsException;
+    //@   assignable content;
+    //-RAC@   ensures (\forall int j; fromIndex <= j < toIndex; isSet(content,j) == true);
+    //-RAC@   ensures (\forall int j; 0 <= j < fromIndex || toIndex <= j; isSet(content,j) == \old(isSet(content,j)));
+    //-RAC@   ensures size(content) >= \old(size(content)) && (fromIndex < toIndex ==> size(content) >= toIndex);
+    //@   ensures cardinality() >= \old(cardinality()) && cardinality() >= toIndex - fromIndex;
     public void set(int fromIndex,int toIndex);
 
-    // FIXME - review
-    /* @ public normal_behavior
-      @   requires 0 <= fromIndex;
-      @   requires fromIndex <= toIndex;
-      @   requires 0 <= toIndex;
-      @   assignable content;
-      @   ensures (\forall int j; fromIndex <= j && j < toIndex;
-      @                   isSet(content,j) == b);
-      @   ensures (\forall int j; ( 0<=j && j < fromIndex ) ||
-      @                           ( toIndex <= j );
-      @                   isSet(content,j) == \old(isSet(content,j)));
-      @   ensures b ==> size(content) >= Math.max(\old(size(content)),toIndex);
-      @   ensures b ==> cardinality() >= \old(cardinality());
-      @   ensures !b ==> cardinality() <= \old(cardinality());
-      @ also public exceptional_behavior
-      @   requires fromIndex < 0 || toIndex < 0 || fromIndex > toIndex;
-      @   assignable \nothing;
-      @   signals_only IndexOutOfBoundsException;
-      @*/
+    //@ public normal_behavior
+    //@   recommends 0 <= fromIndex <= toIndex else IndexOutOfBoundsException;
+    //@   assignable content;
+    //-RAC@   ensures (\forall int j; fromIndex <= j < toIndex; isSet(content,j) == b);
+    //-RAC@   ensures (\forall int j; 0 <= j < fromIndex || toIndex <= j; isSet(content,j) == \old(isSet(content,j)));
+    //-RAC@   ensures size(content) >= \old(size(content));
+    //@   ensures b ==> cardinality() >= \old(cardinality()) && cardinality() >= toIndex - fromIndex;
+    //@   ensures !b ==> cardinality() <= \old(cardinality());
     public void set(int fromIndex,int toIndex,boolean b);
 
 
-    // FIXME - review
-    /* @ also public normal_behavior
-      @   ensures \typeof(\result) == \type(BitSet);
-      @   ensures \result != null; */
-    /* @   ensures (\forall int i; 0<=i; isSet(((BitSet)\result).content,i) ==
-      @                              isSet(content,i)); */
-    /* @   ensures ((BitSet)\result).cardinality() == cardinality();
-      @*/
+    //@ also public normal_behavior
+    //@   ensures \fresh(\result) && \result instanceof BitSet;
+    //-RAC@   ensures ((BitSet)\result).content != null;
+    //@   ensures ((BitSet)\result).cardinality() == cardinality();
+    //-RAC@   ensures (\forall int i; 0 <= i; isSet(((BitSet)\result).content,i) == isSet(content,i));
+    //@ pure
     public Object clone();
 
     /*-RAC@ also public normal_behavior
@@ -340,24 +243,13 @@ public class BitSet implements Cloneable, java.io.Serializable{
     //@ pure
     public BitSet get(int fromIndex, int toIndex);
 
-    // FIXME - review
-    /* @ public normal_behavior
-      @   requires set != null;
-      @   old int sz = size(content);
-      @   old int ssz = size(set.content);
-      @   assignable content;
-      @   ensures size(content) >= (sz<=ssz?ssz);
-      @   ensures (\forall int i; 0<=i;
-      @              isSet(content,i) <==>
-      @                \old(isSet(content,i) && isSet(set,i)));
-      @   ensures cardinality() <= \old(cardinality());
-      @   ensures cardinality() <= \old(set());
-      @ 
-      @ also public exceptional_behavior
-      @   requires set == null;
-      @   signals_only NullPointerException;
-      @*/
-    public void and(BitSet set);
+    //@ public normal_behavior
+    //@   recommends set != null else NullPointerException;
+    //@   assignable content;
+    //-RAC@   ensures (\forall int i; 0 <= i; isSet(content,i) == \old(isSet(content,i) && isSet(set.content,i)));
+    //-RAC@   ensures size(content) >= \old(size(content));
+    //@   ensures cardinality() <= \old(cardinality()) && cardinality() <= \old(set.cardinality());
+    public void and(/*@ nullable */ BitSet set);
 
     /*@ public normal_behavior
       @   recommends set != null else NullPointerException;
@@ -401,5 +293,69 @@ public class BitSet implements Cloneable, java.io.Serializable{
       @*/
     //@ spec_pure
     public boolean intersects(/*@ nullable */ BitSet set);
-}
 
+    // INCOMPLETE, for these methods and toByteArray and toLongArray: that the bits are those of the elements, the least significant first
+    //@ public normal_behavior
+    //@   recommends longs != null else NullPointerException;
+    //@   ensures \result.length() <= 64 * (\bigint)longs.length;
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BitSet valueOf(long /*@ nullable */ [] longs);
+
+    //@ public normal_behavior
+    //@   recommends lb != null else NullPointerException;
+    //@   ensures \result.length() <= 64 * (\bigint)lb.remaining();
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BitSet valueOf(/*@ nullable */ LongBuffer lb);
+
+    //@ public normal_behavior
+    //@   recommends bytes != null else NullPointerException;
+    //@   ensures \result.length() <= 8 * (\bigint)bytes.length;
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BitSet valueOf(byte /*@ nullable */ [] bytes);
+
+    //@ public normal_behavior
+    //@   recommends bb != null else NullPointerException;
+    //@   ensures \result.length() <= 8 * (\bigint)bb.remaining();
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static BitSet valueOf(/*@ nullable */ ByteBuffer bb);
+
+    //@ public normal_behavior
+    //@   ensures \result.length == (length() + (\bigint)7) / 8;
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public byte[] toByteArray();
+
+    //@ public normal_behavior
+    //@   ensures \result.length == (length() + (\bigint)63) / 64;
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public long[] toLongArray();
+
+    //@ public normal_behavior
+    //@   recommends fromIndex >= -1 else IndexOutOfBoundsException;
+    //@   ensures -1 <= \result <= fromIndex;
+    //-RAC@   ensures \result >= 0 ==> isSet(content, \result);
+    //-RAC@   ensures (\forall int i; \result < i <= fromIndex; !isSet(content, i));
+    //-RAC@   ensures fromIndex >= 0 && isSet(content, fromIndex) ==> \result == fromIndex;
+    //@ spec_pure
+    public int previousSetBit(int fromIndex);
+
+    //@ public normal_behavior
+    //@   recommends fromIndex >= -1 else IndexOutOfBoundsException;
+    //@   ensures -1 <= \result <= fromIndex;
+    //-RAC@   ensures \result >= 0 ==> !isSet(content, \result);
+    //-RAC@   ensures (\forall int i; \result < i <= fromIndex; isSet(content, i));
+    //-RAC@   ensures fromIndex >= 0 && !isSet(content, fromIndex) ==> \result == fromIndex;
+    //@ spec_pure
+    public int previousClearBit(int fromIndex);
+
+    // INCOMPLETE: that the elements are the indices of the set bits, in increasing order
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public IntStream stream();
+}

@@ -1,0 +1,215 @@
+package java.lang;
+
+import java.io.*;
+import java.util.*;
+
+// INCOMPLETE: the environment and the redirections
+//@ non_null_by_default
+public final class ProcessBuilder {
+
+  //-RAC@ public model List<String> _command; in objectState;
+  //-RAC@ public model nullable File _dir; in objectState;
+  //-RAC@ public model boolean _merge; in objectState;
+
+  //@ public normal_behavior
+  //@   recommends command != null else NullPointerException;
+  //-RAC@   ensures _command == command && _dir == null && !_merge;
+  //+RAC@   ensures command() == command && directory() == null && !redirectErrorStream();
+  //@ pure
+  public ProcessBuilder(/*@ nullable */ List<String> command);
+
+  //@ public normal_behavior
+  //@   recommends command != null else NullPointerException;
+  //@   ensures command().size() == command.length;
+  //-RAC@   ensures \fresh(_command) && _dir == null && !_merge;
+  //@ pure
+  public ProcessBuilder(/*@ nullable */ String... command);
+
+  //@ public normal_behavior
+  //@   recommends command != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _command == command;
+  //-RAC@   ensures _dir == \old(_dir) && _merge == \old(_merge);
+  //+RAC@   ensures command() == command;
+  public ProcessBuilder command(/*@ nullable */ List<String> command);
+
+  //@ public normal_behavior
+  //@   recommends command != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures \fresh(_command);
+  //-RAC@   ensures _dir == \old(_dir) && _merge == \old(_merge);
+  //@   ensures command().size() == command.length;
+  public ProcessBuilder command(/*@ nullable */ String... command);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _command;
+  //@ spec_pure
+  public List<String> command();
+
+  // The map is made by the first call; changes of it change the environment of the process
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures _command == \old(_command) && _dir == \old(_dir) && _merge == \old(_merge);
+  //@   ensures true;
+  public Map<String, String> environment();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _dir;
+  //@ spec_pure
+  public /*@ nullable */ File directory();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _dir == directory;
+  //-RAC@   ensures _command == \old(_command) && _merge == \old(_merge);
+  //+RAC@   ensures directory() == directory;
+  public ProcessBuilder directory(/*@ nullable */ File directory);
+
+  //@ non_null_by_default
+  public abstract static class Redirect {
+    //@ non_null_by_default
+    public static enum Type {
+      PIPE,
+      INHERIT,
+      READ,
+      WRITE,
+      APPEND,
+    }
+
+    // The type and the file are fixed at construction
+    //@ public normal_behavior
+    //@   reads \nothing;
+    //@   ensures true;
+    //@ spec_pure
+    public abstract Type type();
+
+    public static final Redirect PIPE;
+    public static final Redirect INHERIT;
+    public static final Redirect DISCARD;
+
+    //@ public normal_behavior
+    //@   reads \nothing;
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ File file();
+
+    //@ public normal_behavior
+    //@   recommends file != null else NullPointerException;
+    //@   ensures \result.type() == Type.READ && \result.file() == file;
+    //@ pure
+    public static Redirect from(/*@ nullable */ File file);
+
+    //@ public normal_behavior
+    //@   recommends file != null else NullPointerException;
+    //@   ensures \result.type() == Type.WRITE && \result.file() == file;
+    //@ pure
+    public static Redirect to(/*@ nullable */ File file);
+
+    //@ public normal_behavior
+    //@   recommends file != null else NullPointerException;
+    //@   ensures \result.type() == Type.APPEND && \result.file() == file;
+    //@ pure
+    public static Redirect appendTo(/*@ nullable */ File file);
+
+    //@ also public normal_behavior
+    //@   ensures obj == this ==> \result;
+    //@   ensures \result ==> obj instanceof Redirect;
+    //@ pure
+    public boolean equals(/*@ nullable */ Object obj);
+
+    public int hashCode();
+  }
+
+  //@ public normal_behavior
+  //@   recommends source.type() != Redirect.Type.WRITE && source.type() != Redirect.Type.APPEND else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _command == \old(_command) && _dir == \old(_dir) && _merge == \old(_merge);
+  public ProcessBuilder redirectInput(Redirect source);
+
+  //@ public normal_behavior
+  //@   recommends destination.type() != Redirect.Type.READ else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _command == \old(_command) && _dir == \old(_dir) && _merge == \old(_merge);
+  public ProcessBuilder redirectOutput(Redirect destination);
+
+  //@ public normal_behavior
+  //@   recommends destination.type() != Redirect.Type.READ else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _command == \old(_command) && _dir == \old(_dir) && _merge == \old(_merge);
+  public ProcessBuilder redirectError(Redirect destination);
+
+  //@ public normal_behavior
+  //@   recommends file != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _command == \old(_command) && _dir == \old(_dir) && _merge == \old(_merge);
+  public ProcessBuilder redirectInput(/*@ nullable */ File file);
+
+  //@ public normal_behavior
+  //@   recommends file != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _command == \old(_command) && _dir == \old(_dir) && _merge == \old(_merge);
+  public ProcessBuilder redirectOutput(/*@ nullable */ File file);
+
+  //@ public normal_behavior
+  //@   recommends file != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _command == \old(_command) && _dir == \old(_dir) && _merge == \old(_merge);
+  public ProcessBuilder redirectError(/*@ nullable */ File file);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Redirect redirectInput();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Redirect redirectOutput();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Redirect redirectError();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _command == \old(_command) && _dir == \old(_dir) && _merge == \old(_merge);
+  public ProcessBuilder inheritIO();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _merge;
+  //@ spec_pure
+  public boolean redirectErrorStream();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _merge == redirectErrorStream;
+  //-RAC@   ensures _command == \old(_command) && _dir == \old(_dir);
+  //+RAC@   ensures redirectErrorStream() == redirectErrorStream;
+  public ProcessBuilder redirectErrorStream(boolean redirectErrorStream);
+
+  // A NullPointerException if an element of the command is null
+  //@ public behavior
+  //@   recommends command().size() > 0 else IndexOutOfBoundsException;
+  //@   ensures \fresh(\result);
+  //@   signals_only IOException, NullPointerException, UnsupportedOperationException;
+  //@ pure
+  public Process start() throws IOException;
+
+  //@ public behavior
+  //@   recommends builders != null else NullPointerException;
+  //@   signals_only IOException, NullPointerException, IllegalArgumentException, UnsupportedOperationException, IndexOutOfBoundsException;
+  //@ pure
+  public static List<Process> startPipeline(/*@ nullable */ List<ProcessBuilder> builders) throws IOException;
+}

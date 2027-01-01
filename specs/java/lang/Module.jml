@@ -1,0 +1,130 @@
+package java.lang;
+
+import java.io.*;
+import java.lang.annotation.Annotation;
+import java.lang.module.ModuleDescriptor;
+import java.lang.reflect.AnnotatedElement;
+import java.util.Set;
+
+// Not declared, since a file that mentions a preview API needs --enable-preview: isNativeAccessEnabled
+//@ non_null_by_default
+public final class Module implements AnnotatedElement {
+
+  //@ public normal_behavior
+  //@   ensures \result == (getName() != null);
+  //@ spec_pure
+  public boolean isNamed();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public /*@ nullable */ String getName();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public /*@ nullable */ ClassLoader getClassLoader();
+
+  //@ public normal_behavior
+  //@   ensures (\result != null) == isNamed();
+  //@ pure
+  public /*@ nullable */ ModuleDescriptor getDescriptor();
+
+  //@ public normal_behavior
+  //@   ensures !isNamed() ==> \result == null;
+  //@ pure
+  public /*@ nullable */ ModuleLayer getLayer();
+
+  // Other threads can change the results of these methods
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   ensures other == this || !isNamed() ==> \result;
+  //@ pure
+  public boolean canRead(/*@ nullable */ Module other);
+
+  // An IllegalCallerException if the caller is not in this module, for this and the other add methods
+  //@ public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //@   signals_only IllegalCallerException;
+  public Module addReads(/*@ nullable */ Module other);
+
+  //@ public normal_behavior
+  //@   recommends pn != null else NullPointerException;
+  //@   recommends other != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public boolean isExported(/*@ nullable */ String pn, /*@ nullable */ Module other);
+
+  //@ public normal_behavior
+  //@   recommends pn != null else NullPointerException;
+  //@   recommends other != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public boolean isOpen(/*@ nullable */ String pn, /*@ nullable */ Module other);
+
+  //@ public normal_behavior
+  //@   recommends pn != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public boolean isExported(/*@ nullable */ String pn);
+
+  //@ public normal_behavior
+  //@   recommends pn != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public boolean isOpen(/*@ nullable */ String pn);
+
+  //@ public behavior
+  //@   recommends pn != null else IllegalArgumentException;
+  //@   recommends other != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //@   signals_only IllegalCallerException, IllegalArgumentException;
+  public Module addExports(/*@ nullable */ String pn, /*@ nullable */ Module other);
+
+  //@ public behavior
+  //@   recommends pn != null else IllegalArgumentException;
+  //@   recommends other != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //@   signals_only IllegalCallerException, IllegalArgumentException;
+  public Module addOpens(/*@ nullable */ String pn, /*@ nullable */ Module other);
+
+  //@ public behavior
+  //@   recommends service != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //@   signals_only IllegalCallerException;
+  public Module addUses(/*@ nullable */ Class<?> service);
+
+  //@ public normal_behavior
+  //@   recommends service != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public boolean canUse(/*@ nullable */ Class<?> service);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Set<String> getPackages();
+
+  //@ pure
+  public <T extends Annotation> /*@ nullable */ T getAnnotation(/*@ nullable */ Class<T> annotationClass);
+
+  //@ pure
+  public Annotation[] getAnnotations();
+
+  //@ pure
+  public Annotation[] getDeclaredAnnotations();
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only IOException, RuntimeException;
+  public /*@ nullable */ InputStream getResourceAsStream(/*@ nullable */ String name) throws IOException;
+
+  //@ pure
+  public String toString();
+}

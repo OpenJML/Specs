@@ -1,95 +1,715 @@
 package java.util;
 
+import java.io.*;
+import java.math.*;
+import java.nio.channels.*;
+import java.nio.charset.*;
+import java.nio.file.Path;
+import java.util.regex.*;
+import java.util.stream.Stream;
+
+// INCOMPLETE: the text of the source is not modeled, so that the tokens found are not specified, nor is the effect of reading on the source
 //@ non_null_by_default
-public final class Scanner implements Iterator<java.lang.String>, java.io.Closeable {
-  //int modCount;
-  //static final boolean $assertionsDisabled;
-    
-  //@ public model Object _$scannerState;
-    // FIXME - the state should include istream.streamState or the channel state
-    /*
-  public Scanner(java.lang.Readable);
-  */
-  //-RAC@ public normal_behavior
-  //-RAC@   assigns istream.streamState;
-  public Scanner(java.io.InputStream istream);
-  /*
-  public Scanner(java.io.InputStream, java.lang.String);
-  public Scanner(java.io.InputStream, java.nio.charset.Charset);
-  public Scanner(java.io.File) throws java.io.FileNotFoundException;
-  public Scanner(java.io.File, java.lang.String) throws java.io.FileNotFoundException;
-  public Scanner(java.io.File, java.nio.charset.Charset) throws java.io.IOException;
-  public Scanner(java.nio.file.Path) throws java.io.IOException;
-  public Scanner(java.nio.file.Path, java.lang.String) throws java.io.IOException;
-  public Scanner(java.nio.file.Path, java.nio.charset.Charset) throws java.io.IOException;
-  public Scanner(java.lang.String);
-  public Scanner(java.nio.channels.ReadableByteChannel);
-  public Scanner(java.nio.channels.ReadableByteChannel, java.lang.String);
-  public Scanner(java.nio.channels.ReadableByteChannel, java.nio.charset.Charset);
-  public void close();
-  public java.io.IOException ioException();
-  public java.util.regex.Pattern delimiter();
-  public Scanner useDelimiter(java.util.regex.Pattern);
-  public Scanner useDelimiter(java.lang.String);
-  public Locale locale();
-  public Scanner useLocale(Locale);
-  public int radix();
-  public Scanner useRadix(int);
-  public java.util.regex.MatchResult match();
-  public java.lang.String toString();
-  public boolean hasNext();
-  public java.lang.String next();
-  public void remove();
-  public boolean hasNext(java.lang.String);
-  public java.lang.String next(java.lang.String);
-  public boolean hasNext(java.util.regex.Pattern);
-  public java.lang.String next(java.util.regex.Pattern);
-  public boolean hasNextLine();
-  public java.lang.String nextLine();
-  public java.lang.String findInLine(java.lang.String);
-  public java.lang.String findInLine(java.util.regex.Pattern);
-  public java.lang.String findWithinHorizon(java.lang.String, int);
-  public java.lang.String findWithinHorizon(java.util.regex.Pattern, int);
-  public Scanner skip(java.util.regex.Pattern);
-  public Scanner skip(java.lang.String);
-  public boolean hasNextBoolean();
-  public boolean nextBoolean();
-  public boolean hasNextByte();
-  public boolean hasNextByte(int);
-  public byte nextByte();
-  public byte nextByte(int);
-  public boolean hasNextShort();
-  public boolean hasNextShort(int);
-  public short nextShort();
-  public short nextShort(int);
-  public boolean hasNextInt();
-  public boolean hasNextInt(int);
-  public int nextInt();
-  public int nextInt(int);
-  public boolean hasNextLong();
-  public boolean hasNextLong(int);
-  public long nextLong();
-  public long nextLong(int);
-  public boolean hasNextFloat();
-  */
-  //@ public behavior
-  //@   assigns _$scannerState;
-  //@   signals_only NoSuchElementException, IllegalStateException;
+public final class Scanner implements Iterator<String>, Closeable {
+
+  //-RAC@ public model int _radix; in objectState;
+  //-RAC@ public model Pattern _delimiter; in objectState;
+  //-RAC@ public invariant 2 <= _radix <= 36;
+
+  //@ public normal_behavior
+  //@   recommends source != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@ pure
+  public Scanner(/*@ nullable */ InputStream source);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
   public float nextFloat();
-  /*
+
+  //@ public normal_behavior
+  //@   recommends source != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@ pure
+  public Scanner(/*@ nullable */ Readable source);
+
+  //@ public behavior
+  //@   recommends source != null else NullPointerException;
+  //@   recommends charsetName != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public Scanner(/*@ nullable */ InputStream source, /*@ nullable */ String charsetName);
+
+  //@ public normal_behavior
+  //@   recommends source != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@ pure
+  public Scanner(/*@ nullable */ InputStream source, /*@ nullable */ Charset charset);
+
+  //@ public behavior
+  //@   recommends source != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@   signals_only FileNotFoundException;
+  //@ pure
+  public Scanner(/*@ nullable */ File source) throws FileNotFoundException;
+
+  //@ public behavior
+  //@   recommends source != null else NullPointerException;
+  //@   recommends charsetName != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@   signals_only FileNotFoundException, IllegalArgumentException;
+  //@ pure
+  public Scanner(/*@ nullable */ File source, /*@ nullable */ String charsetName) throws FileNotFoundException;
+
+  //@ public behavior
+  //@   recommends source != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@   signals_only IOException;
+  //@ pure
+  public Scanner(/*@ nullable */ File source, /*@ nullable */ Charset charset) throws IOException;
+
+  //@ public behavior
+  //@   recommends source != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@   signals_only IOException;
+  //@ pure
+  public Scanner(/*@ nullable */ Path source) throws IOException;
+
+  //@ public behavior
+  //@   recommends source != null else NullPointerException;
+  //@   recommends charsetName != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@   signals_only IOException, IllegalArgumentException;
+  //@ pure
+  public Scanner(/*@ nullable */ Path source, /*@ nullable */ String charsetName) throws IOException;
+
+  //@ public behavior
+  //@   recommends source != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@   signals_only IOException;
+  //@ pure
+  public Scanner(/*@ nullable */ Path source, /*@ nullable */ Charset charset) throws IOException;
+
+  //@ public normal_behavior
+  //@   recommends source != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@ pure
+  public Scanner(/*@ nullable */ String source);
+
+  //@ public normal_behavior
+  //@   recommends source != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@ pure
+  public Scanner(/*@ nullable */ ReadableByteChannel source);
+
+  //@ public behavior
+  //@   recommends source != null else NullPointerException;
+  //@   recommends charsetName != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public Scanner(/*@ nullable */ ReadableByteChannel source, /*@ nullable */ String charsetName);
+
+  //@ public normal_behavior
+  //@   recommends source != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   ensures radix() == 10;
+  //@ pure
+  public Scanner(/*@ nullable */ ReadableByteChannel source, /*@ nullable */ Charset charset);
+
+  public void close();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ IOException ioException();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _delimiter;
+  //@ spec_pure
+  public Pattern delimiter();
+
+  // A null argument is accepted, but the next search for a token then throws a NullPointerException
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _delimiter == pattern && isOpen == \old(isOpen) && _radix == \old(_radix);
+  //+RAC@   ensures delimiter() == pattern;
+  public Scanner useDelimiter(Pattern pattern);
+
+  //@ public behavior
+  //@   recommends pattern != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures isOpen == \old(isOpen) && _radix == \old(_radix);
+  //@   signals_only java.util.regex.PatternSyntaxException;
+  public Scanner useDelimiter(/*@ nullable */ String pattern);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Locale locale();
+
+  //@ public normal_behavior
+  //@   recommends locale != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _delimiter == \old(_delimiter) && isOpen == \old(isOpen) && _radix == \old(_radix);
+  public Scanner useLocale(/*@ nullable */ Locale locale);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _radix;
+  //@   ensures 2 <= \result <= 36;
+  //@ spec_pure
+  public int radix();
+
+  //@ public normal_behavior
+  //@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //@   ensures radix() == radix;
+  //-RAC@   ensures _radix == radix && _delimiter == \old(_delimiter) && isOpen == \old(isOpen);
+  public Scanner useRadix(int radix);
+
+  // An IllegalStateException if there was no match, or the last one was not successful
+  //@ public behavior
+  //@   signals_only IllegalStateException;
+  //@ pure
+  public MatchResult match();
+
+  //@ pure
+  public String toString();
+
+  // INCOMPLETE: whether there is a next token
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ also public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ strictly_pure helper
+  public boolean hasNext();
+
+  //-RAC@ also public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ also public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public String next();
+
+  //@ also public exceptional_behavior
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public void remove();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   signals_only java.util.regex.PatternSyntaxException;
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   signals_only java.util.regex.PatternSyntaxException, IllegalStateException;
+  //@ pure
+  public boolean hasNext(/*@ nullable */ String pattern);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only java.util.regex.PatternSyntaxException, NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only java.util.regex.PatternSyntaxException, NoSuchElementException, IllegalStateException;
+  public String next(/*@ nullable */ String pattern);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNext(/*@ nullable */ Pattern pattern);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public String next(/*@ nullable */ Pattern pattern);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextLine();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public String nextLine();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only java.util.regex.PatternSyntaxException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only java.util.regex.PatternSyntaxException, IllegalStateException;
+  public /*@ nullable */ String findInLine(/*@ nullable */ String pattern);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only IllegalStateException;
+  public /*@ nullable */ String findInLine(/*@ nullable */ Pattern pattern);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends horizon >= 0 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only java.util.regex.PatternSyntaxException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   recommends horizon >= 0 else IllegalArgumentException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only java.util.regex.PatternSyntaxException, IllegalStateException;
+  public /*@ nullable */ String findWithinHorizon(/*@ nullable */ String pattern, int horizon);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends horizon >= 0 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   recommends horizon >= 0 else IllegalArgumentException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only IllegalStateException;
+  public /*@ nullable */ String findWithinHorizon(/*@ nullable */ Pattern pattern, int horizon);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result == this;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   assignable objectState;
+  //+RAC@   ensures \result == this;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public Scanner skip(/*@ nullable */ Pattern pattern);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result == this;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only java.util.regex.PatternSyntaxException, NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   assignable objectState;
+  //+RAC@   ensures \result == this;
+  //+RAC@   signals_only java.util.regex.PatternSyntaxException, NoSuchElementException, IllegalStateException;
+  public Scanner skip(/*@ nullable */ String pattern);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextBoolean();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public boolean nextBoolean();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextByte();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextByte(int radix);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public byte nextByte();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public byte nextByte(int radix);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextShort();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextShort(int radix);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public short nextShort();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public short nextShort(int radix);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextInt();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextInt(int radix);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public int nextInt();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public int nextInt(int radix);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextLong();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextLong(int radix);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public long nextLong();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public long nextLong(int radix);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextFloat();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
   public boolean hasNextDouble();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
   public double nextDouble();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
   public boolean hasNextBigInteger();
-  public boolean hasNextBigInteger(int);
-  public java.math.BigInteger nextBigInteger();
-  public java.math.BigInteger nextBigInteger(int);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public boolean hasNextBigInteger(int radix);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public BigInteger nextBigInteger();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   recommends 2 <= radix <= 36 else IllegalArgumentException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public BigInteger nextBigInteger(int radix);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
   public boolean hasNextBigDecimal();
-  public java.math.BigDecimal nextBigDecimal();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //-RAC@   signals_only NoSuchElementException;
+  //-RAC@   signals (Exception) isOpen && _radix == \old(_radix) && _delimiter == \old(_delimiter);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only NoSuchElementException, IllegalStateException;
+  public BigDecimal nextBigDecimal();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //@   ensures radix() == 10;
+  //-RAC@   ensures _radix == 10 && isOpen == \old(isOpen);
   public Scanner reset();
-  public java.util.stream.Stream<java.lang.String> tokens();
-  public java.util.stream.Stream<java.util.regex.MatchResult> findAll(java.util.regex.Pattern);
-  public java.util.stream.Stream<java.util.regex.MatchResult> findAll(java.lang.String);
-  public java.lang.Object next();
-  static {};
-  */
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures isOpen;
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   ensures \fresh(\result);
+  //+RAC@   signals_only IllegalStateException;
+  public Stream<String> tokens();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends pattern != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures isOpen;
+  //+RAC@ public behavior
+  //+RAC@   recommends pattern != null else NullPointerException;
+  //+RAC@   assignable objectState;
+  //+RAC@   ensures \fresh(\result);
+  //+RAC@   signals_only IllegalStateException;
+  public Stream<MatchResult> findAll(/*@ nullable */ Pattern pattern);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends patString != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures isOpen;
+  //-RAC@   signals_only java.util.regex.PatternSyntaxException;
+  //+RAC@ public behavior
+  //+RAC@   recommends patString != null else NullPointerException;
+  //+RAC@   assignable objectState;
+  //+RAC@   ensures \fresh(\result);
+  //+RAC@   signals_only java.util.regex.PatternSyntaxException, IllegalStateException;
+  public Stream<MatchResult> findAll(/*@ nullable */ String patString);
 }

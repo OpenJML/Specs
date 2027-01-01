@@ -1,0 +1,357 @@
+package java.util.concurrent;
+
+import java.util.*;
+import java.util.function.*;
+
+// The specifications are for use by one thread. The bulk operations call their functions in this or in other threads, so they may change anything
+//@ non_null_by_default
+public class ConcurrentHashMap<K,V> extends AbstractMap<K,V> implements ConcurrentMap<K,V>, java.io.Serializable {
+
+  //-RAC@ public invariant !nullKeysPermitted && !nullValuesPermitted && nullQueryThrows && !typedQueries && !nullPresent;
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //@ pure
+  public ConcurrentHashMap();
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+  //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //@ pure
+  public ConcurrentHashMap(int initialCapacity);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends m != null else NullPointerException;
+  //-RAC@   ensures _size == m._size && keys == m.keys && modelMap == m.modelMap && nullPresent == m.nullPresent && nullValue == m.nullValue;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public ConcurrentHashMap(/*@ nullable */ Map<? extends K, ? extends V> m);
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+  //@   recommends loadFactor > 0 else IllegalArgumentException;
+  //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //@ pure
+  public ConcurrentHashMap(int initialCapacity, float loadFactor);
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+  //@   recommends loadFactor > 0 else IllegalArgumentException;
+  //@   recommends concurrencyLevel > 0 else IllegalArgumentException;
+  //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //@ pure
+  public ConcurrentHashMap(int initialCapacity, float loadFactor, int concurrencyLevel);
+
+  //@ spec_pure helper
+  public int size();
+
+  //@ spec_pure
+  public boolean isEmpty();
+
+  //@ spec_pure
+  public /*@ nullable */ V get(/*@ nullable */ Object key);
+
+  //@ spec_pure
+  public boolean containsKey(/*@ nullable */ Object key);
+
+  //@ spec_pure
+  public boolean containsValue(/*@ nullable */ Object value);
+
+  public /*@ nullable */ V put(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  public void putAll(/*@ nullable */ Map<? extends K, ? extends V> m);
+
+  public /*@ nullable */ V remove(/*@ nullable */ Object key);
+
+  public void clear();
+
+  //@ pure
+  public KeySetView<K, V> keySet();
+
+  //@ pure
+  public Collection<V> values();
+
+  //@ pure
+  public Set<Map.Entry<K, V>> entrySet();
+
+  public int hashCode();
+
+  public String toString();
+
+  public boolean equals(/*@ nullable */ Object o);
+
+  public /*@ nullable */ V putIfAbsent(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  public boolean remove(/*@ nullable */ Object key, /*@ nullable */ Object value);
+
+  public boolean replace(/*@ nullable */ K key, /*@ nullable */ V oldValue, /*@ nullable */ V newValue);
+
+  public /*@ nullable */ V replace(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  //@ spec_pure
+  public /*@ nullable */ V getOrDefault(/*@ nullable */ Object key, /*@ nullable */ V defaultValue);
+
+  public void forEach(/*@ nullable */ BiConsumer<? super K, ? super V> action);
+
+  public void replaceAll(/*@ nullable */ BiFunction<? super K, ? super V, ? extends V> function);
+
+  public /*@ nullable */ V computeIfAbsent(/*@ nullable */ K key, /*@ nullable */ Function<? super K, ? extends V> mappingFunction);
+
+  public /*@ nullable */ V computeIfPresent(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
+
+  public /*@ nullable */ V compute(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
+
+  public /*@ nullable */ V merge(/*@ nullable */ K key, /*@ nullable */ V value, /*@ nullable */ BiFunction<? super V, ? super V, ? extends V> remappingFunction);
+
+  //@ public normal_behavior
+  //@   recommends value != null else NullPointerException;
+  //@   ensures \result == containsValue(value);
+  //@ spec_pure
+  public boolean contains(/*@ nullable */ Object value);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.moreElements == (_size > 0) && !\result.returnsNull;
+  //@ pure
+  public Enumeration<K> keys();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.moreElements == (_size > 0) && !\result.returnsNull;
+  //@ pure
+  public Enumeration<V> elements();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _size;
+  //@ spec_pure
+  public long mappingCount();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.values.length == 0 && !\result.containsNull && \result.nullQueryThrows;
+  //@ pure
+  public static <K> KeySetView<K, Boolean> newKeySet();
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+  //-RAC@   ensures \result.values.length == 0 && !\result.containsNull && \result.nullQueryThrows;
+  //@ pure
+  public static <K> KeySetView<K, Boolean> newKeySet(int initialCapacity);
+
+  // Another view of the keys, by which keys can be added
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends mappedValue != null else NullPointerException;
+  //-RAC@   ensures \result.viewedMap == this && \result.values.length == _size;
+  //+RAC@ public normal_behavior
+  //+RAC@   recommends mappedValue != null else NullPointerException;
+  //+RAC@   ensures \result.size() == size();
+  //@ pure
+  public KeySetView<K, V> keySet(/*@ nullable */ V mappedValue);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public void forEach(long parallelismThreshold, /*@ nullable */ BiConsumer<? super K, ? super V> action);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> void forEach(long parallelismThreshold, /*@ nullable */ BiFunction<? super K, ? super V, ? extends U> transformer, /*@ nullable */ Consumer<? super U> action);
+
+  //@ public behavior
+  //@   recommends searchFunction != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> /*@ nullable */ U search(long parallelismThreshold, /*@ nullable */ BiFunction<? super K, ? super V, ? extends U> searchFunction);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> /*@ nullable */ U reduce(long parallelismThreshold, /*@ nullable */ BiFunction<? super K, ? super V, ? extends U> transformer, /*@ nullable */ BiFunction<? super U, ? super U, ? extends U> reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public double reduceToDouble(long parallelismThreshold, /*@ nullable */ ToDoubleBiFunction<? super K, ? super V> transformer, double basis, /*@ nullable */ DoubleBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public long reduceToLong(long parallelismThreshold, /*@ nullable */ ToLongBiFunction<? super K, ? super V> transformer, long basis, /*@ nullable */ LongBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public int reduceToInt(long parallelismThreshold, /*@ nullable */ ToIntBiFunction<? super K, ? super V> transformer, int basis, /*@ nullable */ IntBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public void forEachKey(long parallelismThreshold, /*@ nullable */ Consumer<? super K> action);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> void forEachKey(long parallelismThreshold, /*@ nullable */ Function<? super K, ? extends U> transformer, /*@ nullable */ Consumer<? super U> action);
+
+  //@ public behavior
+  //@   recommends searchFunction != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> /*@ nullable */ U searchKeys(long parallelismThreshold, /*@ nullable */ Function<? super K, ? extends U> searchFunction);
+
+  //@ public behavior
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public /*@ nullable */ K reduceKeys(long parallelismThreshold, /*@ nullable */ BiFunction<? super K, ? super K, ? extends K> reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> /*@ nullable */ U reduceKeys(long parallelismThreshold, /*@ nullable */ Function<? super K, ? extends U> transformer, /*@ nullable */ BiFunction<? super U, ? super U, ? extends U> reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public double reduceKeysToDouble(long parallelismThreshold, /*@ nullable */ ToDoubleFunction<? super K> transformer, double basis, /*@ nullable */ DoubleBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public long reduceKeysToLong(long parallelismThreshold, /*@ nullable */ ToLongFunction<? super K> transformer, long basis, /*@ nullable */ LongBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public int reduceKeysToInt(long parallelismThreshold, /*@ nullable */ ToIntFunction<? super K> transformer, int basis, /*@ nullable */ IntBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public void forEachValue(long parallelismThreshold, /*@ nullable */ Consumer<? super V> action);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> void forEachValue(long parallelismThreshold, /*@ nullable */ Function<? super V, ? extends U> transformer, /*@ nullable */ Consumer<? super U> action);
+
+  //@ public behavior
+  //@   recommends searchFunction != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> /*@ nullable */ U searchValues(long parallelismThreshold, /*@ nullable */ Function<? super V, ? extends U> searchFunction);
+
+  //@ public behavior
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public /*@ nullable */ V reduceValues(long parallelismThreshold, /*@ nullable */ BiFunction<? super V, ? super V, ? extends V> reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> /*@ nullable */ U reduceValues(long parallelismThreshold, /*@ nullable */ Function<? super V, ? extends U> transformer, /*@ nullable */ BiFunction<? super U, ? super U, ? extends U> reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public double reduceValuesToDouble(long parallelismThreshold, /*@ nullable */ ToDoubleFunction<? super V> transformer, double basis, /*@ nullable */ DoubleBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public long reduceValuesToLong(long parallelismThreshold, /*@ nullable */ ToLongFunction<? super V> transformer, long basis, /*@ nullable */ LongBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public int reduceValuesToInt(long parallelismThreshold, /*@ nullable */ ToIntFunction<? super V> transformer, int basis, /*@ nullable */ IntBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public void forEachEntry(long parallelismThreshold, /*@ nullable */ Consumer<? super Map.Entry<K, V>> action);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> void forEachEntry(long parallelismThreshold, /*@ nullable */ Function<Map.Entry<K, V>, ? extends U> transformer, /*@ nullable */ Consumer<? super U> action);
+
+  //@ public behavior
+  //@   recommends searchFunction != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> /*@ nullable */ U searchEntries(long parallelismThreshold, /*@ nullable */ Function<Map.Entry<K, V>, ? extends U> searchFunction);
+
+  //@ public behavior
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public /*@ nullable */ Map.Entry<K, V> reduceEntries(long parallelismThreshold, /*@ nullable */ BiFunction<Map.Entry<K, V>, Map.Entry<K, V>, ? extends Map.Entry<K, V>> reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> /*@ nullable */ U reduceEntries(long parallelismThreshold, /*@ nullable */ Function<Map.Entry<K, V>, ? extends U> transformer, /*@ nullable */ BiFunction<? super U, ? super U, ? extends U> reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public double reduceEntriesToDouble(long parallelismThreshold, /*@ nullable */ ToDoubleFunction<Map.Entry<K, V>> transformer, double basis, /*@ nullable */ DoubleBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public long reduceEntriesToLong(long parallelismThreshold, /*@ nullable */ ToLongFunction<Map.Entry<K, V>> transformer, long basis, /*@ nullable */ LongBinaryOperator reducer);
+
+  //@ public behavior
+  //@   recommends transformer != null else NullPointerException;
+  //@   recommends reducer != null else NullPointerException;
+  //@   assignable \everything;
+  public int reduceEntriesToInt(long parallelismThreshold, /*@ nullable */ ToIntFunction<Map.Entry<K, V>> transformer, int basis, /*@ nullable */ IntBinaryOperator reducer);
+
+  //@ non_null_by_default
+  public static final class KeySetView<K,V> extends CollectionView<K,V,K> implements Set<K>, java.io.Serializable {
+
+    //@ public behavior
+    //@   assignable \nothing;
+    //@ pure
+    public /*@ nullable */ V getMappedValue();
+
+    //@ spec_pure
+    public boolean contains(/*@ nullable */ Object o);
+
+    public boolean remove(/*@ nullable */ Object o);
+
+    //@ pure
+    public Iterator<K> iterator();
+
+    public boolean add(/*@ nullable */ K e);
+
+    public boolean addAll(/*@ nullable */ Collection<? extends K> c);
+
+    public int hashCode();
+
+    public boolean equals(/*@ nullable */ Object o);
+
+    public Spliterator<K> spliterator();
+
+    public void forEach(/*@ nullable */ Consumer<? super K> action);
+  }
+}

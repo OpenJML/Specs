@@ -20,52 +20,336 @@
 
 package java.util.regex;
 
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+// INCOMPLETE: whether the pattern matches, and where
 //@ non_null_by_default
 public final class Matcher implements MatchResult {
 
-    //@ pure
-    Matcher();
+  //-RAC@ public model Pattern _pattern; in objectState;
+  //-RAC@ public model int _length; in objectState; // of the input. The input itself may change if it is not a String
+  //-RAC@ public model int _from; in objectState; // the region
+  //-RAC@ public model int _to; in objectState;
+  //-RAC@ public model boolean _transparent; in objectState;
+  //-RAC@ public model boolean _anchoring; in objectState;
+  //-RAC@ public invariant 0 <= _from <= _to <= _length;
+  //-RAC@ public represents toStringModeled = false;
 
-    public Pattern pattern();
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _pattern;
+  //@ spec_pure
+  public Pattern pattern();
 
-    public Matcher reset();
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures !_hasMatch && _groupCount == \old(_groupCount) && _length == \old(_length) && _pattern == \old(_pattern) && _from == 0 && _to == _length;
+  public Matcher reset();
 
-    public Matcher reset(CharSequence input);
+  //@ public normal_behavior
+  //@   recommends input != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures !_hasMatch && _length == \old(input.length()) && _groupCount == \old(_groupCount) && _pattern == \old(_pattern) && _from == 0 && _to == _length;
+  public Matcher reset(/*@ nullable */ CharSequence input);
 
-    public int start();
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result == _start && 0 <= \result;
+  //+RAC@ also public behavior
+  //+RAC@   ensures \result >= 0;
+  //+RAC@   signals_only IllegalStateException;
+  //@ spec_pure
+  public int start();
 
-    public int start(int group);
+  // -1 if the group matched nothing
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   recommends 0 <= group <= _groupCount else IndexOutOfBoundsException;
+  //-RAC@   ensures \result >= -1;
+  //-RAC@   ensures group == 0 ==> \result == _start;
+  //-RAC@   ensures group != 0 && \result != -1 ==> 0 <= \result;
+  //+RAC@ also public behavior
+  //+RAC@   ensures \result >= -1;
+  //+RAC@   signals_only IllegalStateException, IndexOutOfBoundsException;
+  //@ spec_pure
+  public int start(int group);
 
-    public int end();
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result == _end && _start <= \result;
+  //+RAC@ also public behavior
+  //+RAC@   ensures \result >= 0;
+  //+RAC@   signals_only IllegalStateException;
+  //@ spec_pure
+  public int end();
 
-    public int end(int group);
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   recommends 0 <= group <= _groupCount else IndexOutOfBoundsException;
+  //-RAC@   ensures \result >= -1;
+  //-RAC@   ensures group == 0 ==> \result == _end;
+  //+RAC@ also public behavior
+  //+RAC@   ensures \result >= -1;
+  //+RAC@   signals_only IllegalStateException, IndexOutOfBoundsException;
+  //@ spec_pure
+  public int end(int group);
 
-    public String group();
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result.length() == _end - _start;
+  //+RAC@ also public behavior
+  //+RAC@   ensures \result != null;
+  //+RAC@   signals_only IllegalStateException;
+  //@ spec_pure
+  public String group();
 
-    public String group(int group);
+  // null if the group matched nothing
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   recommends 0 <= group <= _groupCount else IndexOutOfBoundsException;
+  //-RAC@   ensures group == 0 ==> \result != null && \result.length() == _end - _start;
+  //+RAC@ also public behavior
+  //+RAC@   signals_only IllegalStateException, IndexOutOfBoundsException;
+  //@ spec_pure
+  public /*@ nullable */ String group(int group);
 
-    public int groupCount();
+  //@ also public normal_behavior
+  //-RAC@   ensures \result == _groupCount;
+  //@   ensures \result >= 0;
+  //@ spec_pure
+  public int groupCount();
 
-    public boolean matches();
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures \result == _hasMatch;
+  //-RAC@   ensures \result ==> _start == _from && _end == _to;
+  //-RAC@   ensures _groupCount == \old(_groupCount) && _length == \old(_length) && _pattern == \old(_pattern) && _from == \old(_from) && _to == \old(_to);
+  public boolean matches();
 
-    public boolean find();
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures \result == _hasMatch;
+  //-RAC@   ensures _groupCount == \old(_groupCount) && _length == \old(_length) && _pattern == \old(_pattern) && _from == \old(_from) && _to == \old(_to);
+  public boolean find();
 
-    public boolean find(int start);
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends 0 <= start <= _length else IndexOutOfBoundsException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result == _hasMatch;
+  //-RAC@   ensures \result ==> _start >= start;
+  //-RAC@   ensures _groupCount == \old(_groupCount) && _length == \old(_length) && _pattern == \old(_pattern);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only IndexOutOfBoundsException;
+  public boolean find(int start);
 
-    public boolean lookingAt();
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures \result == _hasMatch;
+  //-RAC@   ensures \result ==> _start == _from;
+  //-RAC@   ensures _groupCount == \old(_groupCount) && _length == \old(_length) && _pattern == \old(_pattern) && _from == \old(_from) && _to == \old(_to);
+  public boolean lookingAt();
 
-    public Matcher appendReplacement(StringBuffer sb, String replacement);
+  //-RAC@ public behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   recommends sb != null else NullPointerException;
+  //-RAC@   recommends replacement != null else NullPointerException;
+  //-RAC@   assignable objectState, sb.objectState;
+  //-RAC@   ensures \result == this;
+  //-RAC@   ensures _groupCount == \old(_groupCount) && _length == \old(_length) && _hasMatch;
+  //-RAC@   signals_only IllegalArgumentException, IndexOutOfBoundsException, IllegalStateException;
+  //+RAC@ public behavior
+  //+RAC@   recommends sb != null else NullPointerException;
+  //+RAC@   recommends replacement != null else NullPointerException;
+  //+RAC@   assignable objectState, sb.objectState;
+  //+RAC@   ensures \result == this;
+  //+RAC@   signals_only IllegalArgumentException, IndexOutOfBoundsException, IllegalStateException;
+  public Matcher appendReplacement(/*@ nullable */ StringBuffer sb, /*@ nullable */ String replacement);
 
-    public StringBuffer appendTail(StringBuffer sb);
+  //@ public normal_behavior
+  //@   recommends sb != null else NullPointerException;
+  //@   assignable sb.objectState;
+  //@   ensures \result == sb;
+  public StringBuffer appendTail(/*@ nullable */ StringBuffer sb);
 
-    // Both reset this matcher (#1330)
-    //@ public behavior
-    //@   assignable objectState;
-    public String replaceAll(String replacement);
+  //@ public behavior
+  //@   recommends replacement != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _groupCount == \old(_groupCount) && _length == \old(_length);
+  //@   signals_only IllegalArgumentException, IndexOutOfBoundsException;
+  public String replaceAll(/*@ nullable */ String replacement);
 
-    //@ public behavior
-    //@   assignable objectState;
-    public String replaceFirst(String replacement);
+  //@ public behavior
+  //@   recommends replacement != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _groupCount == \old(_groupCount) && _length == \old(_length);
+  //@   signals_only IllegalArgumentException, IndexOutOfBoundsException;
+  public String replaceFirst(/*@ nullable */ String replacement);
 
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result._hasMatch == _hasMatch && \result._groupCount == _groupCount && (_hasMatch ==> \result._start == _start && \result._end == _end);
+  //@ pure
+  public MatchResult toMatchResult();
+
+  // The information about the last match is lost
+  //@ public normal_behavior
+  //@   recommends newPattern != null else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures \result == this;
+  //-RAC@   ensures _pattern == newPattern && _groupCount == newPattern._groups && _length == \old(_length) && !_hasMatch;
+  public Matcher usePattern(/*@ nullable */ Pattern newPattern);
+
+  // IllegalArgumentException if there is no group of that name
+  //-RAC@ also public behavior
+  //-RAC@   recommends name != null else NullPointerException;
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result >= -1;
+  //-RAC@   signals_only IllegalArgumentException;
+  //+RAC@ also public behavior
+  //+RAC@   recommends name != null else NullPointerException;
+  //+RAC@   ensures \result >= -1;
+  //+RAC@   signals_only IllegalArgumentException, IllegalStateException;
+  //@ spec_pure
+  public int start(/*@ nullable */ String name);
+
+  //-RAC@ also public behavior
+  //-RAC@   recommends name != null else NullPointerException;
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result >= -1;
+  //-RAC@   signals_only IllegalArgumentException;
+  //+RAC@ also public behavior
+  //+RAC@   recommends name != null else NullPointerException;
+  //+RAC@   ensures \result >= -1;
+  //+RAC@   signals_only IllegalArgumentException, IllegalStateException;
+  //@ spec_pure
+  public int end(/*@ nullable */ String name);
+
+  //-RAC@ also public behavior
+  //-RAC@   recommends name != null else NullPointerException;
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   signals_only IllegalArgumentException;
+  //+RAC@ also public behavior
+  //+RAC@   recommends name != null else NullPointerException;
+  //+RAC@   signals_only IllegalArgumentException, IllegalStateException;
+  //@ spec_pure
+  public /*@ nullable */ String group(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   recommends s != null else NullPointerException;
+  //@   ensures \result.length() >= s.length();
+  //@ pure
+  public static String quoteReplacement(/*@ nullable */ String s);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   recommends sb != null else NullPointerException;
+  //-RAC@   recommends replacement != null else NullPointerException;
+  //-RAC@   assignable objectState, sb.objectState;
+  //-RAC@   ensures \result == this;
+  //-RAC@   ensures _groupCount == \old(_groupCount) && _length == \old(_length) && _hasMatch;
+  //-RAC@   signals_only IllegalArgumentException, IndexOutOfBoundsException, IllegalStateException;
+  //+RAC@ public behavior
+  //+RAC@   recommends sb != null else NullPointerException;
+  //+RAC@   recommends replacement != null else NullPointerException;
+  //+RAC@   assignable objectState, sb.objectState;
+  //+RAC@   ensures \result == this;
+  //+RAC@   signals_only IllegalArgumentException, IndexOutOfBoundsException, IllegalStateException;
+  public Matcher appendReplacement(/*@ nullable */ StringBuilder sb, /*@ nullable */ String replacement);
+
+  //@ public normal_behavior
+  //@   recommends sb != null else NullPointerException;
+  //@   assignable sb.objectState;
+  //@   ensures \result == sb;
+  public StringBuilder appendTail(/*@ nullable */ StringBuilder sb);
+
+  //@ public behavior
+  //@   recommends replacer != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public String replaceAll(/*@ nullable */ Function<MatchResult, String> replacer);
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures _groupCount == \old(_groupCount) && _length == \old(_length);
+  public Stream<MatchResult> results();
+
+  //@ public behavior
+  //@   recommends replacer != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public String replaceFirst(/*@ nullable */ Function<MatchResult, String> replacer);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends 0 <= start <= _length else IndexOutOfBoundsException;
+  //-RAC@   recommends start <= end <= _length else IndexOutOfBoundsException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result == this;
+  //-RAC@   ensures !_hasMatch && _from == start && _to == end && _groupCount == \old(_groupCount) && _length == \old(_length) && _pattern == \old(_pattern);
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   ensures \result == this;
+  //+RAC@   ensures regionStart() == start && regionEnd() == end;
+  //+RAC@   signals_only IndexOutOfBoundsException, IndexOutOfBoundsException;
+  public Matcher region(int start, int end);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _from;
+  //@ spec_pure
+  public int regionStart();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _to;
+  //@ spec_pure
+  public int regionEnd();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _transparent;
+  //@ spec_pure
+  public boolean hasTransparentBounds();
+
+  //@ public normal_behavior
+  //-RAC@   assignable _transparent;
+  //+RAC@   assignable objectState;
+  //@   ensures \result == this && hasTransparentBounds() == b;
+  public Matcher useTransparentBounds(boolean b);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _anchoring;
+  //@ spec_pure
+  public boolean hasAnchoringBounds();
+
+  //@ public normal_behavior
+  //-RAC@   assignable _anchoring;
+  //+RAC@   assignable objectState;
+  //@   ensures \result == this && hasAnchoringBounds() == b;
+  public Matcher useAnchoringBounds(boolean b);
+
+  //@ pure
+  public String toString();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean hitEnd();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean requireEnd();
+
+  //@ also public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Map<String, Integer> namedGroups();
+
+  //@ also public normal_behavior
+  //-RAC@   ensures \result == _hasMatch;
+  //+RAC@   ensures true;
+  //@ pure
+  public boolean hasMatch();
 }
-

@@ -1,0 +1,72 @@
+package java.util.concurrent;
+
+import java.util.*;
+import java.util.function.*;
+
+// The specifications are for use by one thread
+// INCOMPLETE: iterators and spliterators are over the elements when they are made, and do not support remove
+//@ non_null_by_default
+public class CopyOnWriteArraySet<E> extends AbstractSet<E> implements java.io.Serializable {
+
+  //-RAC@ public invariant viewed == null && viewedMap == null && !nullQueryThrows && !typedQueries; // not a view; queries never throw
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@   ensures isEmpty();
+  //-RAC@   ensures containsNull;
+  //@ pure
+  public CopyOnWriteArraySet();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   ensures values.length <= c.values.length && (values.length == 0) == (c.values.length == 0);
+  //-RAC@   ensures c instanceof Set ==> values == c.values;
+  //-RAC@   ensures containsNull;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public CopyOnWriteArraySet(/*@ nullable */ Collection<? extends E> c);
+
+  //@ strictly_pure helper
+  public int size();
+
+  //@ strictly_pure
+  public boolean isEmpty();
+
+  //@ spec_pure
+  public boolean contains(/*@ nullable */ Object o);
+
+  //@ pure
+  public Object[] toArray();
+
+  //@ pure
+  public <T> T[] toArray(T /*@ nullable */ [] a);
+
+  public void clear();
+
+  public boolean remove(/*@ nullable */ Object o);
+
+  public boolean add(/*@ nullable */ E e);
+
+  //@ spec_pure
+  public boolean containsAll(/*@ nullable */ Collection<?> c);
+
+  public boolean addAll(/*@ nullable */ Collection<? extends E> c);
+
+  public boolean removeAll(/*@ nullable */ Collection<?> c);
+
+  public boolean retainAll(/*@ nullable */ Collection<?> c);
+
+  //@ pure
+  public Iterator<E> iterator();
+
+  public boolean equals(/*@ nullable */ Object o);
+
+  public boolean removeIf(/*@ nullable */ Predicate<? super E> filter);
+
+  public void forEach(/*@ nullable */ Consumer<? super E> action);
+
+  //@ pure
+  public Spliterator<E> spliterator();
+}

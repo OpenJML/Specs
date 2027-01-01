@@ -1,0 +1,36 @@
+package java.lang.invoke;
+
+//@ non_null_by_default
+public non-sealed class ConstantCallSite extends CallSite {
+
+  //@ public normal_behavior
+  //@   recommends target != null else NullPointerException;
+  //@   ensures getTarget() == target;
+  //@   ensures type() == target.type();
+  //@ pure
+  public ConstantCallSite(/*@ nullable */ MethodHandle target);
+
+  //@ protected behavior
+  //@   recommends targetType != null else NullPointerException;
+  //@   recommends createTargetHook != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures type() == targetType;
+  //@   signals_only Throwable;
+  protected ConstantCallSite(/*@ nullable */ MethodType targetType, /*@ nullable */ MethodHandle createTargetHook) throws Throwable;
+
+  //@ also public normal_behavior
+  //-RAC@   ensures \result == _target;
+  //@   ensures true;
+  //@ spec_pure
+  public final MethodHandle getTarget();
+
+  //@ also public exceptional_behavior
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public final void setTarget(/*@ nullable */ MethodHandle ignore);
+
+  //@ also public normal_behavior
+  //@   ensures \result.type() == type();
+  //@ pure
+  public final MethodHandle dynamicInvoker();
+}

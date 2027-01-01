@@ -1,0 +1,69 @@
+package java.util.concurrent.atomic;
+
+import java.util.function.DoubleBinaryOperator;
+
+//@ non_null_by_default
+public class DoubleAccumulator extends Striped64 implements java.io.Serializable {
+
+  // The methods are specified for use by one thread; an update by another thread that is concurrent with a call may be missed
+  //-RAC@ public model double current; in objectState;
+
+  //@ spec_public
+  private final double identity;
+
+  // The function is called when values are accumulated, so a null function is not detected here
+  //@ public normal_behavior
+  //-RAC@   ensures Double.identical(get(), identity);
+  //-RAC@   ensures Double.identical(this.identity, identity);
+  //@ pure
+  public DoubleAccumulator(DoubleBinaryOperator accumulatorFunction, double identity);
+
+  // INCOMPLETE: the new value is not specified, because nothing is known about an arbitrary function; that the function
+  // has no side effects, as the documentation demands, and throws no exception is presumed
+  //@ public normal_behavior
+  //-RAC@   assignable current;
+  //@   ensures true;
+  public void accumulate(double x);
+
+  //@ public normal_behavior
+  //-RAC@   reads current;
+  //-RAC@   ensures Double.identical(\result, current);
+  //@ spec_pure helper
+  public double get();
+
+  //@ public normal_behavior
+  //-RAC@   assignable current;
+  //-RAC@   ensures Double.identical(get(), identity);
+  public void reset();
+
+  //@ public normal_behavior
+  //-RAC@   assignable current;
+  //-RAC@   ensures Double.identical(\result, \old(get()));
+  //-RAC@   ensures Double.identical(get(), identity);
+  public double getThenReset();
+
+  //@ also public normal_behavior
+  //@   ensures (* the string representation of the current value *);
+  //@ pure
+  public String toString();
+
+  //@ also public normal_behavior
+  //-RAC@   ensures Double.identical(\result, get());
+  //@ spec_pure helper
+  public double doubleValue();
+
+  //@ also public normal_behavior
+  //@   ensures (* the value of get() converted to long *);
+  //@ spec_pure helper
+  public long longValue();
+
+  //@ also public normal_behavior
+  //@   ensures (* the value of get() converted to int *);
+  //@ spec_pure helper
+  public int intValue();
+
+  //@ also public normal_behavior
+  //@   ensures (* the value of get() converted to float *);
+  //@ spec_pure helper
+  public float floatValue();
+}

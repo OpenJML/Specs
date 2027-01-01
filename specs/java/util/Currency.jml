@@ -1,0 +1,72 @@
+package java.util;
+
+//@ non_null_by_default immutable
+public final class Currency implements java.io.Serializable {
+
+  // IllegalArgumentException also if the code is not an ISO 4217 code
+  //@ public behavior
+  //@   recommends currencyCode != null else NullPointerException;
+  //@   recommends currencyCode == null || currencyCode.length() == 3 else IllegalArgumentException;
+  //@   ensures \result.getCurrencyCode().equals(currencyCode);
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static Currency getInstance(/*@ nullable */ String currencyCode);
+
+  // Null if the country has no currency; IllegalArgumentException if the locale does not have an ISO 3166 country
+  //@ public behavior
+  //@   recommends locale != null else NullPointerException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static /*@ nullable */ Currency getInstance(/*@ nullable */ Locale locale);
+
+  //@ public normal_behavior
+  //@   ensures !\result.isEmpty();
+  //@ pure
+  public static Set<Currency> getAvailableCurrencies();
+
+  //@ public normal_behavior
+  //@   ensures \result.length() == 3;
+  //@ spec_pure
+  public String getCurrencyCode();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public String getSymbol();
+
+  //@ public normal_behavior
+  //@   recommends locale != null else NullPointerException;
+  //@ pure
+  public String getSymbol(/*@ nullable */ Locale locale);
+
+  // -1 for a pseudo-currency
+  //@ public normal_behavior
+  //@   ensures \result >= -1;
+  //@ pure
+  public int getDefaultFractionDigits();
+
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 999;
+  //@ spec_pure
+  public int getNumericCode();
+
+  //@ public normal_behavior
+  //@   ensures \result.length() == 3;
+  //@ pure
+  public String getNumericCodeAsString();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public String getDisplayName();
+
+  //@ public normal_behavior
+  //@   recommends locale != null else NullPointerException;
+  //@ pure
+  public String getDisplayName(/*@ nullable */ Locale locale);
+
+  //@ also public normal_behavior
+  //@   ensures \result == getCurrencyCode();
+  //@ pure
+  public String toString();
+}

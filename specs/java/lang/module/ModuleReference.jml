@@ -1,0 +1,30 @@
+package java.lang.module;
+
+import java.io.IOException;
+import java.net.URI;
+import java.util.*;
+
+//@ non_null_by_default
+public abstract class ModuleReference {
+
+  //@ protected normal_behavior
+  //@   recommends descriptor != null else NullPointerException;
+  //@   ensures descriptor() == descriptor;
+  //@ pure
+  protected ModuleReference(/*@ nullable */ ModuleDescriptor descriptor, /*@ nullable */ URI location);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public final ModuleDescriptor descriptor();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public final Optional<URI> location();
+
+  //@ public behavior
+  //@   assignable objectState;
+  //@   signals_only IOException;
+  public abstract ModuleReader open() throws IOException;
+}

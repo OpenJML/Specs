@@ -1,0 +1,32 @@
+package java.util.concurrent;
+
+import java.util.Map;
+import java.util.function.*;
+
+// The specifications are those of Map: for use by one thread. Another thread may change the map between two calls
+//@ non_null_by_default
+public interface ConcurrentMap<K,V> extends Map<K,V> {
+
+  //@ spec_pure
+  default /*@ nullable */ V getOrDefault(/*@ nullable */ Object key, /*@ nullable */ V defaultValue);
+
+  default void forEach(/*@ nullable */ BiConsumer<? super K, ? super V> action);
+
+  /*@ nullable */ V putIfAbsent(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  boolean remove(/*@ nullable */ Object key, /*@ nullable */ Object value);
+
+  boolean replace(/*@ nullable */ K key, /*@ nullable */ V oldValue, /*@ nullable */ V newValue);
+
+  /*@ nullable */ V replace(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  default void replaceAll(/*@ nullable */ BiFunction<? super K, ? super V, ? extends V> function);
+
+  default /*@ nullable */ V computeIfAbsent(/*@ nullable */ K key, /*@ nullable */ Function<? super K, ? extends V> mappingFunction);
+
+  default /*@ nullable */ V computeIfPresent(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
+
+  default /*@ nullable */ V compute(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
+
+  default /*@ nullable */ V merge(/*@ nullable */ K key, /*@ nullable */ V value, /*@ nullable */ BiFunction<? super V, ? super V, ? extends V> remappingFunction);
+}

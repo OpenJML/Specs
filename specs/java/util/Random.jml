@@ -1,5 +1,7 @@
 package java.util;
 
+import java.util.random.RandomGenerator;
+
 //@ non_null_by_default
 public class Random implements java.io.Serializable, java.util.random.RandomGenerator {
   static final long serialVersionUID;
@@ -25,24 +27,26 @@ public class Random implements java.io.Serializable, java.util.random.RandomGene
   //@ pure
   public Random();
 
-  // The state (content) is the 48-bit linear congruential seed; Random's documentation specifies the algorithm
+  // The state (content) is the 48-bit linear congruential seed; Random's documentation specifies the algorithm.
+  // Subclasses may use another one: SecureRandom and ThreadLocalRandom do.
   //@ public normal_behavior
-  //-RAC@   ensures content == ((seed ^ 0x5DEECE66DL) & ((1L << 48) - 1));
+  //-RAC@   ensures \typeof(this) == \type(Random) ==> content == ((seed ^ 0x5DEECE66DL) & ((1L << 48) - 1));
   //@ pure
   public Random(long seed);
 
   private static long initialScramble(long seed);
 
   //@ public normal_behavior
+  //@   requires !(this instanceof java.util.concurrent.ThreadLocalRandom);
   //@   assignable this.content;
-  //-RAC@   ensures content == ((seed ^ 0x5DEECE66DL) & ((1L << 48) - 1));
+  //-RAC@   ensures \typeof(this) == \type(Random) ==> content == ((seed ^ 0x5DEECE66DL) & ((1L << 48) - 1));
   public synchronized void setSeed(long seed);
 
   //@ protected normal_behavior
   //@   requires 0 < bits <= 32;
   //@   assignable this.content;
-  //-RAC@   ensures content == ((\old(content) * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1));
-  //-RAC@   ensures \result == (int)(content >>> (48 - bits));
+  //-RAC@   ensures \typeof(this) == \type(Random) ==> content == ((\old(content) * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1));
+  //-RAC@   ensures \typeof(this) == \type(Random) ==> \result == (int)(content >>> (48 - bits));
   //@ code_java_math spec_java_math
   protected int next(int bits);
 
@@ -52,8 +56,8 @@ public class Random implements java.io.Serializable, java.util.random.RandomGene
   
   //@ also public normal_behavior
   //@   assignable this.content;
-  //-RAC@   ensures content == ((\old(content) * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1));
-  //-RAC@   ensures \result == (int)(content >>> 16);
+  //-RAC@   ensures \typeof(this) == \type(Random) ==> content == ((\old(content) * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1));
+  //-RAC@   ensures \typeof(this) == \type(Random) ==> \result == (int)(content >>> 16);
   //@ spec_java_math
   @Override
   public int nextInt();
@@ -68,7 +72,7 @@ public class Random implements java.io.Serializable, java.util.random.RandomGene
   
   //@ also public normal_behavior
   //@   assignable this.content;
-  //-RAC@   ensures content == ((\old(content) * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1));
+  //-RAC@   ensures \typeof(this) == \type(Random) ==> content == ((\old(content) * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1));
   //-RAC@   ensures \result == ((content >>> 47) != 0);
   //@ spec_java_math
   @Override
@@ -134,4 +138,11 @@ public class Random implements java.io.Serializable, java.util.random.RandomGene
   @Override
   public java.util.stream.DoubleStream doubles(double d, double dd);
 
+  // INCOMPLETE: that the numbers of the result are those of the generator
+  //@ public normal_behavior
+  //@   recommends generator != null else NullPointerException;
+  //@   ensures generator instanceof Random ==> \result == generator;
+  //-RAC@   ensures !(generator instanceof Random) ==> \fresh(\result);
+  //@ pure
+  public static Random from(/*@ nullable */ RandomGenerator generator);
 }

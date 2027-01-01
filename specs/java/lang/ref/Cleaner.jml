@@ -1,0 +1,35 @@
+package java.lang.ref;
+
+import java.util.concurrent.ThreadFactory;
+
+//@ non_null_by_default
+public final class Cleaner {
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static Cleaner create();
+
+  //@ public behavior
+  //@   recommends threadFactory != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \fresh(\result);
+  //@   signals_only RuntimeException;
+  public static Cleaner create(/*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //@   recommends obj != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable objectState;
+  //@   ensures \fresh(\result);
+  public Cleanable register(/*@ nullable */ Object obj, /*@ nullable */ Runnable action);
+
+  //@ non_null_by_default
+  public static interface Cleanable {
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    void clean();
+  }
+}

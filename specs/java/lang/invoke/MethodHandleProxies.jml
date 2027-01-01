@@ -1,0 +1,29 @@
+package java.lang.invoke;
+
+//@ non_null_by_default
+public class MethodHandleProxies {
+
+  //@ public behavior
+  //@   recommends intfc != null else NullPointerException;
+  //@   recommends target != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, WrongMethodTypeException;
+  //@ pure
+  @SuppressWarnings({"removal", "doclint:reference"}) public static <T>T asInterfaceInstance(/*@ nullable */ Class<T> intfc, /*@ nullable */ MethodHandle target);
+
+  //@ public normal_behavior
+  //@   ensures x == null ==> !\result;
+  //@ spec_pure
+  public static boolean isWrapperInstance(/*@ nullable */ Object x);
+
+  //@ public normal_behavior
+  //@   recommends isWrapperInstance(x) else IllegalArgumentException;
+  //@   ensures true;
+  //@ pure
+  public static MethodHandle wrapperInstanceTarget(/*@ nullable */ Object x);
+
+  //@ public normal_behavior
+  //@   recommends isWrapperInstance(x) else IllegalArgumentException;
+  //@   ensures true;
+  //@ pure
+  public static Class<?> wrapperInstanceType(/*@ nullable */ Object x);
+}

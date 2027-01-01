@@ -1,0 +1,77 @@
+package java.util;
+
+import java.util.function.*;
+
+//@ non_null_by_default
+public interface PrimitiveIterator<T, T_CONS> extends Iterator<T> {
+
+  // INCOMPLETE: that no element is left
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  void forEachRemaining(/*@ nullable */ T_CONS action);
+
+  //@ non_null_by_default
+  public static interface OfInt extends PrimitiveIterator<Integer, IntConsumer> {
+    //-RAC@ public instance invariant !returnsNull;
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends moreElements else NoSuchElementException;
+    //-RAC@   assignable objectState, remove_called_since, moreElements;
+    //-RAC@   ensures !remove_called_since;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NoSuchElementException;
+    int nextInt();
+
+    //@ also public behavior
+    //@   recommends action != null else NullPointerException;
+    //@   assignable \everything;
+    default void forEachRemaining(/*@ nullable */ IntConsumer action);
+
+    default Integer next();
+
+    default void forEachRemaining(/*@ nullable */ Consumer<? super Integer> action);
+  }
+  //@ non_null_by_default
+  public static interface OfLong extends PrimitiveIterator<Long, LongConsumer> {
+    //-RAC@ public instance invariant !returnsNull;
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends moreElements else NoSuchElementException;
+    //-RAC@   assignable objectState, remove_called_since, moreElements;
+    //-RAC@   ensures !remove_called_since;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NoSuchElementException;
+    long nextLong();
+
+    //@ also public behavior
+    //@   recommends action != null else NullPointerException;
+    //@   assignable \everything;
+    default void forEachRemaining(/*@ nullable */ LongConsumer action);
+
+    default Long next();
+
+    default void forEachRemaining(/*@ nullable */ Consumer<? super Long> action);
+  }
+  //@ non_null_by_default
+  public static interface OfDouble extends PrimitiveIterator<Double, DoubleConsumer> {
+    //-RAC@ public instance invariant !returnsNull;
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends moreElements else NoSuchElementException;
+    //-RAC@   assignable objectState, remove_called_since, moreElements;
+    //-RAC@   ensures !remove_called_since;
+    //+RAC@ public behavior
+    //+RAC@   signals_only NoSuchElementException;
+    double nextDouble();
+
+    //@ also public behavior
+    //@   recommends action != null else NullPointerException;
+    //@   assignable \everything;
+    default void forEachRemaining(/*@ nullable */ DoubleConsumer action);
+
+    default Double next();
+
+    default void forEachRemaining(/*@ nullable */ Consumer<? super Double> action);
+  }
+}

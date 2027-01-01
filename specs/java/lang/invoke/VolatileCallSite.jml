@@ -1,0 +1,38 @@
+package java.lang.invoke;
+
+//@ non_null_by_default
+public non-sealed class VolatileCallSite extends CallSite {
+
+  //@ public normal_behavior
+  //@   recommends type != null else NullPointerException;
+  //@   ensures type() == type;
+  //@ pure
+  public VolatileCallSite(/*@ nullable */ MethodType type);
+
+  //@ public normal_behavior
+  //@   recommends target != null else NullPointerException;
+  //@   ensures getTarget() == target;
+  //@   ensures type() == target.type();
+  //@ pure
+  public VolatileCallSite(/*@ nullable */ MethodHandle target);
+
+  //@ also public normal_behavior
+  //-RAC@   ensures \result == _target;
+  //@   ensures true;
+  //@ spec_pure
+  public final MethodHandle getTarget();
+
+  //@ also public normal_behavior
+  //@   recommends newTarget != null else NullPointerException;
+  //@   recommends newTarget == null || newTarget.type() == type() else WrongMethodTypeException;
+  //@   assignable objectState;
+  //-RAC@   ensures _target == newTarget;
+  //@   ensures getTarget() == newTarget;
+  //@   ensures type() == \old(type());
+  public void setTarget(/*@ nullable */ MethodHandle newTarget);
+
+  //@ also public normal_behavior
+  //@   ensures \result.type() == type();
+  //@ pure
+  public final MethodHandle dynamicInvoker();
+}

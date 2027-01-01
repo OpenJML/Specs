@@ -1,0 +1,255 @@
+package java.util.concurrent;
+
+import java.util.function.*;
+
+// The functions may run in the calling thread, now, so the methods may change anything; their exceptions complete the result
+//@ non_null_by_default
+public interface CompletionStage<T> {
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> thenApply(/*@ nullable */ Function<? super T, ? extends U> fn);
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> thenApplyAsync(/*@ nullable */ Function<? super T, ? extends U> fn);
+
+  //@ public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> thenApplyAsync(/*@ nullable */ Function<? super T, ? extends U> fn, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> thenAccept(/*@ nullable */ Consumer<? super T> action);
+
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> thenAcceptAsync(/*@ nullable */ Consumer<? super T> action);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> thenAcceptAsync(/*@ nullable */ Consumer<? super T> action, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> thenRun(/*@ nullable */ Runnable action);
+
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> thenRunAsync(/*@ nullable */ Runnable action);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> thenRunAsync(/*@ nullable */ Runnable action, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U, V> CompletionStage<V> thenCombine(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiFunction<? super T, ? super U, ? extends V> fn);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U, V> CompletionStage<V> thenCombineAsync(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiFunction<? super T, ? super U, ? extends V> fn);
+
+  //@ public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U, V> CompletionStage<V> thenCombineAsync(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiFunction<? super T, ? super U, ? extends V> fn, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<Void> thenAcceptBoth(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiConsumer<? super T, ? super U> action);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<Void> thenAcceptBothAsync(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiConsumer<? super T, ? super U> action);
+
+  //@ public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<Void> thenAcceptBothAsync(/*@ nullable */ CompletionStage<? extends U> other, /*@ nullable */ BiConsumer<? super T, ? super U> action, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> runAfterBoth(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> runAfterBothAsync(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action);
+
+  //@ public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> runAfterBothAsync(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> applyToEither(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Function<? super T, U> fn);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> applyToEitherAsync(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Function<? super T, U> fn);
+
+  //@ public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> applyToEitherAsync(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Function<? super T, U> fn, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> acceptEither(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Consumer<? super T> action);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> acceptEitherAsync(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Consumer<? super T> action);
+
+  //@ public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> acceptEitherAsync(/*@ nullable */ CompletionStage<? extends T> other, /*@ nullable */ Consumer<? super T> action, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> runAfterEither(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action);
+
+  //@ public normal_behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> runAfterEitherAsync(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action);
+
+  //@ public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<Void> runAfterEitherAsync(/*@ nullable */ CompletionStage<?> other, /*@ nullable */ Runnable action, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> thenCompose(/*@ nullable */ Function<? super T, ? extends CompletionStage<U>> fn);
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> thenComposeAsync(/*@ nullable */ Function<? super T, ? extends CompletionStage<U>> fn);
+
+  //@ public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> thenComposeAsync(/*@ nullable */ Function<? super T, ? extends CompletionStage<U>> fn, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> handle(/*@ nullable */ BiFunction<? super T, Throwable, ? extends U> fn);
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> handleAsync(/*@ nullable */ BiFunction<? super T, Throwable, ? extends U> fn);
+
+  //@ public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public <U> CompletionStage<U> handleAsync(/*@ nullable */ BiFunction<? super T, Throwable, ? extends U> fn, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<T> whenComplete(/*@ nullable */ BiConsumer<? super T, ? super Throwable> action);
+
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<T> whenCompleteAsync(/*@ nullable */ BiConsumer<? super T, ? super Throwable> action);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<T> whenCompleteAsync(/*@ nullable */ BiConsumer<? super T, ? super Throwable> action, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public CompletionStage<T> exceptionally(/*@ nullable */ Function<Throwable, ? extends T> fn);
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public default CompletionStage<T> exceptionallyAsync(/*@ nullable */ Function<Throwable, ? extends T> fn);
+
+  //@ public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public default CompletionStage<T> exceptionallyAsync(/*@ nullable */ Function<Throwable, ? extends T> fn, /*@ nullable */ Executor executor);
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public default CompletionStage<T> exceptionallyCompose(/*@ nullable */ Function<Throwable, ? extends CompletionStage<T>> fn);
+
+  //@ public normal_behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   assignable \everything;
+  public default CompletionStage<T> exceptionallyComposeAsync(/*@ nullable */ Function<Throwable, ? extends CompletionStage<T>> fn);
+
+  //@ public behavior
+  //@   recommends fn != null else NullPointerException;
+  //@   recommends executor != null else NullPointerException;
+  //@   assignable \everything;
+  public default CompletionStage<T> exceptionallyComposeAsync(/*@ nullable */ Function<Throwable, ? extends CompletionStage<T>> fn, /*@ nullable */ Executor executor);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only UnsupportedOperationException;
+  public CompletableFuture<T> toCompletableFuture();
+}

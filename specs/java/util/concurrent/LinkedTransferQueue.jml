@@ -1,0 +1,114 @@
+package java.util.concurrent;
+
+import java.util.*;
+
+//@ non_null_by_default
+public class LinkedTransferQueue<E> extends AbstractQueue<E> implements TransferQueue<E>, java.io.Serializable {
+
+  //-RAC@ public invariant fifo && unbounded && !bounded && !containsNull && !nullQueryThrows && !typedQueries;
+  //-RAC@ public invariant viewed == null && viewedMap == null; // not a view of another collection
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@ pure
+  public LinkedTransferQueue();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   recommends c == null || !c.containsNull || !(\exists \bigint i; 0 <= i < c.values.length; c.values[i] == null) else NullPointerException;
+  //-RAC@   ensures values.length == c.values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == c.values[i]);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public LinkedTransferQueue(/*@ nullable */ Collection<? extends E> c);
+
+  public String toString();
+
+  //@ pure
+  public Object[] toArray();
+
+  public <T> T[] toArray(T[] a);
+
+  //@ pure
+  public Spliterator<E> spliterator();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures true;
+  public void put(/*@ nullable */ E e);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result;
+  public boolean offer(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result;
+  public boolean offer(/*@ nullable */ E e);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result;
+  public boolean add(/*@ nullable */ E e);
+
+  public boolean tryTransfer(/*@ nullable */ E e);
+
+  public void transfer(/*@ nullable */ E e) throws InterruptedException;
+
+  public boolean tryTransfer(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  public E take() throws InterruptedException;
+
+  public /*@ nullable */ E poll(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  public /*@ nullable */ E poll();
+
+  public int drainTo(/*@ nullable */ Collection<? super E> c);
+
+  public int drainTo(/*@ nullable */ Collection<? super E> c, int maxElements);
+
+  //@ pure
+  public Iterator<E> iterator();
+
+  //@ spec_pure
+  public /*@ nullable */ E peek();
+
+  //@ strictly_pure
+  public boolean isEmpty();
+
+  public boolean hasWaitingConsumer();
+
+  //@ strictly_pure helper
+  public int size();
+
+  public int getWaitingConsumerCount();
+
+  public boolean remove(/*@ nullable */ Object o);
+
+  //@ spec_pure
+  public boolean contains(/*@ nullable */ Object o);
+
+  //@ spec_pure
+  public int remainingCapacity();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires filter != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures true;
+  public boolean removeIf(/*@ nullable */ java.util.function.Predicate<? super E> filter);
+
+  public boolean removeAll(/*@ nullable */ Collection<?> c);
+
+  public boolean retainAll(/*@ nullable */ Collection<?> c);
+
+  public void clear();
+
+  public void forEach(/*@ nullable */ java.util.function.Consumer<? super E> action);
+}

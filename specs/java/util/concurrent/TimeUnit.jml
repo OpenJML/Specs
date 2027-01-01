@@ -1,4 +1,7 @@
 package java.util.concurrent;
+import java.time.temporal.ChronoUnit;
+
+import java.time.Duration;
 // SInce 1.5
 
 //@ immutable
@@ -44,6 +47,12 @@ public enum TimeUnit {
   //-RAC@ public normal_behavior
   //-RAC@   requires Long.MIN_VALUE <= t * this._scale <= Long.MAX_VALUE;
   //-RAC@   ensures \result == t * this._scale;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires t * this._scale > Long.MAX_VALUE;
+  //-RAC@   ensures \result == Long.MAX_VALUE;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires t * this._scale < Long.MIN_VALUE;
+  //-RAC@   ensures \result == Long.MIN_VALUE;
   //@ strictly_pure
   public long toNanos(long t);
   
@@ -51,6 +60,14 @@ public enum TimeUnit {
   //-RAC@   requires this._scale >= MICROSECONDS._scale;
   //-RAC@   requires Long.MIN_VALUE <= t * (this._scale / MICROSECONDS._scale) <= Long.MAX_VALUE;
   //-RAC@   ensures \result == t * (this._scale / MICROSECONDS._scale);
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= MICROSECONDS._scale;
+  //-RAC@   requires t * (this._scale / MICROSECONDS._scale) > Long.MAX_VALUE;
+  //-RAC@   ensures \result == Long.MAX_VALUE;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= MICROSECONDS._scale;
+  //-RAC@   requires t * (this._scale / MICROSECONDS._scale) < Long.MIN_VALUE;
+  //-RAC@   ensures \result == Long.MIN_VALUE;
   //-RAC@ also public normal_behavior
   //-RAC@   requires this._scale < MICROSECONDS._scale;
   //-RAC@   ensures \result == t / (MICROSECONDS._scale / this._scale);
@@ -62,6 +79,14 @@ public enum TimeUnit {
   //-RAC@   requires Long.MIN_VALUE <= t * (this._scale / MILLISECONDS._scale) <= Long.MAX_VALUE;
   //-RAC@   ensures \result == t * (this._scale / MILLISECONDS._scale);
   //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= MILLISECONDS._scale;
+  //-RAC@   requires t * (this._scale / MILLISECONDS._scale) > Long.MAX_VALUE;
+  //-RAC@   ensures \result == Long.MAX_VALUE;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= MILLISECONDS._scale;
+  //-RAC@   requires t * (this._scale / MILLISECONDS._scale) < Long.MIN_VALUE;
+  //-RAC@   ensures \result == Long.MIN_VALUE;
+  //-RAC@ also public normal_behavior
   //-RAC@   requires this._scale < MILLISECONDS._scale;
   //-RAC@   ensures \result == t / (MILLISECONDS._scale / this._scale);
   //@ strictly_pure
@@ -71,6 +96,14 @@ public enum TimeUnit {
   //-RAC@   requires this._scale >= SECONDS._scale;
   //-RAC@   requires Long.MIN_VALUE <= t * (this._scale / SECONDS._scale) <= Long.MAX_VALUE;
   //-RAC@   ensures \result == t * (this._scale / SECONDS._scale);
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= SECONDS._scale;
+  //-RAC@   requires t * (this._scale / SECONDS._scale) > Long.MAX_VALUE;
+  //-RAC@   ensures \result == Long.MAX_VALUE;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= SECONDS._scale;
+  //-RAC@   requires t * (this._scale / SECONDS._scale) < Long.MIN_VALUE;
+  //-RAC@   ensures \result == Long.MIN_VALUE;
   //-RAC@ also public normal_behavior
   //-RAC@   requires this._scale < SECONDS._scale;
   //-RAC@   ensures \result == t / (SECONDS._scale / this._scale);
@@ -82,6 +115,14 @@ public enum TimeUnit {
   //-RAC@   requires Long.MIN_VALUE <= t * (this._scale / MINUTES._scale) <= Long.MAX_VALUE;
   //-RAC@   ensures \result == t * (this._scale / MINUTES._scale);
   //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= MINUTES._scale;
+  //-RAC@   requires t * (this._scale / MINUTES._scale) > Long.MAX_VALUE;
+  //-RAC@   ensures \result == Long.MAX_VALUE;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= MINUTES._scale;
+  //-RAC@   requires t * (this._scale / MINUTES._scale) < Long.MIN_VALUE;
+  //-RAC@   ensures \result == Long.MIN_VALUE;
+  //-RAC@ also public normal_behavior
   //-RAC@   requires this._scale < MINUTES._scale;
   //-RAC@   ensures \result == t / (MINUTES._scale / this._scale);
   //@ strictly_pure
@@ -92,6 +133,14 @@ public enum TimeUnit {
   //-RAC@   requires Long.MIN_VALUE <= t * (this._scale / HOURS._scale) <= Long.MAX_VALUE;
   //-RAC@   ensures \result == t * (this._scale / HOURS._scale);
   //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= HOURS._scale;
+  //-RAC@   requires t * (this._scale / HOURS._scale) > Long.MAX_VALUE;
+  //-RAC@   ensures \result == Long.MAX_VALUE;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= HOURS._scale;
+  //-RAC@   requires t * (this._scale / HOURS._scale) < Long.MIN_VALUE;
+  //-RAC@   ensures \result == Long.MIN_VALUE;
+  //-RAC@ also public normal_behavior
   //-RAC@   requires this._scale < HOURS._scale;
   //-RAC@   ensures \result == t / (HOURS._scale / this._scale);
   //@ strictly_pure
@@ -101,6 +150,14 @@ public enum TimeUnit {
   //-RAC@   requires this._scale >= DAYS._scale;
   //-RAC@   requires Long.MIN_VALUE <= t * (this._scale / DAYS._scale) <= Long.MAX_VALUE;
   //-RAC@   ensures \result == t * (this._scale / DAYS._scale);
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= DAYS._scale;
+  //-RAC@   requires t * (this._scale / DAYS._scale) > Long.MAX_VALUE;
+  //-RAC@   ensures \result == Long.MAX_VALUE;
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires this._scale >= DAYS._scale;
+  //-RAC@   requires t * (this._scale / DAYS._scale) < Long.MIN_VALUE;
+  //-RAC@   ensures \result == Long.MIN_VALUE;
   //-RAC@ also public normal_behavior
   //-RAC@   requires this._scale < DAYS._scale;
   //-RAC@   ensures \result == t / (DAYS._scale / this._scale);
@@ -115,4 +172,55 @@ public enum TimeUnit {
   private TimeUnit(long v);
 
 //  static {};
+
+    // INCOMPLETE: the value of the result is not specified
+    //@ public normal_behavior
+    //@   recommends duration != null else NullPointerException;
+    //@ pure
+    public long convert(/*@ nullable */ Duration duration);
+
+    // Waits only if the timeout is positive. Other threads run while the current one waits.
+    //@ public behavior
+    //@   requires timeout > 0;
+    //@   assignable \everything;
+    //@   signals_only InterruptedException, IllegalMonitorStateException;
+    //@ also public normal_behavior
+    //@   requires timeout <= 0;
+    //@   assignable \nothing;
+    public void timedWait(Object obj, long timeout) throws InterruptedException;
+
+    //@ public behavior
+    //@   requires timeout > 0;
+    //@   assignable \everything;
+    //@   signals_only InterruptedException;
+    //@ also public normal_behavior
+    //@   requires timeout <= 0;
+    //@   assignable \nothing;
+    public void timedJoin(Thread thread, long timeout) throws InterruptedException;
+
+    //@ public behavior
+    //@   ensures true;
+    //@   signals_only InterruptedException;
+    //@ also public normal_behavior
+    //@   requires timeout <= 0;
+    //@ pure
+    public void sleep(long timeout) throws InterruptedException;
+
+    //@ public normal_behavior
+    //@   ensures this == NANOSECONDS ==> \result == ChronoUnit.NANOS;
+    //@   ensures this == MICROSECONDS ==> \result == ChronoUnit.MICROS;
+    //@   ensures this == MILLISECONDS ==> \result == ChronoUnit.MILLIS;
+    //@   ensures this == SECONDS ==> \result == ChronoUnit.SECONDS;
+    //@   ensures this == MINUTES ==> \result == ChronoUnit.MINUTES;
+    //@   ensures this == HOURS ==> \result == ChronoUnit.HOURS;
+    //@   ensures this == DAYS ==> \result == ChronoUnit.DAYS;
+    //@ spec_pure
+    public ChronoUnit toChronoUnit();
+
+    //@ public normal_behavior
+    //@   recommends chronoUnit != null else NullPointerException;
+    //@   recommends chronoUnit == null || chronoUnit == ChronoUnit.NANOS || chronoUnit == ChronoUnit.MICROS || chronoUnit == ChronoUnit.MILLIS || chronoUnit == ChronoUnit.SECONDS || chronoUnit == ChronoUnit.MINUTES || chronoUnit == ChronoUnit.HOURS || chronoUnit == ChronoUnit.DAYS else IllegalArgumentException;
+    //@   ensures \result.toChronoUnit() == chronoUnit;
+    //@ spec_pure
+    public static TimeUnit of(/*@ nullable */ ChronoUnit chronoUnit);
 }

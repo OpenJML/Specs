@@ -6,16 +6,47 @@ public interface Collector<T, A, R> {
     
   //@ model public instance \datagroup content;
     
-  public abstract Supplier<A> supplier();
-  public abstract BiConsumer<A, T> accumulator();
-  public abstract BinaryOperator<A> combiner();
-  public abstract Function<A, R> finisher();
-  public abstract java.util.Set<Collector.Characteristics> characteristics();
-  public static <T, R> Collector<T, R, R> of(Supplier<R> supplier, BiConsumer<R, T> consumer, BinaryOperator<R> op, Collector.Characteristics... args);
-  public static <T, A, R> Collector<T, A, R> of(Supplier<A> supplier, BiConsumer<A, T> consumer, BinaryOperator<A> op, Function<A, R> fcn, Collector.Characteristics... args);
+  //@ public normal_behavior
+  //@   recommends supplier != null && consumer != null && op != null && args != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static <T, R> Collector<T, R, R> of(/*@ nullable */ Supplier<R> supplier, /*@ nullable */ BiConsumer<R, T> consumer, /*@ nullable */ BinaryOperator<R> op, Collector.Characteristics /*@ nullable */ ... args);
 
-// FIXME - including this declaration causes a crash (compiler.testDuplicateParse)
-//  public enum Characteristics { // implicitly static and final
-//	  CONCURRENT, UNORDERED, IDENTITY_FINISH
-//  }
+  //@ public normal_behavior
+  //@   recommends supplier != null && consumer != null && op != null && fcn != null && args != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static <T, A, R> Collector<T, A, R> of(/*@ nullable */ Supplier<A> supplier, /*@ nullable */ BiConsumer<A, T> consumer, /*@ nullable */ BinaryOperator<A> op, /*@ nullable */ Function<A, R> fcn, Collector.Characteristics /*@ nullable */ ... args);
+
+  //@ non_null_by_default
+  public static enum Characteristics {
+    CONCURRENT,
+    UNORDERED,
+    IDENTITY_FINISH,
+  }
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract Supplier<A> supplier();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract BiConsumer<A, T> accumulator();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract BinaryOperator<A> combiner();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract Function<A, R> finisher();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract java.util.Set<Collector.Characteristics> characteristics();
 }

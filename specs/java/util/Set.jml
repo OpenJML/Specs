@@ -85,8 +85,8 @@ public interface Set<E> extends Collection<E> {
     /*-RAC@ also public normal_behavior
        @   requires c != null;
        @   assignable values;
-       @   ensures \old(c.contains(null)) ==> !contains(null);
-       @   ensures (\forall nullable Object o; c.contains(o) <==>
+       @   ensures !nullQueryThrows & !c.nullQueryThrows ==> (contains(null) <==> (\old(contains(null)) && !\old(c.contains(null))));
+       @   ensures (\forall Object o; contains(o) <==>
                       (\old(contains(o)) && !\old(c.contains(o))));
        @   ensures size() <= \old(size());
        @   ensures \result <==> size() != \old(size());
@@ -358,4 +358,9 @@ public interface Set<E> extends Collection<E> {
     //-RAC@   ensures !\result.containsNull && \result.nullQueryThrows && \result.viewed == null && \result.viewedMap == null;
     //@ pure
     public static <E> Set<E> copyOf(/*@ nullable */ Collection<? extends E> coll);
+
+    <T> T[] toArray(T /*@ nullable */ [] a);
+
+    //@ pure
+    default Spliterator<E> spliterator();
 }

@@ -1,4 +1,5 @@
 package java.util;
+import java.util.stream.Stream;
 import java.util.function.*;
 
 //@ non_null_by_default immutable
@@ -110,4 +111,23 @@ public final class Optional<T> {
   
   // inherited
   public java.lang.String toString();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends supplier != null else NullPointerException;
+  //-RAC@   requires value != null;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures \result == this;
+  //-RAC@ also public behavior
+  //-RAC@   requires value == null;
+  //-RAC@   recommends supplier != null else NullPointerException;
+  //-RAC@   assignable \everything;
+  //+RAC@ public behavior
+  //+RAC@   recommends supplier != null else NullPointerException;
+  public Optional<T> or(/*@ nullable */ Supplier<? extends Optional<? extends T>> supplier);
+
+  // INCOMPLETE: that the elements of the stream are the value, if it is present
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Stream<T> stream();
 }

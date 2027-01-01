@@ -41,9 +41,9 @@ public class ArrayDeque<E> extends AbstractCollection<E> implements Deque<E>, Cl
     //@ signals_only \nothing;
     public /*@ pure @*/ ArrayDeque(int numElements);
     
-    /*+RAC@ public normal_behavior
+    /*+RAC@ public behavior
       @   recommends c != null else NullPointerException;
-      @   recommends c == null || !c.contains(null) else NullPointerException;
+      @   signals_only NullPointerException; // if an element is null; c.contains(null) may itself throw an exception
       @*/
     /*-RAC@ public normal_behavior
       @   recommends c != null else NullPointerException;
@@ -201,4 +201,7 @@ public class ArrayDeque<E> extends AbstractCollection<E> implements Deque<E>, Cl
     //@   ensures \result != this;
     //-RAC@   ensures \result.values == this.values;
     public /*@ pure @*/ ArrayDeque<E> clone();
+
+    //@ pure
+    public Spliterator<E> spliterator();
 }

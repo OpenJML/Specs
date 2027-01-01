@@ -1,0 +1,40 @@
+package java.util.concurrent;
+
+//@ non_null_by_default
+public interface TransferQueue<E> extends BlockingQueue<E> {
+
+  // An element that is transferred is never stored in the queue
+  //@ public behavior
+  //-RAC@   recommends e != null else NullPointerException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures values == \old(values);
+  boolean tryTransfer(/*@ nullable */ E e);
+
+  // INCOMPLETE: waits until a consumer receives the element, which is after the earlier elements have been removed
+  //@ public behavior
+  //-RAC@   recommends e != null else NullPointerException;
+  //-RAC@   assignable values;
+  //@   signals_only InterruptedException;
+  void transfer(/*@ nullable */ E e) throws InterruptedException;
+
+  // INCOMPLETE: consumers may have removed the earlier elements
+  //@ public behavior
+  //-RAC@   recommends e != null else NullPointerException;
+  //-RAC@   recommends unit != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures !\result ==> values.length <= \old(values.length);
+  //@   signals_only InterruptedException;
+  boolean tryTransfer(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  // Not spec_pure: the consumers are other threads
+  //@ public behavior
+  //@   assignable \nothing;
+  //@   signals_only \nothing;
+  boolean hasWaitingConsumer();
+
+  //@ public behavior
+  //@   assignable \nothing;
+  //@   ensures 0 <= \result;
+  //@   signals_only \nothing;
+  int getWaitingConsumerCount();
+}

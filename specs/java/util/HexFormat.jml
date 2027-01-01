@@ -1,0 +1,236 @@
+package java.util;
+
+// INCOMPLETE: the digits of the strings and the values parsed
+//@ non_null_by_default immutable
+public final class HexFormat {
+
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //@   ensures \result.delimiter().isEmpty() && \result.prefix().isEmpty() && \result.suffix().isEmpty() && !\result.isUpperCase();
+  //@ pure
+  public static HexFormat of();
+
+  //@ public normal_behavior
+  //@   recommends delimiter != null else NullPointerException;
+  //@   ensures \result.delimiter() == delimiter && \result.prefix().isEmpty() && \result.suffix().isEmpty() && !\result.isUpperCase();
+  //@ pure
+  public static HexFormat ofDelimiter(/*@ nullable */ String delimiter);
+
+  //@ public normal_behavior
+  //@   recommends delimiter != null else NullPointerException;
+  //@   ensures \result.delimiter() == delimiter;
+  //@   ensures \result.prefix() == prefix() && \result.suffix() == suffix() && \result.isUpperCase() == isUpperCase();
+  //@ pure
+  public HexFormat withDelimiter(/*@ nullable */ String delimiter);
+
+  //@ public normal_behavior
+  //@   recommends prefix != null else NullPointerException;
+  //@   ensures \result.prefix() == prefix;
+  //@   ensures \result.delimiter() == delimiter() && \result.suffix() == suffix() && \result.isUpperCase() == isUpperCase();
+  //@ pure
+  public HexFormat withPrefix(/*@ nullable */ String prefix);
+
+  //@ public normal_behavior
+  //@   recommends suffix != null else NullPointerException;
+  //@   ensures \result.suffix() == suffix;
+  //@   ensures \result.delimiter() == delimiter() && \result.prefix() == prefix() && \result.isUpperCase() == isUpperCase();
+  //@ pure
+  public HexFormat withSuffix(/*@ nullable */ String suffix);
+
+  //@ public normal_behavior
+  //@   ensures \result.isUpperCase();
+  //@   ensures \result.delimiter() == delimiter() && \result.prefix() == prefix() && \result.suffix() == suffix();
+  //@ pure
+  public HexFormat withUpperCase();
+
+  //@ public normal_behavior
+  //@   ensures !\result.isUpperCase();
+  //@   ensures \result.delimiter() == delimiter() && \result.prefix() == prefix() && \result.suffix() == suffix();
+  //@ pure
+  public HexFormat withLowerCase();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public String delimiter();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public String prefix();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public String suffix();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public boolean isUpperCase();
+
+  // An OutOfMemoryError if the result is too long
+  //@ public normal_behavior
+  //@   recommends bytes != null else NullPointerException;
+  //@   requires bytes.length == 0 || (bytes.length) * (2 + prefix().length() + suffix().length() + delimiter().length()) - delimiter().length() <= Integer.MAX_VALUE;
+  //@   ensures \result.length() == (bytes.length == 0 ? 0 : (bytes.length) * (2 + prefix().length() + suffix().length() + delimiter().length()) - delimiter().length());
+  //@ pure
+  public String formatHex(byte /*@ nullable */ [] bytes);
+
+  //@ public normal_behavior
+  //@   recommends bytes != null else NullPointerException;
+  //@   recommends bytes == null || (0 <= fromIndex <= toIndex && toIndex <= bytes.length) else IndexOutOfBoundsException;
+  //@   requires fromIndex == toIndex || (toIndex - fromIndex) * (2 + prefix().length() + suffix().length() + delimiter().length()) - delimiter().length() <= Integer.MAX_VALUE;
+  //@   ensures \result.length() == (fromIndex == toIndex ? 0 : (toIndex - fromIndex) * (2 + prefix().length() + suffix().length() + delimiter().length()) - delimiter().length());
+  //@ pure
+  public String formatHex(byte /*@ nullable */ [] bytes, int fromIndex, int toIndex);
+
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends bytes != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == out;
+  //@   signals_only java.io.UncheckedIOException, RuntimeException;
+  public <A extends Appendable> A formatHex(/*@ nullable */ A out, byte /*@ nullable */ [] bytes);
+
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends bytes != null else NullPointerException;
+  //@   recommends bytes == null || (0 <= fromIndex <= toIndex && toIndex <= bytes.length) else IndexOutOfBoundsException;
+  //@   assignable \everything;
+  //@   ensures \result == out;
+  //@   signals_only java.io.UncheckedIOException, RuntimeException;
+  public <A extends Appendable> A formatHex(/*@ nullable */ A out, byte /*@ nullable */ [] bytes, int fromIndex, int toIndex);
+
+  //@ public behavior
+  //@   recommends string != null else NullPointerException;
+  //@   ensures \result.length <= string.length() / 2 + 1;
+  //@   ensures delimiter().isEmpty() && prefix().isEmpty() && suffix().isEmpty() ==> 2 * \result.length == string.length();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public byte[] parseHex(/*@ nullable */ CharSequence string);
+
+  //@ public behavior
+  //@   recommends string != null else NullPointerException;
+  //@   recommends string == null || (0 <= fromIndex <= toIndex && toIndex <= string.length()) else IndexOutOfBoundsException;
+  //@   ensures delimiter().isEmpty() && prefix().isEmpty() && suffix().isEmpty() ==> 2 * \result.length == toIndex - fromIndex;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public byte[] parseHex(/*@ nullable */ CharSequence string, int fromIndex, int toIndex);
+
+  //@ public behavior
+  //@   recommends chars != null else NullPointerException;
+  //@   recommends chars == null || (0 <= fromIndex <= toIndex && toIndex <= chars.length) else IndexOutOfBoundsException;
+  //@   ensures delimiter().isEmpty() && prefix().isEmpty() && suffix().isEmpty() ==> 2 * \result.length == toIndex - fromIndex;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public byte[] parseHex(char /*@ nullable */ [] chars, int fromIndex, int toIndex);
+
+  // For other values, the digit is that of the lowest four bits
+  //@ public normal_behavior
+  //@   ensures 0 <= value < 16 ==> \result == (value < 10 ? 48 + value : value + (isUpperCase() ? 55 : 87));
+  //@   ensures (48 <= \result <= 57 || 65 <= \result <= 70 || 97 <= \result <= 102);
+  //@ pure
+  public char toLowHexDigit(int value);
+
+  // The digit of the next four bits
+  //@ public normal_behavior
+  //@   ensures 0 <= value < 16 ==> \result == 48;
+  //@   ensures (48 <= \result <= 57 || 65 <= \result <= 70 || 97 <= \result <= 102);
+  //@ pure
+  public char toHighHexDigit(int value);
+
+  //@ public behavior
+  //@   recommends out != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == out;
+  //@   signals_only java.io.UncheckedIOException, RuntimeException;
+  public <A extends Appendable> A toHexDigits(/*@ nullable */ A out, byte value);
+
+  //@ public normal_behavior
+  //@   ensures \result.length() == 2;
+  //@ pure
+  public String toHexDigits(byte value);
+
+  //@ public normal_behavior
+  //@   ensures \result.length() == 4;
+  //@ pure
+  public String toHexDigits(char value);
+
+  //@ public normal_behavior
+  //@   ensures \result.length() == 4;
+  //@ pure
+  public String toHexDigits(short value);
+
+  //@ public normal_behavior
+  //@   ensures \result.length() == 8;
+  //@ pure
+  public String toHexDigits(int value);
+
+  //@ public normal_behavior
+  //@   ensures \result.length() == 16;
+  //@ pure
+  public String toHexDigits(long value);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= digits <= 16 else IllegalArgumentException;
+  //@   ensures \result.length() == digits;
+  //@ pure
+  public String toHexDigits(long value, int digits);
+
+  //@ public normal_behavior
+  //@   ensures \result == (48 <= ch <= 57 || 65 <= ch <= 70 || 97 <= ch <= 102);
+  //@ spec_pure
+  public static boolean isHexDigit(int ch);
+
+  //@ public normal_behavior
+  //@   recommends (48 <= ch <= 57 || 65 <= ch <= 70 || 97 <= ch <= 102) else NumberFormatException;
+  //@   ensures \result == (ch <= 57 ? ch - 48 : ch <= 70 ? ch - 55 : ch - 87);
+  //@ spec_pure
+  public static int fromHexDigit(int ch);
+
+  //@ public behavior
+  //@   recommends string != null else NullPointerException;
+  //@   recommends string == null || string.length() <= 8 else IllegalArgumentException;
+  //@   ensures string.length() == 0 ==> \result == 0;
+  //@   signals_only NumberFormatException;
+  //@ pure
+  public static int fromHexDigits(/*@ nullable */ CharSequence string);
+
+  //@ public behavior
+  //@   recommends string != null else NullPointerException;
+  //@   recommends string == null || (0 <= fromIndex <= toIndex && toIndex <= string.length()) else IndexOutOfBoundsException;
+  //@   recommends toIndex - fromIndex <= 8 else IllegalArgumentException;
+  //@   ensures fromIndex == toIndex ==> \result == 0;
+  //@   signals_only NumberFormatException;
+  //@ pure
+  public static int fromHexDigits(/*@ nullable */ CharSequence string, int fromIndex, int toIndex);
+
+  //@ public behavior
+  //@   recommends string != null else NullPointerException;
+  //@   recommends string == null || string.length() <= 16 else IllegalArgumentException;
+  //@   ensures string.length() == 0 ==> \result == 0;
+  //@   signals_only NumberFormatException;
+  //@ pure
+  public static long fromHexDigitsToLong(/*@ nullable */ CharSequence string);
+
+  //@ public behavior
+  //@   recommends string != null else NullPointerException;
+  //@   recommends string == null || (0 <= fromIndex <= toIndex && toIndex <= string.length()) else IndexOutOfBoundsException;
+  //@   recommends toIndex - fromIndex <= 16 else IllegalArgumentException;
+  //@   ensures fromIndex == toIndex ==> \result == 0;
+  //@   signals_only NumberFormatException;
+  //@ pure
+  public static long fromHexDigitsToLong(/*@ nullable */ CharSequence string, int fromIndex, int toIndex);
+
+  //@ also public normal_behavior
+  //@   ensures o == this ==> \result;
+  //@   ensures \result ==> o instanceof HexFormat;
+  public boolean equals(/*@ nullable */ Object o);
+
+  public int hashCode();
+
+  //@ pure
+  public String toString();
+}

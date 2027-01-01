@@ -1,0 +1,216 @@
+package java.util.zip;
+
+import java.nio.ByteBuffer;
+
+// INCOMPLETE: the uncompressed bytes
+//@ non_null_by_default
+public class Inflater {
+
+  //-RAC@ public model nullable ByteBuffer _buffer; in objectState; // given to setInput: later operations change its position
+  //-RAC@ maps _buffer.objectState \into objectState;
+  //-RAC@ public model boolean _ended; in objectState;
+  //-RAC@ public model boolean _finished; in objectState;
+  //-RAC@ public model long _read; in objectState;
+  //-RAC@ public model long _written; in objectState;
+  //-RAC@ public invariant _read >= 0 && _written >= 0;
+
+  //@ public normal_behavior
+  //-RAC@   ensures _read == 0 && _written == 0 && !_finished && !_ended && _buffer == null;
+  //@   ensures getBytesRead() == 0 && getBytesWritten() == 0 && !finished();
+  //@ pure
+  public Inflater(boolean nowrap);
+
+  //@ public normal_behavior
+  //-RAC@   ensures _read == 0 && _written == 0 && !_finished && !_ended && _buffer == null;
+  //@   ensures getBytesRead() == 0 && getBytesWritten() == 0 && !finished();
+  //@ pure
+  public Inflater();
+
+  //@ public normal_behavior
+  //@   recommends input != null else NullPointerException;
+  //@   recommends input == null || (0 <= off && 0 <= len && off + len <= input.length) else ArrayIndexOutOfBoundsException;
+  //@   assignable objectState;
+  //-RAC@   ensures _read == \old(_read) && _written == \old(_written) && _finished == \old(_finished) && _ended == \old(_ended) && _buffer == null;
+  public void setInput(byte /*@ nullable */ [] input, int off, int len);
+
+  //@ public normal_behavior
+  //@   recommends input != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _read == \old(_read) && _written == \old(_written) && _finished == \old(_finished) && _ended == \old(_ended) && _buffer == null;
+  public void setInput(byte /*@ nullable */ [] input);
+
+  //@ public normal_behavior
+  //@   recommends input != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _read == \old(_read) && _written == \old(_written) && _finished == \old(_finished) && _ended == \old(_ended) && _buffer == input;
+  public void setInput(/*@ nullable */ ByteBuffer input);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends dictionary != null else NullPointerException;
+  //-RAC@   recommends dictionary == null || (0 <= off && 0 <= len && off + len <= dictionary.length) else ArrayIndexOutOfBoundsException;
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures _read == \old(_read) && _written == \old(_written) && _finished == \old(_finished) && _ended == \old(_ended);
+  //-RAC@   signals_only IllegalArgumentException;
+  //+RAC@ public behavior
+  //+RAC@   recommends dictionary != null else NullPointerException;
+  //+RAC@   recommends dictionary == null || (0 <= off && 0 <= len && off + len <= dictionary.length) else ArrayIndexOutOfBoundsException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only IllegalArgumentException, NullPointerException;
+  public void setDictionary(byte /*@ nullable */ [] dictionary, int off, int len);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends dictionary != null else NullPointerException;
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures _read == \old(_read) && _written == \old(_written) && _finished == \old(_finished) && _ended == \old(_ended);
+  //-RAC@   signals_only IllegalArgumentException;
+  //+RAC@ public behavior
+  //+RAC@   recommends dictionary != null else NullPointerException;
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only IllegalArgumentException, NullPointerException;
+  public void setDictionary(byte /*@ nullable */ [] dictionary);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends dictionary != null else NullPointerException;
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   assignable objectState, dictionary.objectState;
+  //-RAC@   ensures _read == \old(_read) && _written == \old(_written) && _finished == \old(_finished) && _ended == \old(_ended);
+  //-RAC@   signals_only IllegalArgumentException;
+  //+RAC@ public behavior
+  //+RAC@   recommends dictionary != null else NullPointerException;
+  //+RAC@   assignable objectState, dictionary.objectState;
+  //+RAC@   signals_only IllegalArgumentException, NullPointerException;
+  public void setDictionary(/*@ nullable */ ByteBuffer dictionary);
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getRemaining();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean needsInput();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean needsDictionary();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _finished;
+  //@ spec_pure
+  public boolean finished();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends output != null else NullPointerException;
+  //-RAC@   recommends output == null || (0 <= off && 0 <= len && off + len <= output.length) else ArrayIndexOutOfBoundsException;
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   assignable objectState, output[*];
+  //-RAC@   ensures 0 <= \result <= len;
+  //-RAC@   ensures _written == \old(_written) + \result && _read >= \old(_read) && !_ended;
+  //-RAC@   signals_only DataFormatException;
+  //-RAC@   signals (Exception) !_ended;
+  //+RAC@ public behavior
+  //+RAC@   recommends output != null else NullPointerException;
+  //+RAC@   recommends output == null || (0 <= off && 0 <= len && off + len <= output.length) else ArrayIndexOutOfBoundsException;
+  //+RAC@   assignable objectState, output[*];
+  //+RAC@   ensures 0 <= \result <= len;
+  //+RAC@   signals_only DataFormatException, NullPointerException;
+  public int inflate(byte /*@ nullable */ [] output, int off, int len) throws DataFormatException;
+
+  //-RAC@ public behavior
+  //-RAC@   recommends output != null else NullPointerException;
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   assignable objectState, output[*];
+  //-RAC@   ensures 0 <= \result <= output.length;
+  //-RAC@   ensures _written == \old(_written) + \result && _read >= \old(_read) && !_ended;
+  //-RAC@   signals_only DataFormatException;
+  //-RAC@   signals (Exception) !_ended;
+  //+RAC@ public behavior
+  //+RAC@   recommends output != null else NullPointerException;
+  //+RAC@   assignable objectState, output[*];
+  //+RAC@   ensures 0 <= \result <= output.length;
+  //+RAC@   signals_only DataFormatException, NullPointerException;
+  public int inflate(byte /*@ nullable */ [] output) throws DataFormatException;
+
+  //-RAC@ public behavior
+  //-RAC@   recommends output != null else NullPointerException;
+  //-RAC@   recommends output == null || !output.isReadOnly() else java.nio.ReadOnlyBufferException;
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   assignable objectState, output.objectState;
+  //-RAC@   ensures 0 <= \result <= \old(output.remaining()) && output.remaining() == \old(output.remaining()) - \result;
+  //-RAC@   ensures _written == \old(_written) + \result && _read >= \old(_read) && !_ended;
+  //-RAC@   signals_only DataFormatException;
+  //-RAC@   signals (Exception) !_ended;
+  //+RAC@ public behavior
+  //+RAC@   recommends output != null else NullPointerException;
+  //+RAC@   recommends output == null || !output.isReadOnly() else java.nio.ReadOnlyBufferException;
+  //+RAC@   assignable objectState, output.objectState;
+  //+RAC@   ensures 0 <= \result <= \old(output.remaining()) && output.remaining() == \old(output.remaining()) - \result;
+  //+RAC@   signals_only DataFormatException, NullPointerException;
+  public int inflate(/*@ nullable */ ByteBuffer output) throws DataFormatException;
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only NullPointerException;
+  //@ pure
+  public int getAdler();
+
+  // The low bits of getBytesRead(), as for getTotalOut
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   ensures _read <= Integer.MAX_VALUE ==> \result == _read;
+  //+RAC@ public behavior
+  //+RAC@   signals_only NullPointerException;
+  //@ pure
+  public int getTotalIn();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   ensures \result == _read;
+  //-RAC@   ensures \result >= 0;
+  //+RAC@ public behavior
+  //+RAC@   ensures \result >= 0;
+  //+RAC@   signals_only NullPointerException;
+  //@ spec_pure
+  public long getBytesRead();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   ensures _written <= Integer.MAX_VALUE ==> \result == _written;
+  //+RAC@ public behavior
+  //+RAC@   signals_only NullPointerException;
+  //@ pure
+  public int getTotalOut();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   ensures \result == _written;
+  //-RAC@   ensures \result >= 0;
+  //+RAC@ public behavior
+  //+RAC@   ensures \result >= 0;
+  //+RAC@   signals_only NullPointerException;
+  //@ spec_pure
+  public long getBytesWritten();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends !_ended else NullPointerException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures _read == 0 && _written == 0 && !_finished && !_ended;
+  //+RAC@ public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   ensures getBytesRead() == 0 && getBytesWritten() == 0 && !finished();
+  //+RAC@   signals_only NullPointerException;
+  public void reset();
+
+  // Any later use may throw a NullPointerException
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures _ended;
+  public void end();
+}

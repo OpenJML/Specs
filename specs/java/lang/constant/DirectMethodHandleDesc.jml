@@ -1,0 +1,65 @@
+package java.lang.constant;
+
+//@ non_null_by_default
+public sealed interface DirectMethodHandleDesc extends MethodHandleDesc permits DirectMethodHandleDescImpl {
+
+  //@ non_null_by_default
+  public static enum Kind {
+    STATIC(0),
+    INTERFACE_STATIC(0, true),
+    VIRTUAL(0),
+    INTERFACE_VIRTUAL(0, true),
+    SPECIAL(0),
+    INTERFACE_SPECIAL(0, true),
+    CONSTRUCTOR(0),
+    GETTER(0),
+    SETTER(0),
+    STATIC_GETTER(0),
+    STATIC_SETTER(0),
+    ;
+    public final int refKind;
+    public final boolean isInterface;
+
+    //@ public behavior
+    //@   ensures \result.refKind == refKind;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static Kind valueOf(int refKind);
+
+    //@ public behavior
+    //@   ensures \result.refKind == refKind;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static Kind valueOf(int refKind, boolean isInterface);
+  }
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  Kind kind();
+
+  //@ public normal_behavior
+  //@   ensures \result == kind().refKind;
+  //@ spec_pure
+  int refKind();
+
+  //@ public normal_behavior
+  //@   ensures \result == kind().isInterface;
+  //@ spec_pure
+  boolean isOwnerInterface();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  ClassDesc owner();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  String methodName();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  String lookupDescriptor();
+}

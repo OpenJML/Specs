@@ -1,0 +1,232 @@
+package java.util.concurrent;
+
+import java.util.Collection;
+import java.util.List;
+
+// done, cancelled, failed and value are as in Future: what the current thread knows. The current thread may run other tasks while it waits
+//@ non_null_by_default
+public abstract class ForkJoinTask<V> implements Future<V>, java.io.Serializable {
+
+  //-RAC@ public model short tag; in objectState;
+
+  //@ public normal_behavior
+  //-RAC@   ensures !done && tag == 0;
+  //@ pure
+  public ForkJoinTask();
+
+  // Runs this task, possibly now and in another thread
+  //@ public behavior
+  //@   assignable \everything;
+  //@   ensures \result == this;
+  public final ForkJoinTask<V> fork();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done && !cancelled && !failed && \result == value;
+  //-RAC@   ensures \old(done && !cancelled && !failed) ==> value == \old(value);
+  public final /*@ nullable */ V join();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done && !cancelled && !failed && \result == value;
+  //-RAC@   ensures \old(done && !cancelled && !failed) ==> value == \old(value);
+  public final /*@ nullable */ V invoke();
+
+  //@ public behavior
+  //@   recommends t1 != null else NullPointerException;
+  //@   recommends t2 != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   ensures t1.done && t2.done;
+  public static void invokeAll(/*@ nullable */ ForkJoinTask<?> t1, /*@ nullable */ ForkJoinTask<?> t2);
+
+  //@ public behavior
+  //@   recommends tasks != null else NullPointerException;
+  //@   recommends tasks == null || (\forall int i; 0 <= i < tasks.length; tasks[i] != null) else NullPointerException;
+  //@   assignable \everything;
+  public static void invokeAll(/*@ nullable */ ForkJoinTask<?> /*@ nullable */ ... tasks);
+
+  //@ public behavior
+  //@   recommends tasks != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == tasks;
+  public static <T extends ForkJoinTask<?>> Collection<T> invokeAll(/*@ nullable */ Collection<T> tasks);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   assignable \everything;
+  //-RAC@   ensures \result ==> done && cancelled;
+  public boolean cancel(boolean mayInterruptIfRunning);
+
+  public final boolean isDone();
+
+  public final boolean isCancelled();
+
+  //@ public normal_behavior
+  //-RAC@   ensures done ==> \result == (cancelled || failed);
+  //@ pure
+  public final boolean isCompletedAbnormally();
+
+  //@ public normal_behavior
+  //-RAC@   ensures done ==> \result == (!cancelled && !failed);
+  //@ pure
+  public final boolean isCompletedNormally();
+
+  public State state();
+
+  public /*@ nullable */ V resultNow();
+
+  public /*@ nullable */ Throwable exceptionNow();
+
+  //@ public normal_behavior
+  //-RAC@   ensures done && !cancelled && !failed ==> \result == null;
+  //-RAC@   ensures done && (cancelled || failed) ==> \result != null;
+  //@ pure
+  public final /*@ nullable */ Throwable getException();
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done;
+  public void completeExceptionally(/*@ nullable */ Throwable ex);
+
+  // Stores the value by setRawResult, which a subclass defines
+  //@ public behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done;
+  public void complete(/*@ nullable */ V value);
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done;
+  public final void quietlyComplete();
+
+  public final /*@ nullable */ V get() throws InterruptedException, ExecutionException;
+
+  public final /*@ nullable */ V get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException;
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done;
+  public final void quietlyJoin();
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done;
+  public final void quietlyInvoke();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //-RAC@   ensures \result ==> done;
+  //@   signals_only InterruptedException;
+  public final boolean quietlyJoin(long timeout, TimeUnit unit) throws InterruptedException;
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures \result ==> done;
+  public final boolean quietlyJoinUninterruptibly(long timeout, TimeUnit unit);
+
+  //@ public behavior
+  //@   assignable \everything;
+  public static void helpQuiesce();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures !done;
+  public void reinitialize();
+
+  //@ public normal_behavior
+  //@   ensures \result != null ==> inForkJoinPool();
+  //@ pure
+  public static /*@ nullable */ ForkJoinPool getPool();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public static boolean inForkJoinPool();
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  public boolean tryUnfork();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public static int getQueuedTaskCount();
+
+  // An estimate: the queued tasks less those that other threads might take; may be negative
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static int getSurplusQueuedTaskCount();
+
+  //@ public behavior
+  //@   assignable \nothing;
+  public abstract /*@ nullable */ V getRawResult();
+
+  //@ protected behavior
+  //@   assignable \everything;
+  protected abstract void setRawResult(/*@ nullable */ V value);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  protected abstract boolean exec();
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected static /*@ nullable */ ForkJoinTask<?> peekNextLocalTask();
+
+  // Removes a task from a queue, which is not modeled
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected static /*@ nullable */ ForkJoinTask<?> pollNextLocalTask();
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected static /*@ nullable */ ForkJoinTask<?> pollTask();
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected static /*@ nullable */ ForkJoinTask<?> pollSubmission();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == tag;
+  //@ pure
+  public final short getForkJoinTaskTag();
+
+  //@ public normal_behavior
+  //-RAC@   assignable tag;
+  //-RAC@   ensures \result == \old(tag) && tag == newValue;
+  public final short setForkJoinTaskTag(short newValue);
+
+  //@ public normal_behavior
+  //-RAC@   assignable tag;
+  //-RAC@   ensures \result == (\old(tag) == expect);
+  //-RAC@   ensures tag == (\result ? update : \old(tag));
+  public final boolean compareAndSetForkJoinTaskTag(short expect, short update);
+
+  //@ public normal_behavior
+  //@   recommends runnable != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.done;
+  //@ pure
+  public static ForkJoinTask<?> adapt(/*@ nullable */ Runnable runnable);
+
+  //@ public normal_behavior
+  //@   recommends runnable != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.done;
+  //@ pure
+  public static <T> ForkJoinTask<T> adapt(/*@ nullable */ Runnable runnable, /*@ nullable */ T result);
+
+  //@ public normal_behavior
+  //@   recommends callable != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.done;
+  //@ pure
+  public static <T> ForkJoinTask<T> adapt(/*@ nullable */ Callable<? extends T> callable);
+
+  //@ public normal_behavior
+  //@   recommends callable != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.done;
+  //@ pure
+  public static <T> ForkJoinTask<T> adaptInterruptible(/*@ nullable */ Callable<? extends T> callable);
+}

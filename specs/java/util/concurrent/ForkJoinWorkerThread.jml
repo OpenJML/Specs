@@ -1,0 +1,45 @@
+package java.util.concurrent;
+
+//@ non_null_by_default
+public class ForkJoinWorkerThread extends Thread {
+
+  //@ spec_public
+  final ForkJoinPool pool;
+
+  //@ protected behavior
+  //@   recommends pool != null else NullPointerException;
+  //-RAC@   ensures this.pool == pool;
+  //@ pure
+  protected ForkJoinWorkerThread(/*@ nullable */ ThreadGroup group, /*@ nullable */ ForkJoinPool pool, boolean preserveThreadLocals);
+
+  //@ protected behavior
+  //@   recommends pool != null else NullPointerException;
+  //-RAC@   ensures this.pool == pool;
+  //@ pure
+  protected ForkJoinWorkerThread(/*@ nullable */ ForkJoinPool pool);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == pool;
+  //@ spec_pure helper
+  public ForkJoinPool getPool();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getPoolIndex();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getQueuedTaskCount();
+
+  //@ protected behavior
+  //@   assignable \everything;
+  protected void onStart();
+
+  //@ protected behavior
+  //@   assignable \everything;
+  protected void onTermination(/*@ nullable */ Throwable exception);
+
+  public void run();
+}

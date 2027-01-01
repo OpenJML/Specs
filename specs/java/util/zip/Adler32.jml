@@ -1,0 +1,35 @@
+package java.util.zip;
+
+import java.nio.ByteBuffer;
+
+//@ non_null_by_default
+public class Adler32 implements Checksum {
+
+  //@ public normal_behavior
+  //@   ensures getValue() == 1;
+  //-RAC@   ensures _value == 1;
+  //@ pure
+  public Adler32();
+
+  public void update(int b);
+
+  //@ also public normal_behavior
+  //@   recommends b != null else NullPointerException;
+  //@   recommends b == null || (0 <= off && 0 <= len && off + len <= b.length) else ArrayIndexOutOfBoundsException;
+  //@   assignable objectState;
+  //@   ensures len == 0 ==> getValue() == \old(getValue());
+  public void update(byte /*@ nullable */ [] b, int off, int len);
+
+  public void update(/*@ nullable */ ByteBuffer buffer);
+
+  //@ also public normal_behavior
+  //@   assignable objectState;
+  //@   ensures getValue() == 1;
+  //-RAC@   ensures _value == 1;
+  public void reset();
+
+  //@ also public normal_behavior
+  //@   ensures 0 <= \result <= 4294967295L;
+  //@ spec_pure
+  public long getValue();
+}

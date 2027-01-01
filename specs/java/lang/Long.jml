@@ -19,6 +19,9 @@
 // the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
 
 package java.lang;
+import java.lang.invoke.MethodHandles;
+
+import java.util.Optional;
 
 /** JML's specification of java.lang.Long.
  * @version $Revision: 2022 $
@@ -674,4 +677,86 @@ public /*@ pure @*/ final
       @   ensures ((\result >>> 56) & 0xff) == ((i >>> 0) & 0xff);
       @*/
     public static /*@ spec_pure code_java_math spec_java_math @*/ long reverseBytes(long i);
+
+    //@ public normal_behavior
+    //-RAC@   ensures i >= 0 && Character.MIN_RADIX <= radix <= Character.MAX_RADIX ==> parseable(\result, radix) && parseLong(\result, radix) == i;
+    //@   ensures \result.length() >= 1;
+    //@ pure
+    public static String toUnsignedString(long i, int radix);
+
+    //@ public normal_behavior
+    //-RAC@   ensures i >= 0 ==> parseable(\result, 10) && parseLong(\result, 10) == i;
+    //@   ensures 1 <= \result.length() <= 20;
+    //@ pure
+    public static String toUnsignedString(long i);
+
+    // INCOMPLETE: the value, and which strings are accepted, for this and the following methods
+    //@ public behavior
+    //@   recommends s != null else NullPointerException;
+    //@   recommends s == null || 0 <= beginIndex <= endIndex <= s.length() else IndexOutOfBoundsException;
+    //@   signals_only NumberFormatException;
+    //@ pure
+    public static long parseLong(/*@ nullable */ CharSequence s, int beginIndex, int endIndex, int radix) throws NumberFormatException;
+
+    //@ public behavior
+    //@   ensures s != null && s.length() > 0;
+    //@   signals_only NumberFormatException;
+    //@ pure
+    public static long parseUnsignedLong(/*@ nullable */ String s, int radix) throws NumberFormatException;
+
+    //@ public behavior
+    //@   recommends s != null else NullPointerException;
+    //@   recommends s == null || 0 <= beginIndex <= endIndex <= s.length() else IndexOutOfBoundsException;
+    //@   signals_only NumberFormatException;
+    //@ pure
+    public static long parseUnsignedLong(/*@ nullable */ CharSequence s, int beginIndex, int endIndex, int radix) throws NumberFormatException;
+
+    //@ public behavior
+    //@   ensures s != null && s.length() > 0;
+    //@   signals_only NumberFormatException;
+    //@ pure
+    public static long parseUnsignedLong(/*@ nullable */ String s) throws NumberFormatException;
+
+    // INCOMPLETE, for this and the next method: the case of a negative (large unsigned) dividend and a positive divisor
+    //@ public normal_behavior
+    //@   recommends divisor != 0 else ArithmeticException;
+    //@   ensures dividend >= 0 && divisor > 0 ==> \result == dividend / divisor;
+    //@   ensures divisor < 0 ==> \result == (compareUnsigned(dividend, divisor) < 0 ? 0 : 1);
+    //@   ensures divisor == 1 ==> \result == dividend;
+    //@ spec_pure
+    public static long divideUnsigned(long dividend, long divisor);
+
+    //@ public normal_behavior
+    //@   recommends divisor != 0 else ArithmeticException;
+    //@   ensures dividend >= 0 && divisor > 0 ==> \result == dividend % divisor;
+    //@   ensures divisor < 0 && compareUnsigned(dividend, divisor) < 0 ==> \result == dividend;
+    //@   ensures divisor == 1 ==> \result == 0;
+    //@ spec_pure
+    public static long remainderUnsigned(long dividend, long divisor);
+
+    // INCOMPLETE, for the other masks: the bits of i that mask selects, moved to the right
+    //@ public normal_behavior
+    //@   ensures mask == 0 ==> \result == 0;
+    //@   ensures mask == -1 ==> \result == i;
+    //@   ensures i == 0 ==> \result == 0;
+    //@ spec_pure
+    public static long compress(long i, long mask);
+
+    // INCOMPLETE, for the other masks: the rightmost bits of i, moved to the positions that mask selects
+    //@ public normal_behavior
+    //@   ensures mask == 0 ==> \result == 0;
+    //@   ensures mask == -1 ==> \result == i;
+    //@   ensures i == 0 ==> \result == 0;
+    //@ spec_pure
+    public static long expand(long i, long mask);
+
+    //@ also public normal_behavior
+    //@   ensures \result.isPresent();
+    //@ pure
+    public Optional<Long> describeConstable();
+
+    //@ also public normal_behavior
+    //@   ensures \result == this;
+    //@ pure
+    public Long resolveConstantDesc(/*@ nullable */ MethodHandles.Lookup lookup);
 }

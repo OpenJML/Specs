@@ -1,0 +1,252 @@
+package java.util.zip;
+
+import java.nio.file.attribute.FileTime;
+import java.time.LocalDateTime;
+
+//@ non_null_by_default
+public class ZipEntry implements ZipConstants, Cloneable {
+
+  //-RAC@ public model String _name; in equalityState;
+  //-RAC@ public model long _size; in equalityState;
+  //-RAC@ public model long _csize; in equalityState;
+  //-RAC@ public model long _crc; in equalityState;
+  //-RAC@ public model int _method; in equalityState;
+  //-RAC@ public model byte nullable [] _extra; in equalityState;
+  //-RAC@ public model nullable String _comment; in equalityState;
+  //-RAC@ public represents toStringModeled = false;
+  public static final int STORED = 0;
+  public static final int DEFLATED = 8;
+
+  //@ public normal_behavior
+  //@   recommends name != null else NullPointerException;
+  //@   recommends name == null || name.length() <= 65535 else IllegalArgumentException;
+  //@   ensures getName() == name && getSize() == -1 && getCompressedSize() == -1 && getCrc() == -1 && getMethod() == -1 && getExtra() == null && getComment() == null;
+  //-RAC@   ensures _name == name && _size == -1 && _csize == -1 && _crc == -1 && _method == -1 && _extra == null && _comment == null;
+  //@ pure
+  public ZipEntry(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   recommends e != null else NullPointerException;
+  //@   ensures getName() == e.getName() && getSize() == e.getSize() && getCrc() == e.getCrc() && getMethod() == e.getMethod();
+  //-RAC@   ensures _name == e._name && _size == e._size && _csize == e._csize && _crc == e._crc && _method == e._method && _extra == e._extra && _comment == e._comment;
+  //@ pure
+  public ZipEntry(/*@ nullable */ ZipEntry e);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _name;
+  //@ spec_pure
+  public String getName();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _extra == \old(_extra);
+  //-RAC@   ensures _comment == \old(_comment);
+  public void setTime(long time);
+
+  // -1 if not known. INCOMPLETE, for the methods of the times: that they give the time that was set, up to the precision of the format
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public long getTime();
+
+  //@ public normal_behavior
+  //@   recommends time != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _extra == \old(_extra);
+  //-RAC@   ensures _comment == \old(_comment);
+  public void setTimeLocal(/*@ nullable */ LocalDateTime time);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ LocalDateTime getTimeLocal();
+
+  //@ public normal_behavior
+  //@   recommends time != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _extra == \old(_extra);
+  //-RAC@   ensures _comment == \old(_comment);
+  //@   ensures \result == this;
+  public ZipEntry setLastModifiedTime(/*@ nullable */ FileTime time);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ FileTime getLastModifiedTime();
+
+  //@ public normal_behavior
+  //@   recommends time != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _extra == \old(_extra);
+  //-RAC@   ensures _comment == \old(_comment);
+  //@   ensures \result == this;
+  public ZipEntry setLastAccessTime(/*@ nullable */ FileTime time);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ FileTime getLastAccessTime();
+
+  //@ public normal_behavior
+  //@   recommends time != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _extra == \old(_extra);
+  //-RAC@   ensures _comment == \old(_comment);
+  //@   ensures \result == this;
+  public ZipEntry setCreationTime(/*@ nullable */ FileTime time);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ FileTime getCreationTime();
+
+  //@ public normal_behavior
+  //@   recommends size >= 0 else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getSize() == size;
+  //-RAC@   ensures _size == size;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _extra == \old(_extra);
+  //-RAC@   ensures _comment == \old(_comment);
+  public void setSize(long size);
+
+  // -1 if not known, as for the following methods
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _size;
+  //@ spec_pure
+  public long getSize();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _csize;
+  //@ spec_pure
+  public long getCompressedSize();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures getCompressedSize() == csize;
+  //-RAC@   ensures _csize == csize;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _extra == \old(_extra);
+  //-RAC@   ensures _comment == \old(_comment);
+  public void setCompressedSize(long csize);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= crc <= 4294967295L else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getCrc() == crc;
+  //-RAC@   ensures _crc == crc;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _extra == \old(_extra);
+  //-RAC@   ensures _comment == \old(_comment);
+  public void setCrc(long crc);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _crc;
+  //@ spec_pure
+  public long getCrc();
+
+  //@ public normal_behavior
+  //@   recommends method == STORED || method == DEFLATED else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getMethod() == method;
+  //-RAC@   ensures _method == method;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _extra == \old(_extra);
+  //-RAC@   ensures _comment == \old(_comment);
+  public void setMethod(int method);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _method;
+  //@ spec_pure
+  public int getMethod();
+
+  //@ public normal_behavior
+  //@   recommends extra == null || extra.length <= 65535 else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getExtra() == extra;
+  //-RAC@   ensures _extra == extra;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _comment == \old(_comment);
+  public void setExtra(byte /*@ nullable */ [] extra);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _extra;
+  //@ spec_pure
+  public byte /*@ nullable */ [] getExtra();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures getComment() == comment;
+  //-RAC@   ensures _comment == comment;
+  //-RAC@   ensures _name == \old(_name);
+  //-RAC@   ensures _size == \old(_size);
+  //-RAC@   ensures _csize == \old(_csize);
+  //-RAC@   ensures _crc == \old(_crc);
+  //-RAC@   ensures _method == \old(_method);
+  //-RAC@   ensures _extra == \old(_extra);
+  public void setComment(/*@ nullable */ String comment);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _comment;
+  //@ spec_pure
+  public /*@ nullable */ String getComment();
+
+  // Whether the name ends with a slash
+  //@ public normal_behavior
+  //@   ensures getName().length() == 0 ==> !\result;
+  //@ pure
+  public boolean isDirectory();
+
+  //@ pure
+  public String toString();
+
+  public int hashCode();
+
+  //@ also public normal_behavior
+  //@   ensures \fresh(\result);
+  //@   ensures \result instanceof ZipEntry;
+  //-RAC@   ensures ((ZipEntry)\result)._name == _name && ((ZipEntry)\result)._size == _size && ((ZipEntry)\result)._csize == _csize && ((ZipEntry)\result)._crc == _crc && ((ZipEntry)\result)._method == _method && ((ZipEntry)\result)._comment == _comment;
+  //@ pure
+  public Object clone();
+}

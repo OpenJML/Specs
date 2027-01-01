@@ -23,6 +23,8 @@
 
 package java.util;
 
+import java.util.function.*;
+
 /** JML's specification of java.util.Collection.
  * Part of this specification is adapted from ESC/Java.
  * @version $Revision: 2383 $
@@ -166,7 +168,7 @@ public interface Collection<E> extends Iterable<E> {
       @   assignable values; 
       @   ensures \not_modified(containsNull);
       @   ensures \result ==> values.length == \old(values.length-1);
-      @   ensures !\result ==> values.length == \old(values.length);
+      @   ensures !\result ==> values == \old(values);
 
           // Various unspecified exceptions may be thrown if the element
           // is not allowed to be removed from the Collection, or the remove
@@ -178,21 +180,21 @@ public interface Collection<E> extends Iterable<E> {
       @
       @ public behavior
       @   requires !containsNull ==> o != null;
-      @   requires containsObject(o);
+      @   requires (\exists \bigint i; 0 <= i < values.length; Collection.nullequals(o,values[i]));
       @   assignable values; 
       @   ensures \result;
       @ also public behavior
       @   requires !containsNull ==> o != null;
-      @   requires !containsObject(o);
+      @   requires !(\exists \bigint i; 0 <= i < values.length; Collection.nullequals(o,values[i]));
       @   assignable values; 
       @   ensures !\result;
       @ also public behavior
-      @   requires !containsNull ==> o != null;
+      @   requires containsNull; // if null elements are not permitted, there are none
       @   requires !containsObject(null);
       @   assignable values; 
       @   ensures !containsObject(null);
       @ also public behavior
-      @   requires !containsNull ==> o != null;
+      @   requires containsNull; // if null elements are not permitted, there are none
       @   requires o!=null && containsObject(null);
       @   assignable values; 
       @   ensures containsObject(null);
@@ -327,4 +329,17 @@ public interface Collection<E> extends Iterable<E> {
       @*/
     /*+RAC@ public behavior requires true; */
     public default boolean removeIf(/*@ nullable */ java.util.function.Predicate<? super E> filter);
+
+    // INCOMPLETE: the result, which depends on the generator
+    //@ public behavior
+    //@   recommends generator != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    default <T> T[] toArray(/*@ nullable */ IntFunction<T[]> generator);
+
+    // INCOMPLETE: that the elements of the result are those of this collection
+    //@ also public normal_behavior
+    //@   ensures true;
+    //@ pure
+    default Spliterator<E> spliterator();
 }

@@ -1,0 +1,49 @@
+package java.lang.ref;
+
+//@ non_null_by_default
+public abstract sealed class Reference<T> permits PhantomReference, SoftReference, WeakReference, FinalReference {
+
+  // The object this reference was created with; null once cleared by the program. The garbage collector may clear a reference at
+  // any time, which is not modeled: hence the results of get() and refersTo are not determined
+  //-RAC@ public model nullable Object _referent; in objectState;
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == null || \result == _referent;
+  //@   ensures true;
+  //@ spec_pure
+  public /*@ nullable */ T get();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result && obj != null ==> obj == _referent;
+  //-RAC@   ensures obj == null && _referent == null ==> \result;
+  //@   ensures true;
+  //@ pure
+  public final boolean refersTo(/*@ nullable */ T obj);
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures _referent == null;
+  //@   ensures get() == null;
+  public void clear();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated(since = "16") public boolean isEnqueued();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures _referent == null;
+  //@   ensures get() == null;
+  public boolean enqueue();
+
+  //@ also protected exceptional_behavior
+  //@   signals_only CloneNotSupportedException;
+  //@ pure
+  protected Object clone() throws CloneNotSupportedException;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void reachabilityFence(/*@ nullable */ Object ref);
+}

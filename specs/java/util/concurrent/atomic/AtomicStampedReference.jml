@@ -1,0 +1,75 @@
+package java.util.concurrent.atomic;
+
+//@ non_null_by_default
+public class AtomicStampedReference<V> {
+
+  //-RAC@ public model nullable V reference; in objectState;
+  //-RAC@ public model int stamp; in objectState;
+
+  //@ public normal_behavior
+  //@   ensures getReference() == initialRef;
+  //@   ensures getStamp() == initialStamp;
+  //@ pure
+  public AtomicStampedReference(/*@ nullable */ V initialRef, int initialStamp);
+
+  //@ public normal_behavior
+  //-RAC@   reads reference;
+  //-RAC@   ensures \result == reference;
+  //@ spec_pure helper
+  public /*@ nullable */ V getReference();
+
+  //@ public normal_behavior
+  //-RAC@   reads stamp;
+  //-RAC@   ensures \result == stamp;
+  //@ spec_pure helper
+  public int getStamp();
+
+  //@ public normal_behavior
+  //@   recommends stampHolder != null else NullPointerException;
+  //@   recommends stampHolder == null || stampHolder.length >= 1 else ArrayIndexOutOfBoundsException;
+  //@   assignable stampHolder[0];
+  //@   ensures \result == getReference();
+  //@   ensures stampHolder[0] == getStamp();
+  public /*@ nullable */ V get(int /*@ nullable */ [] stampHolder);
+
+  // May fail (return false) even if the reference and stamp are the expected ones
+  //@ public normal_behavior
+  //@   requires getReference() == expectedReference && getStamp() == expectedStamp;
+  //-RAC@   assignable reference, stamp;
+  //@   ensures \result ==> getReference() == newReference && getStamp() == newStamp;
+  //@   ensures !\result ==> getReference() == expectedReference && getStamp() == expectedStamp;
+  //@ also public normal_behavior
+  //@   requires !(getReference() == expectedReference && getStamp() == expectedStamp);
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public boolean weakCompareAndSet(/*@ nullable */ V expectedReference, /*@ nullable */ V newReference, int expectedStamp, int newStamp);
+
+  //@ public normal_behavior
+  //@   requires getReference() == expectedReference && getStamp() == expectedStamp;
+  //-RAC@   assignable reference, stamp;
+  //@   ensures \result;
+  //@   ensures getReference() == newReference && getStamp() == newStamp;
+  //@ also public normal_behavior
+  //@   requires !(getReference() == expectedReference && getStamp() == expectedStamp);
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public boolean compareAndSet(/*@ nullable */ V expectedReference, /*@ nullable */ V newReference, int expectedStamp, int newStamp);
+
+  //@ public normal_behavior
+  //-RAC@   assignable reference, stamp;
+  //@   ensures getReference() == newReference;
+  //@   ensures getStamp() == newStamp;
+  public void set(/*@ nullable */ V newReference, int newStamp);
+
+  // May fail (return false) even if the reference is the expected one
+  //@ public normal_behavior
+  //@   requires getReference() == expectedReference;
+  //-RAC@   assignable stamp;
+  //@   ensures getStamp() == (\result ? newStamp : \old(getStamp()));
+  //@   ensures \old(getStamp()) == newStamp ==> \result;
+  //@ also public normal_behavior
+  //@   requires getReference() != expectedReference;
+  //@   assignable \nothing;
+  //@   ensures !\result;
+  public boolean attemptStamp(/*@ nullable */ V expectedReference, int newStamp);
+}

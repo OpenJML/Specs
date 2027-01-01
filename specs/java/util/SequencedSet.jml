@@ -1,0 +1,18 @@
+package java.util;
+
+//@ non_null_by_default
+public interface SequencedSet<E> extends Set<E>, SequencedCollection<E> {
+
+  // A view: a change to the result changes this set, and the reverse
+  //-RAC@ also public normal_behavior
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[values.length-1-i]);
+  //-RAC@   ensures \result.containsNull == containsNull && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //-RAC@   ensures \result.viewedMap == viewedMap;
+  //-RAC@   ensures viewed == null ==> \result.viewed == this;
+  //-RAC@   ensures viewed != null ==> \result.viewed == viewed;
+  //+RAC@ also public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  SequencedSet<E> reversed();
+}

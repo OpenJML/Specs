@@ -1,0 +1,172 @@
+package java.util;
+
+import java.io.*;
+import java.nio.ByteBuffer;
+
+// INCOMPLETE: the contents of the encodings, and the lengths of those with line separators
+//@ non_null_by_default
+public class Base64 {
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.isURL == false && \result.doPadding && \result.linemax <= 0;
+  //@ pure
+  public static Encoder getEncoder();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.isURL == true && \result.doPadding && \result.linemax <= 0;
+  //@ pure
+  public static Encoder getUrlEncoder();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.isURL == false && \result.doPadding && \result.linemax == 76;
+  //@ pure
+  public static Encoder getMimeEncoder();
+
+  // The line length is rounded down to a multiple of 4
+  //@ public normal_behavior
+  //@   recommends lineSeparator != null else NullPointerException;
+  //@   recommends lineSeparator == null || (\forall int i; 0 <= i < lineSeparator.length; !(65 <= lineSeparator[i] <= 90 || 97 <= lineSeparator[i] <= 122 || 48 <= lineSeparator[i] <= 57 || lineSeparator[i] == 43 || lineSeparator[i] == 47 || lineSeparator[i] == 61)) else IllegalArgumentException;
+  //-RAC@   ensures !\result.isURL && \result.doPadding;
+  //-RAC@   ensures lineLength < 4 ==> \result.linemax <= 0;
+  //-RAC@   ensures lineLength >= 4 ==> \result.linemax == lineLength - lineLength % 4;
+  //@ pure
+  public static Encoder getMimeEncoder(int lineLength, byte /*@ nullable */ [] lineSeparator);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.isURL == false && \result.isMIME == false;
+  //@ pure
+  public static Decoder getDecoder();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.isURL == true && \result.isMIME == false;
+  //@ pure
+  public static Decoder getUrlDecoder();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.isURL == false && \result.isMIME == true;
+  //@ pure
+  public static Decoder getMimeDecoder();
+
+  //@ non_null_by_default
+  public static /*@ immutable */ class Encoder {
+    //@ spec_public
+    private final int linemax; // line separators only if positive
+    //@ spec_public
+    private final boolean isURL;
+    //@ spec_public
+    private final boolean doPadding;
+
+    // An OutOfMemoryError if the result is too long
+    //@ public normal_behavior
+    //@   recommends src != null else NullPointerException;
+    //-RAC@   requires linemax <= 0 && src.length <= 1610612733;
+    //-RAC@   ensures \result.length == (doPadding ? 4 * ((src.length + 2) / 3) : 4 * (src.length / 3) + (src.length % 3 == 0 ? 0 : src.length % 3 + 1));
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@ also public normal_behavior
+    //-RAC@   recommends src != null else NullPointerException;
+    //-RAC@   requires linemax > 0 && src.length < 100000000;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures \result.length >= src.length;
+    //@ pure
+    public byte[] encode(byte /*@ nullable */ [] src);
+
+    //-RAC@ public behavior
+    //-RAC@   requires linemax <= 0 && (src == null || src.length <= 1610612733);
+    //-RAC@   recommends src != null else NullPointerException;
+    //-RAC@   recommends dst != null else NullPointerException;
+    //-RAC@   recommends src == null || dst == null || dst.length >= (doPadding ? 4 * ((src.length + 2) / 3) : 4 * (src.length / 3) + (src.length % 3 == 0 ? 0 : src.length % 3 + 1)) else IllegalArgumentException;
+    //-RAC@   assignable dst[*];
+    //-RAC@   ensures \result == (doPadding ? 4 * ((src.length + 2) / 3) : 4 * (src.length / 3) + (src.length % 3 == 0 ? 0 : src.length % 3 + 1));
+    //-RAC@   signals_only \nothing;
+    //-RAC@ also public behavior
+    //-RAC@   requires src != null && (linemax > 0 || src.length > 1610612733);
+    //-RAC@   recommends dst != null else NullPointerException;
+    //-RAC@   assignable dst[*];
+    //-RAC@   ensures src.length <= \result <= dst.length;
+    //-RAC@   signals_only IllegalArgumentException;
+    //+RAC@ public behavior
+    //+RAC@   signals_only RuntimeException;
+    public int encode(byte /*@ nullable */ [] src, byte /*@ nullable */ [] dst);
+
+    //@ public normal_behavior
+    //@   recommends src != null else NullPointerException;
+    //-RAC@   requires linemax <= 0 && src.length <= 1610612733;
+    //-RAC@   ensures \result.length() == (doPadding ? 4 * ((src.length + 2) / 3) : 4 * (src.length / 3) + (src.length % 3 == 0 ? 0 : src.length % 3 + 1));
+    //-RAC@ also public normal_behavior
+    //-RAC@   recommends src != null else NullPointerException;
+    //-RAC@   requires linemax > 0 && src.length < 100000000;
+    //-RAC@   ensures \result.length() >= src.length;
+    //@ pure
+    public String encodeToString(byte /*@ nullable */ [] src);
+
+    //@ public behavior
+    //@   recommends buffer != null else NullPointerException;
+    //@   assignable buffer.*;
+    //@   ensures buffer.position() == buffer.limit() && buffer.limit() == \old(buffer.limit());
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only \nothing;
+    public ByteBuffer encode(/*@ nullable */ ByteBuffer buffer);
+
+    // INCOMPLETE: that bytes written to the result are encoded and written to os
+    //@ public normal_behavior
+    //@   recommends os != null else NullPointerException;
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public OutputStream wrap(/*@ nullable */ OutputStream os);
+
+    //@ public normal_behavior
+    //-RAC@   ensures !\result.doPadding && \result.isURL == isURL && \result.linemax == linemax;
+    //@ pure
+    public Encoder withoutPadding();
+  }
+  //@ non_null_by_default
+  public static /*@ immutable */ class Decoder {
+    //@ spec_public
+    private final boolean isURL;
+    //@ spec_public
+    private final boolean isMIME;
+
+    // INCOMPLETE: when the input is not a valid encoding
+    //@ public behavior
+    //@   recommends src != null else NullPointerException;
+    //@   ensures \result.length <= src.length;
+    //@   ensures src.length == 0 ==> \result.length == 0;
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public byte[] decode(byte /*@ nullable */ [] src);
+
+    //@ public behavior
+    //@   recommends src != null else NullPointerException;
+    //@   ensures \result.length <= src.length();
+    //@   ensures src.length() == 0 ==> \result.length == 0;
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public byte[] decode(/*@ nullable */ String src);
+
+    //@ public behavior
+    //@   recommends src != null else NullPointerException;
+    //@   recommends dst != null else NullPointerException;
+    //@   assignable dst[*];
+    //@   ensures 0 <= \result <= dst.length && \result <= src.length;
+    //@   signals_only IllegalArgumentException;
+    public int decode(byte /*@ nullable */ [] src, byte /*@ nullable */ [] dst);
+
+    //@ public behavior
+    //@   recommends buffer != null else NullPointerException;
+    //@   assignable buffer.*;
+    //@   ensures buffer.position() == buffer.limit();
+    //-RAC@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@   signals (IllegalArgumentException) buffer.position() == \old(buffer.position());
+    public ByteBuffer decode(/*@ nullable */ ByteBuffer buffer);
+
+    // INCOMPLETE: that the bytes read from the result are the decoding of those of is
+    //@ public normal_behavior
+    //@   recommends is != null else NullPointerException;
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public InputStream wrap(/*@ nullable */ InputStream is);
+  }
+}

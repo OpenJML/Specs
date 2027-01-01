@@ -1,0 +1,214 @@
+package java.util.concurrent.locks;
+
+import java.util.concurrent.TimeUnit;
+
+// The specifications are for use by one thread at a time. The lock is held by nobody (!writeLocked && readers == 0), by one writer or
+// by some readers; holds do not belong to a thread. The version increases when a write lock is acquired or released, and a stamp is
+// valid if it has the current version. (That stamps are eventually reused, after a year at the earliest, is not modeled.)
+//@ non_null_by_default
+public class StampedLock implements java.io.Serializable {
+
+  //-RAC@ public model boolean writeLocked; in objectState;
+  //-RAC@ public model int readers; in objectState;
+  //-RAC@ public model \bigint version; in objectState;
+  //-RAC@ public model static no_state helper \bigint versionOf(long stamp);
+  //-RAC@ public invariant readers >= 0 && !(writeLocked && readers > 0);
+
+  //@ public normal_behavior
+  //-RAC@   ensures !writeLocked && readers == 0;
+  //@ pure
+  public StampedLock();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures writeLocked && version > \old(version) && versionOf(\result) == version;
+  //@   ensures isWriteLockStamp(\result);
+  public long writeLock();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result != 0 ==> !\old(writeLocked) && \old(readers) == 0 && writeLocked && version > \old(version) && versionOf(\result) == version;
+  //-RAC@   ensures \result == 0 ==> writeLocked == \old(writeLocked) && readers == \old(readers) && version == \old(version);
+  //@   ensures \result != 0 ==> isWriteLockStamp(\result);
+  public long tryWriteLock();
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result != 0 ==> writeLocked && version > \old(version) && versionOf(\result) == version;
+  //-RAC@   ensures \result == 0 ==> writeLocked == \old(writeLocked) && readers == \old(readers) && version == \old(version);
+  //@   ensures \result != 0 ==> isWriteLockStamp(\result);
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) writeLocked == \old(writeLocked) && readers == \old(readers) && version == \old(version);
+  public long tryWriteLock(long time, TimeUnit unit) throws InterruptedException;
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures writeLocked && version > \old(version) && versionOf(\result) == version;
+  //@   ensures isWriteLockStamp(\result);
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) writeLocked == \old(writeLocked) && readers == \old(readers) && version == \old(version);
+  public long writeLockInterruptibly() throws InterruptedException;
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures !writeLocked && readers == \old(readers) + 1 && version == \old(version) && versionOf(\result) == version;
+  //@   ensures isReadLockStamp(\result);
+  public long readLock();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result != 0 ==> !\old(writeLocked) && readers == \old(readers) + 1 && versionOf(\result) == version;
+  //-RAC@   ensures \result == 0 ==> readers == \old(readers);
+  //-RAC@   ensures writeLocked == \old(writeLocked) && version == \old(version);
+  //@   ensures \result != 0 ==> isReadLockStamp(\result);
+  public long tryReadLock();
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result != 0 ==> !\old(writeLocked) && readers == \old(readers) + 1 && versionOf(\result) == version;
+  //-RAC@   ensures \result == 0 ==> readers == \old(readers);
+  //-RAC@   ensures writeLocked == \old(writeLocked) && version == \old(version);
+  //@   ensures \result != 0 ==> isReadLockStamp(\result);
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) writeLocked == \old(writeLocked) && readers == \old(readers) && version == \old(version);
+  public long tryReadLock(long time, TimeUnit unit) throws InterruptedException;
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures !writeLocked && readers == \old(readers) + 1 && version == \old(version) && versionOf(\result) == version;
+  //@   ensures isReadLockStamp(\result);
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) writeLocked == \old(writeLocked) && readers == \old(readers) && version == \old(version);
+  public long readLockInterruptibly() throws InterruptedException;
+
+  //@ public normal_behavior
+  //-RAC@   ensures (\result == 0) == writeLocked;
+  //-RAC@   ensures \result != 0 ==> versionOf(\result) == version;
+  //@   ensures \result != 0 ==> isOptimisticReadStamp(\result);
+  //@ pure
+  public long tryOptimisticRead();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == (stamp != 0 && versionOf(stamp) == version);
+  //@   ensures stamp == 0 ==> !\result;
+  //@ pure
+  public boolean validate(long stamp);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends writeLocked && isWriteLockStamp(stamp) && versionOf(stamp) == version else IllegalMonitorStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures !writeLocked && readers == 0 && version > \old(version);
+  //+RAC@ public behavior
+  //+RAC@   signals_only IllegalMonitorStateException;
+  public void unlockWrite(long stamp);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends readers > 0 && isReadLockStamp(stamp) && versionOf(stamp) == version else IllegalMonitorStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures !writeLocked && readers == \old(readers) - 1 && version == \old(version);
+  //+RAC@ public behavior
+  //+RAC@   signals_only IllegalMonitorStateException;
+  public void unlockRead(long stamp);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends writeLocked ? isWriteLockStamp(stamp) : (readers > 0 && isReadLockStamp(stamp)) else IllegalMonitorStateException;
+  //-RAC@   recommends versionOf(stamp) == version else IllegalMonitorStateException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures !writeLocked && readers == (\old(writeLocked) ? 0 : \old(readers) - 1);
+  //-RAC@   ensures \old(writeLocked) ? version > \old(version) : version == \old(version);
+  //+RAC@ public behavior
+  //+RAC@   signals_only IllegalMonitorStateException;
+  public void unlock(long stamp);
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result != 0 ==> \old(versionOf(stamp) == version) && writeLocked && versionOf(\result) == version;
+  //-RAC@   ensures \result == 0 ==> writeLocked == \old(writeLocked) && readers == \old(readers) && version == \old(version);
+  //-RAC@   ensures \old(writeLocked && versionOf(stamp) == version && isWriteLockStamp(stamp)) ==> \result == stamp && version == \old(version);
+  //@   ensures \result != 0 ==> isWriteLockStamp(\result);
+  public long tryConvertToWriteLock(long stamp);
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result != 0 ==> \old(versionOf(stamp) == version) && !writeLocked && readers > 0 && versionOf(\result) == version;
+  //-RAC@   ensures \result == 0 ==> writeLocked == \old(writeLocked) && readers == \old(readers) && version == \old(version);
+  //-RAC@   ensures \old(readers > 0 && versionOf(stamp) == version && isReadLockStamp(stamp)) ==> \result == stamp && readers == \old(readers) && version == \old(version);
+  //@   ensures \result != 0 ==> isReadLockStamp(\result);
+  public long tryConvertToReadLock(long stamp);
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result != 0 ==> \old(versionOf(stamp) == version) && !writeLocked && versionOf(\result) == version;
+  //-RAC@   ensures \result == 0 ==> writeLocked == \old(writeLocked) && readers == \old(readers) && version == \old(version);
+  //@   ensures \result != 0 ==> isOptimisticReadStamp(\result);
+  public long tryConvertToOptimisticRead(long stamp);
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result == \old(writeLocked) && !writeLocked && readers == \old(readers);
+  //-RAC@   ensures \result ? version > \old(version) : version == \old(version);
+  public boolean tryUnlockWrite();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result == (\old(readers) > 0) && readers == \old(readers) - (\result ? 1 : 0);
+  //-RAC@   ensures writeLocked == \old(writeLocked) && version == \old(version);
+  public boolean tryUnlockRead();
+
+  // Not spec_pure: other threads change the state (#1392)
+  //@ public normal_behavior
+  //-RAC@   ensures \result == writeLocked;
+  //@ pure
+  public boolean isWriteLocked();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == (readers > 0);
+  //@ pure
+  public boolean isReadLocked();
+
+  //@ public normal_behavior
+  //@   ensures stamp == 0 ==> !\result;
+  //@ no_state helper
+  public static boolean isWriteLockStamp(long stamp);
+
+  //@ public normal_behavior
+  //@   ensures stamp == 0 || isWriteLockStamp(stamp) ==> !\result;
+  //@ no_state helper
+  public static boolean isReadLockStamp(long stamp);
+
+  //@ public normal_behavior
+  //@   ensures \result == (isWriteLockStamp(stamp) || isReadLockStamp(stamp));
+  //@ no_state helper
+  public static boolean isLockStamp(long stamp);
+
+  //@ public normal_behavior
+  //@   ensures \result == (stamp != 0 && !isLockStamp(stamp));
+  //@ no_state helper
+  public static boolean isOptimisticReadStamp(long stamp);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == readers;
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getReadLockCount();
+
+  //-RAC@ public represents toStringModeled = false;
+
+  public String toString();
+
+  // The holdCount of a view is not related to the state of this lock
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Lock asReadLock();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Lock asWriteLock();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public ReadWriteLock asReadWriteLock();
+}

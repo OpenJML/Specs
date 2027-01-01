@@ -1,0 +1,124 @@
+package java.lang;
+
+import java.time.*;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
+
+//@ non_null_by_default
+public interface ProcessHandle extends Comparable<ProcessHandle> {
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  long pid();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static Optional<ProcessHandle> of(long pid);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static ProcessHandle current();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  Optional<ProcessHandle> parent();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  Stream<ProcessHandle> children();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  Stream<ProcessHandle> descendants();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  static Stream<ProcessHandle> allProcesses();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  Info info();
+
+  //@ non_null_by_default
+  public static interface Info {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Optional<String> command();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Optional<String> commandLine();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Optional<String[]> arguments();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Optional<Instant> startInstant();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Optional<Duration> totalCpuDuration();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Optional<String> user();
+  }
+
+  // An IllegalStateException for the current process, as for the next methods
+  //@ public behavior
+  //@   assignable objectState;
+  //@   signals_only IllegalStateException;
+  CompletableFuture<ProcessHandle> onExit();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  boolean supportsNormalTermination();
+
+  //@ public behavior
+  //@   assignable objectState;
+  //@   signals_only IllegalStateException;
+  boolean destroy();
+
+  //@ public behavior
+  //@   assignable objectState;
+  //@   signals_only IllegalStateException;
+  boolean destroyForcibly();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  boolean isAlive();
+
+  int hashCode();
+
+  //@ also public normal_behavior
+  //@   ensures other == null ==> !\result;
+  //@ pure
+  boolean equals(/*@ nullable */ Object other);
+
+  //@ also public behavior
+  //@   recommends other != null else NullPointerException;
+  //@   ensures true;
+  //@   signals (Exception) false;
+  //@ pure
+  int compareTo(/*@ nullable */ ProcessHandle other);
+}

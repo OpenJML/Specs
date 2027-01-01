@@ -1,0 +1,30 @@
+package java.lang.invoke;
+
+//@ non_null_by_default
+public abstract sealed class CallSite permits ConstantCallSite, MutableCallSite, VolatileCallSite {
+
+  //-RAC@ public model MethodHandle _target; in objectState;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public MethodType type();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _target;
+  //@   ensures \result.type() == type();
+  //@ spec_pure
+  public abstract MethodHandle getTarget();
+
+  //@ public behavior
+  //@   recommends newTarget != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures _target == newTarget;
+  //@   signals_only UnsupportedOperationException, WrongMethodTypeException;
+  public abstract void setTarget(/*@ nullable */ MethodHandle newTarget);
+
+  //@ public normal_behavior
+  //@   ensures \result.type() == type();
+  //@ pure
+  public abstract MethodHandle dynamicInvoker();
+}

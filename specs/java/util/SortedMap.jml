@@ -1,0 +1,93 @@
+package java.util;
+
+// INCOMPLETE: that the entries are in the order of the comparator, or the natural order, which are taken to be consistent with equals
+//@ non_null_by_default
+public interface SortedMap<K,V> extends SequencedMap<K,V> {
+
+  //-RAC@ public model instance nullable Comparator<? super K> order; // in no data group: it does not change
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == order;
+  //@ spec_pure
+  /*@ nullable */ Comparator<? super K> comparator();
+
+  // INCOMPLETE: a change to the result changes this map, and the reverse
+  // INCOMPLETE: which entries the view has; the IllegalArgumentException for bounds that are out of order or outside the range of this view, and the
+  // ClassCastException for bounds that the map cannot compare, are not specified: they depend on the ordering (#1397)
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends fromKey != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   recommends toKey != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result._size <= _size && \result.order == order;
+  //-RAC@   ensures (\forall \bigint i; \result.keys[i]; keys[i] && \result.modelMap[i] == modelMap[i]);
+  //-RAC@   ensures \result.nullKeysPermitted == nullKeysPermitted && \result.nullValuesPermitted == nullValuesPermitted && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  SortedMap<K, V> subMap(/*@ nullable */ K fromKey, /*@ nullable */ K toKey);
+
+  // INCOMPLETE: a change to the result changes this map, and the reverse
+  // INCOMPLETE: which entries the view has; the IllegalArgumentException for bounds that are out of order or outside the range of this view, and the
+  // ClassCastException for bounds that the map cannot compare, are not specified: they depend on the ordering (#1397)
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends toKey != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result._size <= _size && \result.order == order;
+  //-RAC@   ensures (\forall \bigint i; \result.keys[i]; keys[i] && \result.modelMap[i] == modelMap[i]);
+  //-RAC@   ensures \result.nullKeysPermitted == nullKeysPermitted && \result.nullValuesPermitted == nullValuesPermitted && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  SortedMap<K, V> headMap(/*@ nullable */ K toKey);
+
+  // INCOMPLETE: a change to the result changes this map, and the reverse
+  // INCOMPLETE: which entries the view has; the IllegalArgumentException for bounds that are out of order or outside the range of this view, and the
+  // ClassCastException for bounds that the map cannot compare, are not specified: they depend on the ordering (#1397)
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends fromKey != null || !nullQueryThrows else NullPointerException;
+  //-RAC@   ensures \result._size <= _size && \result.order == order;
+  //-RAC@   ensures (\forall \bigint i; \result.keys[i]; keys[i] && \result.modelMap[i] == modelMap[i]);
+  //-RAC@   ensures \result.nullKeysPermitted == nullKeysPermitted && \result.nullValuesPermitted == nullValuesPermitted && \result.nullQueryThrows == nullQueryThrows && \result.typedQueries == typedQueries;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  SortedMap<K, V> tailMap(/*@ nullable */ K fromKey);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends _size != 0 else NoSuchElementException;
+  //-RAC@   ensures \result == null ? nullPresent : keys[\result.uniqueHash];
+  //-RAC@   ensures !nullKeysPermitted ==> \result != null;
+  //+RAC@ public behavior
+  //+RAC@   signals_only NoSuchElementException;
+  //@ spec_pure
+  K firstKey();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends _size != 0 else NoSuchElementException;
+  //-RAC@   ensures \result == null ? nullPresent : keys[\result.uniqueHash];
+  //-RAC@   ensures !nullKeysPermitted ==> \result != null;
+  //+RAC@ public behavior
+  //+RAC@   signals_only NoSuchElementException;
+  //@ spec_pure
+  K lastKey();
+
+  //@ pure
+  Set<K> keySet();
+
+  //@ pure
+  Collection<V> values();
+
+  //@ pure
+  Set<Map.Entry<K, V>> entrySet();
+
+  //@ also public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
+  default /*@ nullable */ V putFirst(/*@ nullable */ K k, /*@ nullable */ V v);
+
+  //@ also public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only UnsupportedOperationException;
+  default /*@ nullable */ V putLast(/*@ nullable */ K k, /*@ nullable */ V v);
+
+  //@ pure
+  default SortedMap<K, V> reversed();
+}

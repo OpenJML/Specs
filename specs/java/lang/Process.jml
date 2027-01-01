@@ -1,0 +1,146 @@
+package java.lang;
+
+import java.io.*;
+import java.nio.charset.Charset;
+import java.util.concurrent.*;
+import java.util.stream.Stream;
+
+// The model field says what the current thread knows. INCOMPLETE: the streams
+//@ non_null_by_default
+public abstract class Process {
+
+  //-RAC@ public model boolean _exited; in objectState;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Process();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract OutputStream getOutputStream();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract InputStream getInputStream();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract InputStream getErrorStream();
+
+  // The same object for each call; an IllegalStateException if it was made with another charset
+  //@ public behavior
+  //@   assignable objectState;
+  //@   ensures true;
+  //@   signals_only IllegalStateException;
+  public final BufferedReader inputReader();
+
+  //@ public behavior
+  //@   recommends charset != null else NullPointerException;
+  //@   assignable objectState;
+  //@   signals_only IllegalStateException;
+  public final BufferedReader inputReader(/*@ nullable */ Charset charset);
+
+  // The same object for each call; an IllegalStateException if it was made with another charset
+  //@ public behavior
+  //@   assignable objectState;
+  //@   ensures true;
+  //@   signals_only IllegalStateException;
+  public final BufferedReader errorReader();
+
+  //@ public behavior
+  //@   recommends charset != null else NullPointerException;
+  //@   assignable objectState;
+  //@   signals_only IllegalStateException;
+  public final BufferedReader errorReader(/*@ nullable */ Charset charset);
+
+  // The same object for each call; an IllegalStateException if it was made with another charset
+  //@ public behavior
+  //@   assignable objectState;
+  //@   ensures true;
+  //@   signals_only IllegalStateException;
+  public final BufferedWriter outputWriter();
+
+  //@ public behavior
+  //@   recommends charset != null else NullPointerException;
+  //@   assignable objectState;
+  //@   signals_only IllegalStateException;
+  public final BufferedWriter outputWriter(/*@ nullable */ Charset charset);
+
+  //@ public behavior
+  //@   assignable objectState;
+  //-RAC@   ensures _exited;
+  //@   signals_only InterruptedException;
+  public abstract int waitFor() throws InterruptedException;
+
+  //@ public behavior
+  //@   recommends unit != null else NullPointerException;
+  //@   assignable objectState;
+  //-RAC@   ensures \result ==> _exited;
+  //-RAC@   ensures \old(_exited) ==> \result;
+  //@   signals_only InterruptedException;
+  public boolean waitFor(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  // An IllegalThreadStateException if the process has not terminated
+  //@ public behavior
+  //-RAC@   ensures true;
+  //@   signals_only IllegalThreadStateException;
+  //-RAC@   signals (IllegalThreadStateException) !_exited;
+  //@ pure
+  public abstract int exitValue();
+
+  // The process may terminate later
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures \old(_exited) ==> _exited;
+  public abstract void destroy();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //-RAC@   ensures \old(_exited) ==> _exited;
+  public Process destroyForcibly();
+
+  // A subclass may throw an UnsupportedOperationException, for this method and those that use toHandle()
+  //@ public behavior
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public boolean supportsNormalTermination();
+
+  //@ public normal_behavior
+  //-RAC@   ensures _exited ==> !\result;
+  //@ pure
+  public boolean isAlive();
+
+  //@ public behavior
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public long pid();
+
+  //@ public behavior
+  //@   assignable objectState;
+  //@   signals_only UnsupportedOperationException;
+  public CompletableFuture<Process> onExit();
+
+  //@ public behavior
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public ProcessHandle toHandle();
+
+  //@ public behavior
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public ProcessHandle.Info info();
+
+  //@ public behavior
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public Stream<ProcessHandle> children();
+
+  //@ public behavior
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public Stream<ProcessHandle> descendants();
+}

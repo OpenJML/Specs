@@ -1,6 +1,10 @@
 package java.util.concurrent.locks;
+import java.util.concurrent.TimeUnit;
+import java.util.Date;
 
-// Only the methods that read and write the state are specified
+import java.util.Collection;
+
+// The state is modeled; the queue of waiting threads is not
 //@ non_null_by_default
 public abstract class AbstractQueuedSynchronizer extends AbstractOwnableSynchronizer implements java.io.Serializable {
 
@@ -30,4 +34,168 @@ public abstract class AbstractQueuedSynchronizer extends AbstractOwnableSynchron
     //-RAC@   ensures \result ==> \old(state) == expect && state == update;
     //-RAC@   ensures !\result ==> state == \old(state);
     protected final boolean compareAndSetState(int expect, int update);
+
+    // The methods that a subclass defines (tryAcquire, tryRelease, ...) may do anything. As defined here they throw UnsupportedOperationException.
+    //@ protected behavior
+    //@   assignable \everything;
+    protected boolean tryAcquire(int arg);
+
+    //@ protected behavior
+    //@   assignable \everything;
+    protected boolean tryRelease(int arg);
+
+    //@ protected behavior
+    //@   assignable \everything;
+    protected int tryAcquireShared(int arg);
+
+    //@ protected behavior
+    //@   assignable \everything;
+    protected boolean tryReleaseShared(int arg);
+
+    //@ protected behavior
+    //@   assignable \everything;
+    protected boolean isHeldExclusively();
+
+    //@ public behavior
+    //@   assignable \everything;
+    public final void acquire(int arg);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public final void acquireInterruptibly(int arg) throws InterruptedException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    public final boolean tryAcquireNanos(int arg, long nanosTimeout) throws InterruptedException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    public final boolean release(int arg);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public final void acquireShared(int arg);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public final void acquireSharedInterruptibly(int arg) throws InterruptedException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    public final boolean tryAcquireSharedNanos(int arg, long nanosTimeout) throws InterruptedException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    public final boolean releaseShared(int arg);
+
+    // The queries about waiting threads are not spec_pure: other threads begin and end waiting (#1392)
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final boolean hasQueuedThreads();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final boolean hasContended();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final /*@ nullable */ Thread getFirstQueuedThread();
+
+    //@ public normal_behavior
+    //@   recommends thread != null else NullPointerException;
+    //@ pure
+    public final boolean isQueued(/*@ nullable */ Thread thread);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public final boolean hasQueuedPredecessors();
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ pure
+    public final int getQueueLength();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public final Collection<Thread> getQueuedThreads();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public final Collection<Thread> getExclusiveQueuedThreads();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public final Collection<Thread> getSharedQueuedThreads();
+
+    //-RAC@ public represents toStringModeled = false;
+
+    public String toString();
+
+    //@ public normal_behavior
+    //@   recommends condition != null else NullPointerException;
+    //@ pure
+    public final boolean owns(/*@ nullable */ ConditionObject condition);
+
+    // The exceptions: the condition is not one of this synchronizer; the synchronizer is not held (or isHeldExclusively is not supported)
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public final boolean hasWaiters(ConditionObject condition);
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   ensures \result >= 0;
+    //@   signals_only RuntimeException;
+    public final int getWaitQueueLength(ConditionObject condition);
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public final Collection<Thread> getWaitingThreads(ConditionObject condition);
+
+    //@ non_null_by_default
+    public class ConditionObject implements Condition, java.io.Serializable {
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      public ConditionObject();
+
+      public final void signal();
+
+      public final void signalAll();
+
+      public final void awaitUninterruptibly();
+
+      public final void await() throws InterruptedException;
+
+      public final long awaitNanos(long nanosTimeout) throws InterruptedException;
+
+      public final boolean awaitUntil(Date deadline) throws InterruptedException;
+
+      public final boolean await(long time, TimeUnit unit) throws InterruptedException;
+
+      //@ protected behavior
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      protected final boolean hasWaiters();
+
+      //@ protected behavior
+      //@   assignable \everything;
+      //@   ensures \result >= 0;
+      //@   signals_only RuntimeException;
+      protected final int getWaitQueueLength();
+
+      //@ protected behavior
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      protected final Collection<Thread> getWaitingThreads();
+    }
 }

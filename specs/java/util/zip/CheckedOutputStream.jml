@@ -1,0 +1,27 @@
+package java.util.zip;
+
+import java.io.*;
+
+// INCOMPLETE: the relation between the checksum and the bytes that are written
+//@ non_null_by_default
+public class CheckedOutputStream extends FilterOutputStream {
+
+  //-RAC@ public final model Checksum _checksum;
+  //-RAC@ maps _checksum.objectState \into output;
+
+  //@ public normal_behavior
+  //-RAC@   ensures _checksum == cksum;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public CheckedOutputStream(OutputStream out, Checksum cksum);
+
+  public void write(int b) throws IOException;
+
+  public void write(byte /*@ nullable */ [] b, int off, int len) throws IOException;
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _checksum;
+  //@ spec_pure
+  public Checksum getChecksum();
+}

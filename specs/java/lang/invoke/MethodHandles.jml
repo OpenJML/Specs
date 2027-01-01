@@ -1,0 +1,640 @@
+package java.lang.invoke;
+
+import java.util.*;
+import java.lang.reflect.*;
+import java.nio.ByteOrder;
+
+// Not declared, since a file that mentions a preview API needs --enable-preview: memorySegmentViewVarHandle, filterValue, and the methods for the coordinates of a VarHandle
+//@ non_null_by_default
+public class MethodHandles {
+
+  // The result depends on the caller
+  //@ public normal_behavior
+  //@   ensures \result.hasFullPrivilegeAccess();
+  //@ pure
+  public static Lookup lookup();
+
+  //@ public normal_behavior
+  //@   ensures (Object)\result.lookupClass() == Object.class;
+  //@   ensures \result.lookupModes() == Lookup.UNCONDITIONAL;
+  //@ pure
+  public static Lookup publicLookup();
+
+  //@ public behavior
+  //@   recommends targetClass != null else NullPointerException;
+  //@   recommends caller != null else NullPointerException;
+  //@   ensures \result.lookupClass() == targetClass;
+  //@   signals_only IllegalArgumentException, IllegalAccessException;
+  //@ pure
+  public static Lookup privateLookupIn(/*@ nullable */ Class<?> targetClass, /*@ nullable */ Lookup caller) throws IllegalAccessException;
+
+  //@ public behavior
+  //@   recommends caller != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, IllegalAccessException, ClassCastException;
+  //@ pure
+  public static <T> /*@ nullable */ T classData(/*@ nullable */ Lookup caller, /*@ nullable */ String name, /*@ nullable */ Class<T> type) throws IllegalAccessException;
+
+  //@ public behavior
+  //@   recommends caller != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, IllegalAccessException, ClassCastException, IndexOutOfBoundsException, NullPointerException;
+  //@ pure
+  public static <T> /*@ nullable */ T classDataAt(/*@ nullable */ Lookup caller, /*@ nullable */ String name, /*@ nullable */ Class<T> type, int index) throws IllegalAccessException;
+
+  //@ public behavior
+  //@   recommends expected != null else NullPointerException;
+  //@   recommends target != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, ClassCastException;
+  //@ pure
+  public static <T extends Member> T reflectAs(/*@ nullable */ Class<T> expected, /*@ nullable */ MethodHandle target);
+
+  //@ non_null_by_default
+  public static final /*@ immutable */ class Lookup {
+    public static final int PUBLIC = 1;
+    public static final int PRIVATE = 2;
+    public static final int PROTECTED = 4;
+    public static final int PACKAGE = 8;
+    public static final int MODULE = 16;
+    public static final int UNCONDITIONAL = 32;
+    public static final int ORIGINAL = 64;
+
+    //@ public normal_behavior
+    //@   reads \nothing;
+    //@   ensures true;
+    //@ spec_pure
+    public Class<?> lookupClass();
+
+    //@ public normal_behavior
+    //@   reads \nothing;
+    //@   ensures true;
+    //@ spec_pure
+    public /*@ nullable */ Class<?> previousLookupClass();
+
+    //@ public normal_behavior
+    //@   reads \nothing;
+    //@   ensures 0 <= \result <= 127;
+    //@ spec_pure
+    public int lookupModes();
+
+    //@ public normal_behavior
+    //@   recommends requestedLookupClass != null else NullPointerException;
+    //@   recommends requestedLookupClass == null || (!requestedLookupClass.isPrimitive() && !requestedLookupClass.isArray()) else IllegalArgumentException;
+    //@   ensures \result.lookupClass() == requestedLookupClass;
+    //@ pure
+    public Lookup in(/*@ nullable */ Class<?> requestedLookupClass);
+
+    //@ public normal_behavior
+    //@   recommends modeToDrop == PUBLIC || modeToDrop == MODULE || modeToDrop == PACKAGE || modeToDrop == PROTECTED || modeToDrop == PRIVATE || modeToDrop == ORIGINAL || modeToDrop == UNCONDITIONAL else IllegalArgumentException;
+    //@   ensures \result.lookupClass() == lookupClass();
+    //@   ensures \result.lookupModes() <= lookupModes();
+    //@ pure
+    public Lookup dropLookupMode(int modeToDrop);
+
+    //@ public behavior
+    //@   recommends bytes != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public Class<?> defineClass(byte /*@ nullable */ [] bytes) throws IllegalAccessException;
+
+    //@ non_null_by_default
+    public static enum ClassOption {
+      NESTMATE(0),
+      STRONG(0),
+    }
+
+    //@ public behavior
+    //@   recommends bytes != null else NullPointerException;
+    //@   recommends options != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public Lookup defineHiddenClass(byte /*@ nullable */ [] bytes, boolean initialize, /*@ nullable */ ClassOption... options) throws IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends bytes != null else NullPointerException;
+    //@   recommends classData != null else NullPointerException;
+    //@   recommends options != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public Lookup defineHiddenClassWithClassData(byte /*@ nullable */ [] bytes, /*@ nullable */ Object classData, boolean initialize, /*@ nullable */ ClassOption... options) throws IllegalAccessException;
+
+    //@ pure
+    public String toString();
+
+    //@ public behavior
+    //@   recommends refc != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.type().returnType() == type.returnType();
+    //@   ensures \result.type().parameterCount() == type.parameterCount();
+    //@   signals_only NoSuchMethodException, IllegalAccessException;
+    //@ pure
+    public MethodHandle findStatic(/*@ nullable */ Class<?> refc, /*@ nullable */ String name, /*@ nullable */ MethodType type) throws NoSuchMethodException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends refc != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.type().returnType() == type.returnType();
+    //@   ensures \result.type().parameterCount() == type.parameterCount() + 1;
+    //@   signals_only NoSuchMethodException, IllegalAccessException;
+    //@ pure
+    public MethodHandle findVirtual(/*@ nullable */ Class<?> refc, /*@ nullable */ String name, /*@ nullable */ MethodType type) throws NoSuchMethodException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends refc != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.type().returnType() == refc;
+    //@   ensures \result.type().parameterCount() == type.parameterCount();
+    //@   signals_only NoSuchMethodException, IllegalAccessException;
+    //@ pure
+    public MethodHandle findConstructor(/*@ nullable */ Class<?> refc, /*@ nullable */ MethodType type) throws NoSuchMethodException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends targetName != null else NullPointerException;
+    //@   ensures true;
+    //@   signals_only ClassNotFoundException, IllegalAccessException;
+    //@ pure
+    public Class<?> findClass(/*@ nullable */ String targetName) throws ClassNotFoundException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends targetClass != null else NullPointerException;
+    //@   assignable \everything;
+    //@   ensures \result == targetClass;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public <T> Class<T> ensureInitialized(/*@ nullable */ Class<T> targetClass) throws IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends targetClass != null else NullPointerException;
+    //@   ensures \result == targetClass;
+    //@   signals_only IllegalAccessException;
+    //@ pure
+    public <T> Class<T> accessClass(/*@ nullable */ Class<T> targetClass) throws IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends refc != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   recommends specialCaller != null else NullPointerException;
+    //@   ensures \result.type().returnType() == type.returnType();
+    //@   ensures \result.type().parameterCount() == type.parameterCount() + 1;
+    //@   signals_only NoSuchMethodException, IllegalAccessException;
+    //@ pure
+    public MethodHandle findSpecial(/*@ nullable */ Class<?> refc, /*@ nullable */ String name, /*@ nullable */ MethodType type, /*@ nullable */ Class<?> specialCaller) throws NoSuchMethodException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends refc != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.type().returnType() == type;
+    //@   ensures \result.type().parameterCount() == 1;
+    //@   signals_only NoSuchFieldException, IllegalAccessException;
+    //@ pure
+    public MethodHandle findGetter(/*@ nullable */ Class<?> refc, /*@ nullable */ String name, /*@ nullable */ Class<?> type) throws NoSuchFieldException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends refc != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.type().returnType() == void.class;
+    //@   ensures \result.type().parameterCount() == 2;
+    //@   signals_only NoSuchFieldException, IllegalAccessException;
+    //@ pure
+    public MethodHandle findSetter(/*@ nullable */ Class<?> refc, /*@ nullable */ String name, /*@ nullable */ Class<?> type) throws NoSuchFieldException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends recv != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.varType() == type;
+    //@   signals_only NoSuchFieldException, IllegalAccessException;
+    //@ pure
+    public VarHandle findVarHandle(/*@ nullable */ Class<?> recv, /*@ nullable */ String name, /*@ nullable */ Class<?> type) throws NoSuchFieldException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends refc != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.type().returnType() == type;
+    //@   ensures \result.type().parameterCount() == 0;
+    //@   signals_only NoSuchFieldException, IllegalAccessException;
+    //@ pure
+    public MethodHandle findStaticGetter(/*@ nullable */ Class<?> refc, /*@ nullable */ String name, /*@ nullable */ Class<?> type) throws NoSuchFieldException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends refc != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.type().returnType() == void.class;
+    //@   ensures \result.type().parameterCount() == 1;
+    //@   signals_only NoSuchFieldException, IllegalAccessException;
+    //@ pure
+    public MethodHandle findStaticSetter(/*@ nullable */ Class<?> refc, /*@ nullable */ String name, /*@ nullable */ Class<?> type) throws NoSuchFieldException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends decl != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.varType() == type;
+    //@   signals_only NoSuchFieldException, IllegalAccessException;
+    //@ pure
+    public VarHandle findStaticVarHandle(/*@ nullable */ Class<?> decl, /*@ nullable */ String name, /*@ nullable */ Class<?> type) throws NoSuchFieldException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends receiver != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.type().returnType() == type.returnType();
+    //@   ensures \result.type().parameterCount() == type.parameterCount();
+    //@   signals_only NoSuchMethodException, IllegalAccessException;
+    //@ pure
+    public MethodHandle bind(/*@ nullable */ Object receiver, /*@ nullable */ String name, /*@ nullable */ MethodType type) throws NoSuchMethodException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends m != null else NullPointerException;
+    //@   ensures true;
+    //@   signals_only IllegalAccessException;
+    //@ pure
+    public MethodHandle unreflect(/*@ nullable */ Method m) throws IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends m != null else NullPointerException;
+    //@   recommends specialCaller != null else NullPointerException;
+    //@   ensures true;
+    //@   signals_only IllegalAccessException;
+    //@ pure
+    public MethodHandle unreflectSpecial(/*@ nullable */ Method m, /*@ nullable */ Class<?> specialCaller) throws IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends c != null else NullPointerException;
+    //@   ensures true;
+    //@   signals_only IllegalAccessException;
+    //@ pure
+    public MethodHandle unreflectConstructor(/*@ nullable */ Constructor<?> c) throws IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends f != null else NullPointerException;
+    //@   ensures true;
+    //@   signals_only IllegalAccessException;
+    //@ pure
+    public MethodHandle unreflectGetter(/*@ nullable */ Field f) throws IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends f != null else NullPointerException;
+    //@   ensures true;
+    //@   signals_only IllegalAccessException;
+    //@ pure
+    public MethodHandle unreflectSetter(/*@ nullable */ Field f) throws IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends f != null else NullPointerException;
+    //@   ensures true;
+    //@   signals_only IllegalAccessException;
+    //@ pure
+    public VarHandle unreflectVarHandle(/*@ nullable */ Field f) throws IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends target != null else NullPointerException;
+    //@   ensures true;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public MethodHandleInfo revealDirect(/*@ nullable */ MethodHandle target);
+
+    //@ public normal_behavior
+    //@   reads \nothing;
+    //@   ensures \result == hasFullPrivilegeAccess();
+    //@ spec_pure
+    @Deprecated(since = "14") public boolean hasPrivateAccess();
+
+    //@ public normal_behavior
+    //@   reads \nothing;
+    //@   ensures true;
+    //@ spec_pure
+    public boolean hasFullPrivilegeAccess();
+  }
+
+  //@ public normal_behavior
+  //@   recommends arrayClass != null else NullPointerException;
+  //@   recommends arrayClass == null || arrayClass.isArray() else IllegalArgumentException;
+  //@   ensures \result.type().returnType() == arrayClass;
+  //@   ensures \result.type().parameterCount() == 1;
+  //@ pure
+  public static MethodHandle arrayConstructor(/*@ nullable */ Class<?> arrayClass) throws IllegalArgumentException;
+
+  //@ public normal_behavior
+  //@   recommends arrayClass != null else NullPointerException;
+  //@   recommends arrayClass == null || arrayClass.isArray() else IllegalArgumentException;
+  //@   ensures \result.type().returnType() == int.class;
+  //@   ensures \result.type().parameterCount() == 1;
+  //@ pure
+  public static MethodHandle arrayLength(/*@ nullable */ Class<?> arrayClass) throws IllegalArgumentException;
+
+  //@ public normal_behavior
+  //@   recommends arrayClass != null else NullPointerException;
+  //@   recommends arrayClass == null || arrayClass.isArray() else IllegalArgumentException;
+  //@   ensures \result.type().returnType() == arrayClass.getComponentType();
+  //@   ensures \result.type().parameterCount() == 2;
+  //@ pure
+  public static MethodHandle arrayElementGetter(/*@ nullable */ Class<?> arrayClass) throws IllegalArgumentException;
+
+  //@ public normal_behavior
+  //@   recommends arrayClass != null else NullPointerException;
+  //@   recommends arrayClass == null || arrayClass.isArray() else IllegalArgumentException;
+  //@   ensures \result.type().returnType() == void.class;
+  //@   ensures \result.type().parameterCount() == 3;
+  //@ pure
+  public static MethodHandle arrayElementSetter(/*@ nullable */ Class<?> arrayClass) throws IllegalArgumentException;
+
+  //@ public normal_behavior
+  //@   recommends arrayClass != null else NullPointerException;
+  //@   recommends arrayClass == null || arrayClass.isArray() else IllegalArgumentException;
+  //@   ensures \result.varType() == arrayClass.getComponentType();
+  //@ pure
+  public static VarHandle arrayElementVarHandle(/*@ nullable */ Class<?> arrayClass) throws IllegalArgumentException;
+
+  //@ public behavior
+  //@   recommends viewArrayClass != null else NullPointerException;
+  //@   recommends byteOrder != null else NullPointerException;
+  //@   recommends viewArrayClass == null || viewArrayClass.isArray() else IllegalArgumentException;
+  //@   ensures \result.varType() == viewArrayClass.getComponentType();
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public static VarHandle byteArrayViewVarHandle(/*@ nullable */ Class<?> viewArrayClass, /*@ nullable */ ByteOrder byteOrder) throws IllegalArgumentException;
+
+  //@ public behavior
+  //@   recommends viewArrayClass != null else NullPointerException;
+  //@   recommends byteOrder != null else NullPointerException;
+  //@   recommends viewArrayClass == null || viewArrayClass.isArray() else IllegalArgumentException;
+  //@   ensures \result.varType() == viewArrayClass.getComponentType();
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public static VarHandle byteBufferViewVarHandle(/*@ nullable */ Class<?> viewArrayClass, /*@ nullable */ ByteOrder byteOrder) throws IllegalArgumentException;
+
+  //@ public normal_behavior
+  //@   recommends type != null else NullPointerException;
+  //@   recommends type == null || 0 <= leadingArgCount <= type.parameterCount() else IllegalArgumentException;
+  //@   ensures \result.type().returnType() == type.returnType();
+  //@   ensures \result.type().parameterCount() == leadingArgCount + 2;
+  //@ pure
+  public static MethodHandle spreadInvoker(/*@ nullable */ MethodType type, int leadingArgCount);
+
+  //@ public behavior
+  //@   recommends type != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type.returnType();
+  //@   ensures \result.type().parameterCount() == type.parameterCount() + 1;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle exactInvoker(/*@ nullable */ MethodType type);
+
+  //@ public behavior
+  //@   recommends type != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type.returnType();
+  //@   ensures \result.type().parameterCount() == type.parameterCount() + 1;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle invoker(/*@ nullable */ MethodType type);
+
+  //@ public behavior
+  //@   recommends accessMode != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type.returnType();
+  //@   ensures \result.type().parameterCount() == type.parameterCount() + 1;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle varHandleExactInvoker(/*@ nullable */ VarHandle.AccessMode accessMode, /*@ nullable */ MethodType type);
+
+  //@ public behavior
+  //@   recommends accessMode != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type.returnType();
+  //@   ensures \result.type().parameterCount() == type.parameterCount() + 1;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle varHandleInvoker(/*@ nullable */ VarHandle.AccessMode accessMode, /*@ nullable */ MethodType type);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends newType != null else NullPointerException;
+  //@   ensures \result.type().returnType() == newType.returnType();
+  //@   ensures \result.type().parameterCount() == newType.parameterCount();
+  //@   signals_only WrongMethodTypeException;
+  //@ pure
+  public static MethodHandle explicitCastArguments(/*@ nullable */ MethodHandle target, /*@ nullable */ MethodType newType);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends newType != null else NullPointerException;
+  //@   recommends reorder != null else NullPointerException;
+  //@   ensures \result.type().returnType() == newType.returnType();
+  //@   ensures \result.type().parameterCount() == newType.parameterCount();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle permuteArguments(/*@ nullable */ MethodHandle target, /*@ nullable */ MethodType newType, int /*@ nullable */ ... reorder);
+
+  //@ public behavior
+  //@   recommends type != null else NullPointerException;
+  //@   recommends (Object)type != void.class else IllegalArgumentException;
+  //@   recommends type == null || !type.isPrimitive() || value != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type;
+  //@   ensures \result.type().parameterCount() == 0;
+  //@   signals_only ClassCastException;
+  //@ pure
+  public static MethodHandle constant(/*@ nullable */ Class<?> type, /*@ nullable */ Object value);
+
+  //@ public normal_behavior
+  //@   recommends type != null else NullPointerException;
+  //@   recommends (Object)type != void.class else IllegalArgumentException;
+  //@   ensures \result.type().returnType() == type;
+  //@   ensures \result.type().parameterCount() == 1;
+  //@ pure
+  public static MethodHandle identity(/*@ nullable */ Class<?> type);
+
+  //@ public normal_behavior
+  //@   recommends type != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type;
+  //@   ensures \result.type().parameterCount() == 0;
+  //@ pure
+  public static MethodHandle zero(/*@ nullable */ Class<?> type);
+
+  //@ public normal_behavior
+  //@   recommends type != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type.returnType();
+  //@   ensures \result.type().parameterCount() == type.parameterCount();
+  //@ pure
+  public static MethodHandle empty(/*@ nullable */ MethodType type);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends values != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount() - values.length;
+  //@   signals_only IllegalArgumentException, ClassCastException, NullPointerException;
+  //@ pure
+  public static MethodHandle insertArguments(/*@ nullable */ MethodHandle target, int pos, /*@ nullable */ Object... values);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends valueTypes != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount() + valueTypes.size();
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodHandle dropArguments(/*@ nullable */ MethodHandle target, int pos, /*@ nullable */ List<Class<?>> valueTypes);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends valueTypes != null else NullPointerException;
+  //@   recommends valueTypes == null || (\forall int i; 0 <= i < valueTypes.length; valueTypes[i] != null) else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount() + valueTypes.length;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle dropArguments(/*@ nullable */ MethodHandle target, int pos, /*@ nullable */ Class<?>... valueTypes);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends newTypes != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodHandle dropArgumentsToMatch(/*@ nullable */ MethodHandle target, int skip, /*@ nullable */ List<Class<?>> newTypes, int pos);
+
+  //@ public normal_behavior
+  //@   recommends target != null else NullPointerException;
+  //@   ensures \result.type().returnType() == void.class;
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount();
+  //@ pure
+  public static MethodHandle dropReturn(/*@ nullable */ MethodHandle target);
+
+  // INCOMPLETE, for this and the following combinators: which types are accepted, and how the resulting handle behaves
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends filters != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle filterArguments(/*@ nullable */ MethodHandle target, int pos, /*@ nullable */ MethodHandle... filters);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends filter != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle collectArguments(/*@ nullable */ MethodHandle target, int pos, /*@ nullable */ MethodHandle filter);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends filter != null else NullPointerException;
+  //@   ensures \result.type().returnType() == filter.type().returnType();
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle filterReturnValue(/*@ nullable */ MethodHandle target, /*@ nullable */ MethodHandle filter);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends combiner != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle foldArguments(/*@ nullable */ MethodHandle target, /*@ nullable */ MethodHandle combiner);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends combiner != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle foldArguments(/*@ nullable */ MethodHandle target, int pos, /*@ nullable */ MethodHandle combiner);
+
+  //@ public behavior
+  //@   recommends test != null else NullPointerException;
+  //@   recommends target != null else NullPointerException;
+  //@   recommends fallback != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle guardWithTest(/*@ nullable */ MethodHandle test, /*@ nullable */ MethodHandle target, /*@ nullable */ MethodHandle fallback);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends exType != null else NullPointerException;
+  //@   recommends handler != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle catchException(/*@ nullable */ MethodHandle target, /*@ nullable */ Class<? extends Throwable> exType, /*@ nullable */ MethodHandle handler);
+
+  //@ public normal_behavior
+  //@   recommends returnType != null else NullPointerException;
+  //@   recommends exType != null else NullPointerException;
+  //@   ensures \result.type().returnType() == returnType;
+  //@   ensures \result.type().parameterCount() == 1;
+  //@ pure
+  public static MethodHandle throwException(/*@ nullable */ Class<?> returnType, /*@ nullable */ Class<? extends Throwable> exType);
+
+  //@ public behavior
+  //@   ensures true;
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodHandle loop(/*@ nullable */ MethodHandle[]... clauses);
+
+  //@ public behavior
+  //@   recommends pred != null else NullPointerException;
+  //@   recommends body != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodHandle whileLoop(/*@ nullable */ MethodHandle init, /*@ nullable */ MethodHandle pred, /*@ nullable */ MethodHandle body);
+
+  //@ public behavior
+  //@   recommends body != null else NullPointerException;
+  //@   recommends pred != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodHandle doWhileLoop(/*@ nullable */ MethodHandle init, /*@ nullable */ MethodHandle body, /*@ nullable */ MethodHandle pred);
+
+  //@ public behavior
+  //@   recommends iterations != null else NullPointerException;
+  //@   recommends body != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodHandle countedLoop(/*@ nullable */ MethodHandle iterations, /*@ nullable */ MethodHandle init, /*@ nullable */ MethodHandle body);
+
+  //@ public behavior
+  //@   recommends start != null else NullPointerException;
+  //@   recommends end != null else NullPointerException;
+  //@   recommends body != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodHandle countedLoop(/*@ nullable */ MethodHandle start, /*@ nullable */ MethodHandle end, /*@ nullable */ MethodHandle init, /*@ nullable */ MethodHandle body);
+
+  //@ public behavior
+  //@   recommends body != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodHandle iteratedLoop(/*@ nullable */ MethodHandle iterator, /*@ nullable */ MethodHandle init, /*@ nullable */ MethodHandle body);
+
+  //@ public behavior
+  //@   recommends target != null else NullPointerException;
+  //@   recommends cleanup != null else NullPointerException;
+  //@   ensures \result.type().returnType() == target.type().returnType();
+  //@   ensures \result.type().parameterCount() == target.type().parameterCount();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodHandle tryFinally(/*@ nullable */ MethodHandle target, /*@ nullable */ MethodHandle cleanup);
+
+  //@ public behavior
+  //@   recommends fallback != null else NullPointerException;
+  //@   recommends targets != null else NullPointerException;
+  //@   ensures \result.type().returnType() == fallback.type().returnType();
+  //@   ensures \result.type().parameterCount() == fallback.type().parameterCount();
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodHandle tableSwitch(/*@ nullable */ MethodHandle fallback, /*@ nullable */ MethodHandle... targets);
+}

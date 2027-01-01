@@ -20,6 +20,7 @@
 
 
 package java.util;
+import java.util.stream.Stream;
 import java.io.*;
 
 //@ non_null_by_default
@@ -51,17 +52,27 @@ public final class Locale implements Cloneable, Serializable {
     //-RAC@ ensures defaultLocale != null;
     //@ static_initializer
     
-    public Locale(/*@ non_null*/ String language,
-           /*@ non_null*/ String country,
-           /*@ non_null*/ String variant);
-    public Locale(/*@ non_null*/ String language, 
-           /*@ non_null*/ String country);
+    //@ public normal_behavior
+    //@   recommends language != null && country != null && variant != null else NullPointerException;
+    //@ pure
+    public Locale(/*@ nullable */ String language, /*@ nullable */ String country, /*@ nullable */ String variant);
+    //@ public normal_behavior
+    //@   recommends language != null && country != null else NullPointerException;
+    //@   ensures getVariant().isEmpty();
+    //@ pure
+    public Locale(/*@ nullable */ String language, /*@ nullable */ String country);
 
-    public Locale(/*@ non_null*/ String language);
+    //@ public normal_behavior
+    //@   recommends language != null else NullPointerException;
+    //@   ensures getCountry().isEmpty() && getVariant().isEmpty();
+    //@ pure
+    public Locale(/*@ nullable */ String language);
 
     //@ spec_public
     private static volatile Locale defaultLocale;
     //-RAC@ public static invariant defaultLocale != null;
+    //-RAC@ public static model Locale _displayLocale; // the defaults for the two categories
+    //-RAC@ public static model Locale _formatLocale;
     
     //@ public normal_behavior
     //@       requires true;
@@ -70,8 +81,9 @@ public final class Locale implements Cloneable, Serializable {
 
     //@ public normal_behavior
     //@     requires true;
-    //-RAC@ modifies defaultLocale;
-    //-RAC@ ensures defaultLocale == newLocale;
+    //-RAC@ modifies defaultLocale, _displayLocale, _formatLocale;
+    //-RAC@ ensures defaultLocale == newLocale && _displayLocale == newLocale && _formatLocale == newLocale;
+    //+RAC@ ensures getDefault() == newLocale;
     public static synchronized void setDefault( /*@ non_null*/ Locale newLocale);
 
     public static /*@ pure*/ Locale /*@ non_null*/ [] getAvailableLocales();
@@ -114,4 +126,341 @@ public final class Locale implements Cloneable, Serializable {
     public int hashCode();
 
     public /*@ spec_pure @*/ boolean equals( /*@ nullable*/Object obj);
+
+    public static final Locale ROOT;
+    public static final char PRIVATE_USE_EXTENSION = 'x';
+    public static final char UNICODE_LOCALE_EXTENSION = 'u';
+    //@ non_null_by_default
+    public static enum IsoCountryCode {
+      PART1_ALPHA2,
+      PART1_ALPHA3,
+      PART3,
+    }
+
+    // INCOMPLETE, for the methods of this class: the parts of a locale and its displayed names
+    //@ public normal_behavior
+    //@   recommends language != null else NullPointerException;
+    //@   recommends country != null else NullPointerException;
+    //@   recommends variant != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static Locale of(/*@ nullable */ String language, /*@ nullable */ String country, /*@ nullable */ String variant);
+
+    //@ public normal_behavior
+    //@   recommends language != null else NullPointerException;
+    //@   recommends country != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static Locale of(/*@ nullable */ String language, /*@ nullable */ String country);
+
+    //@ public normal_behavior
+    //@   recommends language != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static Locale of(/*@ nullable */ String language);
+
+    //@ public normal_behavior
+    //@   recommends category != null else NullPointerException;
+    //-RAC@   ensures \result == (category == Category.DISPLAY ? _displayLocale : _formatLocale);
+    //+RAC@   ensures \result != null;
+    //@ spec_pure
+    public static Locale getDefault(/*@ nullable */ Locale.Category category);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends category != null else NullPointerException;
+    //-RAC@   recommends newLocale != null else NullPointerException;
+    //-RAC@   assignable _displayLocale, _formatLocale;
+    //-RAC@   ensures _displayLocale == (category == Category.DISPLAY ? newLocale : \old(_displayLocale));
+    //-RAC@   ensures _formatLocale == (category == Category.FORMAT ? newLocale : \old(_formatLocale));
+    //+RAC@ public normal_behavior
+    //+RAC@   recommends category != null else NullPointerException;
+    //+RAC@   recommends newLocale != null else NullPointerException;
+    //+RAC@   ensures getDefault(category) == newLocale;
+    public static synchronized void setDefault(/*@ nullable */ Locale.Category category, /*@ nullable */ Locale newLocale);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@ pure
+    public static Stream<Locale> availableLocales();
+
+    //@ public normal_behavior
+    //@   recommends type != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static Set<String> getISOCountries(/*@ nullable */ IsoCountryCode type);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String getScript();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean hasExtensions();
+
+    //@ public normal_behavior
+    //@   ensures !\result.hasExtensions();
+    //@   ensures !hasExtensions() ==> \result == this;
+    //@ pure
+    public Locale stripExtensions();
+
+    //@ public normal_behavior
+    //@   recommends (48 <= key <= 57 || 65 <= key <= 90 || 97 <= key <= 122) else IllegalArgumentException;
+    //@   ensures !hasExtensions() ==> \result == null;
+    //@ pure
+    public /*@ nullable */ String getExtension(char key);
+
+    //@ public normal_behavior
+    //@   ensures !hasExtensions() ==> \result.isEmpty();
+    //@ pure
+    public Set<Character> getExtensionKeys();
+
+    //@ public normal_behavior
+    //@   ensures !hasExtensions() ==> \result.isEmpty();
+    //@ pure
+    public Set<String> getUnicodeLocaleAttributes();
+
+    //@ public normal_behavior
+    //@   recommends key != null else NullPointerException;
+    //@   recommends key == null || (key.length() == 2 && (48 <= key.charAt(0) <= 57 || 65 <= key.charAt(0) <= 90 || 97 <= key.charAt(0) <= 122) && (48 <= key.charAt(1) <= 57 || 65 <= key.charAt(1) <= 90 || 97 <= key.charAt(1) <= 122)) else IllegalArgumentException;
+    //@   ensures !hasExtensions() ==> \result == null;
+    //@ pure
+    public /*@ nullable */ String getUnicodeLocaleType(/*@ nullable */ String key);
+
+    //@ public normal_behavior
+    //@   ensures !hasExtensions() ==> \result.isEmpty();
+    //@ pure
+    public Set<String> getUnicodeLocaleKeys();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toLanguageTag();
+
+    //@ public behavior
+    //@   recommends languageTag != null else NullPointerException;
+    //@   ensures \result.length() == languageTag.length();
+    //@   signals_only IllformedLocaleException;
+    //@ pure
+    public static String caseFoldLanguageTag(/*@ nullable */ String languageTag);
+
+    //@ public normal_behavior
+    //@   recommends languageTag != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static Locale forLanguageTag(/*@ nullable */ String languageTag);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String getDisplayScript();
+
+    //@ public normal_behavior
+    //@   recommends inLocale != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public String getDisplayScript(/*@ nullable */ Locale inLocale);
+
+    //@ non_null_by_default
+    public enum Category {
+      DISPLAY("user.language.display", "user.script.display", "user.country.display", "user.variant.display", "user.extensions.display"),
+      FORMAT("user.language.format", "user.script.format", "user.country.format", "user.variant.format", "user.extensions.format"),
+    }
+    //@ non_null_by_default
+    public static final class Builder {
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      public Builder();
+
+      //@ public behavior
+      //@   recommends locale != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder setLocale(/*@ nullable */ Locale locale);
+
+      //@ public behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder setLanguageTag(/*@ nullable */ String languageTag);
+
+      //@ public behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder setLanguage(/*@ nullable */ String language);
+
+      //@ public behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder setScript(/*@ nullable */ String script);
+
+      //@ public behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder setRegion(/*@ nullable */ String region);
+
+      //@ public behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder setVariant(/*@ nullable */ String variant);
+
+      //@ public behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder setExtension(char key, /*@ nullable */ String value);
+
+      //@ public behavior
+      //@   recommends key != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder setUnicodeLocaleKeyword(/*@ nullable */ String key, /*@ nullable */ String type);
+
+      //@ public behavior
+      //@   recommends attribute != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder addUnicodeLocaleAttribute(/*@ nullable */ String attribute);
+
+      //@ public behavior
+      //@   recommends attribute != null else NullPointerException;
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      //@   signals_only IllformedLocaleException;
+      public Builder removeUnicodeLocaleAttribute(/*@ nullable */ String attribute);
+
+      //@ public normal_behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      public Builder clear();
+
+      //@ public normal_behavior
+      //@   assignable objectState;
+      //@   ensures \result == this;
+      public Builder clearExtensions();
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      public Locale build();
+    }
+    //@ non_null_by_default
+    public static enum FilteringMode {
+      AUTOSELECT_FILTERING,
+      EXTENDED_FILTERING,
+      IGNORE_EXTENDED_RANGES,
+      MAP_EXTENDED_RANGES,
+      REJECT_EXTENDED_RANGES,
+    }
+    //@ non_null_by_default
+    public static final class LanguageRange {
+      //-RAC@ public represents toStringModeled = false;
+      public static final double MAX_WEIGHT = 1.0;
+      public static final double MIN_WEIGHT = 0.0;
+
+      // IllegalArgumentException if the range is ill-formed
+      //@ public behavior
+      //@   recommends range != null else NullPointerException;
+      //@   ensures getWeight() == MAX_WEIGHT;
+      //@   signals_only IllegalArgumentException;
+      //@ pure
+      public LanguageRange(/*@ nullable */ String range);
+
+      //@ public behavior
+      //@   recommends range != null else NullPointerException;
+      //@   recommends !(weight < 0.0 || weight > 1.0) else IllegalArgumentException;
+      //@   ensures getWeight() == weight || Double.isNaN(weight);
+      //@   signals_only IllegalArgumentException;
+      //@ pure
+      public LanguageRange(/*@ nullable */ String range, double weight);
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ spec_pure
+      public String getRange();
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ spec_pure
+      public double getWeight();
+
+      //@ public behavior
+      //@   recommends ranges != null else NullPointerException;
+      //@   signals_only IllegalArgumentException;
+      //@ pure
+      public static List<LanguageRange> parse(/*@ nullable */ String ranges);
+
+      //@ public behavior
+      //@   recommends ranges != null else NullPointerException;
+      //@   signals_only IllegalArgumentException;
+      //@ pure
+      public static List<LanguageRange> parse(/*@ nullable */ String ranges, /*@ nullable */ Map<String, List<String>> map);
+
+      //@ public normal_behavior
+      //@   recommends priorityList != null else NullPointerException;
+      //@   ensures \fresh(\result);
+      //@ pure
+      public static List<LanguageRange> mapEquivalents(/*@ nullable */ List<LanguageRange> priorityList, /*@ nullable */ Map<String, List<String>> map);
+
+      public int hashCode();
+
+      //@ also public normal_behavior
+      //@   ensures this == obj ==> \result;
+      //@   ensures \result ==> obj instanceof LanguageRange && getRange().equals(((LanguageRange)obj).getRange());
+      //@ pure
+      public boolean equals(/*@ nullable */ Object obj);
+
+      //@ pure
+      public String toString();
+    }
+
+    //@ public behavior
+    //@   recommends priorityList != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static List<Locale> filter(/*@ nullable */ List<LanguageRange> priorityList, Collection<Locale> locales, FilteringMode mode);
+
+    //@ public behavior
+    //@   recommends priorityList != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static List<Locale> filter(/*@ nullable */ List<LanguageRange> priorityList, Collection<Locale> locales);
+
+    //@ public behavior
+    //@   recommends priorityList != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static List<String> filterTags(/*@ nullable */ List<LanguageRange> priorityList, Collection<String> tags, FilteringMode mode);
+
+    //@ public behavior
+    //@   recommends priorityList != null else NullPointerException;
+    //@   ensures \fresh(\result);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static List<String> filterTags(/*@ nullable */ List<LanguageRange> priorityList, Collection<String> tags);
+
+    //@ public normal_behavior
+    //@   recommends priorityList != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static /*@ nullable */ Locale lookup(/*@ nullable */ List<LanguageRange> priorityList, Collection<Locale> locales);
+
+    //@ public normal_behavior
+    //@   recommends priorityList != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static /*@ nullable */ String lookupTag(/*@ nullable */ List<LanguageRange> priorityList, Collection<String> tags);
 }
