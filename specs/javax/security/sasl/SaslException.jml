@@ -1,0 +1,39 @@
+package javax.security.sasl;
+
+//@ nullable_by_default
+public class SaslException extends java.io.IOException {
+
+    //@ spec_public
+    private Throwable _exception; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = _exception;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //@ pure
+    public SaslException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(detail);
+    //@ pure
+    public SaslException(String detail);
+
+    // Unlike in other exceptions, initCause is still allowed if ex is null
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): initCause may change the message
+    //@ public normal_behavior
+    //-RAC@   ensures ex == null ==> standardThrowable(detail);
+    //-RAC@   ensures ex != null ==> standardThrowable(detail, ex);
+    //@ pure
+    public SaslException(String detail, Throwable ex);
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+
+    // inherits specs
+    public /*@ non_null */ Throwable initCause(Throwable cause);
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // inherits specs
+    public /*@ pure non_null */ String toString();
+}

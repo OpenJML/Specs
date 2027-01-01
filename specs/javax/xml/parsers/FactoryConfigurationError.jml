@@ -1,0 +1,53 @@
+package javax.xml.parsers;
+
+//@ nullable_by_default
+public class FactoryConfigurationError extends Error {
+
+    //@ spec_public
+    private Exception exception; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = exception;
+
+    // initCause is not overridden, so what it does to getCause() is not specified (see standardThrowableOwnCause)
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(null);
+    //-RAC@   ensures detailMessage == null;
+    //@ pure
+    public FactoryConfigurationError();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(null);
+    //-RAC@   ensures messageIs(msg);
+    //-RAC@   ensures detailMessage == msg;
+    //@ pure
+    public FactoryConfigurationError(String msg);
+
+    //@ public normal_behavior
+    //@   recommends e != null else NullPointerException;
+    //-RAC@   ensures standardThrowableOwnCause(e);
+    //-RAC@   ensures initMessage(e);
+    //@ pure
+    public FactoryConfigurationError(Exception e);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(e);
+    //-RAC@   ensures detailMessage == msg;
+    //-RAC@   ensures msg != null | e == null ==> messageIs(msg);
+    //@ pure
+    public FactoryConfigurationError(Exception e, String msg);
+
+    // the message of the exception if this one has none
+    // inherits specs
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): the message may be that of another object (#1502)
+    public /*@ pure helper */ String getMessage();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == exception;
+    //@ spec_pure helper
+    public Exception getException();
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+}

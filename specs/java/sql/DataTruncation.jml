@@ -1,0 +1,65 @@
+package java.sql;
+
+//@ nullable_by_default
+public class DataTruncation extends SQLWarning {
+
+    //@ spec_public
+    private int index;
+    //@ spec_public
+    private boolean parameter;
+    //@ spec_public
+    private boolean read;
+    //@ spec_public
+    private int dataSize;
+    //@ spec_public
+    private int transferSize;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable("Data truncation");
+    //-RAC@   ensures String.equals(getSQLState(), read ? "01004" : "22001");
+    //@   ensures getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures this.index == index;
+    //-RAC@   ensures this.parameter == parameter;
+    //-RAC@   ensures this.read == read;
+    //-RAC@   ensures this.dataSize == dataSize;
+    //-RAC@   ensures this.transferSize == transferSize;
+    //@ pure
+    public DataTruncation(int index, boolean parameter, boolean read, int dataSize, int transferSize);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable("Data truncation", cause);
+    //-RAC@   ensures String.equals(getSQLState(), read ? "01004" : "22001");
+    //@   ensures getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures this.index == index;
+    //-RAC@   ensures this.parameter == parameter;
+    //-RAC@   ensures this.read == read;
+    //-RAC@   ensures this.dataSize == dataSize;
+    //-RAC@   ensures this.transferSize == transferSize;
+    //@ pure
+    public DataTruncation(int index, boolean parameter, boolean read, int dataSize, int transferSize, Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == index;
+    //@ spec_pure helper
+    public int getIndex();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == parameter;
+    //@ spec_pure helper
+    public boolean getParameter();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == read;
+    //@ spec_pure helper
+    public boolean getRead();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == dataSize;
+    //@ spec_pure helper
+    public int getDataSize();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == transferSize;
+    //@ spec_pure helper
+    public int getTransferSize();
+}

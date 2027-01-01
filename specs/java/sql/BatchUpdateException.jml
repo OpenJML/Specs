@@ -1,0 +1,122 @@
+package java.sql;
+
+//@ nullable_by_default
+public class BatchUpdateException extends SQLException {
+
+    //@ spec_public
+    private int[] updateCounts;
+    //@ spec_public
+    private long[] longUpdateCounts;
+
+    // The arrays are copied, both here and in the getters
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (counts == null ? updateCounts == null & longUpdateCounts == null
+    //-RAC@                       : updateCounts != null && longUpdateCounts != null && updateCounts != counts
+    //-RAC@                         && updateCounts.length == counts.length && longUpdateCounts.length == counts.length
+    //-RAC@                         && (\forall int i; 0 <= i < counts.length; updateCounts[i] == counts[i] && longUpdateCounts[i] == counts[i]));
+    //@ public spec_pure helper model boolean countsAre(int[] counts);
+
+    // An update count that is not an int is truncated in updateCounts
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (counts == null ? updateCounts == null & longUpdateCounts == null
+    //-RAC@                       : updateCounts != null && longUpdateCounts != null && longUpdateCounts != counts
+    //-RAC@                         && updateCounts.length == counts.length && longUpdateCounts.length == counts.length
+    //-RAC@                         && (\forall int i; 0 <= i < counts.length; longUpdateCounts[i] == counts[i]
+    //-RAC@                                && (Integer.MIN_VALUE <= counts[i] <= Integer.MAX_VALUE ==> updateCounts[i] == counts[i])));
+    //@ public spec_pure helper model boolean countsAre(long[] counts);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == vendorCode & getNextException() == null;
+    //-RAC@   ensures countsAre(updateCounts);
+    //@ pure
+    public BatchUpdateException(String reason, String SQLState, int vendorCode, int[] updateCounts);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures countsAre(updateCounts);
+    //@ pure
+    public BatchUpdateException(String reason, String SQLState, int[] updateCounts);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures countsAre(updateCounts);
+    //@ pure
+    public BatchUpdateException(String reason, int[] updateCounts);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable((String) null);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures countsAre(updateCounts);
+    //@ pure
+    public BatchUpdateException(int[] updateCounts);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable((String) null);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures countsAre((int[]) null);
+    //@ pure
+    public BatchUpdateException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(cause);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures countsAre((int[]) null);
+    //@ pure
+    public BatchUpdateException(Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(cause);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures countsAre(updateCounts);
+    //@ pure
+    public BatchUpdateException(int[] updateCounts, Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures countsAre(updateCounts);
+    //@ pure
+    public BatchUpdateException(String reason, int[] updateCounts, Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == 0 & getNextException() == null;
+    //-RAC@   ensures countsAre(updateCounts);
+    //@ pure
+    public BatchUpdateException(String reason, String SQLState, int[] updateCounts, Throwable cause);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == vendorCode & getNextException() == null;
+    //-RAC@   ensures countsAre(updateCounts);
+    //@ pure
+    public BatchUpdateException(String reason, String SQLState, int vendorCode, int[] updateCounts, Throwable cause);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it also writes to the log writer of DriverManager
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason, cause);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == vendorCode & getNextException() == null;
+    //-RAC@   ensures countsAre(updateCounts);
+    //@ pure
+    public BatchUpdateException(String reason, String SQLState, int vendorCode, long[] updateCounts, Throwable cause);
+
+    //@ public normal_behavior
+    //-RAC@   ensures (\result == null) == (updateCounts == null);
+    //-RAC@   ensures \result != null ==> \fresh(\result) && \result.length == updateCounts.length
+    //-RAC@                   && (\forall int i; 0 <= i < \result.length; \result[i] == updateCounts[i]);
+    //@ pure
+    public int[] getUpdateCounts();
+
+    //@ public normal_behavior
+    //-RAC@   ensures (\result == null) == (longUpdateCounts == null);
+    //-RAC@   ensures \result != null ==> \fresh(\result) && \result.length == longUpdateCounts.length
+    //-RAC@                   && (\forall int i; 0 <= i < \result.length; \result[i] == longUpdateCounts[i]);
+    //@ pure
+    public long[] getLargeUpdateCounts();
+}

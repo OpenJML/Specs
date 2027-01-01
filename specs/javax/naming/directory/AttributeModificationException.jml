@@ -1,0 +1,41 @@
+package javax.naming.directory;
+
+import javax.naming.NamingException;
+
+//@ nullable_by_default
+public class AttributeModificationException extends NamingException {
+
+    //@ spec_public
+    private ModificationItem[] unexecs;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(explanation);
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //-RAC@   ensures unexecs == null;
+    //@ pure
+    public AttributeModificationException(String explanation);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //-RAC@   ensures unexecs == null;
+    //@ pure
+    public AttributeModificationException();
+
+    // The array is not copied; toString() needs it to be null or to have a non-null first element
+    //@ public normal_behavior
+    //-RAC@   assignable unexecs;
+    //-RAC@   ensures unexecs == e;
+    public void setUnexecutedModifications(ModificationItem[] e);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == unexecs;
+    //@ spec_pure helper
+    public ModificationItem[] getUnexecutedModifications();
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // inherits specs
+    public /*@ pure non_null */ String toString();
+}

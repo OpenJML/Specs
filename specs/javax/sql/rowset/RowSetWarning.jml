@@ -1,0 +1,48 @@
+package javax.sql.rowset;
+
+import java.sql.SQLException;
+
+//@ nullable_by_default
+public class RowSetWarning extends SQLException {
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public RowSetWarning();
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == null & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public RowSetWarning(String reason);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == 0 & getNextException() == null;
+    //@ pure
+    public RowSetWarning(String reason, String SQLState);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(reason);
+    //@   ensures getSQLState() == SQLState & getErrorCode() == vendorCode & getNextException() == null;
+    //@ pure
+    public RowSetWarning(String reason, String SQLState, int vendorCode);
+
+
+    //@ public normal_behavior
+    //@   recommends getNextException() == null || getNextException() instanceof RowSetWarning else Error;
+    //@   ensures \result == getNextException();
+    //@ pure
+    public RowSetWarning getNextWarning();
+
+    //@ public normal_behavior
+    //@   requires getNextException() == null;
+    //-RAC@   assignable next;
+    //@   ensures getNextException() == warning;
+    //@ also public normal_behavior
+    //@   requires getNextException() != null;
+    //@   assignable \everything; // the end of the chain
+    //@   ensures getNextException() == \old(getNextException());
+    public void setNextWarning(RowSetWarning warning);
+}

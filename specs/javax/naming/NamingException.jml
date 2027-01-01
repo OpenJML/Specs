@@ -1,0 +1,134 @@
+package javax.naming;
+
+//@ nullable_by_default
+public class NamingException extends Exception {
+
+    //@ spec_public
+    protected Name resolvedName;
+    //@ spec_public
+    protected Object resolvedObj;
+    //@ spec_public
+    protected Name remainingName;
+    //@ spec_public
+    protected Throwable rootException; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = rootException;
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(explanation);
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //@ pure
+    public NamingException(String explanation);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable();
+    //-RAC@   ensures getResolvedName() == null & getResolvedObj() == null & getRemainingName() == null;
+    //@ pure
+    public NamingException();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == resolvedName;
+    //@ spec_pure helper
+    public Name getResolvedName();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == remainingName;
+    //@ spec_pure helper
+    public Name getRemainingName();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == resolvedObj;
+    //@ spec_pure helper
+    public Object getResolvedObj();
+
+    // the message
+    //@ public normal_behavior
+    //-RAC@   ensures (\result != null) == _hasMessage;
+    //-RAC@   ensures \result != null ==> \result.chars == _message;
+    //@ pure helper
+    public String getExplanation();
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls clone() on a Name, which has no specifications yet
+    // a non-null name is cloned
+    //@ public normal_behavior
+    //-RAC@   assignable resolvedName;
+    //-RAC@   ensures (this.resolvedName == null) == (name == null);
+    public void setResolvedName(Name name);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls clone() on a Name, which has no specifications yet
+    // a non-null name is cloned
+    //@ public normal_behavior
+    //-RAC@   assignable remainingName;
+    //-RAC@   ensures (this.remainingName == null) == (name == null);
+    public void setRemainingName(Name name);
+
+    //@ public normal_behavior
+    //-RAC@   assignable this.resolvedObj;
+    //-RAC@   ensures this.resolvedObj == obj;
+    public void setResolvedObj(Object obj);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // The remaining name is extended, or a new one is made; the name may reject the component
+    //@ public normal_behavior
+    //@   requires name == null;
+    //@   assignable \nothing;
+    //@ also public behavior
+    //@   requires name != null;
+    //-RAC@   requires remainingName == null;
+    //-RAC@   assignable remainingName;
+    //-RAC@   ensures remainingName != null;
+    //@   signals_only IllegalArgumentException;
+    //@ also public behavior
+    //@   requires name != null;
+    //-RAC@   requires remainingName != null;
+    //-RAC@   assignable remainingName.objectState;
+    //@   signals_only IllegalArgumentException;
+    public void appendRemainingComponent(String name);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //@   requires name == null;
+    //@   assignable \nothing;
+    //@ also public normal_behavior
+    //@   requires name != null;
+    //-RAC@   requires remainingName == null;
+    //-RAC@   assignable remainingName;
+    //-RAC@   ensures remainingName != null;
+    //@ also public behavior
+    //@   requires name != null;
+    //-RAC@   requires remainingName != null;
+    //-RAC@   assignable remainingName.objectState;
+    //@   signals_only IllegalArgumentException;
+    public void appendRemainingName(Name name);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == rootException;
+    //@ spec_pure helper
+    public Throwable getRootCause();
+
+    // Also changes getCause(), even after initCause
+    //@ public normal_behavior
+    //-RAC@   assignable rootException;
+    //-RAC@   ensures e != this ==> rootException == e;
+    //-RAC@   ensures e == this ==> rootException == \old(rootException);
+    public void setRootCause(Throwable e);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+
+    // inherits specs
+    public /*@ non_null */ Throwable initCause(Throwable cause);
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): the proof times out
+    // inherits specs
+    public /*@ pure non_null */ String toString();
+
+    // calls toString() of resolvedObj
+    //@ public behavior
+    //@   ensures \result != null;
+    //@ pure
+    public /*@ non_null */ String toString(boolean detail);
+}

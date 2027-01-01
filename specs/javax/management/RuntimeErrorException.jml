@@ -1,0 +1,34 @@
+package javax.management;
+
+//@ nullable_by_default
+public class RuntimeErrorException extends JMRuntimeException {
+
+    //@ spec_public
+    private Error error; //-RAC@ in _cause;
+
+    //-RAC@ private represents _cause = error;
+
+    // initCause is not overridden, so what it does to getCause() is not specified (see standardThrowableOwnCause)
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(e);
+    //-RAC@   ensures messageIs(null);
+    //-RAC@   ensures detailMessage == null;
+    //@ pure
+    public RuntimeErrorException(Error e);
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableOwnCause(e);
+    //-RAC@   ensures messageIs(message);
+    //-RAC@   ensures detailMessage == message;
+    //@ pure
+    public RuntimeErrorException(Error e, String message);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == error;
+    //@ spec_pure helper
+    public Error getTargetError();
+
+    // inherits specs
+    public /*@ spec_pure helper */ Throwable getCause();
+}

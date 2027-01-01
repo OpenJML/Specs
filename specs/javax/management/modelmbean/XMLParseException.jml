@@ -1,0 +1,26 @@
+package javax.management.modelmbean;
+
+//@ nullable_by_default
+public class XMLParseException extends Exception {
+
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable("XML Parse Exception.");
+    //@ pure
+    public XMLParseException();
+
+    // The message is s after a prefix
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _hasMessage;
+    //-RAC@   ensures s != null ==> _message == "XML Parse Exception: ".chars + s.chars;
+    //@ pure
+    public XMLParseException(String s);
+
+    // e becomes part of the message, not the cause
+    //@ public normal_behavior
+    //@   recommends e != null else NullPointerException;
+    //-RAC@   ensures standardThrowableUnspecifiedMessage();
+    //-RAC@   ensures _hasMessage;
+    //@ pure
+    public XMLParseException(Exception e, String s);
+}

@@ -1,0 +1,80 @@
+package org.xml.sax;
+
+//@ nullable_by_default
+public class SAXParseException extends SAXException {
+
+    //@ spec_public
+    private String publicId;
+    //@ spec_public
+    private String systemId;
+    //@ spec_public
+    private int lineNumber;
+    //@ spec_public
+    private int columnNumber;
+
+    // The location is copied from the locator, whose methods are arbitrary; so it is not specified for a non-null locator
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(message);
+    //-RAC@   ensures locator == null ==> publicId == null & systemId == null & lineNumber == -1 & columnNumber == -1;
+    //@ pure
+    public SAXParseException(String message, Locator locator);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage(e);
+    //-RAC@   ensures detailMessage == message;
+    //-RAC@   ensures message != null | e == null ==> messageIs(message);
+    //-RAC@   ensures locator == null ==> publicId == null & systemId == null & lineNumber == -1 & columnNumber == -1;
+    //@ pure
+    public SAXParseException(String message, Locator locator, Exception e);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowable(message);
+    //-RAC@   ensures this.publicId == publicId;
+    //-RAC@   ensures this.systemId == systemId;
+    //-RAC@   ensures this.lineNumber == lineNumber;
+    //-RAC@   ensures this.columnNumber == columnNumber;
+    //@ pure
+    public SAXParseException(String message, String publicId, String systemId, int lineNumber, int columnNumber);
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): it calls methods that have no specifications yet, or has no specification of its own that suffices
+    //@ public normal_behavior
+    //-RAC@   ensures standardThrowableUnspecifiedMessage(e);
+    //-RAC@   ensures detailMessage == message;
+    //-RAC@   ensures message != null | e == null ==> messageIs(message);
+    //-RAC@   ensures this.publicId == publicId;
+    //-RAC@   ensures this.systemId == systemId;
+    //-RAC@   ensures this.lineNumber == lineNumber;
+    //-RAC@   ensures this.columnNumber == columnNumber;
+    //@ pure
+    public SAXParseException(String message, String publicId, String systemId, int lineNumber, int columnNumber, Exception e);
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == publicId;
+    //@ spec_pure helper
+    public String getPublicId();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == systemId;
+    //@ spec_pure helper
+    public String getSystemId();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == lineNumber;
+    //@ spec_pure helper
+    public int getLineNumber();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == columnNumber;
+    //@ spec_pure helper
+    public int getColumnNumber();
+
+    //-RAC@ public represents toStringModeled = false;
+
+    // FIXME - not verified against the JDK code (excluded in SpecsVerify): the proof times out
+    // inherits specs
+    public /*@ pure non_null */ String toString();
+}
