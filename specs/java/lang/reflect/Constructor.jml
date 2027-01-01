@@ -1,5 +1,7 @@
 package java.lang.reflect;
 
+import java.lang.annotation.Annotation;
+
 //@ non_null_by_default
 final public class Constructor<T> extends Executable {
 
@@ -20,7 +22,7 @@ final public class Constructor<T> extends Executable {
     /*@ also public normal_behavior
       @   ensures \result != null;
       @*/
-    public /*@ pure @*/ String getName();
+    public /*@ spec_pure @*/ String getName();
 
     public /*@ spec_pure @*/ int getModifiers();
 
@@ -42,9 +44,6 @@ final public class Constructor<T> extends Executable {
 
     public /*@ pure @*/ String toString();
 
-    public /*@ non_null @*/ T newInstance(Object... initargs)
-    throws InstantiationException, IllegalAccessException,
-               IllegalArgumentException, InvocationTargetException;
 
     // ConstructorAccessor is a sun proprietary class
     // ConstructorAccessor getConstructorAccessor();
@@ -53,4 +52,48 @@ final public class Constructor<T> extends Executable {
     int getSlot();
 
     // FIXME - there is more to be added
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   ensures \fresh(\result);
+    //@   signals_only InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException;
+    public T newInstance(/*@ nullable */ Object... initargs) throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException;
+
+    public void setAccessible(boolean flag);
+
+    //@ pure
+    public TypeVariable<Constructor<T>>[] getTypeParameters();
+
+    //@ spec_pure
+    public int getParameterCount();
+
+    //@ pure
+    public Type[] getGenericParameterTypes();
+
+    //@ pure
+    public Type[] getGenericExceptionTypes();
+
+    //@ pure
+    public String toGenericString();
+
+    //@ spec_pure
+    public boolean isVarArgs();
+
+    //@ spec_pure
+    public boolean isSynthetic();
+
+    //@ pure
+    public <T extends Annotation> /*@ nullable */ T getAnnotation(/*@ nullable */ Class<T> annotationClass);
+
+    //@ pure
+    public Annotation[] getDeclaredAnnotations();
+
+    //@ pure
+    public Annotation[][] getParameterAnnotations();
+
+    //@ pure
+    public AnnotatedType getAnnotatedReturnType();
+
+    //@ pure
+    public /*@ nullable */ AnnotatedType getAnnotatedReceiverType();
 }

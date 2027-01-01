@@ -28,9 +28,7 @@ package java.lang;
  */
 //+OPENJML@ immutable
 //@ non_null_by_default
-// FIXME - the source also implements java.lang.constant.Constable and ConstantDesc. SpecsVerify needs them declared here,
-// but with them in both Double and Float the feasibility check of gitbug1350's sortStringsRangeNaturalOrder times out
-public /*@ pure @*/ final class Double extends Number implements Comparable<Double> {
+public /*@ pure @*/ final class Double extends Number implements Comparable<Double>, java.lang.constant.Constable, java.lang.constant.ConstantDesc {
 
     //@ public model final double theDouble;
     //+RAC@ represents theDouble = doubleValue();
@@ -455,13 +453,15 @@ public /*@ pure @*/ final class Double extends Number implements Comparable<Doub
     //-RAC@ pure model public static boolean isFiniteOdd(double d);
     //-RAC@ pure model public static boolean isFiniteEven(double d);
 
-    //@ public normal_behavior
+    //@ also public normal_behavior
     //@   ensures \result.isPresent() && \result.get() == this;
     //@ pure
     public java.util.Optional<Double> describeConstable();
 
-    //@ public normal_behavior
+    //@ also public normal_behavior
     //@   ensures \result == this;
     //@ spec_pure
     public Double resolveConstantDesc(/*@ nullable */ java.lang.invoke.MethodHandles.Lookup lookup);
+
+
 }

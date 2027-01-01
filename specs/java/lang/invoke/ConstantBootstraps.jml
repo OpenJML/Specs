@@ -1,0 +1,87 @@
+package java.lang.invoke;
+
+//@ non_null_by_default
+public final class ConstantBootstraps {
+
+  //@ public normal_behavior
+  //@   recommends type != null else NullPointerException;
+  //@   recommends type == null || !type.isPrimitive() else IllegalArgumentException;
+  //@   ensures \result == null;
+  //@ pure
+  public static /*@ nullable */ Object nullConstant(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<?> type);
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   ensures \result.isPrimitive();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static Class<?> primitiveClass(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<?> type);
+
+  //@ public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static <E extends Enum<E>> E enumConstant(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<E> type);
+
+  //@ public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   recommends declaringClass != null else NullPointerException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static /*@ nullable */ Object getStaticFinal(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<?> type, /*@ nullable */ Class<?> declaringClass);
+
+  //@ public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static /*@ nullable */ Object getStaticFinal(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<?> type);
+
+  //@ public behavior
+  //@   recommends type != null else NullPointerException;
+  //@   recommends handle != null else NullPointerException;
+  //@   recommends args != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only Throwable;
+  public static /*@ nullable */ Object invoke(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<?> type, /*@ nullable */ MethodHandle handle, /*@ nullable */ Object... args) throws Throwable;
+
+  //@ public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   recommends declaringClass != null else NullPointerException;
+  //@   recommends fieldType != null else NullPointerException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static VarHandle fieldVarHandle(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<VarHandle> type, /*@ nullable */ Class<?> declaringClass, /*@ nullable */ Class<?> fieldType);
+
+  //@ public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   recommends declaringClass != null else NullPointerException;
+  //@   recommends fieldType != null else NullPointerException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static VarHandle staticFieldVarHandle(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<VarHandle> type, /*@ nullable */ Class<?> declaringClass, /*@ nullable */ Class<?> fieldType);
+
+  //@ public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   recommends arrayClass != null else NullPointerException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static VarHandle arrayVarHandle(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<VarHandle> type, /*@ nullable */ Class<?> arrayClass);
+
+  //@ public behavior
+  //@   recommends dstType != null else NullPointerException;
+  //@   signals_only ClassCastException, IllegalArgumentException;
+  //@ pure
+  public static /*@ nullable */ Object explicitCast(/*@ nullable */ MethodHandles.Lookup lookup, /*@ nullable */ String name, /*@ nullable */ Class<?> dstType, /*@ nullable */ Object value) throws ClassCastException;
+}

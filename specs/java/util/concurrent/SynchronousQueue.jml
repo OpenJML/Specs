@@ -1,0 +1,83 @@
+package java.util.concurrent;
+
+import java.util.*;
+
+// The queue is always empty: an element is handed from a producer to a consumer. The inherited specifications do not say so (#1522):
+// if another thread waits, offer(e) returns true and poll() returns an element
+//@ non_null_by_default
+public class SynchronousQueue<E> extends AbstractQueue<E> implements BlockingQueue<E>, java.io.Serializable {
+
+  //-RAC@ public invariant fifo && !bounded && !unbounded && !containsNull && !nullQueryThrows && !typedQueries;
+  //-RAC@ public invariant viewed == null && viewedMap == null; // not a view of another collection
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@ pure
+  public SynchronousQueue();
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@ pure
+  public SynchronousQueue(boolean fair);
+
+  public void put(/*@ nullable */ E e) throws InterruptedException;
+
+  public boolean offer(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  public boolean offer(/*@ nullable */ E e);
+
+  public E take() throws InterruptedException;
+
+  public /*@ nullable */ E poll(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  public /*@ nullable */ E poll();
+
+  //@ strictly_pure
+  public boolean isEmpty();
+
+  //@ strictly_pure helper
+  public int size();
+
+  //@ also public normal_behavior
+  //@   ensures \result == 0;
+  //@ spec_pure
+  public int remainingCapacity();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures true;
+  public void clear();
+
+  //@ spec_pure
+  public boolean contains(/*@ nullable */ Object o);
+
+  public boolean remove(/*@ nullable */ Object o);
+
+  //@ spec_pure
+  public boolean containsAll(/*@ nullable */ Collection<?> c);
+
+  public boolean removeAll(/*@ nullable */ Collection<?> c);
+
+  public boolean retainAll(/*@ nullable */ Collection<?> c);
+
+  //@ spec_pure
+  public /*@ nullable */ E peek();
+
+  //@ pure
+  public Iterator<E> iterator();
+
+  //@ pure
+  public Spliterator<E> spliterator();
+
+  //@ pure
+  public Object[] toArray();
+
+  public <T> T[] toArray(T[] a);
+
+  public String toString();
+
+  public int drainTo(/*@ nullable */ Collection<? super E> c);
+
+  public int drainTo(/*@ nullable */ Collection<? super E> c, int maxElements);
+}

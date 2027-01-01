@@ -1,0 +1,34 @@
+package java.util.zip;
+
+import java.io.*;
+
+// INCOMPLETE: the bytes
+//@ non_null_by_default
+public class GZIPInputStream extends InflaterInputStream {
+
+  protected CRC32 crc;
+  protected boolean eos;
+
+  //@ public behavior
+  //@   recommends in != null else NullPointerException;
+  //@   recommends size > 0 else IllegalArgumentException;
+  //@   assignable in.objectState;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@   signals_only IOException;
+  public GZIPInputStream(/*@ nullable */ InputStream in, int size) throws IOException;
+
+  //@ public behavior
+  //@   recommends in != null else NullPointerException;
+  //@   assignable in.objectState;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@   signals_only IOException;
+  public GZIPInputStream(/*@ nullable */ InputStream in) throws IOException;
+
+  public int read(byte /*@ nullable */ [] buf, int off, int len) throws IOException;
+
+  public void close() throws IOException;
+
+  public static final int GZIP_MAGIC = 35615;
+}

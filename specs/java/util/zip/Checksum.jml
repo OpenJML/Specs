@@ -1,0 +1,39 @@
+package java.util.zip;
+
+import java.nio.ByteBuffer;
+
+// INCOMPLETE: the value of the checksum
+//@ non_null_by_default
+public interface Checksum {
+
+  //-RAC@ public model instance long _value; in objectState;
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  public void update(int b);
+
+  //@ public normal_behavior
+  //@   recommends b != null else NullPointerException;
+  //@   assignable objectState;
+  default void update(byte /*@ nullable */ [] b);
+
+  //@ public normal_behavior
+  //@   requires 0 <= off && 0 <= len && off + len <= b.length;
+  //@   assignable objectState;
+  public void update(byte[] b, int off, int len);
+
+  //@ public normal_behavior
+  //@   recommends buffer != null else NullPointerException;
+  //@   assignable objectState, buffer.objectState;
+  //@   ensures buffer.remaining() == 0;
+  default void update(/*@ nullable */ ByteBuffer buffer);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _value;
+  //@ spec_pure
+  public long getValue();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  public void reset();
+}

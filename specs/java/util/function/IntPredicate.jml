@@ -1,0 +1,34 @@
+package java.util.function;
+
+//@ non_null_by_default
+@FunctionalInterface
+public interface IntPredicate {
+
+    // Nothing is known about an arbitrary function: it may have side effects, throw an exception or be nondeterministic
+    //@ public behavior
+    //@   assignable \everything;
+    boolean test(int value);
+
+    //@ public normal_behavior
+    //@   recommends other != null else NullPointerException;
+    //@ pure
+    default IntPredicate and(/*@ nullable */ IntPredicate other);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    default IntPredicate negate();
+
+    //@ public normal_behavior
+    //@   recommends other != null else NullPointerException;
+    //@ pure
+    default IntPredicate or(/*@ nullable */ IntPredicate other);
+
+    /*@ model public static interface Pure extends IntPredicate {
+      @   also public normal_behavior
+      @     ensures true;
+      @   pure
+      @   public boolean test(int value);
+      @ }
+      @*/
+}

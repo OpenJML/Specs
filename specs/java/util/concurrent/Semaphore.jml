@@ -1,0 +1,144 @@
+package java.util.concurrent;
+
+import java.util.Collection;
+
+// The specifications are for use by one thread, except that an acquisition may wait for another thread to release permits
+//@ non_null_by_default
+public class Semaphore implements java.io.Serializable {
+
+  //-RAC@ public model int permits; in objectState;
+  //-RAC@ public model final boolean fair;
+
+  // The number of permits may be negative: then releases must occur before any acquisition
+  //@ public normal_behavior
+  //-RAC@   ensures this.permits == permits && !fair;
+  //@ pure
+  public Semaphore(int permits);
+
+  //@ public normal_behavior
+  //-RAC@   ensures this.permits == permits && this.fair == fair;
+  //@ pure
+  public Semaphore(int permits, boolean fair);
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \old(permits) >= 1 ==> permits == \old(permits) - 1;
+  //-RAC@   ensures permits >= 0;
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) permits == \old(permits);
+  public void acquire() throws InterruptedException;
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \old(permits) >= 1 ==> permits == \old(permits) - 1;
+  //-RAC@   ensures permits >= 0;
+  public void acquireUninterruptibly();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result == (\old(permits) >= 1);
+  //-RAC@   ensures permits == \old(permits) - (\result ? 1 : 0);
+  public boolean tryAcquire();
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \old(permits) >= 1 ==> \result && permits == \old(permits) - 1;
+  //-RAC@   ensures \result ==> permits >= 0;
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) permits == \old(permits);
+  public boolean tryAcquire(long timeout, TimeUnit unit) throws InterruptedException;
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends permits < Integer.MAX_VALUE else Error;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures permits == \old(permits) + 1;
+  //+RAC@ public behavior
+  //+RAC@   signals_only Error;
+  public void release();
+
+  //@ public behavior
+  //@   recommends permits >= 0 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \old(this.permits) >= permits ==> this.permits == \old(this.permits) - permits;
+  //-RAC@   ensures this.permits >= 0;
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) this.permits == \old(this.permits);
+  public void acquire(int permits) throws InterruptedException;
+
+  //@ public normal_behavior
+  //@   recommends permits >= 0 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \old(this.permits) >= permits ==> this.permits == \old(this.permits) - permits;
+  //-RAC@   ensures this.permits >= 0;
+  public void acquireUninterruptibly(int permits);
+
+  //@ public normal_behavior
+  //@   recommends permits >= 0 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result == (\old(this.permits) >= permits);
+  //-RAC@   ensures this.permits == \old(this.permits) - (\result ? permits : 0);
+  public boolean tryAcquire(int permits);
+
+  //@ public behavior
+  //@   recommends permits >= 0 else IllegalArgumentException;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \old(this.permits) >= permits ==> \result && this.permits == \old(this.permits) - permits;
+  //-RAC@   ensures \result ==> this.permits >= 0;
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) this.permits == \old(this.permits);
+  public boolean tryAcquire(int permits, long timeout, TimeUnit unit) throws InterruptedException;
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends permits >= 0 else IllegalArgumentException;
+  //-RAC@   recommends this.permits <= Integer.MAX_VALUE - permits else Error;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures this.permits == \old(this.permits) + permits;
+  //+RAC@ public behavior
+  //+RAC@   recommends permits >= 0 else IllegalArgumentException;
+  //+RAC@   signals_only Error;
+  public void release(int permits);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == permits;
+  //@ pure
+  public int availablePermits();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures \result == \old(permits) && permits == 0;
+  public int drainPermits();
+
+  //-RAC@ protected normal_behavior
+  //-RAC@   recommends reduction >= 0 else IllegalArgumentException;
+  //-RAC@   recommends permits >= Integer.MIN_VALUE + reduction else Error;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures permits == \old(permits) - reduction;
+  //+RAC@ protected behavior
+  //+RAC@   recommends reduction >= 0 else IllegalArgumentException;
+  //+RAC@   signals_only Error;
+  protected void reducePermits(int reduction);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == fair;
+  //@ spec_pure helper
+  public boolean isFair();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final boolean hasQueuedThreads();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public final int getQueueLength();
+
+  //@ protected normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  protected Collection<Thread> getQueuedThreads();
+
+  //-RAC@ public represents toStringModeled = false;
+
+  public String toString();
+}

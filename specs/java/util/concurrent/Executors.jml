@@ -1,0 +1,151 @@
+package java.util.concurrent;
+
+import java.security.PrivilegedAction;
+import java.security.PrivilegedExceptionAction;
+
+//@ non_null_by_default
+public class Executors {
+
+  private Executors();
+
+  //@ public normal_behavior
+  //@   recommends nThreads > 0 else IllegalArgumentException;
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newFixedThreadPool(int nThreads);
+
+  //@ public normal_behavior
+  //@   recommends 0 < parallelism <= 0x7fff else IllegalArgumentException;
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newWorkStealingPool(int parallelism);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newWorkStealingPool();
+
+  //@ public normal_behavior
+  //@   recommends nThreads > 0 else IllegalArgumentException;
+  //@   recommends threadFactory != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newFixedThreadPool(int nThreads, /*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newSingleThreadExecutor();
+
+  //@ public normal_behavior
+  //@   recommends threadFactory != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newSingleThreadExecutor(/*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newCachedThreadPool();
+
+  //@ public normal_behavior
+  //@   recommends threadFactory != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newCachedThreadPool(/*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //@   recommends threadFactory != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newThreadPerTaskExecutor(/*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ExecutorService newVirtualThreadPerTaskExecutor();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ScheduledExecutorService newSingleThreadScheduledExecutor();
+
+  //@ public normal_behavior
+  //@   recommends threadFactory != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ScheduledExecutorService newSingleThreadScheduledExecutor(/*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //@   recommends corePoolSize >= 0 else IllegalArgumentException;
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ScheduledExecutorService newScheduledThreadPool(int corePoolSize);
+
+  //@ public normal_behavior
+  //@   recommends corePoolSize >= 0 else IllegalArgumentException;
+  //@   recommends threadFactory != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && !\result.shut && !\result.isCommonPool;
+  //@ pure
+  public static ScheduledExecutorService newScheduledThreadPool(int corePoolSize, /*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //@   recommends executor != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && \result.shut == executor.shut && \result.isCommonPool == executor.isCommonPool;
+  //@ pure
+  public static ExecutorService unconfigurableExecutorService(/*@ nullable */ ExecutorService executor);
+
+  //@ public normal_behavior
+  //@   recommends executor != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result) && \result.shut == executor.shut && \result.isCommonPool == executor.isCommonPool;
+  //@ pure
+  public static ScheduledExecutorService unconfigurableScheduledExecutorService(/*@ nullable */ ScheduledExecutorService executor);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static ThreadFactory defaultThreadFactory();
+
+  //@ public behavior
+  //-RAC@   ensures \fresh(\result);
+  //@   signals_only SecurityException;
+  //@ pure
+  @Deprecated(since="17", forRemoval=true) public static ThreadFactory privilegedThreadFactory();
+
+  //@ public normal_behavior
+  //@   recommends task != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static <T> Callable<T> callable(/*@ nullable */ Runnable task, /*@ nullable */ T result);
+
+  //@ public normal_behavior
+  //@   recommends task != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static Callable<Object> callable(/*@ nullable */ Runnable task);
+
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static Callable<Object> callable(final /*@ nullable */ PrivilegedAction<?> action);
+
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static Callable<Object> callable(final /*@ nullable */ PrivilegedExceptionAction<?> action);
+
+  //@ public normal_behavior
+  //@   recommends callable != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  @Deprecated(since="17", forRemoval=true) public static <T> Callable<T> privilegedCallable(/*@ nullable */ Callable<T> callable);
+
+  //@ public behavior
+  //@   recommends callable != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@   signals_only SecurityException;
+  //@ pure
+  @Deprecated(since="17", forRemoval=true) public static <T> Callable<T> privilegedCallableUsingCurrentClassLoader(/*@ nullable */ Callable<T> callable);
+}

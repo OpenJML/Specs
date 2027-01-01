@@ -1,0 +1,120 @@
+package java.util.jar;
+
+import java.io.*;
+import java.util.Enumeration;
+import java.util.stream.Stream;
+import java.util.zip.*;
+
+// INCOMPLETE: the entries of the file
+//@ non_null_by_default
+public class JarFile extends ZipFile {
+
+  public static final String MANIFEST_NAME = "META-INF/MANIFEST.MF";
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static Runtime.Version baseVersion();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static Runtime.Version runtimeVersion();
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public JarFile(/*@ nullable */ String name) throws IOException;
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public JarFile(/*@ nullable */ String name, boolean verify) throws IOException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public JarFile(/*@ nullable */ File file) throws IOException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public JarFile(/*@ nullable */ File file, boolean verify) throws IOException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //@   recommends mode == 1 || mode == 5 else IllegalArgumentException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public JarFile(/*@ nullable */ File file, boolean verify, int mode) throws IOException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //@   recommends version != null else NullPointerException;
+  //@   recommends mode == 1 || mode == 5 else IllegalArgumentException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public JarFile(/*@ nullable */ File file, boolean verify, int mode, /*@ nullable */ Runtime.Version version) throws IOException;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final Runtime.Version getVersion();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final boolean isMultiRelease();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //-RAC@   signals_only IOException;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IOException, IllegalStateException;
+  //@ pure
+  public /*@ nullable */ Manifest getManifest() throws IOException;
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends name != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   recommends name != null else NullPointerException;
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public /*@ nullable */ JarEntry getJarEntry(/*@ nullable */ String name);
+
+  //@ pure
+  public /*@ nullable */ ZipEntry getEntry(/*@ nullable */ String name);
+
+  //@ pure
+  public Enumeration<JarEntry> entries();
+
+  //@ pure
+  public Stream<JarEntry> stream();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures \fresh(\result);
+  //+RAC@ public behavior
+  //+RAC@   ensures \fresh(\result);
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public Stream<JarEntry> versionedStream();
+
+  //@ pure
+  public synchronized /*@ nullable */ InputStream getInputStream(/*@ nullable */ ZipEntry ze) throws IOException;
+}

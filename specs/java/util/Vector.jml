@@ -20,6 +20,8 @@
 
 package java.util;
 
+import java.util.function.*;
+
 
 /** JML's specification of java.util.Vector.
  * Some of this specification is taken from ESC/Java.
@@ -491,6 +493,26 @@ public class Vector<E> extends AbstractList<E>
     // specification inherited from AbstractList
     protected synchronized void removeRange(int fromIndex, int toIndex);
 
+    public boolean removeIf(/*@ nullable */ Predicate<? super E> filter);
 
+    //@ pure
+    public synchronized ListIterator<E> listIterator(int index);
 
+    //@ pure
+    public synchronized ListIterator<E> listIterator();
+
+    //@ pure
+    public synchronized Iterator<E> iterator();
+
+    //@ also public behavior
+    //@   recommends action != null else NullPointerException;
+    //@   assignable \everything;
+    public synchronized void forEach(/*@ nullable */ Consumer<? super E> action);
+
+    public synchronized void replaceAll(/*@ nullable */ UnaryOperator<E> operator);
+
+    public synchronized void sort(/*@ nullable */ Comparator<? super E> c);
+
+    //@ pure
+    public Spliterator<E> spliterator();
 }

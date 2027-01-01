@@ -1,0 +1,34 @@
+package java.util.function;
+
+//@ non_null_by_default
+@FunctionalInterface
+public interface LongUnaryOperator {
+
+    // Nothing is known about an arbitrary function: it may have side effects, throw an exception or be nondeterministic
+    //@ public behavior
+    //@   assignable \everything;
+    long applyAsLong(long operand);
+
+    //@ public normal_behavior
+    //@   recommends before != null else NullPointerException;
+    //@ pure
+    default LongUnaryOperator compose(/*@ nullable */ LongUnaryOperator before);
+
+    //@ public normal_behavior
+    //@   recommends after != null else NullPointerException;
+    //@ pure
+    default LongUnaryOperator andThen(/*@ nullable */ LongUnaryOperator after);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    static LongUnaryOperator identity();
+
+    /*@ model public static interface Pure extends LongUnaryOperator {
+      @   also public normal_behavior
+      @     ensures true;
+      @   pure
+      @   public long applyAsLong(long operand);
+      @ }
+      @*/
+}

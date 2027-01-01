@@ -84,4 +84,75 @@ public abstract class AbstractMap<K,V> implements Map<K,V> {
     }
 */
 
+    //@ non_null_by_default
+    public static class SimpleEntry<K,V> implements Map.Entry<K,V>, java.io.Serializable {
+      //-RAC@ public represents toStringModeled = false;
+
+      //@ public normal_behavior
+      //-RAC@   ensures abstractKey == key && abstractValue == value;
+      //+RAC@   ensures getKey() == key && getValue() == value;
+      //@ pure
+      public SimpleEntry(K key, V value);
+
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends entry != null else NullPointerException;
+      //-RAC@   ensures abstractKey == entry.abstractKey && abstractValue == entry.abstractValue;
+      //+RAC@ public behavior
+      //+RAC@   signals_only RuntimeException;
+      //@ pure
+      public SimpleEntry(/*@ nullable */ Entry<? extends K, ? extends V> entry);
+
+      //@ spec_pure
+      public K getKey();
+
+      //@ spec_pure
+      public V getValue();
+
+      public V setValue(V value);
+
+      public boolean equals(/*@ nullable */ Object o);
+
+      //@ pure
+      public int hashCode();
+
+      //@ pure
+      public String toString();
+    }
+    //@ non_null_by_default
+    public static class SimpleImmutableEntry<K,V> implements Map.Entry<K,V>, java.io.Serializable {
+      //-RAC@ public represents toStringModeled = false;
+
+      //@ public normal_behavior
+      //-RAC@   ensures abstractKey == key && abstractValue == value;
+      //+RAC@   ensures getKey() == key && getValue() == value;
+      //@ pure
+      public SimpleImmutableEntry(K key, V value);
+
+      //-RAC@ public normal_behavior
+      //-RAC@   recommends entry != null else NullPointerException;
+      //-RAC@   ensures abstractKey == entry.abstractKey && abstractValue == entry.abstractValue;
+      //+RAC@ public behavior
+      //+RAC@   signals_only RuntimeException;
+      //@ pure
+      public SimpleImmutableEntry(/*@ nullable */ Entry<? extends K, ? extends V> entry);
+
+      //@ spec_pure
+      public K getKey();
+
+      //@ spec_pure
+      public V getValue();
+
+      //@ also public exceptional_behavior
+      //@   assignable \nothing;
+      //@   signals_only UnsupportedOperationException;
+      public V setValue(V value);
+
+      public boolean equals(/*@ nullable */ Object o);
+
+      //@ pure
+      public int hashCode();
+
+      //@ pure
+      public String toString();
+    }
 }

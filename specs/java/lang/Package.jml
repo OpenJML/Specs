@@ -1,4 +1,5 @@
 package java.lang;
+import java.lang.annotation.Annotation;
 import java.net.URL;
 
 // TODO - This is not complete
@@ -12,4 +13,94 @@ public class Package extends java.lang.NamedPackage implements java.lang.reflect
             URL sealbase, ClassLoader loader);
     
     Package(String name, Module module);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public String getName();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ String getSpecificationTitle();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ String getSpecificationVersion();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ String getSpecificationVendor();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ String getImplementationTitle();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ String getImplementationVersion();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ String getImplementationVendor();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isSealed();
+
+  //@ public normal_behavior
+  //@   recommends url != null else NullPointerException;
+  //@   ensures \result ==> isSealed();
+  //@ pure
+  public boolean isSealed(/*@ nullable */ URL url);
+
+  //@ public behavior
+  //@   recommends desired != null else NullPointerException;
+  //@   signals_only NumberFormatException;
+  //@ pure
+  public boolean isCompatibleWith(/*@ nullable */ String desired) throws NumberFormatException;
+
+  //@ public normal_behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  @Deprecated(since = "9") public static /*@ nullable */ Package getPackage(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  public static Package[] getPackages();
+
+  public int hashCode();
+
+  //@ pure
+  public String toString();
+
+  //@ pure
+  public <A extends Annotation> /*@ nullable */ A getAnnotation(/*@ nullable */ Class<A> annotationClass);
+
+  //@ pure
+  public boolean isAnnotationPresent(/*@ nullable */ Class<? extends Annotation> annotationClass);
+
+  //@ pure
+  public <A extends Annotation> A[] getAnnotationsByType(/*@ nullable */ Class<A> annotationClass);
+
+  //@ pure
+  public Annotation[] getAnnotations();
+
+  //@ pure
+  public <A extends Annotation> /*@ nullable */ A getDeclaredAnnotation(/*@ nullable */ Class<A> annotationClass);
+
+  //@ pure
+  public <A extends Annotation> A[] getDeclaredAnnotationsByType(/*@ nullable */ Class<A> annotationClass);
+
+  //@ pure
+  public Annotation[] getDeclaredAnnotations();
 }

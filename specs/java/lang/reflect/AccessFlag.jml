@@ -1,0 +1,72 @@
+package java.lang.reflect;
+
+import java.util.Set;
+
+//@ non_null_by_default
+public enum AccessFlag {
+
+  PUBLIC(0, true, null, null),
+  PRIVATE(0, true, null, null),
+  PROTECTED(0, true, null, null),
+  STATIC(0, true, null, null),
+  FINAL(0, true, null, null),
+  SUPER(0, false, null, null),
+  OPEN(0, false, null, null),
+  TRANSITIVE(0, false, null, null),
+  SYNCHRONIZED(0, true, null, null),
+  STATIC_PHASE(0, false, null, null),
+  VOLATILE(0, true, null, null),
+  BRIDGE(0, false, null, null),
+  TRANSIENT(0, true, null, null),
+  VARARGS(0, false, null, null),
+  NATIVE(0, true, null, null),
+  INTERFACE(0, false, null, null),
+  ABSTRACT(0, true, null, null),
+  STRICT(0, true, null, null),
+  SYNTHETIC(0, false, null, null),
+  ANNOTATION(0, false, null, null),
+  ENUM(0, false, null, null),
+  MANDATED(0, false, null, null),
+  MODULE(0, false, null, null),
+  ;
+
+  //@ public normal_behavior
+  //@   ensures 1 <= \result <= 32768;
+  //@ spec_pure
+  public int mask();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public boolean sourceModifier();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Set<Location> locations();
+
+  //@ public normal_behavior
+  //@   recommends cffv != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public Set<Location> locations(/*@ nullable */ ClassFileFormatVersion cffv);
+
+  //@ public behavior
+  //@   recommends location != null else NullPointerException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static Set<AccessFlag> maskToAccessFlags(int mask, /*@ nullable */ Location location);
+
+  //@ non_null_by_default
+  public static enum Location {
+    CLASS,
+    FIELD,
+    METHOD,
+    INNER_CLASS,
+    METHOD_PARAMETER,
+    MODULE,
+    MODULE_REQUIRES,
+    MODULE_EXPORTS,
+    MODULE_OPENS,
+  }
+}

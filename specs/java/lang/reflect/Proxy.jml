@@ -1,0 +1,45 @@
+package java.lang.reflect;
+
+//@ non_null_by_default
+public class Proxy implements java.io.Serializable {
+
+  protected InvocationHandler h;
+
+  //@ protected normal_behavior
+  //@   recommends h != null else NullPointerException;
+  //@   ensures this.h == h;
+  //@ pure
+  protected Proxy(/*@ nullable */ InvocationHandler h);
+
+  //@ public behavior
+  //@   recommends interfaces != null else NullPointerException;
+  //@   recommends interfaces == null || (\forall int i; 0 <= i < interfaces.length; interfaces[i] != null) else NullPointerException;
+  //@   ensures isProxyClass(\result);
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  @Deprecated public static Class<?> getProxyClass(/*@ nullable */ ClassLoader loader, /*@ nullable */ Class<?>... interfaces) throws IllegalArgumentException;
+
+  //@ public behavior
+  //@   recommends interfaces != null else NullPointerException;
+  //@   recommends h != null else NullPointerException;
+  //@   recommends interfaces == null || (\forall int i; 0 <= i < interfaces.length; interfaces[i] != null) else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@   ensures isProxyClass(\result.getClass());
+  //@   ensures getInvocationHandler(\result) == h;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static Object newProxyInstance(/*@ nullable */ ClassLoader loader, Class<?> /*@ nullable */ [] interfaces, /*@ nullable */ InvocationHandler h);
+
+  //@ public normal_behavior
+  //@   recommends cl != null else NullPointerException;
+  //@   ensures true;
+  //@ spec_pure
+  public static boolean isProxyClass(/*@ nullable */ Class<?> cl);
+
+  //@ public normal_behavior
+  //@   recommends proxy != null else NullPointerException;
+  //@   recommends proxy == null || isProxyClass(proxy.getClass()) else IllegalArgumentException;
+  //@   ensures true;
+  //@ spec_pure
+  @SuppressWarnings("removal") public static InvocationHandler getInvocationHandler(/*@ nullable */ Object proxy) throws IllegalArgumentException;
+}

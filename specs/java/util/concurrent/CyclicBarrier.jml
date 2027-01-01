@@ -1,0 +1,53 @@
+package java.util.concurrent;
+
+// Whether the barrier is broken is what the current thread knows: another thread may break or reset it
+//@ non_null_by_default
+public class CyclicBarrier {
+
+  //@ spec_public
+  private final int parties;
+  //-RAC@ public invariant parties > 0;
+
+  //@ public normal_behavior
+  //@   recommends parties > 0 else IllegalArgumentException;
+  //@   ensures getParties() == parties;
+  //@ pure
+  public CyclicBarrier(int parties, /*@ nullable */ Runnable barrierAction);
+
+  //@ public normal_behavior
+  //@   recommends parties > 0 else IllegalArgumentException;
+  //@   ensures getParties() == parties;
+  //@ pure
+  public CyclicBarrier(int parties);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == parties;
+  //@   ensures \result > 0;
+  //@ spec_pure helper
+  public int getParties();
+
+  // The last thread to arrive runs the barrier action, whose exceptions await throws
+  //@ public behavior
+  //@   assignable \everything;
+  //@   ensures 0 <= \result < getParties();
+  public int await() throws InterruptedException, BrokenBarrierException;
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   ensures 0 <= \result < getParties();
+  public int await(long timeout, TimeUnit unit) throws InterruptedException, BrokenBarrierException, TimeoutException;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isBroken();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  public void reset();
+
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= getParties();
+  //@ pure
+  public int getNumberWaiting();
+}

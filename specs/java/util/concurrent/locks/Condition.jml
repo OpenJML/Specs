@@ -1,0 +1,47 @@
+package java.util.concurrent.locks;
+
+import java.util.concurrent.TimeUnit;
+import java.util.Date;
+
+// Other threads run while the current one waits, so the methods that wait may change anything.
+// An IllegalMonitorStateException means that the current thread does not hold the lock.
+//@ non_null_by_default
+public interface Condition {
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only InterruptedException, IllegalMonitorStateException;
+  void await() throws InterruptedException;
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only IllegalMonitorStateException;
+  void awaitUninterruptibly();
+
+  // The result is an estimate of the remaining time
+  //@ public behavior
+  //@   assignable \everything;
+  //@   ensures \result <= nanosTimeout;
+  //@   signals_only InterruptedException, IllegalMonitorStateException;
+  long awaitNanos(long nanosTimeout) throws InterruptedException;
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only InterruptedException, IllegalMonitorStateException;
+  boolean await(long time, TimeUnit unit) throws InterruptedException;
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only InterruptedException, IllegalMonitorStateException;
+  boolean awaitUntil(Date deadline) throws InterruptedException;
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //@   signals_only IllegalMonitorStateException;
+  void signal();
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //@   signals_only IllegalMonitorStateException;
+  void signalAll();
+}

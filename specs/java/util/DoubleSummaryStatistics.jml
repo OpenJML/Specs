@@ -1,0 +1,97 @@
+package java.util;
+
+import java.util.function.DoubleConsumer;
+
+// INCOMPLETE: the sum, whose rounding error depends on the order of the values
+//@ non_null_by_default
+public class DoubleSummaryStatistics implements DoubleConsumer {
+
+  //-RAC@ public model long _count;
+  //-RAC@ public model double _sum;
+  //-RAC@ public model double _min;
+  //-RAC@ public model double _max;
+  //-RAC@ public invariant _count >= 0;
+  //-RAC@ public invariant _count == 0 ==> _min == Double.POSITIVE_INFINITY & _max == Double.NEGATIVE_INFINITY & _sum == 0.0;
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //-RAC@   ensures _count == 0;
+  //+RAC@   ensures getCount() == 0 && getSum() == 0.0 && getMin() == Double.POSITIVE_INFINITY && getMax() == Double.NEGATIVE_INFINITY;
+  //@ pure
+  public DoubleSummaryStatistics();
+
+  // NaN is an error unless all three are NaN
+  //@ public normal_behavior
+  //@   recommends count >= 0 else IllegalArgumentException;
+  //@   requires count == 0;
+  //-RAC@   ensures _count == 0;
+  //+RAC@   ensures getCount() == 0 && getSum() == 0.0 && getMin() == Double.POSITIVE_INFINITY && getMax() == Double.NEGATIVE_INFINITY;
+  //@ also public normal_behavior
+  //@   requires count > 0 && !Double.isNaN(min) && !Double.isNaN(max) && !Double.isNaN(sum);
+  //@   recommends min <= max else IllegalArgumentException;
+  //-RAC@   ensures _count == count && _sum == sum && _min == min && _max == max;
+  //+RAC@   ensures getCount() == count && getSum() == sum && getMin() == min && getMax() == max;
+  //@ also public exceptional_behavior
+  //@   requires count > 0 && !(!Double.isNaN(min) && !Double.isNaN(max) && !Double.isNaN(sum)) && !(Double.isNaN(min) && Double.isNaN(max) && Double.isNaN(sum));
+  //@   assignable \nothing;
+  //@   signals_only IllegalArgumentException;
+  //@ also public normal_behavior
+  //@   requires count > 0 && Double.isNaN(min) && Double.isNaN(max) && Double.isNaN(sum);
+  //@   ensures getCount() == count && Double.isNaN(getMin()) && Double.isNaN(getMax()) && Double.isNaN(getSum());
+  //@ pure
+  public DoubleSummaryStatistics(long count, double min, double max, double sum) throws IllegalArgumentException;
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires _count < Long.MAX_VALUE;
+  //-RAC@   assignable _count, _sum, _min, _max;
+  //-RAC@   ensures _count == \old(_count) + 1;
+  //-RAC@   ensures !Double.isNaN(\old(_min)) && !Double.isNaN(value) ==> _min == (value < \old(_min) ? value : \old(_min));
+  //-RAC@   ensures !Double.isNaN(\old(_max)) && !Double.isNaN(value) ==> _max == (value > \old(_max) ? value : \old(_max));
+  //-RAC@   ensures Double.isNaN(value) ==> Double.isNaN(_min) && Double.isNaN(_max) && Double.isNaN(_sum);
+  //-RAC@   ensures \old(_count) == 0 ==> _sum == value || Double.isNaN(value);
+  //+RAC@ also public behavior
+  //+RAC@   ensures getCount() == \old(getCount()) + 1;
+  public void accept(double value);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends other != null else NullPointerException;
+  //-RAC@   requires _count + other._count <= Long.MAX_VALUE;
+  //-RAC@   assignable _count, _sum, _min, _max;
+  //-RAC@   ensures _count == \old(_count) + \old(other._count);
+  //-RAC@   ensures !Double.isNaN(\old(_min)) && !Double.isNaN(\old(other._min)) ==> _min == (\old(other._min) < \old(_min) ? \old(other._min) : \old(_min));
+  //-RAC@   ensures !Double.isNaN(\old(_max)) && !Double.isNaN(\old(other._max)) ==> _max == (\old(other._max) > \old(_max) ? \old(other._max) : \old(_max));
+  //+RAC@ public behavior
+  //+RAC@   recommends other != null else NullPointerException;
+  public void combine(/*@ nullable */ DoubleSummaryStatistics other);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _count;
+  //+RAC@   ensures \result >= 0;
+  //@ spec_pure
+  public final long getCount();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _sum || (Double.isNaN(\result) && Double.isNaN(_sum));
+  //@ spec_pure
+  public final double getSum();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _min || (Double.isNaN(\result) && Double.isNaN(_min));
+  //@ spec_pure
+  public final double getMin();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _max || (Double.isNaN(\result) && Double.isNaN(_max));
+  //@ spec_pure
+  public final double getMax();
+
+  //@ public normal_behavior
+  //-RAC@   ensures _count == 0 ==> \result == 0.0;
+  //-RAC@   ensures _count > 0 && !Double.isNaN(_sum) ==> \result == _sum / _count;
+  //+RAC@   ensures getCount() == 0 ==> \result == 0.0;
+  //@ spec_pure
+  public final double getAverage();
+
+  //@ pure
+  public String toString();
+}

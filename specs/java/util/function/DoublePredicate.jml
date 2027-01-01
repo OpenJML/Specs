@@ -1,0 +1,34 @@
+package java.util.function;
+
+//@ non_null_by_default
+@FunctionalInterface
+public interface DoublePredicate {
+
+    // Nothing is known about an arbitrary function: it may have side effects, throw an exception or be nondeterministic
+    //@ public behavior
+    //@   assignable \everything;
+    boolean test(double value);
+
+    //@ public normal_behavior
+    //@   recommends other != null else NullPointerException;
+    //@ pure
+    default DoublePredicate and(/*@ nullable */ DoublePredicate other);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    default DoublePredicate negate();
+
+    //@ public normal_behavior
+    //@   recommends other != null else NullPointerException;
+    //@ pure
+    default DoublePredicate or(/*@ nullable */ DoublePredicate other);
+
+    /*@ model public static interface Pure extends DoublePredicate {
+      @   also public normal_behavior
+      @     ensures true;
+      @   pure
+      @   public boolean test(double value);
+      @ }
+      @*/
+}

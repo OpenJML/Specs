@@ -1,7 +1,13 @@
 package java.lang;
+import java.lang.invoke.MethodHandles;
+import java.lang.constant.DynamicConstantDesc;
+import java.lang.constant.ClassDesc;
+import java.lang.constant.Constable;
+
+import java.util.Optional;
 
 //@ non_null_by_default
-public abstract class Enum<E  extends Enum<E>> implements Comparable<E>, java.io.Serializable {
+public abstract class Enum<E  extends Enum<E>> implements Constable, Comparable<E>, java.io.Serializable {
       /*@ spec_public */ private final String name;
       /*@ spec_public */ private final int ordinal;
       
@@ -52,5 +58,62 @@ public abstract class Enum<E  extends Enum<E>> implements Comparable<E>, java.io
 //      private void readObject(java.io.ObjectInputStream) throws java.io.IOException, ClassNotFoundException;
 //      private void readObjectNoData() throws java.io.ObjectStreamException;
 //      public int compareTo(Object);
-      
-    }
+
+  // Equality is identity
+  //-RAC@ axiom (\forall Object a, b; a instanceof Enum && b instanceof Enum; a.uniqueHash == b.uniqueHash ==> a == b);
+  //-RAC@ also public normal_behavior
+  //-RAC@   reads this.equalityState, obj.equalityState;
+  //-RAC@   ensures \result == (this == obj);
+  //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+
+  //@ also public normal_behavior
+  //@   ensures \result == (this == other);
+  //-RAC@   ensures \result == isEqualTo(other);
+  //@ spec_pure
+  public final boolean equals(/*@ nullable */ Object other);
+
+  //@ also protected exceptional_behavior
+  //@   signals_only CloneNotSupportedException;
+  //@ pure
+  protected final Object clone() throws CloneNotSupportedException;
+
+  //@ also public normal_behavior
+  //@   requires o == null || o.getDeclaringClass() == this.getDeclaringClass() else ClassCastException;
+  //@   recommends o != null else NullPointerException;
+  //@   ensures \result == ordinal() - o.ordinal();
+  //@ spec_pure
+  public final int compareTo(/*@ nullable */ E o);
+
+  //@ public normal_behavior
+  //@   ensures \result != null;
+  //@ spec_pure
+  public final Class<E> getDeclaringClass();
+
+  //@ also public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final Optional<EnumDesc<E>> describeConstable();
+
+  //@ also protected normal_behavior
+  //@   assignable \nothing;
+  @Deprecated(since = "18", forRemoval = true) @SuppressWarnings("removal") protected final void finalize();
+
+  //@ non_null_by_default
+  public static final class EnumDesc<E extends Enum<E>> extends DynamicConstantDesc<E> {
+
+    //@ public behavior
+    //@   recommends enumClass != null else NullPointerException;
+    //@   recommends constantName != null else NullPointerException;
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static <E extends Enum<E>> EnumDesc<E> of(/*@ nullable */ ClassDesc enumClass, /*@ nullable */ String constantName);
+
+    //@ also public behavior
+    //@   assignable \everything;
+    //@   signals_only ReflectiveOperationException, RuntimeException;
+    public E resolveConstantDesc(/*@ nullable */ MethodHandles.Lookup lookup) throws ReflectiveOperationException;
+
+    //@ pure
+    public String toString();
+  }
+}

@@ -1,0 +1,128 @@
+package java.util.zip;
+
+import java.io.*;
+import java.nio.charset.Charset;
+import java.util.*;
+import java.util.stream.Stream;
+
+// INCOMPLETE: the entries of the file
+//@ non_null_by_default
+public class ZipFile implements ZipConstants, Closeable {
+
+  public static final int OPEN_READ = 1;
+  public static final int OPEN_DELETE = 4;
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public ZipFile(/*@ nullable */ String name) throws IOException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //@   recommends mode == 1 || mode == 5 else IllegalArgumentException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public ZipFile(/*@ nullable */ File file, int mode) throws IOException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public ZipFile(/*@ nullable */ File file) throws ZipException, IOException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //@   recommends mode == 1 || mode == 5 else IllegalArgumentException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public ZipFile(/*@ nullable */ File file, int mode, /*@ nullable */ Charset charset) throws IOException;
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public ZipFile(/*@ nullable */ String name, /*@ nullable */ Charset charset) throws IOException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  //@ pure
+  public ZipFile(/*@ nullable */ File file, /*@ nullable */ Charset charset) throws IOException;
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public /*@ nullable */ String getComment();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends name != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   recommends name != null else NullPointerException;
+  //+RAC@   ensures true;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public /*@ nullable */ ZipEntry getEntry(/*@ nullable */ String name);
+
+  // null if there is no such entry
+  //-RAC@ public behavior
+  //-RAC@   recommends entry != null else NullPointerException;
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   signals_only IOException;
+  //+RAC@ public behavior
+  //+RAC@   recommends entry != null else NullPointerException;
+  //+RAC@   ensures \fresh(\result);
+  //+RAC@   signals_only IOException, IllegalStateException;
+  //@ pure
+  public /*@ nullable */ InputStream getInputStream(/*@ nullable */ ZipEntry entry) throws IOException;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public String getName();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures \fresh(\result);
+  //+RAC@ public behavior
+  //+RAC@   ensures \fresh(\result);
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public Enumeration<? extends ZipEntry> entries();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures \fresh(\result);
+  //+RAC@ public behavior
+  //+RAC@   ensures \fresh(\result);
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public Stream<? extends ZipEntry> stream();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else IllegalStateException;
+  //-RAC@   ensures \result >= 0;
+  //+RAC@ public behavior
+  //+RAC@   ensures \result >= 0;
+  //+RAC@   signals_only IllegalStateException;
+  //@ pure
+  public int size();
+
+  public void close() throws IOException;
+}

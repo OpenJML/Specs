@@ -1,8 +1,106 @@
 package java.util;
 
+import java.util.function.*;
+
 //@ non_null_by_default
 public interface Comparator<T> {
 
     //@ pure // not spec_pure: implementations need not be deterministic (#1392)
     int compare(/*@ nullable */ T a, /*@ nullable */ T b);
+
+    boolean equals(/*@ nullable */ Object obj);
+
+    // INCOMPLETE, for this and the following methods: the order. compare is not deterministic in general (#1392)
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    default Comparator<T> reversed();
+
+    //@ public normal_behavior
+    //@   recommends other != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    default Comparator<T> thenComparing(/*@ nullable */ Comparator<? super T> other);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   recommends keyComparator != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    default <U> Comparator<T> thenComparing(/*@ nullable */ Function<? super T, ? extends U> keyExtractor, /*@ nullable */ Comparator<? super U> keyComparator);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    default <U extends Comparable<? super U>> Comparator<T> thenComparing(/*@ nullable */ Function<? super T, ? extends U> keyExtractor);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    default Comparator<T> thenComparingInt(/*@ nullable */ ToIntFunction<? super T> keyExtractor);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    default Comparator<T> thenComparingLong(/*@ nullable */ ToLongFunction<? super T> keyExtractor);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    default Comparator<T> thenComparingDouble(/*@ nullable */ ToDoubleFunction<? super T> keyExtractor);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static <T extends Comparable<? super T>> Comparator<T> reverseOrder();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static <T extends Comparable<? super T>> Comparator<T> naturalOrder();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static <T> Comparator<T> nullsFirst(/*@ nullable */ Comparator<? super T> comparator);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static <T> Comparator<T> nullsLast(/*@ nullable */ Comparator<? super T> comparator);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   recommends keyComparator != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static <T, U> Comparator<T> comparing(/*@ nullable */ Function<? super T, ? extends U> keyExtractor, /*@ nullable */ Comparator<? super U> keyComparator);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static <T, U extends Comparable<? super U>> Comparator<T> comparing(/*@ nullable */ Function<? super T, ? extends U> keyExtractor);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static <T> Comparator<T> comparingInt(/*@ nullable */ ToIntFunction<? super T> keyExtractor);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static <T> Comparator<T> comparingLong(/*@ nullable */ ToLongFunction<? super T> keyExtractor);
+
+    //@ public normal_behavior
+    //@   recommends keyExtractor != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static <T> Comparator<T> comparingDouble(/*@ nullable */ ToDoubleFunction<? super T> keyExtractor);
 }

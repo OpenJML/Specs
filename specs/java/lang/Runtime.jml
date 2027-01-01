@@ -1,12 +1,15 @@
 package java.lang;
+import java.util.Optional;
+
+import java.util.List;
 
 //@ non_null_by_default
 public class Runtime {
     
     //@ model public static int systemExitValue;
     
-    //@ spec_public final
-    private static Runtime currentRuntime;
+    //@ spec_public
+    private static final Runtime currentRuntime;
 
     //@ public normal_behavior
     //-RAC@   ensures \result == currentRuntime;  // RAC cannot read the private field from client code (#1146)
@@ -27,29 +30,215 @@ public class Runtime {
     //@ public normal_behavior
     //@   ensures true;
     public static Runtime.Version version();
-    public void addShutdownHook(Thread hook);
-    public boolean removeShutdownHook(Thread hook);
     //@ public behavior   // Does not return either normally or with exception
     //@   assignable systemExitValue;
     //@   diverges systemExitValue == status;
     //@   ensures false;
     //@   signals (Exception e) false;
     public void halt(int status);
-    public Process exec(String command) throws java.io.IOException;
-    public Process exec(String command, String[] envp) throws java.io.IOException;
-    public Process exec(String command, String[] envp, java.io.File dir) throws java.io.IOException;
-    public Process exec(String[] cmdarray) throws java.io.IOException;
-    public Process exec(String[] cmdarray, String[] envp) throws java.io.IOException;
-    public Process exec(String[] cmdarray, String[] envp, java.io.File dir) throws java.io.IOException;
-    public native int availableProcessors();
-    public native long freeMemory();
-    public native long totalMemory();
-    public native long maxMemory();
-    public native void gc();
-    public void runFinalization();
-    public void load(String filename);
     synchronized void load0(Class<?> fromClass, String filename);
-    public void loadLibrary(String libname);
     synchronized void loadLibrary0(Class<?> fromClass, String libname);
 
+    // An IllegalArgumentException if the thread has been started or added; an IllegalStateException if the virtual machine is shutting down
+    //@ public behavior
+    //@   recommends hook != null else NullPointerException;
+    //@   assignable objectState;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public void addShutdownHook(/*@ nullable */ Thread hook);
+
+    //@ public behavior
+    //@   recommends hook != null else NullPointerException;
+    //@   assignable objectState;
+    //@   signals_only IllegalStateException;
+    public boolean removeShutdownHook(/*@ nullable */ Thread hook);
+
+    //@ public normal_behavior
+    //@   ensures \result >= 1;
+    //@ pure
+    public native int availableProcessors();
+
+    // These values can change at any time
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ pure
+    public native long freeMemory();
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ pure
+    public native long totalMemory();
+
+    //@ public normal_behavior
+    //@   ensures \result >= 0;
+    //@ pure
+    public native long maxMemory();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public native void gc();
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals (Exception) false;
+    public void runFinalization();
+
+    // An UnsatisfiedLinkError if the file is not a library that can be loaded
+    //@ public behavior
+    //@   recommends filename != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public void load(/*@ nullable */ String filename);
+
+    //@ public behavior
+    //@   recommends libname != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public void loadLibrary(/*@ nullable */ String libname);
+
+    //@ public behavior
+    //@   recommends command != null else NullPointerException;
+    //@   recommends command == null || command.length() > 0 else IllegalArgumentException;
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException;
+    //@   assignable objectState;
+    public Process exec(/*@ nullable */ String command) throws java.io.IOException;
+
+    // A NullPointerException if an element of an array is null
+    //@ public behavior
+    //@   recommends command != null else NullPointerException;
+    //@   recommends command == null || command.length() > 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException, NullPointerException;
+    public Process exec(/*@ nullable */ String command, String /*@ nullable */ [] envp) throws java.io.IOException;
+
+    //@ public behavior
+    //@   recommends command != null else NullPointerException;
+    //@   recommends command == null || command.length() > 0 else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException, NullPointerException;
+    public Process exec(/*@ nullable */ String command, String /*@ nullable */ [] envp, /*@ nullable */ java.io.File dir) throws java.io.IOException;
+
+    //@ public behavior
+    //@   recommends cmdarray != null else NullPointerException;
+    //@   recommends cmdarray == null || cmdarray.length > 0 else IndexOutOfBoundsException;
+    //@   assignable objectState;
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException, NullPointerException;
+    public Process exec(String /*@ nullable */ [] cmdarray) throws java.io.IOException;
+
+    //@ public behavior
+    //@   recommends cmdarray != null else NullPointerException;
+    //@   recommends cmdarray == null || cmdarray.length > 0 else IndexOutOfBoundsException;
+    //@   assignable objectState;
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException, NullPointerException;
+    public Process exec(String /*@ nullable */ [] cmdarray, String /*@ nullable */ [] envp) throws java.io.IOException;
+
+    //@ public behavior
+    //@   recommends cmdarray != null else NullPointerException;
+    //@   recommends cmdarray == null || cmdarray.length > 0 else IndexOutOfBoundsException;
+    //@   assignable objectState;
+    //@   ensures \fresh(\result);
+    //@   signals_only java.io.IOException, NullPointerException;
+    public Process exec(String /*@ nullable */ [] cmdarray, String /*@ nullable */ [] envp, /*@ nullable */ java.io.File dir) throws java.io.IOException;
+
+    //@ non_null_by_default
+    public static final class Version implements Comparable<Version> {
+      //-RAC@ public represents toStringModeled = false;
+
+      //@ public behavior
+      //@   recommends s != null else NullPointerException;
+      //@   ensures \fresh(\result);
+      //@   signals_only IllegalArgumentException;
+      //@ pure
+      public static Version parse(/*@ nullable */ String s);
+
+      //@ public normal_behavior
+      //@   ensures \result >= 0;
+      //@ spec_pure
+      public int feature();
+
+      //@ public normal_behavior
+      //@   ensures \result >= 0;
+      //@ spec_pure
+      public int interim();
+
+      //@ public normal_behavior
+      //@   ensures \result >= 0;
+      //@ spec_pure
+      public int update();
+
+      //@ public normal_behavior
+      //@   ensures \result >= 0;
+      //@ spec_pure
+      public int patch();
+
+      //@ public normal_behavior
+      //@   ensures \result == feature();
+      //@ spec_pure
+      @Deprecated(since = "10") public int major();
+
+      //@ public normal_behavior
+      //@   ensures \result == interim();
+      //@ spec_pure
+      @Deprecated(since = "10") public int minor();
+
+      //@ public normal_behavior
+      //@   ensures \result == update();
+      //@ spec_pure
+      @Deprecated(since = "10") public int security();
+
+      //@ public normal_behavior
+      //@   ensures \result.size() >= 1;
+      //@ pure
+      public List<Integer> version();
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      public Optional<String> pre();
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      public Optional<Integer> build();
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      public Optional<String> optional();
+
+      //@ also public behavior
+      //@   recommends obj != null else NullPointerException;
+      //@   ensures obj == this ==> \result == 0;
+      //@   signals (Exception) false;
+      //@ pure
+      public int compareTo(/*@ nullable */ Version obj);
+
+      //@ public normal_behavior
+      //@   recommends obj != null else NullPointerException;
+      //@   ensures obj == this ==> \result == 0;
+      //@ pure
+      public int compareToIgnoreOptional(/*@ nullable */ Version obj);
+
+      //@ pure
+      public String toString();
+
+      //@ also public normal_behavior
+      //@   ensures obj == this ==> \result;
+      //@   ensures \result ==> obj instanceof Version;
+      //@ pure
+      public boolean equals(/*@ nullable */ Object obj);
+
+      //@ public normal_behavior
+      //@   ensures obj == this ==> \result;
+      //@   ensures \result ==> obj instanceof Version;
+      //@ pure
+      public boolean equalsIgnoreOptional(/*@ nullable */ Object obj);
+
+      public int hashCode();
+    }
 }

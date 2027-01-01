@@ -1,0 +1,89 @@
+package java.util.concurrent;
+
+// The model fields are what the current thread knows of the future: another thread may complete it at any time.
+// If done, a future is cancelled, failed (then get throws an ExecutionException) or has the value.
+//@ non_null_by_default
+public interface Future<V> {
+
+  //-RAC@ public instance model boolean done; in objectState;
+  //-RAC@ public instance model boolean cancelled; in objectState;
+  //-RAC@ public instance model boolean failed; in objectState;
+  //-RAC@ public instance model nullable Object value; in objectState;
+
+  // Only if done holds do cancelled, failed and value matter. (Not an invariant, as calls that may change anything would lose it.)
+  // May run other code, for example that of a dependent task
+  //@ public normal_behavior
+  //@   assignable \everything;
+  //-RAC@   ensures \old(done && !cancelled) ==> !\result;
+  //-RAC@   ensures \old(done) ==> done && cancelled == \old(cancelled) && failed == \old(failed) && value == \old(value);
+  boolean cancel(boolean mayInterruptIfRunning);
+
+  //@ public normal_behavior
+  //-RAC@   ensures done ==> \result == cancelled;
+  //@ pure
+  boolean isCancelled();
+
+  //@ public normal_behavior
+  //-RAC@   ensures done ==> \result;
+  //@ pure
+  boolean isDone();
+
+  // Other threads run while the current one waits
+  //@ public behavior
+  //-RAC@   requires !done;
+  //@   assignable \everything;
+  //-RAC@   ensures done && !cancelled && !failed && \result == value;
+  //@   signals_only InterruptedException, ExecutionException, CancellationException;
+  //-RAC@   signals (ExecutionException e) done && !cancelled && failed;
+  //-RAC@   signals (CancellationException e) done && cancelled;
+  //-RAC@ also public behavior
+  //-RAC@   requires done;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures !cancelled && !failed && \result == value;
+  //-RAC@   signals_only InterruptedException, ExecutionException, CancellationException;
+  //-RAC@   signals (ExecutionException e) !cancelled && failed;
+  //-RAC@   signals (CancellationException e) cancelled;
+  /*@ nullable */ V get() throws InterruptedException, ExecutionException;
+
+  //@ public behavior
+  //-RAC@   requires !done;
+  //@   assignable \everything;
+  //-RAC@   ensures done && !cancelled && !failed && \result == value;
+  //@   signals_only InterruptedException, ExecutionException, CancellationException, TimeoutException;
+  //-RAC@   signals (ExecutionException e) done && !cancelled && failed;
+  //-RAC@   signals (CancellationException e) done && cancelled;
+  //-RAC@ also public behavior
+  //-RAC@   requires done;
+  //-RAC@   assignable \nothing;
+  //-RAC@   ensures !cancelled && !failed && \result == value;
+  //-RAC@   signals_only InterruptedException, ExecutionException, CancellationException;
+  //-RAC@   signals (ExecutionException e) !cancelled && failed;
+  //-RAC@   signals (CancellationException e) cancelled;
+  /*@ nullable */ V get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException;
+
+  //@ public behavior
+  //-RAC@   ensures done ==> !cancelled && !failed && \result == value;
+  //@   signals_only IllegalStateException;
+  //-RAC@   signals (IllegalStateException e) !done || cancelled || failed;
+  //@ pure
+  default /*@ nullable */ V resultNow();
+
+  //@ public behavior
+  //-RAC@   ensures done ==> !cancelled && failed;
+  //@   signals_only IllegalStateException;
+  //-RAC@   signals (IllegalStateException e) !done || cancelled || !failed;
+  //@ pure
+  default /*@ nullable */ Throwable exceptionNow();
+
+  //@ non_null_by_default
+  public static enum State {
+    RUNNING, SUCCESS, FAILED, CANCELLED;
+  }
+
+  //@ public normal_behavior
+  //-RAC@   ensures done && cancelled ==> \result == State.CANCELLED;
+  //-RAC@   ensures done && !cancelled && failed ==> \result == State.FAILED;
+  //-RAC@   ensures done && !cancelled && !failed ==> \result == State.SUCCESS;
+  //@ pure
+  default State state();
+}

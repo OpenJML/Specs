@@ -1,0 +1,61 @@
+package java.util;
+
+// The top of the stack is the last element of the vector
+//@ non_null_by_default
+public class Stack<E> extends Vector<E> {
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0 && containsNull;
+  //@   ensures isEmpty();
+  //@ pure
+  public Stack();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   requires containsNull | item != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == item;
+  //-RAC@   ensures \not_modified(containsNull);
+  //-RAC@   ensures elementCount == \old(elementCount) + 1 && values.length == \old(values.length) + 1;
+  //-RAC@   ensures values[values.length-1] == item;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+  //+RAC@ public normal_behavior
+  //+RAC@   ensures \result == item && size() == \old(size()) + 1 && peek() == item;
+  public E push(E item);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends values.length > 0 else EmptyStackException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == \old(_get(values.length-1));
+  //-RAC@   ensures !containsNull ==> \result != null;
+  //-RAC@   ensures \not_modified(containsNull);
+  //-RAC@   ensures elementCount == \old(elementCount) - 1 && values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i]));
+  //+RAC@ public normal_behavior
+  //+RAC@   recommends !isEmpty() else EmptyStackException;
+  //+RAC@   ensures \result == \old(peek()) && size() == \old(size()) - 1;
+  public synchronized E pop();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends values.length > 0 else EmptyStackException;
+  //-RAC@   ensures \result == _get(values.length-1);
+  //-RAC@   ensures !containsNull ==> \result != null;
+  //+RAC@ public normal_behavior
+  //+RAC@   recommends !isEmpty() else EmptyStackException;
+  //+RAC@   ensures \result == get(size()-1);
+  //@ spec_pure
+  public synchronized E peek();
+
+  //@ public normal_behavior
+  //@   ensures \result == isEmpty();
+  //@ spec_pure
+  public boolean empty();
+
+  // The distance from the top, which is at distance 1
+  //@ public normal_behavior
+  //@   ensures \result == -1 || 1 <= \result <= size();
+  //@   ensures (\result == -1) == !contains(o);
+  //-RAC@   ensures \result != -1 ==> Objects.isEqualTo(o, values[values.length-\result]);
+  //-RAC@   ensures (\forall int i; 1 <= i < \result; !Objects.isEqualTo(o, values[values.length-i]));
+  //@ spec_pure
+  public synchronized int search(/*@ nullable */ Object o);
+}

@@ -1,0 +1,156 @@
+package java.util.concurrent;
+
+import java.util.*;
+
+//@ non_null_by_default
+public class LinkedBlockingDeque<E> extends AbstractQueue<E> implements BlockingDeque<E>, java.io.Serializable {
+
+  //-RAC@ public invariant bounded && !unbounded && maxSize >= 1 && !containsNull && !nullQueryThrows && !typedQueries;
+  //-RAC@ public invariant viewed == null && viewedMap == null; // not a view of another collection
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //-RAC@   ensures maxSize == Integer.MAX_VALUE;
+  //@ pure
+  public LinkedBlockingDeque();
+
+  //@ public normal_behavior
+  //@   recommends capacity >= 1 else IllegalArgumentException;
+  //-RAC@   ensures values.length == 0;
+  //-RAC@   ensures maxSize == capacity;
+  //@ pure
+  public LinkedBlockingDeque(int capacity);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   recommends c == null || !c.containsNull || !(\exists \bigint i; 0 <= i < c.values.length; c.values[i] == null) else NullPointerException;
+  //-RAC@   ensures maxSize == Integer.MAX_VALUE;
+  //-RAC@   ensures values.length == c.values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == c.values[i]);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public LinkedBlockingDeque(/*@ nullable */ Collection<? extends E> c);
+
+  public void addFirst(/*@ nullable */ E e);
+
+  public void addLast(/*@ nullable */ E e);
+
+  public boolean offerFirst(/*@ nullable */ E e);
+
+  public boolean offerLast(/*@ nullable */ E e);
+
+  public void putFirst(/*@ nullable */ E e) throws InterruptedException;
+
+  public void putLast(/*@ nullable */ E e) throws InterruptedException;
+
+  public boolean offerFirst(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  public boolean offerLast(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  public E removeFirst();
+
+  public E removeLast();
+
+  public /*@ nullable */ E pollFirst();
+
+  public /*@ nullable */ E pollLast();
+
+  public E takeFirst() throws InterruptedException;
+
+  public E takeLast() throws InterruptedException;
+
+  public /*@ nullable */ E pollFirst(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  public /*@ nullable */ E pollLast(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  //@ spec_pure
+  public E getFirst();
+
+  //@ spec_pure
+  public E getLast();
+
+  //@ spec_pure
+  public /*@ nullable */ E peekFirst();
+
+  //@ spec_pure
+  public /*@ nullable */ E peekLast();
+
+  public boolean removeFirstOccurrence(/*@ nullable */ Object o);
+
+  public boolean removeLastOccurrence(/*@ nullable */ Object o);
+
+  public boolean add(/*@ nullable */ E e);
+
+  public boolean offer(/*@ nullable */ E e);
+
+  public void put(/*@ nullable */ E e) throws InterruptedException;
+
+  public boolean offer(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  public E remove();
+
+  public /*@ nullable */ E poll();
+
+  public E take() throws InterruptedException;
+
+  public /*@ nullable */ E poll(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  //@ spec_pure
+  public E element();
+
+  //@ spec_pure
+  public /*@ nullable */ E peek();
+
+  //@ spec_pure
+  public int remainingCapacity();
+
+  public int drainTo(/*@ nullable */ Collection<? super E> c);
+
+  public int drainTo(/*@ nullable */ Collection<? super E> c, int maxElements);
+
+  public void push(/*@ nullable */ E e);
+
+  public E pop();
+
+  public boolean remove(/*@ nullable */ Object o);
+
+  //@ strictly_pure helper
+  public int size();
+
+  //@ spec_pure
+  public boolean contains(/*@ nullable */ Object o);
+
+  public boolean addAll(/*@ nullable */ Collection<? extends E> c);
+
+  //@ pure
+  public Object[] toArray();
+
+  public <T> T[] toArray(T[] a);
+
+  public String toString();
+
+  public void clear();
+
+  //@ pure
+  public Iterator<E> iterator();
+
+  //@ pure
+  public Iterator<E> descendingIterator();
+
+  //@ pure
+  public Spliterator<E> spliterator();
+
+  public void forEach(/*@ nullable */ java.util.function.Consumer<? super E> action);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires filter != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures true;
+  public boolean removeIf(/*@ nullable */ java.util.function.Predicate<? super E> filter);
+
+  public boolean removeAll(/*@ nullable */ Collection<?> c);
+
+  public boolean retainAll(/*@ nullable */ Collection<?> c);
+}

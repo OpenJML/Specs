@@ -1,0 +1,220 @@
+package java.util.concurrent;
+
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.Queue;
+import java.util.Deque;
+
+//@ non_null_by_default
+public interface BlockingDeque<E> extends BlockingQueue<E>, Deque<E> {
+
+  //-RAC@ also public behavior
+  //-RAC@   requires bounded && values.length >= maxSize && e != null;
+  //-RAC@   ensures false;
+  //-RAC@   signals_only IllegalStateException;
+  //-RAC@   signals (IllegalStateException e_) values == \old(values);
+  void addFirst(/*@ nullable */ E e);
+
+  //-RAC@ also public behavior
+  //-RAC@   requires bounded && values.length >= maxSize && e != null;
+  //-RAC@   ensures false;
+  //-RAC@   signals_only IllegalStateException;
+  //-RAC@   signals (IllegalStateException e_) values == \old(values);
+  void addLast(/*@ nullable */ E e);
+
+  //-RAC@ also public behavior
+  //-RAC@   requires bounded || unbounded;
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == (unbounded || \old(values.length) < maxSize);
+  boolean offerFirst(/*@ nullable */ E e);
+
+  //-RAC@ also public behavior
+  //-RAC@   requires bounded || unbounded;
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == (unbounded || \old(values.length) < maxSize);
+  boolean offerLast(/*@ nullable */ E e);
+
+  //-RAC@ public behavior
+  //-RAC@   requires unbounded || values.length < maxSize;
+  //-RAC@   recommends e != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures true ==> values.length == \old(values.length) + 1;
+  //-RAC@   ensures true ==> values[0] == e;
+  //-RAC@   ensures true ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i+1] == \old(values[i]));
+  //-RAC@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e_) values == \old(values);
+  //-RAC@ also public behavior
+  //-RAC@   requires !(unbounded || values.length < maxSize);
+  //-RAC@   recommends e != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   signals_only InterruptedException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only InterruptedException, NullPointerException;
+  void putFirst(/*@ nullable */ E e) throws InterruptedException;
+
+  //-RAC@ public behavior
+  //-RAC@   requires unbounded || values.length < maxSize;
+  //-RAC@   recommends e != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures true ==> values.length == \old(values.length) + 1;
+  //-RAC@   ensures true ==> values[values.length-1] == e;
+  //-RAC@   ensures true ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+  //-RAC@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e_) values == \old(values);
+  //-RAC@ also public behavior
+  //-RAC@   requires !(unbounded || values.length < maxSize);
+  //-RAC@   recommends e != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   signals_only InterruptedException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only InterruptedException, NullPointerException;
+  void putLast(/*@ nullable */ E e) throws InterruptedException;
+
+  //-RAC@ public behavior
+  //-RAC@   recommends e != null else NullPointerException;
+  //-RAC@   recommends unit != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures (unbounded || \old(values.length) < maxSize) ==> \result;
+  //-RAC@   ensures \result && (unbounded || \old(values.length) < maxSize) ==> values.length == \old(values.length) + 1;
+  //-RAC@   ensures \result && (unbounded || \old(values.length) < maxSize) ==> values[0] == e;
+  //-RAC@   ensures \result && (unbounded || \old(values.length) < maxSize) ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i+1] == \old(values[i]));
+  //-RAC@   ensures !\result ==> values == \old(values);
+  //-RAC@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e_) values == \old(values);
+  //+RAC@ public behavior
+  //+RAC@   signals_only InterruptedException, NullPointerException;
+  boolean offerFirst(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  //-RAC@ public behavior
+  //-RAC@   recommends e != null else NullPointerException;
+  //-RAC@   recommends unit != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures (unbounded || \old(values.length) < maxSize) ==> \result;
+  //-RAC@   ensures \result && (unbounded || \old(values.length) < maxSize) ==> values.length == \old(values.length) + 1;
+  //-RAC@   ensures \result && (unbounded || \old(values.length) < maxSize) ==> values[values.length-1] == e;
+  //-RAC@   ensures \result && (unbounded || \old(values.length) < maxSize) ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+  //-RAC@   ensures !\result ==> values == \old(values);
+  //-RAC@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e_) values == \old(values);
+  //+RAC@ public behavior
+  //+RAC@   signals_only InterruptedException, NullPointerException;
+  boolean offerLast(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  //-RAC@ public behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == \old(_get(0));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i+1]));
+  //-RAC@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e_) values == \old(values);
+  //-RAC@ also public behavior
+  //-RAC@   requires values.length == 0;
+  //-RAC@   assignable values;
+  //-RAC@   signals_only InterruptedException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only InterruptedException;
+  E takeFirst() throws InterruptedException;
+
+  //-RAC@ public behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == \old(_get(values.length-1));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i]));
+  //-RAC@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e_) values == \old(values);
+  //-RAC@ also public behavior
+  //-RAC@   requires values.length == 0;
+  //-RAC@   assignable values;
+  //-RAC@   signals_only InterruptedException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only InterruptedException;
+  E takeLast() throws InterruptedException;
+
+  //-RAC@ public behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   recommends unit != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result != null;
+  //-RAC@   ensures \result == \old(_get(0));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i+1]));
+  //-RAC@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e_) values == \old(values);
+  //-RAC@ also public behavior
+  //-RAC@   requires values.length == 0;
+  //-RAC@   recommends unit != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == null ==> values.length == 0;
+  //-RAC@   signals_only InterruptedException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only InterruptedException, NullPointerException;
+  /*@ nullable */ E pollFirst(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  //-RAC@ public behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   recommends unit != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result != null;
+  //-RAC@   ensures \result == \old(_get(values.length-1));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i]));
+  //-RAC@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e_) values == \old(values);
+  //-RAC@ also public behavior
+  //-RAC@   requires values.length == 0;
+  //-RAC@   recommends unit != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == null ==> values.length == 0;
+  //-RAC@   signals_only InterruptedException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only InterruptedException, NullPointerException;
+  /*@ nullable */ E pollLast(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  boolean removeFirstOccurrence(/*@ nullable */ Object o);
+
+  boolean removeLastOccurrence(/*@ nullable */ Object o);
+
+  boolean add(/*@ nullable */ E e);
+
+  boolean offer(/*@ nullable */ E e);
+
+  void put(/*@ nullable */ E e) throws InterruptedException;
+
+  boolean offer(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  E remove();
+
+  /*@ nullable */ E poll();
+
+  E take() throws InterruptedException;
+
+  /*@ nullable */ E poll(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  //@ spec_pure
+  E element();
+
+  //@ spec_pure
+  /*@ nullable */ E peek();
+
+  boolean remove(/*@ nullable */ Object o);
+
+  //@ spec_pure
+  boolean contains(/*@ nullable */ Object o);
+
+  //@ strictly_pure helper
+  int size();
+
+  //@ pure
+  Iterator<E> iterator();
+
+  //-RAC@ also public behavior
+  //-RAC@   requires bounded && values.length >= maxSize && e != null;
+  //-RAC@   ensures false;
+  //-RAC@   signals_only IllegalStateException;
+  //-RAC@   signals (IllegalStateException e_) values == \old(values);
+  void push(/*@ nullable */ E e);
+}

@@ -8,10 +8,30 @@ public interface Predicate<T> {
     //@ pure // not spec_pure: implementations need not be deterministic; Predicate.Pure.test is spec_pure (#1392)
     public abstract boolean test(T t);
     
-//    public Predicate<T> and(Predicate<? super T>);
-//    public Predicate<T> negate();
-//    public Predicate<T> or(Predicate<? super T>);
-//    public static <T> Predicate<T> isEqual(java.lang.Object);
+    //@ public normal_behavior
+    //@   recommends other != null else NullPointerException;
+    //@ pure
+    default Predicate<T> and(/*@ nullable */ Predicate<? super T> other);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    default Predicate<T> negate();
+
+    //@ public normal_behavior
+    //@   recommends other != null else NullPointerException;
+    //@ pure
+    default Predicate<T> or(/*@ nullable */ Predicate<? super T> other);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    static <T> Predicate<T> isEqual(/*@ nullable */ Object targetRef);
+
+    //@ public normal_behavior
+    //@   recommends target != null else NullPointerException;
+    //@ pure
+    static <T> Predicate<T> not(/*@ nullable */ Predicate<? super T> target);
 
     /*@
     model public static interface Pure<T> extends Predicate<T> {

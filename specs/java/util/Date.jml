@@ -18,206 +18,210 @@
 
 package java.util;
 
-import java.util.Calendar;
-import java.util.GregorianCalendar;
-import java.util.TimeZone;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
-import java.io.ObjectInputStream;
-import java.lang.ref.SoftReference;
+import java.time.Instant;
 
+// A Date is a number of milliseconds since January 1, 1970, 00:00:00 GMT.
+// INCOMPLETE: the relation of the calendar fields to the time, which depends on the default time zone
 /** JML's specification of java.util.Date.
  * Some of this specification is taken from ESC/Java.
  * @version $Revision: 1599 $
  * @author Kristina Boysen
  */
-//@ non_null_by_default immutable
-public class Date implements java.io.Serializable, Cloneable, Comparable {
-    private /*@ spec_public */ transient long fastTime; //@ in equalityState;
-    
-    /*@ public normal_behavior
-       @   ensures true;
-       @ pure
-       @*/
-    public Date();
-    
-    //@ public normal_behavior
-    //-RAC@    ensures fastTime == date;
-    //@  pure
-    public Date(long date);
+//@ non_null_by_default
+public class Date implements java.io.Serializable, Cloneable, Comparable<Date> {
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public Date(int year, int month, int date);
+  //@ spec_public
+  private transient long fastTime; //@ in equalityState;
+  //-RAC@ public represents toStringModeled = false;
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public Date(int year, int month, int date, int hrs, int min);
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Date();
 
-   /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public Date(int year, int month, int date, int hrs, int min, int sec);
+  //@ public normal_behavior
+  //-RAC@   ensures fastTime == date;
+  //+RAC@   ensures getTime() == date;
+  //@ pure
+  public Date(long date);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public Date(String s);
+  // The year is counted from 1900 and the month from 0; the arguments need not be in their usual ranges
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated public Date(int year, int month, int date);
 
-   /*@ also
-       @ public normal_behavior
-       @   assignable \nothing; ensures \fresh(\result);
-       @   //-RAC@ ensures ((Date)\result).isEqualTo(this);
-       @*/
-    public Object clone();
-    
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public static long UTC(int year, int month, int date,
-                           int hrs, int min, int sec);
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated public Date(int year, int month, int date, int hrs, int min);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public static long parse(String s);
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated public Date(int year, int month, int date, int hrs, int min, int sec);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public int getYear();
+  // IllegalArgumentException if s is null or is not a date
+  //@ public behavior
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  @Deprecated public Date(/*@ nullable */ String s);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public void setYear(int year);
+  //@ also public normal_behavior
+  //@   ensures \result instanceof Date && \result != this && ((Date)\result).getTime() == getTime();
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public Object clone();
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public int getMonth();
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated public static long UTC(int year, int month, int date, int hrs, int min, int sec);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public void setMonth(int month);
+  //@ public behavior
+  //@   requires s != null;
+  //@   signals_only IllegalArgumentException;
+  //@ also public exceptional_behavior
+  //@   requires s == null;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  @Deprecated public static long parse(/*@ nullable */ String s);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public int getDate();
+  // The year minus 1900
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated public int getYear();
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public void setDate(int date);
+  //@ public normal_behavior
+  //-RAC@   assignable fastTime;
+  @Deprecated public void setYear(int year);
 
-   /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public int getDay();
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 11;
+  //@ pure
+  @Deprecated public int getMonth();
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public int getHours();
-    
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public void setHours(int hours);
+  //@ public normal_behavior
+  //-RAC@   assignable fastTime;
+  @Deprecated public void setMonth(int month);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public int getMinutes();
+  //@ public normal_behavior
+  //@   ensures 1 <= \result <= 31;
+  //@ pure
+  @Deprecated public int getDate();
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public void setMinutes(int minutes);
+  //@ public normal_behavior
+  //-RAC@   assignable fastTime;
+  @Deprecated public void setDate(int date);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public int getSeconds();
+  // 0 is Sunday
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 6;
+  //@ pure
+  @Deprecated public int getDay();
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public void setSeconds(int seconds);
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 23;
+  //@ pure
+  @Deprecated public int getHours();
 
-    //@ public normal_behavior
-    //-RAC@    ensures \result == fastTime;
-    public /*@ spec_pure @*/ long getTime();
-    
-    //@ public normal_behavior
-    //-RAC@    assignable fastTime;
-    //-RAC@    ensures fastTime == time;
-    public void setTime(long time);
+  //@ public normal_behavior
+  //-RAC@   assignable fastTime;
+  @Deprecated public void setHours(int hours);
 
-    /*@ public normal_behavior
-       @   requires when != null;
-       @   assignable \nothing;
-       @   ensures \result == (this.getTime() < when.getTime());
-       @*/
-    public /*@ spec_pure @*/ boolean before(Date when);
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 59;
+  //@ pure
+  @Deprecated public int getMinutes();
 
-    /*@ public normal_behavior
-       @   requires when != null;
-       @   assignable \nothing;
-       @   ensures \result == (this.getTime() > when.getTime());
-       @*/
-    public /*@ spec_pure @*/ boolean after(Date when);
-    
-    //-RAC@ also public normal_behavior
-    //-RAC@   reads this.equalityState, obj.equalityState;
-    //-RAC@   ensures \result == (obj instanceof Date && this.getTime() == ((Date)obj).getTime());
-    //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
+  //@ public normal_behavior
+  //-RAC@   assignable fastTime;
+  @Deprecated public void setMinutes(int minutes);
 
-    /*@ also public normal_behavior
-       @   assignable privateState;
-       @   ensures \result == (obj instanceof Date && this.getTime() == ((Date)obj).getTime());
-       @*/
-    //-RAC@ ensures \result == isEqualTo(obj);
-    public boolean equals(/*@ nullable */ Object obj);
+  // 60 and 61 only for leap seconds
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 61;
+  //@ pure
+  @Deprecated public int getSeconds();
 
-    /*@ public normal_behavior
-       @   requires anotherDate != null && this.before(anotherDate);
-       @   assignable \nothing;
-       @   ensures \result < 0;
-       @ also
-       @ public normal_behavior
-       @   requires anotherDate != null && this.getTime() == anotherDate.getTime();
-       @   assignable \nothing;
-       @   ensures \result == 0;
-       @ also
-       @ public normal_behavior
-       @   requires anotherDate != null && this.after(anotherDate);
-       @   assignable \nothing;
-       @   ensures \result > 0;
-       @*/
-    public /*@ spec_pure @*/ int compareTo(Date anotherDate);
+  //@ public normal_behavior
+  //-RAC@   assignable fastTime;
+  @Deprecated public void setSeconds(int seconds);
 
-//    /*@ also
-//       @ public normal_behavior
-//       @   requires o != null && o instanceof Date;
-//       @   assignable \nothing;
-//       @   ensures \result  == compareTo((Date) o);
-//       @*/
-//    public /*@ pure @*/ int compareTo(Object o);
+  //@ public normal_behavior
+  //-RAC@   ensures \result == fastTime;
+  //@ spec_pure
+  public long getTime();
 
-    // Specification is inherited
-    public int hashCode();
+  //@ public normal_behavior
+  //-RAC@   assignable fastTime;
+  //-RAC@   ensures fastTime == time;
+  //+RAC@   ensures getTime() == time;
+  public void setTime(long time);
 
-    /*@ also
-       @ public normal_behavior
-       @   assignable \nothing;
-       @   ensures (* \result is the String representation of Date *);
-       @*/
-    public String toString();
+  //@ public normal_behavior
+  //@   recommends when != null else NullPointerException;
+  //@   ensures \result == (getTime() < when.getTime());
+  //@ spec_pure
+  public boolean before(/*@ nullable */ Date when);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public String toLocaleString();
+  //@ public normal_behavior
+  //@   recommends when != null else NullPointerException;
+  //@   ensures \result == (getTime() > when.getTime());
+  //@ spec_pure
+  public boolean after(/*@ nullable */ Date when);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public String toGMTString();
+  // The value of equals, for use in specifications (#8)
+  //-RAC@ also public normal_behavior
+  //-RAC@   reads this.equalityState, obj.equalityState;
+  //-RAC@   ensures \result == (obj instanceof Date && fastTime == ((Date)obj).fastTime);
+  //-RAC@ public model pure boolean isEqualTo(nullable Object obj);
 
-    /** @deprecated as of JDK 1.1 */
-    @Deprecated
-    public int getTimezoneOffset();
-    
-    //@ model public final non_null java.time.Instant instant;
-    
-    //@ public normal_behavior
-    //-RAC@   ensures \result == instant;
-    //@ pure
-    public java.time.Instant toInstant();
+  //@ also public normal_behavior
+  //@   assignable privateState;
+  //@   ensures \result == (obj instanceof Date && getTime() == ((Date)obj).getTime());
+  //-RAC@   ensures \result == isEqualTo(obj);
+  public boolean equals(/*@ nullable */ Object obj);
+
+  //@ also public normal_behavior
+  //@   recommends anotherDate != null else NullPointerException;
+  //@   ensures \result == (getTime() < anotherDate.getTime() ? -1 : getTime() == anotherDate.getTime() ? 0 : 1);
+  //@ spec_pure
+  public int compareTo(/*@ nullable */ Date anotherDate);
+
+  public int hashCode();
+
+  //@ pure
+  public String toString();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated public String toLocaleString();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated public String toGMTString();
+
+  // In minutes
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated public int getTimezoneOffset();
+
+  //@ public normal_behavior
+  //@   requires instant == null || Long.MIN_VALUE <= (\bigint)instant.getEpochSecond() * 1000 + instant.getNano() / 1000000 <= Long.MAX_VALUE else IllegalArgumentException;
+  //@   recommends instant != null else NullPointerException;
+  //@   ensures \result.getTime() == (\bigint)instant.getEpochSecond() * 1000 + instant.getNano() / 1000000;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public static Date from(/*@ nullable */ Instant instant);
+
+  // java.sql.Date and java.sql.Time throw UnsupportedOperationException
+  //@ public normal_behavior
+  //@   ensures (\bigint)\result.getEpochSecond() * 1000000000 + \result.getNano() == (\bigint)getTime() * 1000000;
+  //@ pure
+  public Instant toInstant();
 }

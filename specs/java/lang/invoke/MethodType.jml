@@ -1,0 +1,235 @@
+package java.lang.invoke;
+
+import java.util.*;
+import java.lang.constant.*;
+
+//@ non_null_by_default
+public final /*@ immutable */ class MethodType implements Constable, TypeDescriptor.OfMethod<Class<?>, MethodType>, java.io.Serializable {
+
+  //@ public behavior
+  //@   recommends rtype != null else NullPointerException;
+  //@   recommends ptypes != null else NullPointerException;
+  //@   recommends ptypes == null || (\forall int i; 0 <= i < ptypes.length; ptypes[i] != null) else NullPointerException;
+  //@   ensures \result.returnType() == rtype;
+  //@   ensures \result.parameterCount() == ptypes.length;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodType methodType(/*@ nullable */ Class<?> rtype, Class<?> /*@ nullable */ [] ptypes);
+
+  // For this and other methods with a list, a NullPointerException also if it has a null element
+  //@ public behavior
+  //@   recommends rtype != null else NullPointerException;
+  //@   recommends ptypes != null else NullPointerException;
+  //@   ensures \result.returnType() == rtype;
+  //@   ensures \result.parameterCount() == ptypes.size();
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public static MethodType methodType(/*@ nullable */ Class<?> rtype, /*@ nullable */ List<Class<?>> ptypes);
+
+  //@ public behavior
+  //@   recommends rtype != null else NullPointerException;
+  //@   recommends ptype0 != null else NullPointerException;
+  //@   recommends ptypes != null else NullPointerException;
+  //@   recommends ptypes == null || (\forall int i; 0 <= i < ptypes.length; ptypes[i] != null) else NullPointerException;
+  //@   ensures \result.returnType() == rtype;
+  //@   ensures \result.parameterCount() == 1 + ptypes.length;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static MethodType methodType(/*@ nullable */ Class<?> rtype, /*@ nullable */ Class<?> ptype0, /*@ nullable */ Class<?>... ptypes);
+
+  //@ public normal_behavior
+  //@   recommends rtype != null else NullPointerException;
+  //@   ensures \result.returnType() == rtype;
+  //@   ensures \result.parameterCount() == 0;
+  //@ pure
+  public static MethodType methodType(/*@ nullable */ Class<?> rtype);
+
+  //@ public normal_behavior
+  //@   recommends rtype != null else NullPointerException;
+  //@   recommends ptype0 != null else NullPointerException;
+  //@   recommends (Object)ptype0 != void.class else IllegalArgumentException;
+  //@   ensures \result.returnType() == rtype;
+  //@   ensures \result.parameterCount() == 1;
+  //@   ensures \result.parameterType(0) == ptype0;
+  //@ pure
+  public static MethodType methodType(/*@ nullable */ Class<?> rtype, /*@ nullable */ Class<?> ptype0);
+
+  //@ public normal_behavior
+  //@   recommends rtype != null else NullPointerException;
+  //@   recommends ptypes != null else NullPointerException;
+  //@   ensures \result.returnType() == rtype;
+  //@   ensures \result.parameterCount() == ptypes.parameterCount();
+  //@ pure
+  public static MethodType methodType(/*@ nullable */ Class<?> rtype, /*@ nullable */ MethodType ptypes);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= objectArgCount <= (finalArray ? 254 : 255) else IllegalArgumentException;
+  //@   ensures \result.returnType() == Object.class;
+  //@   ensures \result.parameterCount() == objectArgCount + (finalArray ? 1 : 0);
+  //@ pure
+  public static MethodType genericMethodType(int objectArgCount, boolean finalArray);
+
+  //@ public normal_behavior
+  //@   recommends 0 <= objectArgCount <= 255 else IllegalArgumentException;
+  //@   ensures \result.returnType() == Object.class;
+  //@   ensures \result.parameterCount() == objectArgCount;
+  //@ pure
+  public static MethodType genericMethodType(int objectArgCount);
+
+  //@ also public normal_behavior
+  //@   recommends nptype != null else NullPointerException;
+  //@   recommends (Object)nptype != void.class else IllegalArgumentException;
+  //@   recommends 0 <= num < parameterCount() else IndexOutOfBoundsException;
+  //@   ensures \result.returnType() == returnType();
+  //@   ensures \result.parameterCount() == parameterCount();
+  //@   ensures \result.parameterType(num) == nptype;
+  //@ pure
+  public MethodType changeParameterType(int num, /*@ nullable */ Class<?> nptype);
+
+  //@ also public behavior
+  //@   recommends ptypesToInsert != null else NullPointerException;
+  //@   recommends ptypesToInsert == null || (\forall int i; 0 <= i < ptypesToInsert.length; ptypesToInsert[i] != null) else NullPointerException;
+  //@   recommends 0 <= num <= parameterCount() else IndexOutOfBoundsException;
+  //@   ensures \result.returnType() == returnType();
+  //@   ensures \result.parameterCount() == parameterCount() + ptypesToInsert.length;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public MethodType insertParameterTypes(int num, /*@ nullable */ Class<?>... ptypesToInsert);
+
+  //@ public behavior
+  //@   recommends ptypesToInsert != null else NullPointerException;
+  //@   recommends ptypesToInsert == null || (\forall int i; 0 <= i < ptypesToInsert.length; ptypesToInsert[i] != null) else NullPointerException;
+  //@   ensures \result.returnType() == returnType();
+  //@   ensures \result.parameterCount() == parameterCount() + ptypesToInsert.length;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public MethodType appendParameterTypes(/*@ nullable */ Class<?>... ptypesToInsert);
+
+  //@ public behavior
+  //@   recommends ptypesToInsert != null else NullPointerException;
+  //@   recommends 0 <= num <= parameterCount() else IndexOutOfBoundsException;
+  //@   ensures \result.returnType() == returnType();
+  //@   ensures \result.parameterCount() == parameterCount() + ptypesToInsert.size();
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public MethodType insertParameterTypes(int num, /*@ nullable */ List<Class<?>> ptypesToInsert);
+
+  //@ public behavior
+  //@   recommends ptypesToInsert != null else NullPointerException;
+  //@   ensures \result.returnType() == returnType();
+  //@   ensures \result.parameterCount() == parameterCount() + ptypesToInsert.size();
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public MethodType appendParameterTypes(/*@ nullable */ List<Class<?>> ptypesToInsert);
+
+  //@ also public normal_behavior
+  //@   recommends 0 <= start <= end <= parameterCount() else IndexOutOfBoundsException;
+  //@   ensures \result.returnType() == returnType();
+  //@   ensures \result.parameterCount() == parameterCount() - (end - start);
+  //@ pure
+  public MethodType dropParameterTypes(int start, int end);
+
+  //@ also public normal_behavior
+  //@   recommends nrtype != null else NullPointerException;
+  //@   ensures \result.returnType() == nrtype;
+  //@   ensures \result.parameterCount() == parameterCount();
+  //@ pure
+  public MethodType changeReturnType(/*@ nullable */ Class<?> nrtype);
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public boolean hasPrimitives();
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public boolean hasWrappers();
+
+  //@ public normal_behavior
+  //@   ensures \result.parameterCount() == parameterCount();
+  //@ pure
+  public MethodType erase();
+
+  //@ public normal_behavior
+  //@   ensures \result.parameterCount() == parameterCount();
+  //@   ensures \result.returnType() == Object.class;
+  //@ pure
+  public MethodType generic();
+
+  //@ public normal_behavior
+  //@   ensures \result.parameterCount() == parameterCount();
+  //@   ensures !\result.hasPrimitives();
+  //@ pure
+  public MethodType wrap();
+
+  //@ public normal_behavior
+  //@   ensures \result.parameterCount() == parameterCount();
+  //@   ensures !\result.hasWrappers();
+  //@ pure
+  public MethodType unwrap();
+
+  //@ also public normal_behavior
+  //@   reads \nothing;
+  //@   recommends 0 <= num < parameterCount() else IndexOutOfBoundsException;
+  //@   ensures true;
+  //@ spec_pure
+  public Class<?> parameterType(int num);
+
+  //@ also public normal_behavior
+  //@   reads \nothing;
+  //@   ensures 0 <= \result <= 255;
+  //@ spec_pure
+  public int parameterCount();
+
+  //@ also public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public Class<?> returnType();
+
+  //@ also public normal_behavior
+  //@   ensures \result.size() == parameterCount();
+  //@ pure
+  public List<Class<?>> parameterList();
+
+  //@ public normal_behavior
+  //@   ensures parameterCount() == 0 ==> \result == void.class;
+  //@ pure
+  public Class<?> lastParameterType();
+
+  //@ also public normal_behavior
+  //@   ensures \result.length == parameterCount();
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  public Class<?>[] parameterArray();
+
+  //@ spec_pure
+  public boolean equals(/*@ nullable */ Object x);
+
+  //@ spec_pure
+  public int hashCode();
+
+  //@ pure
+  public String toString();
+
+  //@ public behavior
+  //@   recommends descriptor != null else NullPointerException;
+  //@   ensures true;
+  //@   signals_only IllegalArgumentException, TypeNotPresentException;
+  //@ pure
+  public static MethodType fromMethodDescriptorString(/*@ nullable */ String descriptor, /*@ nullable */ ClassLoader loader) throws IllegalArgumentException, TypeNotPresentException;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public String toMethodDescriptorString();
+
+  //@ pure
+  public String descriptorString();
+
+  //@ pure
+  public Optional<MethodTypeDesc> describeConstable();
+}

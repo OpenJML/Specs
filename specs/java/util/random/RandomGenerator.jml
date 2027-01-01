@@ -1,4 +1,6 @@
 package java.util.random;
+
+import java.util.stream.*;
 //@ non_null_by_default
 public interface RandomGenerator {
     
@@ -143,4 +145,264 @@ public interface RandomGenerator {
 //  private long lambda$longs$2(long, long);
 //  private int lambda$ints$1(int, int);
 //  private double lambda$doubles$0(double, double);
+
+    // INCOMPLETE, for the methods returning streams: the length of the stream and the range of its elements
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    default DoubleStream doubles();
+
+    //@ public normal_behavior
+    //@   recommends Double.NEGATIVE_INFINITY < randomNumberOrigin && randomNumberOrigin < randomNumberBound && randomNumberBound < Double.POSITIVE_INFINITY else IllegalArgumentException;
+    //@ pure
+    default DoubleStream doubles(double randomNumberOrigin, double randomNumberBound);
+
+    //@ public normal_behavior
+    //@   recommends streamSize >= 0 else IllegalArgumentException;
+    //@ pure
+    default DoubleStream doubles(long streamSize);
+
+    //@ public normal_behavior
+    //@   recommends streamSize >= 0 else IllegalArgumentException;
+    //@   recommends Double.NEGATIVE_INFINITY < randomNumberOrigin && randomNumberOrigin < randomNumberBound && randomNumberBound < Double.POSITIVE_INFINITY else IllegalArgumentException;
+    //@ pure
+    default DoubleStream doubles(long streamSize, double randomNumberOrigin, double randomNumberBound);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    default IntStream ints();
+
+    //@ public normal_behavior
+    //@   recommends randomNumberOrigin < randomNumberBound else IllegalArgumentException;
+    //@ pure
+    default IntStream ints(int randomNumberOrigin, int randomNumberBound);
+
+    //@ public normal_behavior
+    //@   recommends streamSize >= 0 else IllegalArgumentException;
+    //@ pure
+    default IntStream ints(long streamSize);
+
+    //@ public normal_behavior
+    //@   recommends streamSize >= 0 else IllegalArgumentException;
+    //@   recommends randomNumberOrigin < randomNumberBound else IllegalArgumentException;
+    //@ pure
+    default IntStream ints(long streamSize, int randomNumberOrigin, int randomNumberBound);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    default LongStream longs();
+
+    //@ public normal_behavior
+    //@   recommends randomNumberOrigin < randomNumberBound else IllegalArgumentException;
+    //@ pure
+    default LongStream longs(long randomNumberOrigin, long randomNumberBound);
+
+    //@ public normal_behavior
+    //@   recommends streamSize >= 0 else IllegalArgumentException;
+    //@ pure
+    default LongStream longs(long streamSize);
+
+    //@ public normal_behavior
+    //@   recommends streamSize >= 0 else IllegalArgumentException;
+    //@   recommends randomNumberOrigin < randomNumberBound else IllegalArgumentException;
+    //@ pure
+    default LongStream longs(long streamSize, long randomNumberOrigin, long randomNumberBound);
+
+    //@ public normal_behavior
+    //@   recommends bytes != null else NullPointerException;
+    //@   assignable bytes[*], content;
+    default void nextBytes(byte /*@ nullable */ [] bytes);
+
+    //@ non_null_by_default
+    public static interface StreamableGenerator extends RandomGenerator {
+
+      //@ public normal_behavior
+      //@   requires name == null || isImplemented(name) else IllegalArgumentException;
+      //@   recommends name != null else NullPointerException;
+      //@   ensures true;
+      //@ pure
+      static StreamableGenerator of(/*@ nullable */ String name);
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      Stream<RandomGenerator> rngs();
+
+      //@ public normal_behavior
+      //@   recommends streamSize >= 0 else IllegalArgumentException;
+      //@ pure
+      default Stream<RandomGenerator> rngs(long streamSize);
+    }
+    //@ non_null_by_default
+    public static interface SplittableGenerator extends StreamableGenerator {
+
+      //@ public normal_behavior
+      //@   requires name == null || isImplemented(name) else IllegalArgumentException;
+      //@   recommends name != null else NullPointerException;
+      //@   ensures true;
+      //@ pure
+      static SplittableGenerator of(/*@ nullable */ String name);
+
+      //@ public normal_behavior
+      //@   assignable content;
+      //-RAC@   ensures \fresh(\result);
+      SplittableGenerator split();
+
+      //@ public normal_behavior
+      //@   recommends source != null else NullPointerException;
+      //@   assignable source.content;
+      //-RAC@   ensures \fresh(\result);
+      SplittableGenerator split(/*@ nullable */ SplittableGenerator source);
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      default Stream<SplittableGenerator> splits();
+
+      //@ public normal_behavior
+      //@   recommends streamSize >= 0 else IllegalArgumentException;
+      //@ pure
+      Stream<SplittableGenerator> splits(long streamSize);
+
+      //@ public normal_behavior
+      //@   recommends source != null else NullPointerException;
+      //@ pure
+      Stream<SplittableGenerator> splits(/*@ nullable */ SplittableGenerator source);
+
+      //@ public normal_behavior
+      //@   recommends streamSize >= 0 else IllegalArgumentException;
+      //@   recommends source != null else NullPointerException;
+      //@ pure
+      Stream<SplittableGenerator> splits(long streamSize, /*@ nullable */ SplittableGenerator source);
+
+      default Stream<RandomGenerator> rngs();
+
+      default Stream<RandomGenerator> rngs(long streamSize);
+    }
+    //@ non_null_by_default
+    public static interface JumpableGenerator extends StreamableGenerator {
+
+      //@ public normal_behavior
+      //@   requires name == null || isImplemented(name) else IllegalArgumentException;
+      //@   recommends name != null else NullPointerException;
+      //@   ensures true;
+      //@ pure
+      static JumpableGenerator of(/*@ nullable */ String name);
+
+      //@ public normal_behavior
+      //-RAC@   ensures \fresh(\result) && \result.content == content;
+      //@ pure
+      JumpableGenerator copy();
+
+      //@ public normal_behavior
+      //@   assignable content;
+      void jump();
+
+      //@ public normal_behavior
+      //@   ensures \result > 0;
+      //@ pure
+      double jumpDistance();
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      default Stream<RandomGenerator> jumps();
+
+      //@ public normal_behavior
+      //@   recommends streamSize >= 0 else IllegalArgumentException;
+      //@ pure
+      default Stream<RandomGenerator> jumps(long streamSize);
+
+      default Stream<RandomGenerator> rngs();
+
+      default Stream<RandomGenerator> rngs(long streamSize);
+
+      // The result is a copy of this generator before the jump
+      //@ public normal_behavior
+      //@   assignable content;
+      //-RAC@   ensures \fresh(\result) && \result.content == \old(content);
+      default RandomGenerator copyAndJump();
+    }
+    //@ non_null_by_default
+    public static interface LeapableGenerator extends JumpableGenerator {
+
+      //@ public normal_behavior
+      //@   requires name == null || isImplemented(name) else IllegalArgumentException;
+      //@   recommends name != null else NullPointerException;
+      //@   ensures true;
+      //@ pure
+      static LeapableGenerator of(/*@ nullable */ String name);
+
+      LeapableGenerator copy();
+
+      //@ public normal_behavior
+      //@   assignable content;
+      void leap();
+
+      //@ public normal_behavior
+      //@   ensures \result > 0;
+      //@ pure
+      double leapDistance();
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      default Stream<JumpableGenerator> leaps();
+
+      //@ public normal_behavior
+      //@   recommends streamSize >= 0 else IllegalArgumentException;
+      //@ pure
+      default Stream<JumpableGenerator> leaps(long streamSize);
+
+      //@ public normal_behavior
+      //@   assignable content;
+      //-RAC@   ensures \fresh(\result) && \result.content == \old(content);
+      default JumpableGenerator copyAndLeap();
+    }
+    //@ non_null_by_default
+    public static interface ArbitrarilyJumpableGenerator extends LeapableGenerator {
+
+      //@ public normal_behavior
+      //@   requires name == null || isImplemented(name) else IllegalArgumentException;
+      //@   recommends name != null else NullPointerException;
+      //@   ensures true;
+      //@ pure
+      static ArbitrarilyJumpableGenerator of(/*@ nullable */ String name);
+
+      ArbitrarilyJumpableGenerator copy();
+
+      // IllegalArgumentException if the generator does not support the distance
+      //@ public behavior
+      //@   assignable content;
+      //@   signals_only IllegalArgumentException;
+      void jumpPowerOfTwo(int logDistance);
+
+      // IllegalArgumentException if the generator does not support the distance
+      //@ public behavior
+      //@   assignable content;
+      //@   signals_only IllegalArgumentException;
+      void jump(double distance);
+
+      default void jump();
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      default Stream<ArbitrarilyJumpableGenerator> jumps(double distance);
+
+      //@ public normal_behavior
+      //@   recommends streamSize >= 0 else IllegalArgumentException;
+      //@ pure
+      default Stream<ArbitrarilyJumpableGenerator> jumps(long streamSize, double distance);
+
+      default void leap();
+
+      //@ public behavior
+      //@   assignable content;
+      //-RAC@   ensures \fresh(\result) && \result.content == \old(content);
+      //@   signals_only IllegalArgumentException;
+      default ArbitrarilyJumpableGenerator copyAndJump(double distance);
+    }
 }

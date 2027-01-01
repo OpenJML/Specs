@@ -1,0 +1,60 @@
+package java.lang.reflect;
+
+//@ non_null_by_default
+public enum ClassFileFormatVersion {
+
+  RELEASE_0(45),
+  RELEASE_1(45),
+  RELEASE_2(46),
+  RELEASE_3(47),
+  RELEASE_4(48),
+  RELEASE_5(49),
+  RELEASE_6(50),
+  RELEASE_7(51),
+  RELEASE_8(52),
+  RELEASE_9(53),
+  RELEASE_10(54),
+  RELEASE_11(55),
+  RELEASE_12(56),
+  RELEASE_13(57),
+  RELEASE_14(58),
+  RELEASE_15(59),
+  RELEASE_16(60),
+  RELEASE_17(61),
+  RELEASE_18(62),
+  RELEASE_19(63),
+  RELEASE_20(64),
+  RELEASE_21(65),
+  ;
+
+  //@ public normal_behavior
+  //@   ensures \result == RELEASE_21;
+  //@ spec_pure
+  public static ClassFileFormatVersion latest();
+
+  //@ public normal_behavior
+  //@   ensures \result == (this == RELEASE_0 ? 45 : 44 + ordinal());
+  //@   ensures 45 <= \result <= 65;
+  //@ spec_pure
+  public int major();
+
+  //@ public normal_behavior
+  //@   recommends rv != null else NullPointerException;
+  //@   recommends rv == null || rv.feature() <= 21 else IllegalArgumentException;
+  //@   ensures \result.ordinal() == rv.feature();
+  //@ pure
+  public static ClassFileFormatVersion valueOf(/*@ nullable */ Runtime.Version rv);
+
+  //@ public normal_behavior
+  //@   ensures (\result != null) == (ordinal() >= 6);
+  //@   ensures \result != null ==> \result.feature() == ordinal();
+  //@ pure
+  public /*@ nullable */ Runtime.Version runtimeVersion();
+
+  //@ public normal_behavior
+  //@   recommends 45 <= major <= 65 else IllegalArgumentException;
+  //@   ensures \result.ordinal() == major - 44;
+  //@   ensures \result.major() == major;
+  //@ spec_pure
+  public static ClassFileFormatVersion fromMajor(int major);
+}

@@ -1,0 +1,213 @@
+package java.util;
+
+// INCOMPLETE: the times at which daylight saving time begins and ends
+//@ non_null_by_default
+public class SimpleTimeZone extends TimeZone {
+
+  //-RAC@ public model int _startDay; in equalityState; // 0 if there is no start rule
+  //-RAC@ public model int _endDay; in equalityState;
+  //-RAC@ public model int _dst; in equalityState;
+  //-RAC@ public invariant _dst > 0 && _useDaylight == (_startDay != 0 && _endDay != 0);
+
+  //@ public normal_behavior
+  //@   recommends ID != null else NullPointerException;
+  //@   ensures getRawOffset() == rawOffset && getID() == ID && !useDaylightTime();
+  //-RAC@   ensures _rawOffset == rawOffset && _id == ID && _startDay == 0 && _endDay == 0 && _dst == 3600000;
+  //@ pure
+  public SimpleTimeZone(int rawOffset, /*@ nullable */ String ID);
+
+  //@ public normal_behavior
+  //@   requires startDayOfWeek != Integer.MIN_VALUE;
+  //@   requires endDayOfWeek != Integer.MIN_VALUE;
+  //@   recommends startDay == 0 || (0 <= startMonth <= 11 && 0 <= startTime <= 86400000 && -7 <= startDayOfWeek <= 7 && startDay != 0 && (startDayOfWeek > 0 ? -5 <= startDay <= 5 : startDayOfWeek == 0 ? 1 <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) : -(startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   recommends endDay == 0 || (0 <= endMonth <= 11 && 0 <= endTime <= 86400000 && -7 <= endDayOfWeek <= 7 && endDay != 0 && (endDayOfWeek > 0 ? -5 <= endDay <= 5 : endDayOfWeek == 0 ? 1 <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) : -(endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   recommends ID != null else NullPointerException;
+  //@   ensures getRawOffset() == rawOffset && getID() == ID;
+  //@   ensures useDaylightTime() == (startDay != 0 && endDay != 0);
+  //@   ensures getDSTSavings() == (useDaylightTime() ? 3600000 : 0);
+  //-RAC@   ensures _rawOffset == rawOffset && _id == ID && _startDay == startDay && _endDay == endDay && _dst == 3600000;
+  //@ pure
+  public SimpleTimeZone(int rawOffset, /*@ nullable */ String ID, int startMonth, int startDay, int startDayOfWeek, int startTime, int endMonth, int endDay, int endDayOfWeek, int endTime);
+
+  //@ public normal_behavior
+  //@   requires startDayOfWeek != Integer.MIN_VALUE;
+  //@   requires endDayOfWeek != Integer.MIN_VALUE;
+  //@   recommends startDay == 0 || (0 <= startMonth <= 11 && 0 <= startTime <= 86400000 && -7 <= startDayOfWeek <= 7 && startDay != 0 && (startDayOfWeek > 0 ? -5 <= startDay <= 5 : startDayOfWeek == 0 ? 1 <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) : -(startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   recommends endDay == 0 || (0 <= endMonth <= 11 && 0 <= endTime <= 86400000 && -7 <= endDayOfWeek <= 7 && endDay != 0 && (endDayOfWeek > 0 ? -5 <= endDay <= 5 : endDayOfWeek == 0 ? 1 <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) : -(endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   recommends dstSavings > 0 else IllegalArgumentException;
+  //@   recommends ID != null else NullPointerException;
+  //@   ensures getRawOffset() == rawOffset && getID() == ID;
+  //@   ensures useDaylightTime() == (startDay != 0 && endDay != 0);
+  //@   ensures getDSTSavings() == (useDaylightTime() ? dstSavings : 0);
+  //-RAC@   ensures _rawOffset == rawOffset && _id == ID && _startDay == startDay && _endDay == endDay && _dst == dstSavings;
+  //@ pure
+  public SimpleTimeZone(int rawOffset, /*@ nullable */ String ID, int startMonth, int startDay, int startDayOfWeek, int startTime, int endMonth, int endDay, int endDayOfWeek, int endTime, int dstSavings);
+
+  //@ public normal_behavior
+  //@   requires startDayOfWeek != Integer.MIN_VALUE;
+  //@   requires endDayOfWeek != Integer.MIN_VALUE;
+  //@   recommends startDay == 0 || (0 <= startMonth <= 11 && 0 <= startTime <= 86400000 && -7 <= startDayOfWeek <= 7 && startDay != 0 && (startDayOfWeek > 0 ? -5 <= startDay <= 5 : startDayOfWeek == 0 ? 1 <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) : -(startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   recommends endDay == 0 || (0 <= endMonth <= 11 && 0 <= endTime <= 86400000 && -7 <= endDayOfWeek <= 7 && endDay != 0 && (endDayOfWeek > 0 ? -5 <= endDay <= 5 : endDayOfWeek == 0 ? 1 <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) : -(endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   recommends dstSavings > 0 else IllegalArgumentException;
+  //@   recommends ID != null else NullPointerException;
+  //@   ensures getRawOffset() == rawOffset && getID() == ID;
+  //@   ensures useDaylightTime() == (startDay != 0 && endDay != 0);
+  //@   ensures getDSTSavings() == (useDaylightTime() ? dstSavings : 0);
+  //-RAC@   ensures _rawOffset == rawOffset && _id == ID && _startDay == startDay && _endDay == endDay && _dst == dstSavings;
+  //@ pure
+  public SimpleTimeZone(int rawOffset, /*@ nullable */ String ID, int startMonth, int startDay, int startDayOfWeek, int startTime, int startTimeMode, int endMonth, int endDay, int endDayOfWeek, int endTime, int endTimeMode, int dstSavings);
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  //@   ensures getRawOffset() == \old(getRawOffset());
+  //-RAC@   ensures _rawOffset == \old(_rawOffset) && _id == \old(_id) && _startDay == \old(_startDay) && _endDay == \old(_endDay) && _useDaylight == \old(_useDaylight);
+  //-RAC@   ensures _dst == \old(_dst);
+  public void setStartYear(int year);
+
+  //@ public normal_behavior
+  //@   requires startDayOfWeek != Integer.MIN_VALUE;
+  //@   recommends startDay == 0 || (0 <= startMonth <= 11 && 0 <= startTime <= 86400000 && -7 <= startDayOfWeek <= 7 && startDay != 0 && (startDayOfWeek > 0 ? -5 <= startDay <= 5 : startDayOfWeek == 0 ? 1 <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) : -(startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getRawOffset() == \old(getRawOffset());
+  //-RAC@   ensures _rawOffset == \old(_rawOffset) && _id == \old(_id) && _dst == \old(_dst) && _endDay == \old(_endDay);
+  //-RAC@   ensures (_startDay == 0) == (startDay == 0);
+  //-RAC@   ensures _useDaylight == (startDay != 0 && _endDay != 0);
+  //+RAC@   ensures startDay == 0 ==> !useDaylightTime();
+  public void setStartRule(int startMonth, int startDay, int startDayOfWeek, int startTime);
+
+  //@ public normal_behavior
+  //@   recommends startDay == 0 || (0 <= startMonth <= 11 && 0 <= startTime <= 86400000 && -7 <= 0 <= 7 && startDay != 0 && (0 > 0 ? -5 <= startDay <= 5 : 0 == 0 ? 1 <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) : -(startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getRawOffset() == \old(getRawOffset());
+  //-RAC@   ensures _rawOffset == \old(_rawOffset) && _id == \old(_id) && _dst == \old(_dst) && _endDay == \old(_endDay);
+  //-RAC@   ensures (_startDay == 0) == (startDay == 0);
+  //-RAC@   ensures _useDaylight == (startDay != 0 && _endDay != 0);
+  //+RAC@   ensures startDay == 0 ==> !useDaylightTime();
+  public void setStartRule(int startMonth, int startDay, int startTime);
+
+  //@ public normal_behavior
+  //@   requires startDayOfWeek != Integer.MIN_VALUE;
+  //@   recommends after ? (startDay == 0 || (0 <= startMonth <= 11 && 0 <= startTime <= 86400000 && -7 <= (-startDayOfWeek) <= 7 && startDay != 0 && ((-startDayOfWeek) > 0 ? -5 <= startDay <= 5 : (-startDayOfWeek) == 0 ? 1 <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) : -(startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) <= startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31)))) : (-startDay == 0 || (0 <= startMonth <= 11 && 0 <= startTime <= 86400000 && -7 <= (-startDayOfWeek) <= 7 && -startDay != 0 && ((-startDayOfWeek) > 0 ? -5 <= -startDay <= 5 : (-startDayOfWeek) == 0 ? 1 <= -startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) : -(startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31) <= -startDay <= (startMonth == 1 ? 28 : (startMonth == 3 || startMonth == 5 || startMonth == 8 || startMonth == 10) ? 30 : 31)))) else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getRawOffset() == \old(getRawOffset());
+  //-RAC@   ensures _rawOffset == \old(_rawOffset) && _id == \old(_id) && _dst == \old(_dst) && _endDay == \old(_endDay);
+  //-RAC@   ensures (_startDay == 0) == (startDay == 0);
+  //-RAC@   ensures _useDaylight == (startDay != 0 && _endDay != 0);
+  //+RAC@   ensures startDay == 0 ==> !useDaylightTime();
+  public void setStartRule(int startMonth, int startDay, int startDayOfWeek, int startTime, boolean after);
+
+  //@ public normal_behavior
+  //@   requires endDayOfWeek != Integer.MIN_VALUE;
+  //@   recommends endDay == 0 || (0 <= endMonth <= 11 && 0 <= endTime <= 86400000 && -7 <= endDayOfWeek <= 7 && endDay != 0 && (endDayOfWeek > 0 ? -5 <= endDay <= 5 : endDayOfWeek == 0 ? 1 <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) : -(endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getRawOffset() == \old(getRawOffset());
+  //-RAC@   ensures _rawOffset == \old(_rawOffset) && _id == \old(_id) && _dst == \old(_dst) && _startDay == \old(_startDay);
+  //-RAC@   ensures (_endDay == 0) == (endDay == 0);
+  //-RAC@   ensures _useDaylight == (endDay != 0 && _startDay != 0);
+  //+RAC@   ensures endDay == 0 ==> !useDaylightTime();
+  public void setEndRule(int endMonth, int endDay, int endDayOfWeek, int endTime);
+
+  //@ public normal_behavior
+  //@   recommends endDay == 0 || (0 <= endMonth <= 11 && 0 <= endTime <= 86400000 && -7 <= 0 <= 7 && endDay != 0 && (0 > 0 ? -5 <= endDay <= 5 : 0 == 0 ? 1 <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) : -(endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31))) else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getRawOffset() == \old(getRawOffset());
+  //-RAC@   ensures _rawOffset == \old(_rawOffset) && _id == \old(_id) && _dst == \old(_dst) && _startDay == \old(_startDay);
+  //-RAC@   ensures (_endDay == 0) == (endDay == 0);
+  //-RAC@   ensures _useDaylight == (endDay != 0 && _startDay != 0);
+  //+RAC@   ensures endDay == 0 ==> !useDaylightTime();
+  public void setEndRule(int endMonth, int endDay, int endTime);
+
+  //@ public normal_behavior
+  //@   requires endDayOfWeek != Integer.MIN_VALUE;
+  //@   recommends after ? (endDay == 0 || (0 <= endMonth <= 11 && 0 <= endTime <= 86400000 && -7 <= (-endDayOfWeek) <= 7 && endDay != 0 && ((-endDayOfWeek) > 0 ? -5 <= endDay <= 5 : (-endDayOfWeek) == 0 ? 1 <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) : -(endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) <= endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31)))) : (-endDay == 0 || (0 <= endMonth <= 11 && 0 <= endTime <= 86400000 && -7 <= (-endDayOfWeek) <= 7 && -endDay != 0 && ((-endDayOfWeek) > 0 ? -5 <= -endDay <= 5 : (-endDayOfWeek) == 0 ? 1 <= -endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) : -(endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31) <= -endDay <= (endMonth == 1 ? 28 : (endMonth == 3 || endMonth == 5 || endMonth == 8 || endMonth == 10) ? 30 : 31)))) else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getRawOffset() == \old(getRawOffset());
+  //-RAC@   ensures _rawOffset == \old(_rawOffset) && _id == \old(_id) && _dst == \old(_dst) && _startDay == \old(_startDay);
+  //-RAC@   ensures (_endDay == 0) == (endDay == 0);
+  //-RAC@   ensures _useDaylight == (endDay != 0 && _startDay != 0);
+  //+RAC@   ensures endDay == 0 ==> !useDaylightTime();
+  public void setEndRule(int endMonth, int endDay, int endDayOfWeek, int endTime, boolean after);
+
+  //@ also public normal_behavior
+  //@   ensures !useDaylightTime() ==> \result == getRawOffset();
+  //@ pure
+  public int getOffset(long date);
+
+  // IllegalArgumentException also if the month has no such day
+  //@ also public behavior
+  //@   recommends era == GregorianCalendar.AD || era == GregorianCalendar.BC else IllegalArgumentException;
+  //@   recommends 0 <= month <= 11 else IllegalArgumentException;
+  //@   recommends 1 <= day <= 31 else IllegalArgumentException;
+  //@   recommends 1 <= dayOfWeek <= 7 else IllegalArgumentException;
+  //@   recommends 0 <= millis < 86400000 else IllegalArgumentException;
+  //@   ensures !useDaylightTime() ==> \result == getRawOffset();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public int getOffset(int era, int year, int month, int day, int dayOfWeek, int millis);
+
+  //@ spec_pure
+  public int getRawOffset();
+
+  //@ also public normal_behavior
+  //@   assignable objectState;
+  //@   ensures getRawOffset() == offsetMillis;
+  //-RAC@   ensures _startDay == \old(_startDay) && _endDay == \old(_endDay) && _dst == \old(_dst);
+  public void setRawOffset(int offsetMillis);
+
+  //@ public normal_behavior
+  //@   recommends millisSavedDuringDST > 0 else IllegalArgumentException;
+  //@   assignable objectState;
+  //@   ensures getDSTSavings() == (useDaylightTime() ? millisSavedDuringDST : 0);
+  //-RAC@   ensures _dst == millisSavedDuringDST;
+  //-RAC@   ensures _rawOffset == \old(_rawOffset) && _id == \old(_id) && _startDay == \old(_startDay) && _endDay == \old(_endDay) && _useDaylight == \old(_useDaylight);
+  public void setDSTSavings(int millisSavedDuringDST);
+
+  //@ also public normal_behavior
+  //-RAC@   ensures \result == (_useDaylight ? _dst : 0);
+  //+RAC@   ensures !useDaylightTime() ==> \result == 0;
+  //@ spec_pure
+  public int getDSTSavings();
+
+  //@ spec_pure
+  public boolean useDaylightTime();
+
+  //@ also public normal_behavior
+  //@   ensures \result == useDaylightTime();
+  //@ pure
+  public boolean observesDaylightTime();
+
+  //@ also public normal_behavior
+  //@   recommends date != null else NullPointerException;
+  //@   ensures !useDaylightTime() ==> !\result;
+  //@ pure
+  public boolean inDaylightTime(/*@ nullable */ Date date);
+
+  //@ also public normal_behavior
+  //-RAC@   ensures ((SimpleTimeZone)\result)._startDay == _startDay && ((SimpleTimeZone)\result)._endDay == _endDay && ((SimpleTimeZone)\result)._dst == _dst;
+  //+RAC@   ensures \result instanceof SimpleTimeZone;
+  //@ pure
+  public Object clone();
+
+  public int hashCode();
+
+  //@ also public normal_behavior
+  //@   ensures this == obj ==> \result;
+  //@   ensures \result ==> obj instanceof SimpleTimeZone;
+  //-RAC@   ensures \result ==> _rawOffset == ((SimpleTimeZone)obj)._rawOffset && _useDaylight == ((SimpleTimeZone)obj)._useDaylight;
+  //+RAC@   ensures \result ==> getRawOffset() == ((SimpleTimeZone)obj).getRawOffset();
+  //@ pure
+  public boolean equals(/*@ nullable */ Object obj);
+
+  //@ also public normal_behavior
+  //@   ensures this == other ==> \result;
+  //@   ensures \result ==> other instanceof SimpleTimeZone;
+  //@ pure
+  public boolean hasSameRules(/*@ nullable */ TimeZone other);
+
+  //@ pure
+  public String toString();
+
+  public static final int WALL_TIME = 0;
+  public static final int STANDARD_TIME = 1;
+  public static final int UTC_TIME = 2;
+}

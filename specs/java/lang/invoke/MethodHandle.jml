@@ -1,0 +1,117 @@
+package java.lang.invoke;
+
+import java.lang.constant.*;
+import java.util.Optional;
+
+//@ non_null_by_default
+public abstract /*@ immutable */ sealed class MethodHandle implements Constable permits NativeMethodHandle, DirectMethodHandle, DelegatingMethodHandle, BoundMethodHandle {
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public MethodType type();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only Throwable;
+  public final /*@ nullable */ native Object invokeExact(/*@ nullable */ Object... args) throws Throwable;
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only Throwable;
+  public final /*@ nullable */ native Object invoke(/*@ nullable */ Object... args) throws Throwable;
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only Throwable;
+  public /*@ nullable */ Object invokeWithArguments(/*@ nullable */ Object... arguments) throws Throwable;
+
+  //@ public behavior
+  //@   recommends arguments != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only Throwable;
+  public /*@ nullable */ Object invokeWithArguments(/*@ nullable */ java.util.List<?> arguments) throws Throwable;
+
+  //@ public behavior
+  //@   recommends newType != null else NullPointerException;
+  //@   ensures \result.type().returnType() == newType.returnType();
+  //@   ensures \result.type().parameterCount() == newType.parameterCount();
+  //@   signals_only WrongMethodTypeException;
+  //@ pure
+  public final MethodHandle asType(/*@ nullable */ MethodType newType);
+
+  //@ public behavior
+  //@   recommends arrayType != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type().returnType();
+  //@   ensures \result.type().parameterCount() == type().parameterCount() - arrayLength + 1;
+  //@   signals_only IllegalArgumentException, WrongMethodTypeException;
+  //@ pure
+  public MethodHandle asSpreader(/*@ nullable */ Class<?> arrayType, int arrayLength);
+
+  //@ public behavior
+  //@   recommends arrayType != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type().returnType();
+  //@   ensures \result.type().parameterCount() == type().parameterCount() - arrayLength + 1;
+  //@   signals_only IllegalArgumentException, WrongMethodTypeException;
+  //@ pure
+  public MethodHandle asSpreader(int spreadArgPos, /*@ nullable */ Class<?> arrayType, int arrayLength);
+
+  //@ public behavior
+  //@   ensures \result.type().returnType() == type().returnType();
+  //@   ensures \result.type().parameterCount() == type().parameterCount();
+  //@   ensures \result.isVarargsCollector() == makeVarargs;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public MethodHandle withVarargs(boolean makeVarargs);
+
+  //@ public behavior
+  //@   recommends arrayType != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type().returnType();
+  //@   ensures \result.type().parameterCount() == type().parameterCount() - 1 + arrayLength;
+  //@   signals_only IllegalArgumentException, WrongMethodTypeException;
+  //@ pure
+  public MethodHandle asCollector(/*@ nullable */ Class<?> arrayType, int arrayLength);
+
+  //@ public behavior
+  //@   recommends arrayType != null else NullPointerException;
+  //@   ensures \result.type().returnType() == type().returnType();
+  //@   ensures \result.type().parameterCount() == type().parameterCount() - 1 + arrayLength;
+  //@   signals_only IllegalArgumentException, WrongMethodTypeException;
+  //@ pure
+  public MethodHandle asCollector(int collectArgPos, /*@ nullable */ Class<?> arrayType, int arrayLength);
+
+  //@ public behavior
+  //@   recommends arrayType != null else NullPointerException;
+  //@   ensures \result.type().parameterCount() == type().parameterCount();
+  //@   ensures \result.isVarargsCollector();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public MethodHandle asVarargsCollector(/*@ nullable */ Class<?> arrayType);
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public boolean isVarargsCollector();
+
+  //@ public normal_behavior
+  //@   ensures \result.type().returnType() == type().returnType();
+  //@   ensures \result.type().parameterCount() == type().parameterCount();
+  //@   ensures !\result.isVarargsCollector();
+  //@ pure
+  public MethodHandle asFixedArity();
+
+  //@ public behavior
+  //@   ensures \result.type().returnType() == type().returnType();
+  //@   ensures \result.type().parameterCount() == type().parameterCount() - 1;
+  //@   signals_only IllegalArgumentException, ClassCastException;
+  //@ pure
+  public MethodHandle bindTo(/*@ nullable */ Object x);
+
+  //@ pure
+  public Optional<MethodHandleDesc> describeConstable();
+
+  //@ pure
+  public String toString();
+}

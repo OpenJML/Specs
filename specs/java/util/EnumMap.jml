@@ -1,115 +1,77 @@
 package java.util;
 
+import java.util.function.*;
+
+// INCOMPLETE: that the iteration order is the declaration order of the keys
 //@ non_null_by_default
 public class EnumMap<K extends Enum<K>, V> extends AbstractMap<K, V> implements java.io.Serializable, Cloneable {
-    //-RAC@ public invariant !nullKeysPermitted && nullValuesPermitted && !nullPresent && !nullQueryThrows && !typedQueries; // null keys not permitted, but queries never throw (#1380)
-    //@ spec_public
-    private final java.lang.Class<K> keyType;
-        
-    //@ axiom \forall K k; k != null; 0 <= k.ordinal();
-    
-    //@ spec_public
-    private transient int size;
-    //-RAC@ public invariant size >= 0;
-    
-//  private static final java.lang.Object NULL;
-//  private static final java.lang.Enum<?>[] ZERO_LENGTH_ENUM_ARRAY;
-//  private transient java.util.Set<java.util.Map$Entry<K, V>> entrySet;
-//  private static final long serialVersionUID;
-//  private java.lang.Object maskNull(java.lang.Object);
-//  private V unmaskNull(java.lang.Object);
 
-    //@ public normal_behavior
-    //-RAC@   ensures keyType == clazz;
-    //@ pure
-    public EnumMap(Class<K> clazz);
-    //@ public normal_behavior
-    //-RAC@   ensures this.modelMap == map.modelMap;
-    //@ pure
-    public EnumMap(EnumMap<K, ? extends V> map);
-    //@ public normal_behavior
-    //-RAC@   ensures this.modelMap == map.modelMap;
-    //@ pure
-    public EnumMap(Map<K, ? extends V> map);
-    
-    //@ helper // Inherited
-    public int size();
-    
-    //@ also public normal_behavior
-    //-RAC@    ensures \result == \exists int i; 0 <= i; value == modelMap[i];
-    public boolean containsValue(Object value);
+  //-RAC@ public invariant !nullKeysPermitted && nullValuesPermitted && !nullPresent; // null keys are not permitted, but queries of one, or of a key of another class, are false
+  //-RAC@ public invariant !nullQueryThrows && !typedQueries;
 
-    //@ also public normal_behavior
-    //@    requires key != null && \typeof(key) <:= \type(Enum<K>);
-    //-RAC@    ensures \result == keys[((Enum)key).ordinal()];
-    @SuppressWarnings("unchecked")
-    public boolean containsKey(Object key);
+  //@ public normal_behavior
+  //@   recommends keyType != null else NullPointerException;
+  //-RAC@   ensures _size == 0 && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //@ pure
+  public EnumMap(/*@ nullable */ Class<K> keyType);
 
-    private boolean containsMapping(Object key, Object value);
- 
-    //@ also public normal_behavior
-    //@    requires key != null && \typeof(key) <:= \type(Enum<K>);
-    //@    old int ord = ((Enum)key).ordinal();
-    //-RAC@    ensures keys[ord] ==> \result == modelMap[ord];
-    //-RAC@    ensures !keys[ord] ==> \result == null;
-    //@ spec_pure
-    @Override
-    @SuppressWarnings("unchecked")
-    public /*@ nullable */ V get(/*@ nullable */ Object key);
+  //@ public normal_behavior
+  //@   recommends m != null else NullPointerException;
+  //-RAC@   ensures _size == m._size && keys == m.keys && modelMap == m.modelMap;
+  //@   ensures size() == m.size();
+  //@ pure
+  public EnumMap(/*@ nullable */ EnumMap<K, ? extends V> m);
 
-    // spec inherited from Map
-    //@ also public normal_behavior
-    //@    requires key instanceof Enum;
-    //@    old int ord = ((Enum<K>)key).ordinal();
-    //@    assignable objectState;
-    //-RAC@    ensures (value == modelMap[ord]) & keys[ord];
-    //-RAC@    ensures \forall int i; i >= 0 & i != ord; modelMap[i] == \old(modelMap[i]);
-    //-RAC@    ensures \forall int i; i >= 0 & i != ord; keys[i] == \old(keys[i]);
-    @Override
-    @SuppressWarnings("unchecked")
-    public /*@ nullable */ V put(/*@ nullable */ K key, /*@ nullable */ V value);
+  // The key type of an empty map is not known, unless it is an EnumMap
+  //-RAC@ public normal_behavior
+  //-RAC@   requires m == null || m instanceof EnumMap || m._size != 0 else IllegalArgumentException;
+  //-RAC@   requires m == null || !m.nullPresent else NullPointerException;
+  //-RAC@   recommends m != null else NullPointerException;
+  //-RAC@   ensures _size == m._size && keys == m.keys && modelMap == m.modelMap;
+  //-RAC@   ensures size() == m.size();
+  //+RAC@ public behavior
+  //+RAC@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public EnumMap(/*@ nullable */ Map<K, ? extends V> m);
 
-    //@ also public normal_behavior
-    //@    requires key != null & key instanceof Enum;
-    //@    old int ord = ((Enum<K>)key).ordinal();
-    //@    assignable objectState;
-    //-RAC@    ensures !keys[ord];
-    //-RAC@    ensures \forall int i; i != ord & i >= 0; keys[i] == \old(keys[i]);
-    //-RAC@    ensures \forall int i; i != ord & i >= 0; modelMap[i] == \old(modelMap[i]);
-    @SuppressWarnings("unchecked")
-    public /*@ nullable */ V remove(/*@ nullable */ Object key);
+  //@ strictly_pure helper
+  public int size();
 
-//  private boolean removeMapping(/*@ nullable */ java.lang.Object, /*@ nullable */ java.lang.Object);
-//  private boolean isValidKey(java.lang.Object);
-//  public void putAll(java.util.Map<? extends K, ? extends V>);
+  //@ spec_pure
+  public boolean containsValue(/*@ nullable */ Object value);
 
-    //@ also public normal_behavior
-    //@    assignable objectState;
-    //-RAC@    ensures \forall int i; i >= 0; !keys[i];
-    public void clear();
+  //@ spec_pure
+  public boolean containsKey(/*@ nullable */ Object key);
 
-//  public java.util.Set<K> keySet();
-//  public java.util.Collection<V> values();
-//  public java.util.Set<java.util.Map$Entry<K, V>> entrySet();
-//  public boolean equals(java.lang.Object);
-//  private boolean equals(java.util.EnumMap<?, ?>);
-//  public int hashCode();
-//  private int entryHashCode(int);
-//  public java.util.EnumMap<K, V> clone();
-//  private void typeCheck(K);
-//  private static <K extends java.lang.Enum<K>> K[] getKeyUniverse(java.lang.Class<K>);
-//  private void writeObject(java.io.ObjectOutputStream) throws java.io.IOException;
-//  private void readObject(java.io.ObjectInputStream) throws java.io.IOException, java.lang.ClassNotFoundException;
-//  public java.lang.Object clone() throws java.lang.CloneNotSupportedException;
-//  public java.lang.Object put(java.lang.Object, java.lang.Object);
-//  static int access$200(java.util.EnumMap);
-//  static java.lang.Object access$500(java.util.EnumMap, java.lang.Object);
-//  static java.lang.Object[] access$600(java.util.EnumMap);
-//  static int access$210(java.util.EnumMap);
-//  static boolean access$900(java.util.EnumMap, java.lang.Object, java.lang.Object);
-//  static boolean access$1000(java.util.EnumMap, java.lang.Object, java.lang.Object);
-//  static java.lang.Enum[] access$1100(java.util.EnumMap);
-//  static java.lang.Object access$1200(java.util.EnumMap, java.lang.Object);
-//  static int access$1600(java.util.EnumMap, int);
-//  static {};
+  //@ spec_pure
+  public /*@ nullable */ V get(/*@ nullable */ Object key);
+
+  public /*@ nullable */ V put(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  public /*@ nullable */ V remove(/*@ nullable */ Object key);
+
+  public void clear();
+
+  public void putAll(/*@ nullable */ Map<? extends K, ? extends V> m);
+
+  //@ pure
+  public Set<K> keySet();
+
+  //@ pure
+  public Collection<V> values();
+
+  //@ pure
+  public Set<Map.Entry<K, V>> entrySet();
+
+  public boolean equals(/*@ nullable */ Object o);
+
+  public int hashCode();
+
+  //@ also public normal_behavior
+  //@   ensures \result != this;
+  //@   ensures \result.size() == size();
+  //-RAC@   ensures \fresh(\result) && \result._size == _size && \result.keys == keys && \result.modelMap == modelMap;
+  //@ pure
+  public EnumMap<K, V> clone();
 }

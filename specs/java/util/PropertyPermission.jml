@@ -1,0 +1,39 @@
+package java.util;
+
+import java.security.*;
+
+//@ non_null_by_default
+public final class PropertyPermission extends BasicPermission {
+
+  // IllegalArgumentException also if the actions are not a list of read and write
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   recommends name == null || !name.isEmpty() else IllegalArgumentException;
+  //@   recommends actions != null else IllegalArgumentException;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public PropertyPermission(/*@ nullable */ String name, /*@ nullable */ String actions);
+
+  //@ also public normal_behavior
+  //@   ensures \result ==> p instanceof PropertyPermission;
+  //@ pure
+  public boolean implies(/*@ nullable */ Permission p);
+
+  //@ also public normal_behavior
+  //@   ensures obj == this ==> \result;
+  //@   ensures \result ==> obj instanceof PropertyPermission;
+  //@ pure
+  public boolean equals(/*@ nullable */ Object obj);
+
+  public int hashCode();
+
+  //@ also public normal_behavior
+  //@   ensures \result.equals("read") || \result.equals("write") || \result.equals("read,write");
+  //@ pure
+  public String getActions();
+
+  //@ also public normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public PermissionCollection newPermissionCollection();
+}

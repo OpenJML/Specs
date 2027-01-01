@@ -1,0 +1,358 @@
+package java.util.stream;
+
+import java.util.*;
+import java.util.function.*;
+
+// The documentation requires the functions given to a stream to be stateless and not to interfere with its source. So here they are assumed to have no effect,
+// except for the methods whose purpose is the effect (forEach, collect, ...). INCOMPLETE: a function of an intermediate operation may throw an exception
+// when a terminal operation is run; that using a stream twice may throw an IllegalStateException; and the values computed by functions (#1392)
+//@ non_null_by_default
+public interface LongStream extends BaseStream<Long, LongStream> {
+
+  //@ public normal_behavior
+  //@   recommends predicate != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //@ pure
+  LongStream filter(/*@ nullable */ LongPredicate predicate);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  LongStream map(/*@ nullable */ LongUnaryOperator mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  <U> Stream<U> mapToObj(/*@ nullable */ LongFunction<? extends U> mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  IntStream mapToInt(/*@ nullable */ LongToIntFunction mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  DoubleStream mapToDouble(/*@ nullable */ LongToDoubleFunction mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+  //@ pure
+  LongStream flatMap(/*@ nullable */ LongFunction<? extends LongStream> mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+  //@ pure
+  default LongStream mapMulti(/*@ nullable */ LongMapMultiConsumer mapper);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //-RAC@   ensures (\result.values.length == 0) == (values.length == 0);
+  //@ pure
+  LongStream distinct();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 < i < values.length; \result.values[i-1] <= \result.values[i]);
+  //@ pure
+  LongStream sorted();
+
+  // The action is run when the elements are used
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[i]);
+  //@ pure
+  LongStream peek(/*@ nullable */ LongConsumer action);
+
+  //@ public normal_behavior
+  //@   recommends maxSize >= 0 else IllegalArgumentException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == (maxSize < values.length ? maxSize : values.length);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; \result.values[i] == values[i]);
+  //@ pure
+  LongStream limit(long maxSize);
+
+  // The result is this stream if n is 0
+  //@ public normal_behavior
+  //@   recommends n >= 0 else IllegalArgumentException;
+  //-RAC@   ensures \result.values.length == (n < values.length ? values.length - n : 0);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; \result.values[i] == values[i + n]);
+  //@ pure
+  LongStream skip(long n);
+
+  //@ public normal_behavior
+  //@   recommends predicate != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //@ pure
+  default LongStream takeWhile(/*@ nullable */ LongPredicate predicate);
+
+  //@ public normal_behavior
+  //@   recommends predicate != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //@ pure
+  default LongStream dropWhile(/*@ nullable */ LongPredicate predicate);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  void forEach(/*@ nullable */ LongConsumer action);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  void forEachOrdered(/*@ nullable */ LongConsumer action);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.length == values.length;
+  //-RAC@   ensures (\forall int i; 0 <= i < values.length; \result[i] == values[i]);
+  //@ pure
+  long[] toArray();
+
+  //@ public behavior
+  //@   recommends op != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> \result == identity;
+  //@   signals_only RuntimeException;
+  //@ pure
+  long reduce(long identity, /*@ nullable */ LongBinaryOperator op);
+
+  //@ public behavior
+  //@   recommends op != null else NullPointerException;
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@   signals_only RuntimeException;
+  //@ pure
+  OptionalLong reduce(/*@ nullable */ LongBinaryOperator op);
+
+  //@ public behavior
+  //@   recommends supplier != null else NullPointerException;
+  //@   recommends accumulator != null else NullPointerException;
+  //@   recommends combiner != null else NullPointerException;
+  //@   assignable \everything;
+  <R> /*@ nullable */ R collect(/*@ nullable */ Supplier<R> supplier, /*@ nullable */ ObjLongConsumer<R> accumulator, /*@ nullable */ BiConsumer<R, R> combiner);
+
+  // INCOMPLETE: the sum; that of int or long values may overflow
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0 ==> \result == 0;
+  //-RAC@   ensures values.length == 1 ==> \result == values[0];
+  //@ pure
+  long sum();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //-RAC@   ensures values.length > 0 ==> (\forall \bigint i; 0 <= i < values.length; values[i] >= \result._value) && (\exists \bigint i; 0 <= i < values.length; values[i] == \result._value);
+  //@ pure
+  OptionalLong min();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //-RAC@   ensures values.length > 0 ==> (\forall \bigint i; 0 <= i < values.length; values[i] <= \result._value) && (\exists \bigint i; 0 <= i < values.length; values[i] == \result._value);
+  //@ pure
+  OptionalLong max();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == values.length;
+  //@ pure
+  long count();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@ pure
+  OptionalDouble average();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.getCount() == values.length;
+  //@ pure
+  LongSummaryStatistics summaryStatistics();
+
+  //@ public behavior
+  //@   recommends predicate != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> !\result;
+  //@   signals_only RuntimeException;
+  //@ pure
+  boolean anyMatch(/*@ nullable */ LongPredicate predicate);
+
+  //@ public behavior
+  //@   recommends predicate != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> \result;
+  //@   signals_only RuntimeException;
+  //@ pure
+  boolean allMatch(/*@ nullable */ LongPredicate predicate);
+
+  //@ public behavior
+  //@   recommends predicate != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> \result;
+  //@   signals_only RuntimeException;
+  //@ pure
+  boolean noneMatch(/*@ nullable */ LongPredicate predicate);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //-RAC@   ensures values.length > 0 ==> \result._value == values[0];
+  //@ pure
+  OptionalLong findFirst();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@   ensures true;
+  //@ pure
+  OptionalLong findAny();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  DoubleStream asDoubleStream();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[i]);
+  //@ pure
+  Stream<Long> boxed();
+
+  //@ pure
+  LongStream sequential();
+
+  //@ pure
+  LongStream parallel();
+
+  //@ pure
+  PrimitiveIterator.OfLong iterator();
+
+  //@ pure
+  Spliterator.OfLong spliterator();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result._added == 0 && !\result._built;
+  //@ pure
+  public static Builder builder();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == 0;
+  //@ pure
+  public static LongStream empty();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == 1;
+  //-RAC@   ensures \result.values[0] != null && \result.values[0] == t;
+  //@ pure
+  public static LongStream of(long t);
+
+  //@ public normal_behavior
+  //@   recommends values != null else NullPointerException;
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall int i; 0 <= i < values.length; \result.values[i] == values[i]);
+  //@ pure
+  public static LongStream of(long /*@ nullable */ ... values);
+
+  // The result is infinite
+  //@ public normal_behavior
+  //@   recommends f != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static LongStream iterate(long seed, /*@ nullable */ LongUnaryOperator f);
+
+  //@ public normal_behavior
+  //@   recommends hasNext != null else NullPointerException;
+  //@   recommends next != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static LongStream iterate(long seed, /*@ nullable */ LongPredicate hasNext, /*@ nullable */ LongUnaryOperator next);
+
+  // The result is infinite
+  //@ public normal_behavior
+  //@   recommends s != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static LongStream generate(/*@ nullable */ LongSupplier s);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.values.length == (endExclusive > startInclusive ? endExclusive - startInclusive : 0);
+  //-RAC@   ensures (\forall \bigint k; 0 <= k < endExclusive - startInclusive; \result.values[k] == startInclusive + k);
+  //@ pure
+  public static LongStream range(long startInclusive, long endExclusive);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.values.length == (endInclusive >= startInclusive ? endInclusive - startInclusive + 1 : 0);
+  //-RAC@   ensures (\forall \bigint k; 0 <= k < endInclusive - startInclusive + 1; \result.values[k] == startInclusive + k);
+  //@ pure
+  public static LongStream rangeClosed(long startInclusive, long endInclusive);
+
+  //@ public normal_behavior
+  //@   recommends a != null else NullPointerException;
+  //@   recommends b != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == a.values.length + b.values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < a.values.length; \result.values[i] == a.values[i]);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < b.values.length; \result.values[i + a.values.length] == b.values[i]);
+  //@ pure
+  public static LongStream concat(/*@ nullable */ LongStream a, /*@ nullable */ LongStream b);
+
+  //@ non_null_by_default
+  public interface Builder extends LongConsumer {
+    //-RAC@ public model instance \bigint _added; in objectState;
+    //-RAC@ public model instance boolean _built; in objectState;
+
+    //-RAC@ also public behavior
+    //-RAC@   recommends !_built else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures _added == \old(_added) + 1 && !_built;
+    //-RAC@   signals_only RuntimeException;
+    //+RAC@ also public behavior
+    //+RAC@   assignable objectState;
+    //+RAC@   signals_only RuntimeException, IllegalStateException;
+    void accept(long t);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !_built else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \result == this;
+    //-RAC@   ensures _added == \old(_added) + 1 && !_built;
+    //+RAC@ public behavior
+    //+RAC@   assignable objectState;
+    //+RAC@   ensures \result == this;
+    //+RAC@   signals_only IllegalStateException;
+    default Builder add(long t);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !_built else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures _built && \result.values.length == _added && _added == \old(_added);
+    //+RAC@ public behavior
+    //+RAC@   assignable objectState;
+    //+RAC@   ensures \fresh(\result);
+    //+RAC@   signals_only IllegalStateException;
+    LongStream build();
+  }
+  //@ non_null_by_default
+  @FunctionalInterface public interface LongMapMultiConsumer {
+
+    //@ public behavior
+    //@   assignable \everything;
+    void accept(long value, /*@ nullable */ LongConsumer lc);
+  }
+}
