@@ -20,6 +20,9 @@
  *  Java 1.5 differs from Java 1.4.2 only in the type of the field TYPE.  // 1.5 DIFFERENCE
  */
 package java.lang;
+import java.lang.constant.DynamicConstantDesc;
+
+import java.util.Optional;
 
 /** JML's specification of java.lang.Boolean.
  * @version $Revision: 2022 $
@@ -43,17 +46,16 @@ public final /*@ pure @*/ class Boolean implements java.io.Serializable, Compara
     
     //@ public normal_behavior
     //@   ensures TRUE != null & FALSE != null & TRUE != FALSE;
-    //-RAC@   ensures TRUE.theBoolean;  // FIXME - why does theBoolean work, but not booleanValue()
-    //-RAC@   ensures !FALSE.theBoolean;
+    //@   ensures TRUE.booleanValue() & !FALSE.booleanValue();
     //@   ensures TYPE == boolean.class;
     //@ static_initializer
-    //-RAC@ public static final invariant (TRUE != null & FALSE != null & TRUE != FALSE) && (TRUE.theBoolean & !FALSE.theBoolean);
+    //@ public static final invariant (TRUE != null & FALSE != null & TRUE != FALSE) && (TRUE.theBoolean & !FALSE.theBoolean);
 
-    //-RAC@ public model final boolean theBoolean; in objectState;
-    //  FIXME: +RAC@ public represents theBoolean = booleanValue();
+    //@ public model final boolean theBoolean; in objectState;
+    //+RAC@ public represents theBoolean = booleanValue();
 
     /*@ public normal_behavior
-      @   //-RAC@ ensures theBoolean == value;
+      @   ensures theBoolean == value;
       @*/
     //@ pure helper
     public Boolean(boolean value);
@@ -69,8 +71,8 @@ public final /*@ pure @*/ class Boolean implements java.io.Serializable, Compara
 
     //@ axiom decode(canonicalString(true)) == true;
     //@ axiom decode(canonicalString(false)) == false;
-    //-RAC@ axiom TRUE.theBoolean;
-    //-RAC@ axiom !FALSE.theBoolean;
+    //@ axiom TRUE.theBoolean;
+    //@ axiom !FALSE.theBoolean;
     //@ axiom decode(TRUE_S);
     //@ axiom decode("True");
     //@ axiom decode("TRUE");
@@ -87,7 +89,7 @@ public final /*@ pure @*/ class Boolean implements java.io.Serializable, Compara
     public /*@ pure @*/ Boolean(/*@ nullable */ String s);
     
     /*@ public normal_behavior
-      @   //-RAC@ ensures \result == theBoolean;
+      @   ensures \result == theBoolean;
       @*/
     public /*@ spec_pure helper @*/ boolean booleanValue();
 
@@ -115,6 +117,7 @@ public final /*@ pure @*/ class Boolean implements java.io.Serializable, Compara
       @ public normal_behavior
       @   //-RAC@ ensures decode(\result) == theBoolean;
       @   //-RAC@ensures \result == canonicalString(theBoolean);
+      @   //+RAC@ ensures \result.equals(theBoolean ? TRUE_S : FALSE_S);
       @*/
     //@ spec_pure helper
     public String toString();
@@ -185,4 +188,9 @@ public final /*@ pure @*/ class Boolean implements java.io.Serializable, Compara
     //@ public normal_behavior
     //@   ensures \result == (a ^ b);
     public static /*@ spec_pure @*/ boolean logicalXor(boolean a, boolean b);
+
+    //@ also public normal_behavior
+    //@   ensures \result.isPresent();
+    //@ pure
+    public Optional<DynamicConstantDesc<Boolean>> describeConstable();
 }

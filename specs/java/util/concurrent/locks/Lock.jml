@@ -1,0 +1,50 @@
+package java.util.concurrent.locks;
+
+import java.util.concurrent.TimeUnit;
+
+//@ non_null_by_default
+public interface Lock {
+
+  // The specifications are for use by one thread: holdCount is the number of times that the current thread has acquired the
+  // lock and not yet released it. An acquisition that never returns (a deadlock) satisfies them.
+  //-RAC@ public instance model int holdCount; in objectState;
+  //-RAC@ public instance invariant holdCount >= 0;
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures holdCount == \old(holdCount) + 1;
+  void lock();
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures holdCount == \old(holdCount) + 1;
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) holdCount == \old(holdCount);
+  void lockInterruptibly() throws InterruptedException;
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures holdCount == \old(holdCount) + (\result ? 1 : 0);
+  boolean tryLock();
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures holdCount == \old(holdCount) + (\result ? 1 : 0);
+  //@   signals_only InterruptedException;
+  //-RAC@   signals (InterruptedException e) holdCount == \old(holdCount);
+  boolean tryLock(long time, TimeUnit unit) throws InterruptedException;
+
+  // What happens if the current thread does not hold the lock depends on the implementation
+  //@ public behavior
+  //-RAC@   requires holdCount > 0;
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures holdCount == \old(holdCount) - 1;
+  //-RAC@   signals_only \nothing;
+  void unlock();
+
+  //@ public behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures holdCount == \old(holdCount);
+  //@   signals_only UnsupportedOperationException;
+  Condition newCondition();
+}

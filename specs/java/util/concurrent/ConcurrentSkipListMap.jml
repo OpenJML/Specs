@@ -1,0 +1,214 @@
+package java.util.concurrent;
+
+import java.util.*;
+import java.util.function.*;
+
+// The specifications are for use by one thread
+//@ non_null_by_default
+public class ConcurrentSkipListMap<K,V> extends AbstractMap<K,V> implements ConcurrentNavigableMap<K,V>, Cloneable, java.io.Serializable {
+
+  //-RAC@ public invariant !nullKeysPermitted && !nullValuesPermitted && nullQueryThrows && typedQueries && !nullPresent;
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //-RAC@   ensures order == null && !nullKeysPermitted && nullQueryThrows;
+  //@ pure
+  public ConcurrentSkipListMap();
+
+  // A null comparator means the natural ordering
+  //@ public normal_behavior
+  //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //-RAC@   ensures order == comparator;
+  //-RAC@   ensures comparator == null ==> !nullKeysPermitted && nullQueryThrows;
+  //@ pure
+  public ConcurrentSkipListMap(/*@ nullable */ Comparator<? super K> comparator);
+
+  // Keys that are not equal can still be the same in the ordering. Keys that are null or not comparable cause an exception
+  //-RAC@ public behavior
+  //-RAC@   recommends m != null else NullPointerException;
+  //-RAC@   ensures _size <= m._size && (_size == 0) == (m._size == 0);
+  //-RAC@   ensures !(m instanceof SortedMap) ==> order == null && !nullKeysPermitted && nullQueryThrows;
+  //-RAC@   signals_only NullPointerException, ClassCastException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public ConcurrentSkipListMap(/*@ nullable */ Map<? extends K, ? extends V> m);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends m != null else NullPointerException;
+  //-RAC@   ensures _size == m._size && keys == m.keys && modelMap == m.modelMap && nullPresent == m.nullPresent && nullValue == m.nullValue;
+  //-RAC@   ensures order == m.order;
+  //-RAC@   ensures order == null ==> !nullKeysPermitted && nullQueryThrows;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public ConcurrentSkipListMap(/*@ nullable */ SortedMap<K, ? extends V> m);
+
+  //@ also public normal_behavior
+  //@   ensures \result != this;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures \result.modelMap == modelMap;
+  //-RAC@   ensures \result.keys == keys;
+  //-RAC@   ensures \result.nullPresent == nullPresent;
+  //-RAC@   ensures \result.nullValue == nullValue;
+  //-RAC@   ensures \result._size == _size;
+  //-RAC@   ensures \result.order == order;
+  //@ pure
+  public ConcurrentSkipListMap<K, V> clone();
+
+  //@ spec_pure
+  public boolean containsKey(/*@ nullable */ Object key);
+
+  //@ spec_pure
+  public /*@ nullable */ V get(/*@ nullable */ Object key);
+
+  //@ spec_pure
+  public /*@ nullable */ V getOrDefault(/*@ nullable */ Object key, /*@ nullable */ V defaultValue);
+
+  public /*@ nullable */ V put(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  public /*@ nullable */ V remove(/*@ nullable */ Object key);
+
+  //@ spec_pure
+  public boolean containsValue(/*@ nullable */ Object value);
+
+  //@ spec_pure helper
+  public int size();
+
+  //@ spec_pure
+  public boolean isEmpty();
+
+  public void clear();
+
+  public /*@ nullable */ V computeIfAbsent(/*@ nullable */ K key, /*@ nullable */ Function<? super K, ? extends V> mappingFunction);
+
+  public /*@ nullable */ V computeIfPresent(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
+
+  public /*@ nullable */ V compute(/*@ nullable */ K key, /*@ nullable */ BiFunction<? super K, ? super V, ? extends V> remappingFunction);
+
+  public /*@ nullable */ V merge(/*@ nullable */ K key, /*@ nullable */ V value, /*@ nullable */ BiFunction<? super V, ? super V, ? extends V> remappingFunction);
+
+  //@ pure
+  public NavigableSet<K> keySet();
+
+  //@ pure
+  public NavigableSet<K> navigableKeySet();
+
+  //@ pure
+  public Collection<V> values();
+
+  //@ pure
+  public Set<Map.Entry<K, V>> entrySet();
+
+  //@ pure
+  public ConcurrentNavigableMap<K, V> descendingMap();
+
+  //@ pure
+  public NavigableSet<K> descendingKeySet();
+
+  public boolean equals(/*@ nullable */ Object o);
+
+  public /*@ nullable */ V putIfAbsent(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  public boolean remove(/*@ nullable */ Object key, /*@ nullable */ Object value);
+
+  public boolean replace(/*@ nullable */ K key, /*@ nullable */ V oldValue, /*@ nullable */ V newValue);
+
+  public /*@ nullable */ V replace(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  //@ spec_pure
+  public /*@ nullable */ Comparator<? super K> comparator();
+
+  //@ spec_pure
+  public K firstKey();
+
+  //@ spec_pure
+  public K lastKey();
+
+  public /*@ nullable */ V putFirst(/*@ nullable */ K k, /*@ nullable */ V v);
+
+  public /*@ nullable */ V putLast(/*@ nullable */ K k, /*@ nullable */ V v);
+
+  //@ pure
+  public ConcurrentNavigableMap<K, V> subMap(/*@ nullable */ K fromKey, boolean fromInclusive, /*@ nullable */ K toKey, boolean toInclusive);
+
+  //@ pure
+  public ConcurrentNavigableMap<K, V> headMap(/*@ nullable */ K toKey, boolean inclusive);
+
+  //@ pure
+  public ConcurrentNavigableMap<K, V> tailMap(/*@ nullable */ K fromKey, boolean inclusive);
+
+  //@ pure
+  public ConcurrentNavigableMap<K, V> subMap(/*@ nullable */ K fromKey, /*@ nullable */ K toKey);
+
+  //@ pure
+  public ConcurrentNavigableMap<K, V> headMap(/*@ nullable */ K toKey);
+
+  //@ pure
+  public ConcurrentNavigableMap<K, V> tailMap(/*@ nullable */ K fromKey);
+
+  //@ also public exceptional_behavior
+  //@   requires key == null;
+  //@   signals_only NullPointerException;
+  //@ pure
+  public /*@ nullable */ Map.Entry<K, V> lowerEntry(/*@ nullable */ K key);
+
+  //@ also public exceptional_behavior
+  //@   requires key == null;
+  //@   signals_only NullPointerException;
+  //@ spec_pure
+  public /*@ nullable */ K lowerKey(/*@ nullable */ K key);
+
+  //@ also public exceptional_behavior
+  //@   requires key == null;
+  //@   signals_only NullPointerException;
+  //@ pure
+  public /*@ nullable */ Map.Entry<K, V> floorEntry(/*@ nullable */ K key);
+
+  //@ also public exceptional_behavior
+  //@   requires key == null;
+  //@   signals_only NullPointerException;
+  //@ spec_pure
+  public /*@ nullable */ K floorKey(/*@ nullable */ K key);
+
+  //@ also public exceptional_behavior
+  //@   requires key == null;
+  //@   signals_only NullPointerException;
+  //@ pure
+  public /*@ nullable */ Map.Entry<K, V> ceilingEntry(/*@ nullable */ K key);
+
+  //@ also public exceptional_behavior
+  //@   requires key == null;
+  //@   signals_only NullPointerException;
+  //@ spec_pure
+  public /*@ nullable */ K ceilingKey(/*@ nullable */ K key);
+
+  //@ also public exceptional_behavior
+  //@   requires key == null;
+  //@   signals_only NullPointerException;
+  //@ pure
+  public /*@ nullable */ Map.Entry<K, V> higherEntry(/*@ nullable */ K key);
+
+  //@ also public exceptional_behavior
+  //@   requires key == null;
+  //@   signals_only NullPointerException;
+  //@ spec_pure
+  public /*@ nullable */ K higherKey(/*@ nullable */ K key);
+
+  //@ pure
+  public /*@ nullable */ Map.Entry<K, V> firstEntry();
+
+  //@ pure
+  public /*@ nullable */ Map.Entry<K, V> lastEntry();
+
+  public /*@ nullable */ Map.Entry<K, V> pollFirstEntry();
+
+  public /*@ nullable */ Map.Entry<K, V> pollLastEntry();
+
+  public void forEach(/*@ nullable */ BiConsumer<? super K, ? super V> action);
+
+  public void replaceAll(/*@ nullable */ BiFunction<? super K, ? super V, ? extends V> function);
+}

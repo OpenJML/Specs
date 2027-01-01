@@ -1,0 +1,66 @@
+package java.util.zip;
+
+import java.io.*;
+
+// Reads the compressed form of the bytes of the underlying stream. INCOMPLETE: the bytes
+//@ non_null_by_default
+public class DeflaterInputStream extends FilterInputStream {
+
+  //-RAC@ public invariant throwsIfClosed;
+  //-RAC@ public invariant !_markSupported;
+  protected final Deflater def;
+  //-RAC@ maps def.objectState \into streamState;
+  protected final byte[] buf;
+
+  //@ public normal_behavior
+  //@   recommends in != null else NullPointerException;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@ pure
+  public DeflaterInputStream(/*@ nullable */ InputStream in);
+
+  //@ public normal_behavior
+  //@   recommends in != null else NullPointerException;
+  //@   recommends defl != null else NullPointerException;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@ pure
+  public DeflaterInputStream(/*@ nullable */ InputStream in, /*@ nullable */ Deflater defl);
+
+  //@ public normal_behavior
+  //@   recommends in != null else NullPointerException;
+  //@   recommends defl != null else NullPointerException;
+  //@   recommends bufLen >= 1 else IllegalArgumentException;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@ pure
+  public DeflaterInputStream(/*@ nullable */ InputStream in, /*@ nullable */ Deflater defl, int bufLen);
+
+  public void close() throws IOException;
+
+  public int read() throws IOException;
+
+  public int read(byte /*@ nullable */ [] b, int off, int len) throws IOException;
+
+  //@ also public exceptional_behavior
+  //@   requires n < 0;
+  //-RAC@   requires isOpen;
+  //@   assignable \nothing;
+  //@   signals_only IllegalArgumentException;
+  public long skip(long n) throws IOException;
+
+  public int available() throws IOException;
+
+  //@ also public normal_behavior
+  //@   ensures !\result;
+  //@ spec_pure
+  public boolean markSupported();
+
+  public void mark(int limit);
+
+  // mark and reset are not supported
+  //@ also public exceptional_behavior
+  //@   assignable \nothing;
+  //@   signals_only IOException;
+  public void reset() throws IOException;
+}

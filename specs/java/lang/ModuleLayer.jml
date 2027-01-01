@@ -1,0 +1,127 @@
+package java.lang;
+
+import java.lang.module.Configuration;
+import java.util.*;
+import java.util.function.Function;
+
+// Not declared, since a file that mentions a preview API needs --enable-preview: Controller.enableNativeAccess
+//@ non_null_by_default
+public final class ModuleLayer {
+
+  //@ non_null_by_default
+  public static final class Controller {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public ModuleLayer layer();
+
+    // An IllegalArgumentException if source is not in the layer
+    //@ public behavior
+    //@   recommends source != null else NullPointerException;
+    //@   recommends target != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException;
+    public Controller addReads(/*@ nullable */ Module source, /*@ nullable */ Module target);
+
+    //@ public behavior
+    //@   recommends source != null else NullPointerException;
+    //@   recommends pn != null else NullPointerException;
+    //@   recommends target != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException;
+    public Controller addExports(/*@ nullable */ Module source, /*@ nullable */ String pn, /*@ nullable */ Module target);
+
+    //@ public behavior
+    //@   recommends source != null else NullPointerException;
+    //@   recommends pn != null else NullPointerException;
+    //@   recommends target != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException;
+    public Controller addOpens(/*@ nullable */ Module source, /*@ nullable */ String pn, /*@ nullable */ Module target);
+  }
+
+  //@ public behavior
+  //@   recommends cf != null else NullPointerException;
+  //@   signals_only LayerInstantiationException, IllegalArgumentException;
+  //@ pure
+  public ModuleLayer defineModulesWithOneLoader(/*@ nullable */ Configuration cf, /*@ nullable */ ClassLoader parentLoader);
+
+  //@ public behavior
+  //@   recommends cf != null else NullPointerException;
+  //@   signals_only LayerInstantiationException, IllegalArgumentException;
+  //@ pure
+  public ModuleLayer defineModulesWithManyLoaders(/*@ nullable */ Configuration cf, /*@ nullable */ ClassLoader parentLoader);
+
+  //@ public behavior
+  //@   recommends cf != null else NullPointerException;
+  //@   recommends clf != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public ModuleLayer defineModules(/*@ nullable */ Configuration cf, /*@ nullable */ Function<String, ClassLoader> clf);
+
+  //@ public behavior
+  //@   recommends cf != null else NullPointerException;
+  //@   recommends parentLayers != null else NullPointerException;
+  //@   signals_only LayerInstantiationException, IllegalArgumentException;
+  //@ pure
+  public static Controller defineModulesWithOneLoader(/*@ nullable */ Configuration cf, /*@ nullable */ List<ModuleLayer> parentLayers, /*@ nullable */ ClassLoader parentLoader);
+
+  //@ public behavior
+  //@   recommends cf != null else NullPointerException;
+  //@   recommends parentLayers != null else NullPointerException;
+  //@   signals_only LayerInstantiationException, IllegalArgumentException;
+  //@ pure
+  public static Controller defineModulesWithManyLoaders(/*@ nullable */ Configuration cf, /*@ nullable */ List<ModuleLayer> parentLayers, /*@ nullable */ ClassLoader parentLoader);
+
+  //@ public behavior
+  //@   recommends cf != null else NullPointerException;
+  //@   recommends parentLayers != null else NullPointerException;
+  //@   recommends clf != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public static Controller defineModules(/*@ nullable */ Configuration cf, /*@ nullable */ List<ModuleLayer> parentLayers, /*@ nullable */ Function<String, ClassLoader> clf);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Configuration configuration();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public List<ModuleLayer> parents();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Set<Module> modules();
+
+  //@ public normal_behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public Optional<Module> findModule(/*@ nullable */ String name);
+
+  // An IllegalArgumentException if there is no such module
+  //@ public behavior
+  //@   signals_only IllegalArgumentException, NullPointerException;
+  //@ pure
+  public /*@ nullable */ ClassLoader findLoader(/*@ nullable */ String name);
+
+  //@ pure
+  public String toString();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static ModuleLayer empty();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static ModuleLayer boot();
+}

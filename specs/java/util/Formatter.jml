@@ -1,0 +1,226 @@
+package java.util;
+
+import java.io.*;
+import java.nio.charset.Charset;
+
+// INCOMPLETE: the text produced is not modeled. Formatting calls user code (formatTo and toString of the arguments, append of the destination)
+//@ non_null_by_default
+public final class Formatter implements Closeable, Flushable {
+
+  //-RAC@ public model Appendable _out; in objectState;
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@ pure
+  public Formatter();
+
+  //@ public normal_behavior
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures a != null ? _out == a : \fresh(_out);
+  //@ pure
+  public Formatter(/*@ nullable */ Appendable a);
+
+  //@ public normal_behavior
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@ pure
+  public Formatter(/*@ nullable */ Locale l);
+
+  //@ public normal_behavior
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures a != null ? _out == a : \fresh(_out);
+  //@ pure
+  public Formatter(/*@ nullable */ Appendable a, /*@ nullable */ Locale l);
+
+  //@ public behavior
+  //@   recommends fileName != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only java.io.FileNotFoundException;
+  //@ pure
+  public Formatter(/*@ nullable */ String fileName) throws FileNotFoundException;
+
+  //@ public behavior
+  //@   recommends fileName != null else NullPointerException;
+  //@   recommends csn != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only java.io.FileNotFoundException, java.io.UnsupportedEncodingException;
+  //@ pure
+  public Formatter(/*@ nullable */ String fileName, /*@ nullable */ String csn) throws FileNotFoundException, UnsupportedEncodingException;
+
+  //@ public behavior
+  //@   recommends fileName != null else NullPointerException;
+  //@   recommends csn != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only java.io.FileNotFoundException, java.io.UnsupportedEncodingException;
+  //@ pure
+  public Formatter(/*@ nullable */ String fileName, /*@ nullable */ String csn, /*@ nullable */ Locale l) throws FileNotFoundException, UnsupportedEncodingException;
+
+  //@ public behavior
+  //@   recommends fileName != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only IOException;
+  //@ pure
+  public Formatter(/*@ nullable */ String fileName, /*@ nullable */ Charset charset, /*@ nullable */ Locale l) throws IOException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only java.io.FileNotFoundException;
+  //@ pure
+  public Formatter(/*@ nullable */ File file) throws FileNotFoundException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //@   recommends csn != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only java.io.FileNotFoundException, java.io.UnsupportedEncodingException;
+  //@ pure
+  public Formatter(/*@ nullable */ File file, /*@ nullable */ String csn) throws FileNotFoundException, UnsupportedEncodingException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //@   recommends csn != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only java.io.FileNotFoundException, java.io.UnsupportedEncodingException;
+  //@ pure
+  public Formatter(/*@ nullable */ File file, /*@ nullable */ String csn, /*@ nullable */ Locale l) throws FileNotFoundException, UnsupportedEncodingException;
+
+  //@ public behavior
+  //@   recommends file != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only IOException;
+  //@ pure
+  public Formatter(/*@ nullable */ File file, /*@ nullable */ Charset charset, /*@ nullable */ Locale l) throws IOException;
+
+  //@ public normal_behavior
+  //@   recommends ps != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures _out == ps;
+  //@ pure
+  public Formatter(/*@ nullable */ PrintStream ps);
+
+  //@ public normal_behavior
+  //@   recommends os != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@ pure
+  public Formatter(/*@ nullable */ OutputStream os);
+
+  //@ public behavior
+  //@   recommends os != null else NullPointerException;
+  //@   recommends csn != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only java.io.UnsupportedEncodingException;
+  //@ pure
+  public Formatter(/*@ nullable */ OutputStream os, /*@ nullable */ String csn) throws UnsupportedEncodingException;
+
+  //@ public behavior
+  //@   recommends os != null else NullPointerException;
+  //@   recommends csn != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@   signals_only java.io.UnsupportedEncodingException;
+  //@ pure
+  public Formatter(/*@ nullable */ OutputStream os, /*@ nullable */ String csn, /*@ nullable */ Locale l) throws UnsupportedEncodingException;
+
+  //@ public normal_behavior
+  //@   recommends os != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures isOpen;
+  //-RAC@   ensures \fresh(_out);
+  //@ pure
+  public Formatter(/*@ nullable */ OutputStream os, /*@ nullable */ Charset charset, /*@ nullable */ Locale l);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else FormatterClosedException;
+  //-RAC@   ensures true;
+  //+RAC@ public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only FormatterClosedException;
+  //@ pure
+  public /*@ nullable */ Locale locale();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends isOpen else FormatterClosedException;
+  //-RAC@   ensures \result == _out;
+  //+RAC@ public behavior
+  //+RAC@   ensures \result != null;
+  //+RAC@   signals_only FormatterClosedException;
+  //@ pure
+  public Appendable out();
+
+  // The text of the destination
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends isOpen else FormatterClosedException;
+  //-RAC@   ensures true;
+  //+RAC@ also public behavior
+  //+RAC@   ensures true;
+  //+RAC@   signals_only FormatterClosedException;
+  //@ pure
+  public String toString();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   recommends isOpen else FormatterClosedException;
+  //-RAC@   assignable objectState, _out.objectState;
+  //-RAC@   ensures isOpen && _out == \old(_out);
+  //+RAC@ also public behavior
+  //+RAC@   assignable objectState;
+  //+RAC@   signals_only FormatterClosedException;
+  public void flush();
+
+  public void close();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ IOException ioException();
+
+  //-RAC@ public behavior
+  //-RAC@   recommends format != null else NullPointerException;
+  //-RAC@   recommends isOpen else FormatterClosedException;
+  //-RAC@   assignable \everything;
+  //-RAC@   ensures \result == this;
+  //-RAC@   ensures isOpen && _out == \old(_out);
+  //-RAC@   signals_only RuntimeException;
+  //-RAC@   signals (Exception) isOpen && _out == \old(_out);
+  //+RAC@ public behavior
+  //+RAC@   recommends format != null else NullPointerException;
+  //+RAC@   assignable \everything;
+  //+RAC@   ensures \result == this;
+  //+RAC@   signals_only RuntimeException, FormatterClosedException;
+  public Formatter format(/*@ nullable */ String format, /*@ nullable */ Object... args);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends format != null else NullPointerException;
+  //-RAC@   recommends isOpen else FormatterClosedException;
+  //-RAC@   assignable \everything;
+  //-RAC@   ensures \result == this;
+  //-RAC@   ensures isOpen && _out == \old(_out);
+  //-RAC@   signals_only RuntimeException;
+  //-RAC@   signals (Exception) isOpen && _out == \old(_out);
+  //+RAC@ public behavior
+  //+RAC@   recommends format != null else NullPointerException;
+  //+RAC@   assignable \everything;
+  //+RAC@   ensures \result == this;
+  //+RAC@   signals_only RuntimeException, FormatterClosedException;
+  public Formatter format(/*@ nullable */ Locale l, /*@ nullable */ String format, /*@ nullable */ Object... args);
+
+  //@ non_null_by_default
+  public static enum BigDecimalLayoutForm {
+    SCIENTIFIC,
+    DECIMAL_FLOAT,
+  }
+}

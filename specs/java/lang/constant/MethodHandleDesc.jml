@@ -1,0 +1,66 @@
+package java.lang.constant;
+
+import java.lang.invoke.*;
+
+//@ non_null_by_default
+public sealed interface MethodHandleDesc extends ConstantDesc permits AsTypeMethodHandleDesc, DirectMethodHandleDesc {
+
+  //@ public behavior
+  //@   recommends kind != null else NullPointerException;
+  //@   recommends owner != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   recommends lookupDescriptor != null else NullPointerException;
+  //@   ensures \result.kind() == kind;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static DirectMethodHandleDesc of(/*@ nullable */ DirectMethodHandleDesc.Kind kind, /*@ nullable */ ClassDesc owner, /*@ nullable */ String name, /*@ nullable */ String lookupDescriptor);
+
+  //@ public behavior
+  //@   recommends kind != null else NullPointerException;
+  //@   recommends owner != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   recommends lookupMethodType != null else NullPointerException;
+  //@   ensures \result.kind() == kind;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static DirectMethodHandleDesc ofMethod(/*@ nullable */ DirectMethodHandleDesc.Kind kind, /*@ nullable */ ClassDesc owner, /*@ nullable */ String name, /*@ nullable */ MethodTypeDesc lookupMethodType);
+
+  //@ public behavior
+  //@   recommends kind != null else NullPointerException;
+  //@   recommends owner != null else NullPointerException;
+  //@   recommends fieldName != null else NullPointerException;
+  //@   recommends fieldType != null else NullPointerException;
+  //@   ensures \result.kind() == kind;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static DirectMethodHandleDesc ofField(/*@ nullable */ DirectMethodHandleDesc.Kind kind, /*@ nullable */ ClassDesc owner, /*@ nullable */ String fieldName, /*@ nullable */ ClassDesc fieldType);
+
+  //@ public behavior
+  //@   recommends owner != null else NullPointerException;
+  //@   recommends paramTypes != null else NullPointerException;
+  //@   recommends paramTypes == null || (\forall int i; 0 <= i < paramTypes.length; paramTypes[i] != null) else NullPointerException;
+  //@   ensures \result.kind() == DirectMethodHandleDesc.Kind.CONSTRUCTOR;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static DirectMethodHandleDesc ofConstructor(/*@ nullable */ ClassDesc owner, /*@ nullable */ ClassDesc... paramTypes);
+
+  //@ public normal_behavior
+  //@   recommends type != null else NullPointerException;
+  //@   ensures \result.invocationType().equals(type);
+  //@ pure
+  default MethodHandleDesc asType(/*@ nullable */ MethodTypeDesc type);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  MethodTypeDesc invocationType();
+
+  //@ also public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only ReflectiveOperationException;
+  MethodHandle resolveConstantDesc(/*@ nullable */ MethodHandles.Lookup lookup) throws ReflectiveOperationException;
+
+  //@ spec_pure
+  boolean equals(/*@ nullable */ Object o);
+}

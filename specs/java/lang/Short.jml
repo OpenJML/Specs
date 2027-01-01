@@ -19,6 +19,9 @@
 // the Free Software Foundation, 675 Mass  Ave, Cambridge, MA 02139, USA.
 
 package java.lang;
+import java.lang.constant.DynamicConstantDesc;
+
+import java.util.Optional;
 
 /** JML's specification of java.lang.Integer.
  * @version $Revision: 2022 $
@@ -138,6 +141,7 @@ public /*@ pure @*/ final
 
     /*-RAC@ public normal_behavior
       @   ensures theShort == value;
+      @   ensures -128 <= value <= 127 ==> this != cached(value);
       @*/
     public Short(short value) ;
 
@@ -192,7 +196,14 @@ public /*@ pure @*/ final
     
     //@ public normal_behavior
     //-RAC@  ensures \result.theShort == s;
+    //-RAC@  ensures -128 <= s <= 127 ==> \result == cached(s);
     public static Short valueOf(short s);
+
+    // The object that valueOf returns for s in -128..127; for other values it says nothing about valueOf (OpenJML/OpenJML#1554)
+    //@ public normal_behavior
+    //-RAC@   ensures \result.theShort == s;
+    //@   ensures \typeof(\result) == \type(Short);
+    //@ model public static helper no_state non_null Short cached(short s);
 
         // specification inherited from Object
     public /*@ non_null @*/ String toString();
@@ -288,4 +299,9 @@ public /*@ pure @*/ final
     //@   ensures (\result & 0xff) == ((i >> 8) & 0xff);
     //@   ensures ((\result >> 8) & 0xff) == (i & 0xff);
     public static /*@ spec_pure code_java_math spec_java_math @*/ short reverseBytes(short i);
+
+    //@ also public normal_behavior
+    //@   ensures \result.isPresent();
+    //@ pure
+    public Optional<DynamicConstantDesc<Short>> describeConstable();
 }

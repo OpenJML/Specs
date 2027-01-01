@@ -1,0 +1,32 @@
+package java.lang.constant;
+
+//@ non_null_by_default
+public sealed interface PackageDesc permits PackageDescImpl {
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures \result.name().equals(name);
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static PackageDesc of(/*@ nullable */ String name);
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures \result.internalName().equals(name);
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static PackageDesc ofInternalName(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  String internalName();
+
+  //@ public normal_behavior
+  //@   ensures \result.length() == internalName().length();
+  //@ spec_pure
+  default String name();
+
+  //@ spec_pure
+  boolean equals(/*@ nullable */ Object o);
+}

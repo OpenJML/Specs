@@ -1,0 +1,29 @@
+package java.util.zip;
+
+import java.io.*;
+
+// INCOMPLETE: the relation between the checksum and the bytes that are read
+//@ non_null_by_default
+public class CheckedInputStream extends FilterInputStream {
+
+  //-RAC@ public final model Checksum _checksum;
+  //-RAC@ maps _checksum.objectState \into streamState;
+
+  //@ public normal_behavior
+  //-RAC@   ensures _checksum == cksum;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@ pure
+  public CheckedInputStream(InputStream in, Checksum cksum);
+
+  public int read() throws IOException;
+
+  public int read(byte /*@ nullable */ [] buf, int off, int len) throws IOException;
+
+  public long skip(long n) throws IOException;
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _checksum;
+  //@ spec_pure
+  public Checksum getChecksum();
+}

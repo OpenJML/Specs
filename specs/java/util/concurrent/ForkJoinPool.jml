@@ -1,0 +1,234 @@
+package java.util.concurrent;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Predicate;
+
+// INCOMPLETE: the queues of tasks are not modeled; the counts are estimates
+//@ non_null_by_default
+public class ForkJoinPool extends AbstractExecutorService {
+
+  //@ non_null_by_default
+  public static interface ForkJoinWorkerThreadFactory {
+
+    //@ public behavior
+    //@   assignable \everything;
+    /*@ nullable */ ForkJoinWorkerThread newThread(ForkJoinPool pool);
+  }
+  public static final ForkJoinWorkerThreadFactory defaultForkJoinWorkerThreadFactory;
+  //@ spec_public
+  int parallelism; //@ in objectState;
+
+  //@ public normal_behavior
+  //-RAC@   ensures !shut && !terminated && !isCommonPool;
+  //@ pure
+  public ForkJoinPool();
+
+  //@ public normal_behavior
+  //@   recommends 0 < parallelism <= 0x7fff else IllegalArgumentException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && this.parallelism == parallelism;
+  //@ pure
+  public ForkJoinPool(int parallelism);
+
+  //@ public normal_behavior
+  //@   recommends factory != null else NullPointerException;
+  //@   recommends 0 < parallelism <= 0x7fff else IllegalArgumentException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && this.parallelism == parallelism;
+  //@ pure
+  public ForkJoinPool(int parallelism, /*@ nullable */ ForkJoinWorkerThreadFactory factory, /*@ nullable */ Thread.UncaughtExceptionHandler handler, boolean asyncMode);
+
+  //@ public normal_behavior
+  //@   recommends factory != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //@   recommends 0 < parallelism <= 0x7fff else IllegalArgumentException;
+  //@   recommends maximumPoolSize >= parallelism else IllegalArgumentException;
+  //@   recommends keepAliveTime > 0 else IllegalArgumentException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && this.parallelism == parallelism;
+  //@ pure
+  public ForkJoinPool(int parallelism, /*@ nullable */ ForkJoinWorkerThreadFactory factory, /*@ nullable */ Thread.UncaughtExceptionHandler handler, boolean asyncMode, int corePoolSize, int maximumPoolSize, int minimumRunnable, /*@ nullable */ Predicate<? super ForkJoinPool> saturate, long keepAliveTime, /*@ nullable */ TimeUnit unit);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.isCommonPool;
+  //@ spec_pure
+  public static ForkJoinPool commonPool();
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   ensures task.done && \result == task.value;
+  public <T> /*@ nullable */ T invoke(/*@ nullable */ ForkJoinTask<T> task);
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  public void execute(/*@ nullable */ ForkJoinTask<?> task);
+
+  public void execute(/*@ nullable */ Runnable task);
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == task;
+  //-RAC@   signals_only RejectedExecutionException;
+  public <T> ForkJoinTask<T> submit(/*@ nullable */ ForkJoinTask<T> task);
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == task;
+  //-RAC@   signals_only RejectedExecutionException;
+  public <T> ForkJoinTask<T> externalSubmit(/*@ nullable */ ForkJoinTask<T> task);
+
+  //@ public behavior
+  //@   recommends task != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result == task;
+  //-RAC@   signals_only RejectedExecutionException;
+  public <T> ForkJoinTask<T> lazySubmit(/*@ nullable */ ForkJoinTask<T> task);
+
+  public <T> ForkJoinTask<T> submit(/*@ nullable */ Callable<T> task);
+
+  public <T> ForkJoinTask<T> submit(/*@ nullable */ Runnable task, /*@ nullable */ T result);
+
+  public ForkJoinTask<?> submit(/*@ nullable */ Runnable task);
+
+  // The parallelism of the common pool may have been set by a system property, and then cannot change
+  //@ public behavior
+  //@   recommends 0 < size <= 0x7fff else IllegalArgumentException;
+  //-RAC@   assignable parallelism;
+  //-RAC@   ensures \result == \old(parallelism) && parallelism == size;
+  //@   signals_only UnsupportedOperationException, SecurityException;
+  public int setParallelism(int size);
+
+  public <T> List<Future<T>> invokeAll(/*@ nullable */ Collection<? extends Callable<T>> tasks);
+
+  public <T> List<Future<T>> invokeAll(/*@ nullable */ Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException;
+
+  public <T> /*@ nullable */ T invokeAny(/*@ nullable */ Collection<? extends Callable<T>> tasks) throws InterruptedException, ExecutionException;
+
+  public <T> /*@ nullable */ T invokeAny(/*@ nullable */ Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public ForkJoinWorkerThreadFactory getFactory();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ Thread.UncaughtExceptionHandler getUncaughtExceptionHandler();
+
+  // At least 1: the common pool may have parallelism 0
+  //@ public normal_behavior
+  //-RAC@   ensures \result == (parallelism == 0 ? 1 : parallelism);
+  //@   ensures \result > 0;
+  //@ pure
+  public int getParallelism();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public static int getCommonPoolParallelism();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getPoolSize();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean getAsyncMode();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getRunningThreadCount();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getActiveThreadCount();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public long getStealCount();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public long getQueuedTaskCount();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getQueuedSubmissionCount();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isQuiescent();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean hasQueuedSubmissions();
+
+  //@ protected normal_behavior
+  //-RAC@   assignable objectState;
+  protected /*@ nullable */ ForkJoinTask<?> pollSubmission();
+
+  //@ protected behavior
+  //@   recommends c != null else NullPointerException;
+  //@   assignable \everything;
+  //@   ensures \result >= 0;
+  protected int drainTasksTo(/*@ nullable */ Collection<? super ForkJoinTask<?>> c);
+
+  //-RAC@ public represents toStringModeled = false;
+
+  public String toString();
+
+  public void shutdown();
+
+  public List<Runnable> shutdownNow();
+
+  public boolean isTerminated();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isTerminating();
+
+  public boolean isShutdown();
+
+  public boolean awaitTermination(long timeout, TimeUnit unit) throws InterruptedException;
+
+  //@ public normal_behavior
+  //@   assignable \everything;
+  public boolean awaitQuiescence(long timeout, TimeUnit unit);
+
+  public void close();
+
+  //@ non_null_by_default
+  public static interface ManagedBlocker {
+
+    //@ public behavior
+    //@   assignable \everything;
+    boolean block() throws InterruptedException;
+
+    //@ public behavior
+    //@   assignable \everything;
+    boolean isReleasable();
+  }
+
+  //@ public behavior
+  //@   recommends blocker != null else NullPointerException;
+  //@   assignable \everything;
+  public static void managedBlock(/*@ nullable */ ManagedBlocker blocker) throws InterruptedException;
+
+  protected <T> RunnableFuture<T> newTaskFor(/*@ nullable */ Runnable runnable, /*@ nullable */ T value);
+
+  protected <T> RunnableFuture<T> newTaskFor(/*@ nullable */ Callable<T> callable);
+}

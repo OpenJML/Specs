@@ -1,0 +1,16 @@
+package java.lang;
+
+//@ non_null_by_default
+public class InheritableThreadLocal<T> extends ThreadLocal<T> {
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public InheritableThreadLocal();
+
+  // May be overridden, to do anything. As defined here it returns its argument
+  //@ also protected behavior
+  //@   assignable \everything;
+  //-RAC@   ensures \erasure(\typeof(this)) == \erasure(\type(InheritableThreadLocal<T>)) ==> \result == parentValue;
+  protected /*@ nullable */ T childValue(/*@ nullable */ T parentValue);
+}

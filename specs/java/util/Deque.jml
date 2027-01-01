@@ -28,6 +28,8 @@ package java.util;
 
 //@ non_null_by_default
 public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
+
+    //-RAC@ public instance invariant fifo; // add and offer add at the end
  
     // specification inherited
     public boolean add(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
@@ -197,7 +199,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
     // specification inherited
     public /*@ nullable @*/ E remove() throws NoSuchElementException;
     
-    /*-RAC@
+    /*-RAC@ also
       @ public normal_behavior
       @   recommends !isEmpty() else NoSuchElementException;
       @   ensures \result == \old(_get(0));
@@ -242,7 +244,7 @@ public interface Deque<E> extends Queue<E> , SequencedCollection<E> {
       @*/
   public boolean remove(/*@ nullable @*/ Object o) throws ClassCastException, NullPointerException;
 
-    /*-RAC@
+    /*-RAC@ also
       @ public normal_behavior
       @   recommends !isEmpty() else NoSuchElementException;
       @   ensures \result == \old(_get(size()-1));

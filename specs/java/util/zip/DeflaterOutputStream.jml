@@ -1,0 +1,87 @@
+package java.util.zip;
+
+import java.io.*;
+
+// Writes the compressed form of the bytes to the underlying stream. INCOMPLETE: the bytes
+//@ non_null_by_default
+public class DeflaterOutputStream extends FilterOutputStream {
+
+  protected Deflater def;
+  //-RAC@ maps def.objectState \into output;
+  protected byte[] buf;
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends def != null else NullPointerException;
+  //@   recommends size > 0 else IllegalArgumentException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public DeflaterOutputStream(/*@ nullable */ OutputStream out, /*@ nullable */ Deflater def, int size, boolean syncFlush);
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends def != null else NullPointerException;
+  //@   recommends size > 0 else IllegalArgumentException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public DeflaterOutputStream(/*@ nullable */ OutputStream out, /*@ nullable */ Deflater def, int size);
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends def != null else NullPointerException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public DeflaterOutputStream(/*@ nullable */ OutputStream out, /*@ nullable */ Deflater def, boolean syncFlush);
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //@   recommends def != null else NullPointerException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public DeflaterOutputStream(/*@ nullable */ OutputStream out, /*@ nullable */ Deflater def);
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public DeflaterOutputStream(/*@ nullable */ OutputStream out, boolean syncFlush);
+
+  //@ public normal_behavior
+  //@   recommends out != null else NullPointerException;
+  //-RAC@   ensures underlyingStream == out;
+  //-RAC@   ensures isOpen & !wasClosed & outputBytes.length == 0;
+  //@ pure
+  public DeflaterOutputStream(/*@ nullable */ OutputStream out);
+
+  public void write(int b) throws IOException;
+
+  public void write(byte /*@ nullable */ [] b, int off, int len) throws IOException;
+
+  // Writes the rest of the output, without closing the underlying stream
+  //@ public behavior
+  //-RAC@   assignable output;
+  //+RAC@   assignable objectState;
+  //-RAC@   ensures isOpen == \old(isOpen);
+  //@   signals_only IOException;
+  public void finish() throws IOException;
+
+  public void close() throws IOException;
+
+  //@ protected behavior
+  //@   assignable objectState;
+  //@   signals_only IOException;
+  protected void deflate() throws IOException;
+
+  //@ also public behavior
+  //-RAC@   requires isOpen;
+  //-RAC@   assignable output;
+  //+RAC@   assignable objectState;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  public void flush() throws IOException;
+}

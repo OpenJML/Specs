@@ -1,0 +1,117 @@
+package java.util.concurrent;
+
+import java.util.List;
+
+//@ non_null_by_default
+public class ScheduledThreadPoolExecutor extends ThreadPoolExecutor implements ScheduledExecutorService {
+
+  //@ spec_public
+  private volatile boolean continueExistingPeriodicTasksAfterShutdown; //@ in objectState;
+  //@ spec_public
+  private volatile boolean executeExistingDelayedTasksAfterShutdown; //@ in objectState;
+  //@ spec_public
+  volatile boolean removeOnCancel; //@ in objectState;
+
+  // A subclass may define this method
+  //@ protected behavior
+  //@   assignable \everything;
+  protected <V> RunnableScheduledFuture<V> decorateTask(Runnable runnable, RunnableScheduledFuture<V> task);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  protected <V> RunnableScheduledFuture<V> decorateTask(Callable<V> callable, RunnableScheduledFuture<V> task);
+
+  //@ public normal_behavior
+  //@   recommends corePoolSize >= 0 else IllegalArgumentException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && !allowCoreThreadTimeOut;
+  //-RAC@   ensures this.corePoolSize == corePoolSize && maximumPoolSize == Integer.MAX_VALUE;
+  //-RAC@   ensures !continueExistingPeriodicTasksAfterShutdown && executeExistingDelayedTasksAfterShutdown && !removeOnCancel;
+  //@ pure
+  public ScheduledThreadPoolExecutor(int corePoolSize);
+
+  //@ public normal_behavior
+  //@   recommends corePoolSize >= 0 else IllegalArgumentException;
+  //@   recommends threadFactory != null else NullPointerException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && !allowCoreThreadTimeOut;
+  //-RAC@   ensures this.corePoolSize == corePoolSize && maximumPoolSize == Integer.MAX_VALUE;
+  //-RAC@   ensures !continueExistingPeriodicTasksAfterShutdown && executeExistingDelayedTasksAfterShutdown && !removeOnCancel;
+  //-RAC@   ensures this.threadFactory == threadFactory;
+  //@ pure
+  public ScheduledThreadPoolExecutor(int corePoolSize, /*@ nullable */ ThreadFactory threadFactory);
+
+  //@ public normal_behavior
+  //@   recommends corePoolSize >= 0 else IllegalArgumentException;
+  //@   recommends handler != null else NullPointerException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && !allowCoreThreadTimeOut;
+  //-RAC@   ensures this.corePoolSize == corePoolSize && maximumPoolSize == Integer.MAX_VALUE;
+  //-RAC@   ensures !continueExistingPeriodicTasksAfterShutdown && executeExistingDelayedTasksAfterShutdown && !removeOnCancel;
+  //-RAC@   ensures this.handler == handler;
+  //@ pure
+  public ScheduledThreadPoolExecutor(int corePoolSize, /*@ nullable */ RejectedExecutionHandler handler);
+
+  //@ public normal_behavior
+  //@   recommends corePoolSize >= 0 else IllegalArgumentException;
+  //@   recommends threadFactory != null else NullPointerException;
+  //@   recommends handler != null else NullPointerException;
+  //-RAC@   ensures !shut && !terminated && !isCommonPool && !allowCoreThreadTimeOut;
+  //-RAC@   ensures this.corePoolSize == corePoolSize && maximumPoolSize == Integer.MAX_VALUE;
+  //-RAC@   ensures !continueExistingPeriodicTasksAfterShutdown && executeExistingDelayedTasksAfterShutdown && !removeOnCancel;
+  //-RAC@   ensures this.threadFactory == threadFactory && this.handler == handler;
+  //@ pure
+  public ScheduledThreadPoolExecutor(int corePoolSize, /*@ nullable */ ThreadFactory threadFactory, /*@ nullable */ RejectedExecutionHandler handler);
+
+  public ScheduledFuture<?> schedule(/*@ nullable */ Runnable command, long delay, /*@ nullable */ TimeUnit unit);
+
+  public <V> ScheduledFuture<V> schedule(/*@ nullable */ Callable<V> callable, long delay, /*@ nullable */ TimeUnit unit);
+
+  public ScheduledFuture<?> scheduleAtFixedRate(/*@ nullable */ Runnable command, long initialDelay, long period, /*@ nullable */ TimeUnit unit);
+
+  public ScheduledFuture<?> scheduleWithFixedDelay(/*@ nullable */ Runnable command, long initialDelay, long delay, /*@ nullable */ TimeUnit unit);
+
+  public void execute(/*@ nullable */ Runnable command);
+
+  public Future<?> submit(/*@ nullable */ Runnable task);
+
+  public <T> Future<T> submit(/*@ nullable */ Runnable task, /*@ nullable */ T result);
+
+  public <T> Future<T> submit(/*@ nullable */ Callable<T> task);
+
+  // May cancel tasks
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures continueExistingPeriodicTasksAfterShutdown == value;
+  //-RAC@   ensures \not_modified(corePoolSize) && \not_modified(maximumPoolSize) && \not_modified(allowCoreThreadTimeOut) && \not_modified(keepAliveTime) && \not_modified(threadFactory) && \not_modified(handler) && \not_modified(shut) && \not_modified(removeOnCancel) && \not_modified(executeExistingDelayedTasksAfterShutdown);
+  public void setContinueExistingPeriodicTasksAfterShutdownPolicy(boolean value);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == continueExistingPeriodicTasksAfterShutdown;
+  //@ pure
+  public boolean getContinueExistingPeriodicTasksAfterShutdownPolicy();
+
+  //@ public normal_behavior
+  //-RAC@   assignable objectState;
+  //-RAC@   ensures executeExistingDelayedTasksAfterShutdown == value;
+  //-RAC@   ensures \not_modified(corePoolSize) && \not_modified(maximumPoolSize) && \not_modified(allowCoreThreadTimeOut) && \not_modified(keepAliveTime) && \not_modified(threadFactory) && \not_modified(handler) && \not_modified(shut) && \not_modified(removeOnCancel) && \not_modified(continueExistingPeriodicTasksAfterShutdown);
+  public void setExecuteExistingDelayedTasksAfterShutdownPolicy(boolean value);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == executeExistingDelayedTasksAfterShutdown;
+  //@ pure
+  public boolean getExecuteExistingDelayedTasksAfterShutdownPolicy();
+
+  //@ public normal_behavior
+  //-RAC@   assignable removeOnCancel;
+  //-RAC@   ensures removeOnCancel == value;
+  public void setRemoveOnCancelPolicy(boolean value);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == removeOnCancel;
+  //@ pure
+  public boolean getRemoveOnCancelPolicy();
+
+  public void shutdown();
+
+  public List<Runnable> shutdownNow();
+
+  public BlockingQueue<Runnable> getQueue();
+}

@@ -1,0 +1,334 @@
+package java.util.stream;
+
+import java.util.*;
+import java.util.function.*;
+
+// The documentation requires the functions given to a stream to be stateless and not to interfere with its source. So here they are assumed to have no effect,
+// except for the methods whose purpose is the effect (forEach, collect, ...). INCOMPLETE: a function of an intermediate operation may throw an exception
+// when a terminal operation is run; that using a stream twice may throw an IllegalStateException; and the values computed by functions (#1392)
+//@ non_null_by_default
+public interface DoubleStream extends BaseStream<Double, DoubleStream> {
+
+  //@ public normal_behavior
+  //@   recommends predicate != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //@ pure
+  DoubleStream filter(/*@ nullable */ DoublePredicate predicate);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  DoubleStream map(/*@ nullable */ DoubleUnaryOperator mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  <U> Stream<U> mapToObj(/*@ nullable */ DoubleFunction<? extends U> mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  IntStream mapToInt(/*@ nullable */ DoubleToIntFunction mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  LongStream mapToLong(/*@ nullable */ DoubleToLongFunction mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+  //@ pure
+  DoubleStream flatMap(/*@ nullable */ DoubleFunction<? extends DoubleStream> mapper);
+
+  //@ public normal_behavior
+  //@   recommends mapper != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures values.length == 0 ==> \result.values.length == 0;
+  //@ pure
+  default DoubleStream mapMulti(/*@ nullable */ DoubleMapMultiConsumer mapper);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //-RAC@   ensures (\result.values.length == 0) == (values.length == 0);
+  //@ pure
+  DoubleStream distinct();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  DoubleStream sorted();
+
+  // The action is run when the elements are used
+  //@ public normal_behavior
+  //@   recommends action != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[i]);
+  //@ pure
+  DoubleStream peek(/*@ nullable */ DoubleConsumer action);
+
+  //@ public normal_behavior
+  //@   recommends maxSize >= 0 else IllegalArgumentException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == (maxSize < values.length ? maxSize : values.length);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; \result.values[i] == values[i]);
+  //@ pure
+  DoubleStream limit(long maxSize);
+
+  // The result is this stream if n is 0
+  //@ public normal_behavior
+  //@   recommends n >= 0 else IllegalArgumentException;
+  //-RAC@   ensures \result.values.length == (n < values.length ? values.length - n : 0);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \result.values.length; \result.values[i] == values[i + n]);
+  //@ pure
+  DoubleStream skip(long n);
+
+  //@ public normal_behavior
+  //@   recommends predicate != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //@ pure
+  default DoubleStream takeWhile(/*@ nullable */ DoublePredicate predicate);
+
+  //@ public normal_behavior
+  //@   recommends predicate != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length <= values.length;
+  //@ pure
+  default DoubleStream dropWhile(/*@ nullable */ DoublePredicate predicate);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  void forEach(/*@ nullable */ DoubleConsumer action);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  void forEachOrdered(/*@ nullable */ DoubleConsumer action);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.length == values.length;
+  //-RAC@   ensures (\forall int i; 0 <= i < values.length; \result[i] == values[i]);
+  //@ pure
+  double[] toArray();
+
+  //@ public behavior
+  //@   recommends op != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> \result == identity;
+  //@   signals_only RuntimeException;
+  //@ pure
+  double reduce(double identity, /*@ nullable */ DoubleBinaryOperator op);
+
+  //@ public behavior
+  //@   recommends op != null else NullPointerException;
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@   signals_only RuntimeException;
+  //@ pure
+  OptionalDouble reduce(/*@ nullable */ DoubleBinaryOperator op);
+
+  //@ public behavior
+  //@   recommends supplier != null else NullPointerException;
+  //@   recommends accumulator != null else NullPointerException;
+  //@   recommends combiner != null else NullPointerException;
+  //@   assignable \everything;
+  <R> /*@ nullable */ R collect(/*@ nullable */ Supplier<R> supplier, /*@ nullable */ ObjDoubleConsumer<R> accumulator, /*@ nullable */ BiConsumer<R, R> combiner);
+
+  // INCOMPLETE: the sum; that of int or long values may overflow
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0 ==> \result == 0;
+  //@ pure
+  double sum();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@ pure
+  OptionalDouble min();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@ pure
+  OptionalDouble max();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == values.length;
+  //@ pure
+  long count();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@ pure
+  OptionalDouble average();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.getCount() == values.length;
+  //@ pure
+  DoubleSummaryStatistics summaryStatistics();
+
+  //@ public behavior
+  //@   recommends predicate != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> !\result;
+  //@   signals_only RuntimeException;
+  //@ pure
+  boolean anyMatch(/*@ nullable */ DoublePredicate predicate);
+
+  //@ public behavior
+  //@   recommends predicate != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> \result;
+  //@   signals_only RuntimeException;
+  //@ pure
+  boolean allMatch(/*@ nullable */ DoublePredicate predicate);
+
+  //@ public behavior
+  //@   recommends predicate != null else NullPointerException;
+  //-RAC@   ensures values.length == 0 ==> \result;
+  //@   signals_only RuntimeException;
+  //@ pure
+  boolean noneMatch(/*@ nullable */ DoublePredicate predicate);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@   ensures true;
+  //@ pure
+  OptionalDouble findFirst();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result._present == (values.length > 0);
+  //@   ensures true;
+  //@ pure
+  OptionalDouble findAny();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; \result.values[i] == values[i]);
+  //@ pure
+  Stream<Double> boxed();
+
+  //@ pure
+  DoubleStream sequential();
+
+  //@ pure
+  DoubleStream parallel();
+
+  //@ pure
+  PrimitiveIterator.OfDouble iterator();
+
+  //@ pure
+  Spliterator.OfDouble spliterator();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result._added == 0 && !\result._built;
+  //@ pure
+  public static Builder builder();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == 0;
+  //@ pure
+  public static DoubleStream empty();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == 1;
+  //@ pure
+  public static DoubleStream of(double t);
+
+  //@ public normal_behavior
+  //@   recommends values != null else NullPointerException;
+  //-RAC@   ensures \result.values.length == values.length;
+  //@ pure
+  public static DoubleStream of(double /*@ nullable */ ... values);
+
+  // The result is infinite
+  //@ public normal_behavior
+  //@   recommends f != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static DoubleStream iterate(double seed, /*@ nullable */ DoubleUnaryOperator f);
+
+  //@ public normal_behavior
+  //@   recommends hasNext != null else NullPointerException;
+  //@   recommends next != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static DoubleStream iterate(double seed, /*@ nullable */ DoublePredicate hasNext, /*@ nullable */ DoubleUnaryOperator next);
+
+  // The result is infinite
+  //@ public normal_behavior
+  //@   recommends s != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  public static DoubleStream generate(/*@ nullable */ DoubleSupplier s);
+
+  //@ public normal_behavior
+  //@   recommends a != null else NullPointerException;
+  //@   recommends b != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //-RAC@   ensures \result.values.length == a.values.length + b.values.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < a.values.length; \result.values[i] == a.values[i]);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < b.values.length; \result.values[i + a.values.length] == b.values[i]);
+  //@ pure
+  public static DoubleStream concat(/*@ nullable */ DoubleStream a, /*@ nullable */ DoubleStream b);
+
+  //@ non_null_by_default
+  public interface Builder extends DoubleConsumer {
+    //-RAC@ public model instance \bigint _added; in objectState;
+    //-RAC@ public model instance boolean _built; in objectState;
+
+    //-RAC@ also public behavior
+    //-RAC@   recommends !_built else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures _added == \old(_added) + 1 && !_built;
+    //-RAC@   signals_only RuntimeException;
+    //+RAC@ also public behavior
+    //+RAC@   assignable objectState;
+    //+RAC@   signals_only RuntimeException, IllegalStateException;
+    void accept(double t);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !_built else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \result == this;
+    //-RAC@   ensures _added == \old(_added) + 1 && !_built;
+    //+RAC@ public behavior
+    //+RAC@   assignable objectState;
+    //+RAC@   ensures \result == this;
+    //+RAC@   signals_only IllegalStateException;
+    default Builder add(double t);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   recommends !_built else IllegalStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures \fresh(\result);
+    //-RAC@   ensures _built && \result.values.length == _added && _added == \old(_added);
+    //+RAC@ public behavior
+    //+RAC@   assignable objectState;
+    //+RAC@   ensures \fresh(\result);
+    //+RAC@   signals_only IllegalStateException;
+    DoubleStream build();
+  }
+  //@ non_null_by_default
+  @FunctionalInterface public interface DoubleMapMultiConsumer {
+
+    //@ public behavior
+    //@   assignable \everything;
+    void accept(double value, /*@ nullable */ DoubleConsumer dc);
+  }
+}

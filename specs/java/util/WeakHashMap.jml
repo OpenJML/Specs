@@ -1,0 +1,82 @@
+package java.util;
+
+import java.util.function.*;
+
+// INCOMPLETE: an entry disappears when its key is no longer in use elsewhere. The inherited specifications hold for keys that are.
+//@ non_null_by_default
+public class WeakHashMap<K,V> extends AbstractMap<K,V> implements Map<K,V> {
+
+  //-RAC@ public invariant nullKeysPermitted && nullValuesPermitted && !nullQueryThrows && !typedQueries;
+  //-RAC@ public represents toStringModeled = false;
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+  //@   recommends loadFactor > 0 else IllegalArgumentException;
+  //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //@ pure
+  public WeakHashMap(int initialCapacity, float loadFactor);
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+  //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //@ pure
+  public WeakHashMap(int initialCapacity);
+
+  //@ public normal_behavior
+  //-RAC@   ensures _size == 0 && !nullPresent && (\forall \bigint i;; !keys[i]);
+  //@   ensures isEmpty();
+  //@ pure
+  public WeakHashMap();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends m != null else NullPointerException;
+  //-RAC@   ensures _size == m._size && keys == m.keys && modelMap == m.modelMap && nullPresent == m.nullPresent && nullValue == m.nullValue;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public WeakHashMap(/*@ nullable */ Map<? extends K, ? extends V> m);
+
+  //@ spec_pure helper
+  public int size();
+
+  //@ spec_pure
+  public boolean isEmpty();
+
+  //@ spec_pure
+  public /*@ nullable */ V get(/*@ nullable */ Object key);
+
+  //@ spec_pure
+  public boolean containsKey(/*@ nullable */ Object key);
+
+  public /*@ nullable */ V put(/*@ nullable */ K key, /*@ nullable */ V value);
+
+  public void putAll(/*@ nullable */ Map<? extends K, ? extends V> m);
+
+  public /*@ nullable */ V remove(/*@ nullable */ Object key);
+
+  public void clear();
+
+  //@ spec_pure
+  public boolean containsValue(/*@ nullable */ Object value);
+
+  //@ pure
+  public Set<K> keySet();
+
+  //@ pure
+  public Collection<V> values();
+
+  //@ pure
+  public Set<Map.Entry<K, V>> entrySet();
+
+  public void forEach(/*@ nullable */ BiConsumer<? super K, ? super V> action);
+
+  public void replaceAll(/*@ nullable */ BiFunction<? super K, ? super V, ? extends V> function);
+
+  //@ public normal_behavior
+  //@   recommends numMappings >= 0 else IllegalArgumentException;
+  //@   ensures \result.isEmpty();
+  //@ pure
+  public static <K, V> WeakHashMap<K, V> newWeakHashMap(int numMappings);
+}

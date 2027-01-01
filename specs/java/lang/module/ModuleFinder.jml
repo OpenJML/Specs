@@ -1,0 +1,40 @@
+package java.lang.module;
+
+import java.util.*;
+import java.nio.file.Path;
+
+//@ non_null_by_default
+public interface ModuleFinder {
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures true;
+  //@   signals_only FindException;
+  //@ pure
+  Optional<ModuleReference> find(/*@ nullable */ String name);
+
+  //@ public behavior
+  //@   ensures true;
+  //@   signals_only FindException;
+  //@ pure
+  Set<ModuleReference> findAll();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  @SuppressWarnings("removal") static ModuleFinder ofSystem();
+
+  //@ public normal_behavior
+  //@   recommends entries != null else NullPointerException;
+  //@   recommends entries == null || (\forall int i; 0 <= i < entries.length; entries[i] != null) else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  static ModuleFinder of(/*@ nullable */ Path... entries);
+
+  //@ public normal_behavior
+  //@   recommends finders != null else NullPointerException;
+  //@   recommends finders == null || (\forall int i; 0 <= i < finders.length; finders[i] != null) else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  static ModuleFinder compose(/*@ nullable */ ModuleFinder... finders);
+}

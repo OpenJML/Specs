@@ -1,0 +1,65 @@
+package java.util.zip;
+
+import java.io.*;
+import java.nio.charset.Charset;
+
+// INCOMPLETE: the entries and their bytes. inputBytes stands for the bytes of the current entry
+//@ non_null_by_default
+public class ZipInputStream extends InflaterInputStream implements ZipConstants {
+
+  //@ public normal_behavior
+  //@   recommends in != null else NullPointerException;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@ pure
+  public ZipInputStream(/*@ nullable */ InputStream in);
+
+  //@ public normal_behavior
+  //@   recommends in != null else NullPointerException;
+  //@   recommends charset != null else NullPointerException;
+  //-RAC@   ensures initialInputStream();
+  //-RAC@   ensures this.in == in;
+  //@ pure
+  public ZipInputStream(/*@ nullable */ InputStream in, /*@ nullable */ Charset charset);
+
+  // null if there are no more entries
+  //@ public behavior
+  //-RAC@   assignable streamState;
+  //+RAC@   assignable objectState;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  public /*@ nullable */ ZipEntry getNextEntry() throws IOException;
+
+  //@ public behavior
+  //-RAC@   assignable streamState;
+  //+RAC@   assignable objectState;
+  //-RAC@   ensures isOpen;
+  //@   signals_only IOException;
+  public void closeEntry() throws IOException;
+
+  public int available() throws IOException;
+
+  public int read() throws IOException;
+
+  public byte[] readAllBytes() throws IOException;
+
+  public byte[] readNBytes(int len) throws IOException;
+
+  public int readNBytes(byte /*@ nullable */ [] b, int off, int len) throws IOException;
+
+  public void skipNBytes(long n) throws IOException;
+
+  public long transferTo(/*@ nullable */ OutputStream out) throws IOException;
+
+  public int read(byte /*@ nullable */ [] b, int off, int len) throws IOException;
+
+  public long skip(long n) throws IOException;
+
+  public void close() throws IOException;
+
+  //@ protected normal_behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@ pure
+  protected ZipEntry createZipEntry(/*@ nullable */ String name);
+}

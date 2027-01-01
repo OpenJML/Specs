@@ -1,0 +1,68 @@
+package java.lang.module;
+
+import java.util.*;
+
+//@ non_null_by_default
+public final class Configuration {
+
+  //@ public behavior
+  //@   recommends before != null else NullPointerException;
+  //@   recommends after != null else NullPointerException;
+  //@   recommends roots != null else NullPointerException;
+  //@   signals_only FindException, ResolutionException;
+  //@ pure
+  public Configuration resolve(/*@ nullable */ ModuleFinder before, /*@ nullable */ ModuleFinder after, /*@ nullable */ Collection<String> roots);
+
+  //@ public behavior
+  //@   recommends before != null else NullPointerException;
+  //@   recommends after != null else NullPointerException;
+  //@   recommends roots != null else NullPointerException;
+  //@   signals_only FindException, ResolutionException;
+  //@ pure
+  public Configuration resolveAndBind(/*@ nullable */ ModuleFinder before, /*@ nullable */ ModuleFinder after, /*@ nullable */ Collection<String> roots);
+
+  //@ public behavior
+  //@   recommends before != null else NullPointerException;
+  //@   recommends parents != null else NullPointerException;
+  //@   recommends after != null else NullPointerException;
+  //@   recommends roots != null else NullPointerException;
+  //@   recommends parents == null || parents.size() > 0 else IllegalArgumentException;
+  //@   signals_only FindException, ResolutionException, IllegalArgumentException;
+  //@ pure
+  public static Configuration resolve(/*@ nullable */ ModuleFinder before, /*@ nullable */ List<Configuration> parents, /*@ nullable */ ModuleFinder after, /*@ nullable */ Collection<String> roots);
+
+  //@ public behavior
+  //@   recommends before != null else NullPointerException;
+  //@   recommends parents != null else NullPointerException;
+  //@   recommends after != null else NullPointerException;
+  //@   recommends roots != null else NullPointerException;
+  //@   recommends parents == null || parents.size() > 0 else IllegalArgumentException;
+  //@   signals_only FindException, ResolutionException, IllegalArgumentException;
+  //@ pure
+  public static Configuration resolveAndBind(/*@ nullable */ ModuleFinder before, /*@ nullable */ List<Configuration> parents, /*@ nullable */ ModuleFinder after, /*@ nullable */ Collection<String> roots);
+
+  //@ public normal_behavior
+  //@   ensures \result.modules().isEmpty();
+  //@   ensures \result.parents().isEmpty();
+  //@ spec_pure
+  public static Configuration empty();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public List<Configuration> parents();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public Set<ResolvedModule> modules();
+
+  //@ public normal_behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public Optional<ResolvedModule> findModule(/*@ nullable */ String name);
+
+  //@ pure
+  public String toString();
+}

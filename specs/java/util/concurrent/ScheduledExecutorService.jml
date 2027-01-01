@@ -1,0 +1,35 @@
+package java.util.concurrent;
+
+//@ non_null_by_default
+public interface ScheduledExecutorService extends ExecutorService {
+
+  //@ public behavior
+  //@   recommends command != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  ScheduledFuture<?> schedule(/*@ nullable */ Runnable command, long delay, /*@ nullable */ TimeUnit unit);
+
+  //@ public behavior
+  //@   recommends callable != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  <V> ScheduledFuture<V> schedule(/*@ nullable */ Callable<V> callable, long delay, /*@ nullable */ TimeUnit unit);
+
+  //@ public behavior
+  //@   recommends command != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //@   recommends period > 0 else IllegalArgumentException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  ScheduledFuture<?> scheduleAtFixedRate(/*@ nullable */ Runnable command, long initialDelay, long period, /*@ nullable */ TimeUnit unit);
+
+  //@ public behavior
+  //@   recommends command != null else NullPointerException;
+  //@   recommends unit != null else NullPointerException;
+  //@   recommends delay > 0 else IllegalArgumentException;
+  //@   assignable \everything;
+  //-RAC@   signals_only RejectedExecutionException;
+  ScheduledFuture<?> scheduleWithFixedDelay(/*@ nullable */ Runnable command, long initialDelay, long delay, /*@ nullable */ TimeUnit unit);
+}

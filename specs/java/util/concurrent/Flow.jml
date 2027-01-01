@@ -1,0 +1,55 @@
+package java.util.concurrent;
+
+//@ non_null_by_default
+public final class Flow {
+
+  private Flow();
+
+  //@ non_null_by_default
+  public static interface Publisher<T> {
+
+    //@ public behavior
+    //@   recommends subscriber != null else NullPointerException;
+    //@   assignable \everything;
+    public void subscribe(/*@ nullable */ Subscriber<? super T> subscriber);
+  }
+  //@ non_null_by_default
+  public static interface Subscriber<T> {
+
+    //@ public behavior
+    //@   assignable \everything;
+    public void onSubscribe(Subscription subscription);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public void onNext(T item);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public void onError(Throwable throwable);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public void onComplete();
+  }
+  //@ non_null_by_default
+  public static interface Subscription {
+
+    // If n is not positive, the subscriber gets an error
+    //@ public behavior
+    //@   assignable \everything;
+    public void request(long n);
+
+    //@ public behavior
+    //@   assignable \everything;
+    public void cancel();
+  }
+  //@ non_null_by_default
+  public static interface Processor<T,R> extends Subscriber<T>, Publisher<R> {
+  }
+
+  //@ public normal_behavior
+  //@   ensures \result == 256;
+  //@ spec_pure
+  public static int defaultBufferSize();
+}

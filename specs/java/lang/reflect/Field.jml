@@ -1,4 +1,7 @@
 package java.lang.reflect;
+import java.util.Set;
+
+import java.lang.annotation.Annotation;
 
 public final
 //@ non_null_by_default
@@ -27,60 +30,170 @@ class Field extends AccessibleObject implements Member {
 
     public /*@ pure @*/ String toString();
 
-    public /*@ pure @*/ Object get(Object obj)
-        throws IllegalArgumentException, IllegalAccessException;
 
-    public /*@ spec_pure @*/ boolean getBoolean(Object obj)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public /*@ spec_pure @*/ byte getByte(Object obj)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public /*@ spec_pure @*/ char getChar(Object obj)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public /*@ spec_pure @*/ short getShort(Object obj)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public /*@ spec_pure @*/ int getInt(Object obj)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public /*@ spec_pure @*/ long getLong(Object obj)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public /*@ spec_pure @*/ float getFloat(Object obj)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public /*@ spec_pure @*/ double getDouble(Object obj)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public void set(Object obj, Object value)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public void setBoolean(Object obj, boolean z)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public void setByte(Object obj, byte b)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public void setChar(Object obj, char c)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public void setShort(Object obj, short s)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public void setInt(Object obj, int i)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public void setLong(Object obj, long l)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public void setFloat(Object obj, float f)
-    throws IllegalArgumentException, IllegalAccessException;
 
-    public void setDouble(Object obj, double d)
-    throws IllegalArgumentException, IllegalAccessException;
 
    // static /*@ pure @*/ String getTypeName(Class type); // FIXME - appears to fail to match, in Java 8
 
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   ensures getType().isPrimitive() ==> \result != null;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    //@ spec_pure
+    public /*@ nullable */ Object get(/*@ nullable */ Object obj) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    //@ spec_pure
+    public boolean getBoolean(/*@ nullable */ Object obj) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    //@ spec_pure
+    public byte getByte(/*@ nullable */ Object obj) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    //@ spec_pure
+    public char getChar(/*@ nullable */ Object obj) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    //@ spec_pure
+    public int getInt(/*@ nullable */ Object obj) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    //@ spec_pure
+    public long getLong(/*@ nullable */ Object obj) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    //@ spec_pure
+    public short getShort(/*@ nullable */ Object obj) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    //@ spec_pure
+    public double getDouble(/*@ nullable */ Object obj) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    //@ spec_pure
+    public float getFloat(/*@ nullable */ Object obj) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public void set(/*@ nullable */ Object obj, /*@ nullable */ Object value) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public void setBoolean(/*@ nullable */ Object obj, boolean b) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public void setByte(/*@ nullable */ Object obj, byte b) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public void setChar(/*@ nullable */ Object obj, char c) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public void setInt(/*@ nullable */ Object obj, int i) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public void setLong(/*@ nullable */ Object obj, long l) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public void setShort(/*@ nullable */ Object obj, short s) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public void setDouble(/*@ nullable */ Object obj, double d) throws IllegalArgumentException, IllegalAccessException;
+
+    //@ public behavior
+    //@   recommends Modifier.isStatic(getModifiers()) || obj != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalArgumentException, IllegalAccessException;
+    public void setFloat(/*@ nullable */ Object obj, float f) throws IllegalArgumentException, IllegalAccessException;
+
+    public void setAccessible(boolean flag);
+
+    //@ pure
+    public Set<AccessFlag> accessFlags();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public boolean isEnumConstant();
+
+    //@ spec_pure
+    public boolean isSynthetic();
+
+    //@ public behavior
+    //@   ensures true;
+    //@   signals_only GenericSignatureFormatError, TypeNotPresentException, MalformedParameterizedTypeException;
+    //@ pure
+    public Type getGenericType();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String toGenericString();
+
+    //@ pure
+    public <T extends Annotation> /*@ nullable */ T getAnnotation(/*@ nullable */ Class<T> annotationClass);
+
+    //@ pure
+    public <T extends Annotation> T[] getAnnotationsByType(/*@ nullable */ Class<T> annotationClass);
+
+    //@ pure
+    public Annotation[] getDeclaredAnnotations();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public AnnotatedType getAnnotatedType();
 }

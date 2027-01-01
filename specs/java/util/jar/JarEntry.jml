@@ -1,0 +1,53 @@
+package java.util.jar;
+
+import java.io.IOException;
+import java.security.*;
+import java.security.cert.Certificate;
+import java.util.zip.ZipEntry;
+
+//@ non_null_by_default
+public class JarEntry extends ZipEntry {
+
+  //@ public normal_behavior
+  //@   recommends name != null else NullPointerException;
+  //@   recommends name == null || name.length() <= 65535 else IllegalArgumentException;
+  //@   ensures getName() == name;
+  //-RAC@   ensures _name == name && _size == -1 && _csize == -1 && _crc == -1 && _method == -1 && _extra == null && _comment == null;
+  //@ pure
+  public JarEntry(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   recommends ze != null else NullPointerException;
+  //@   ensures getName() == ze.getName();
+  //-RAC@   ensures _name == ze._name && _size == ze._size && _csize == ze._csize && _crc == ze._crc && _method == ze._method && _extra == ze._extra && _comment == ze._comment;
+  //@ pure
+  public JarEntry(/*@ nullable */ ZipEntry ze);
+
+  //@ public normal_behavior
+  //@   recommends je != null else NullPointerException;
+  //@   ensures getName() == je.getName();
+  //-RAC@   ensures _name == je._name && _size == je._size && _csize == je._csize && _crc == je._crc && _method == je._method && _extra == je._extra && _comment == je._comment;
+  //@ pure
+  public JarEntry(/*@ nullable */ JarEntry je);
+
+  //@ public behavior
+  //@   ensures true;
+  //@   signals_only IOException;
+  //@ pure
+  public /*@ nullable */ Attributes getAttributes() throws IOException;
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Certificate /*@ nullable */ [] getCertificates();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public CodeSigner /*@ nullable */ [] getCodeSigners();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public String getRealName();
+}

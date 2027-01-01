@@ -1,0 +1,184 @@
+package java.util.concurrent;
+
+import java.util.*;
+import java.util.function.*;
+
+// The specifications are for use by one thread
+// INCOMPLETE: iterators and spliterators are over the elements when they are made, and do not support remove, set and add
+//@ non_null_by_default
+public class CopyOnWriteArrayList<E> implements List<E>, RandomAccess, Cloneable, java.io.Serializable {
+
+  //-RAC@ public invariant viewed == null && viewedMap == null && !nullQueryThrows && !typedQueries; // not a view; queries never throw
+  //-RAC@ public invariant viewedArray == null;
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@   ensures isEmpty();
+  //-RAC@   ensures containsNull;
+  //@ pure
+  public CopyOnWriteArrayList();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   ensures values.length == c.values.length;
+  //-RAC@   ensures values == c.values;
+  //-RAC@   ensures containsNull;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public CopyOnWriteArrayList(/*@ nullable */ Collection<? extends E> c);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends toCopyIn != null else NullPointerException;
+  //-RAC@   ensures values.length == toCopyIn.length;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == toCopyIn[(int)i]);
+  //-RAC@   ensures containsNull;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public CopyOnWriteArrayList(E /*@ nullable */ [] toCopyIn);
+
+  //@ strictly_pure helper
+  public int size();
+
+  //@ strictly_pure helper
+  public boolean isEmpty();
+
+  //@ spec_pure
+  public boolean contains(/*@ nullable */ Object o);
+
+  //@ spec_pure
+  public int indexOf(/*@ nullable */ Object o);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends index >= 0 else IndexOutOfBoundsException;
+  //-RAC@   ensures \result == -1 || index <= \result < values.length;
+  //-RAC@   ensures \result >= 0 ==> Objects.isEqualTo(e, values[\result]);
+  //-RAC@   ensures (\forall int i; index <= i < (\result == -1 ? values.length : \result); !Objects.isEqualTo(e, values[i]));
+  //+RAC@ public behavior
+  //+RAC@   signals_only IndexOutOfBoundsException;
+  //@ spec_pure
+  public int indexOf(/*@ nullable */ E e, int index);
+
+  //@ spec_pure
+  public int lastIndexOf(/*@ nullable */ Object o);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends index < values.length else IndexOutOfBoundsException;
+  //-RAC@   ensures \result == -1 || 0 <= \result <= index;
+  //-RAC@   ensures \result >= 0 ==> Objects.isEqualTo(e, values[\result]);
+  //-RAC@   ensures (\forall int i; \result < i <= index; !Objects.isEqualTo(e, values[i]));
+  //+RAC@ public behavior
+  //+RAC@   signals_only IndexOutOfBoundsException;
+  //@ spec_pure
+  public int lastIndexOf(/*@ nullable */ E e, int index);
+
+  // The last clause: the invariant and other facts, which are not known for a result of type Object (#1462)
+  //@ also public normal_behavior
+  //@   ensures \result != this;
+  //-RAC@   ensures \result instanceof CopyOnWriteArrayList && \fresh(\result);
+  //-RAC@   ensures ((CopyOnWriteArrayList<E>)\result).values == values;
+  //-RAC@   ensures ((CopyOnWriteArrayList<E>)\result).containsNull == containsNull;
+  //-RAC@   ensures ((CopyOnWriteArrayList<E>)\result).viewed == null && ((CopyOnWriteArrayList<E>)\result).viewedMap == null && ((CopyOnWriteArrayList<E>)\result).viewedArray == null && !((CopyOnWriteArrayList<E>)\result).nullQueryThrows && !((CopyOnWriteArrayList<E>)\result).typedQueries;
+  //@ pure
+  @SuppressWarnings("unchecked") public Object clone();
+
+  //@ pure
+  public Object[] toArray();
+
+  //@ pure
+  public <T> T[] toArray(T /*@ nullable */ [] a);
+
+  //@ spec_pure
+  public /*@ nullable */ E get(int index);
+
+  //@ spec_pure
+  public E getFirst();
+
+  //@ spec_pure
+  public E getLast();
+
+  public E set(int index, /*@ nullable */ E element);
+
+  public boolean add(/*@ nullable */ E e);
+
+  public void add(int index, /*@ nullable */ E element);
+
+  public void addFirst(/*@ nullable */ E e);
+
+  public void addLast(/*@ nullable */ E e);
+
+  public /*@ nullable */ E remove(int index);
+
+  public E removeFirst();
+
+  public E removeLast();
+
+  public boolean remove(/*@ nullable */ Object o);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == !\old(contains(e));
+  //-RAC@   ensures \result ==> values.length == \old(values.length) + 1 && values[values.length-1] == e;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+  //-RAC@   ensures !\result ==> values == \old(values);
+  //-RAC@   ensures \not_modified(containsNull);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  public boolean addIfAbsent(/*@ nullable */ E e);
+
+  //@ spec_pure
+  public boolean containsAll(/*@ nullable */ Collection<?> c);
+
+  public boolean removeAll(/*@ nullable */ Collection<?> c);
+
+  public boolean retainAll(/*@ nullable */ Collection<?> c);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   assignable values;
+  //-RAC@   ensures 0 <= \result && values.length == \old(values.length) + \result && \result <= \old(c.values.length);
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+  //-RAC@   ensures \not_modified(containsNull);
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  public int addAllAbsent(/*@ nullable */ Collection<? extends E> c);
+
+  public void clear();
+
+  public boolean addAll(/*@ nullable */ Collection<? extends E> c);
+
+  public boolean addAll(int index, /*@ nullable */ Collection<? extends E> c);
+
+  public void forEach(/*@ nullable */ Consumer<? super E> action);
+
+  public boolean removeIf(/*@ nullable */ Predicate<? super E> filter);
+
+  public void replaceAll(/*@ nullable */ UnaryOperator<E> operator);
+
+  public void sort(/*@ nullable */ Comparator<? super E> c);
+
+  public String toString();
+
+  public boolean equals(/*@ nullable */ Object o);
+
+  public int hashCode();
+
+  //@ pure
+  public Iterator<E> iterator();
+
+  //@ pure
+  public ListIterator<E> listIterator();
+
+  //@ pure
+  public ListIterator<E> listIterator(int index);
+
+  //@ pure
+  public Spliterator<E> spliterator();
+
+  //@ pure
+  public List<E> subList(int fromIndex, int toIndex);
+
+  //@ pure
+  public List<E> reversed();
+}

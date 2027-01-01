@@ -19,6 +19,9 @@
 // the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
 
 package java.util;
+import java.util.stream.*;
+
+import java.util.function.*;
 
 /** JML's specification of java.util.Arrays.
  * @version $Revision: 2258 $
@@ -56,7 +59,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures (\forall int i;
@@ -92,8 +95,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
-      @   requires 0 <= fromIndex <= toIndex <= a.length;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]);
@@ -124,7 +126,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -158,7 +160,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -192,7 +194,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -229,7 +231,7 @@ public final class Arrays {
     /*-RAC@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -264,7 +266,7 @@ public final class Arrays {
     /*-RAC@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
       @   ensures_redundantly (\forall int i;
@@ -303,7 +305,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires (\forall int i; fromIndex <= i < toIndex; 
       @              a[i] instanceof Comparable);
       @   old int[] perm = new int[a.length];
@@ -349,7 +351,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires c != null;
       @   old int[] perm = new int[a.length];
       @   assignable a[fromIndex .. toIndex-1], perm[*];
@@ -434,8 +436,7 @@ public final class Arrays {
     /*@  public normal_behavior
     @   recommends a != null else NullPointerException;
     @   recommends fromIndex <= toIndex else IllegalArgumentException;
-    @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
-    @   requires 0 <= fromIndex <= toIndex <= a.length;
+    @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
     @   requires
     @            (\forall int i; 
     @             fromIndex < i < toIndex;
@@ -932,7 +933,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
@@ -962,7 +963,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
@@ -992,7 +993,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
@@ -1022,7 +1023,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length) & a != null;
@@ -1052,7 +1053,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length);
@@ -1082,7 +1083,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[fromIndex .. toIndex-1];
       @   ensures_redundantly a.length == \old(a.length);
@@ -1112,7 +1113,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[*];
       @   ensures_redundantly a.length == \old(a.length);
@@ -1137,7 +1138,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex < toIndex <= a.length;
       @   assignable a[*];
       @   ensures_redundantly a.length == \old(a.length);
@@ -1168,7 +1169,7 @@ public final class Arrays {
     /*@  public normal_behavior
       @   recommends a != null else NullPointerException;
       @   recommends fromIndex <= toIndex else IllegalArgumentException;
-      @   recommends a == null || 0 <= fromIndex && toIndex <= a.length else ArrayIndexOutOfBoundsException;
+      @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
       @   requires 0 <= fromIndex < toIndex <= a.length;
       @   requires ( \typeof(val) <:= \elemtype(\typeof(a)) );
       @   assignable a[*];
@@ -1678,5 +1679,1369 @@ public final class Arrays {
 //    //@ pure
 //    public static boolean deepEquals(int[] a, int[] b);
 
-}
+    // INCOMPLETE: that the result is sorted (#1392)
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   assignable a[*];
+    //@   signals_only RuntimeException;
+    public static <T extends Comparable<? super T>> void parallelSort(T /*@ nullable */ [] a);
 
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   assignable a[fromIndex .. toIndex-1];
+    //@   signals_only RuntimeException;
+    public static <T extends Comparable<? super T>> void parallelSort(T /*@ nullable */ [] a, int fromIndex, int toIndex);
+
+    // INCOMPLETE, for the methods with a function: the elements computed by it
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends op != null else NullPointerException;
+    //@   assignable \everything;
+    public static <T> void parallelPrefix(T /*@ nullable */ [] array, /*@ nullable */ BinaryOperator<T> op);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends op != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends array == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= array.length) else ArrayIndexOutOfBoundsException;
+    //@   assignable \everything;
+    public static <T> void parallelPrefix(T /*@ nullable */ [] array, int fromIndex, int toIndex, /*@ nullable */ BinaryOperator<T> op);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends op != null else NullPointerException;
+    //@   assignable \everything;
+    public static void parallelPrefix(long /*@ nullable */ [] array, /*@ nullable */ LongBinaryOperator op);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends op != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends array == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= array.length) else ArrayIndexOutOfBoundsException;
+    //@   assignable \everything;
+    public static void parallelPrefix(long /*@ nullable */ [] array, int fromIndex, int toIndex, /*@ nullable */ LongBinaryOperator op);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends op != null else NullPointerException;
+    //@   assignable \everything;
+    public static void parallelPrefix(double /*@ nullable */ [] array, /*@ nullable */ DoubleBinaryOperator op);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends op != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends array == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= array.length) else ArrayIndexOutOfBoundsException;
+    //@   assignable \everything;
+    public static void parallelPrefix(double /*@ nullable */ [] array, int fromIndex, int toIndex, /*@ nullable */ DoubleBinaryOperator op);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends op != null else NullPointerException;
+    //@   assignable \everything;
+    public static void parallelPrefix(int /*@ nullable */ [] array, /*@ nullable */ IntBinaryOperator op);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends op != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends array == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= array.length) else ArrayIndexOutOfBoundsException;
+    //@   assignable \everything;
+    public static void parallelPrefix(int /*@ nullable */ [] array, int fromIndex, int toIndex, /*@ nullable */ IntBinaryOperator op);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures -toIndex - 1 <= \result < toIndex && (\result >= 0 ? \result >= fromIndex : -1 - \result >= fromIndex);
+    //@   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && (\exists int i; fromIndex <= i < toIndex; a[i] == key) ==> \result >= 0;
+    //@   ensures \old((\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i])) && \result >= 0 ==> a[\result] == key;
+    //@   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && \result < 0 ==> (\forall int j; fromIndex <= j < -1 - \result; a[j] < key) && (\forall int j; -1 - \result <= j < toIndex; key < a[j]);
+    //@ spec_pure
+    public static int binarySearch(long /*@ nullable */ [] a, int fromIndex, int toIndex, long key);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures -toIndex - 1 <= \result < toIndex && (\result >= 0 ? \result >= fromIndex : -1 - \result >= fromIndex);
+    //@   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && (\exists int i; fromIndex <= i < toIndex; a[i] == key) ==> \result >= 0;
+    //@   ensures \old((\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i])) && \result >= 0 ==> a[\result] == key;
+    //@   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && \result < 0 ==> (\forall int j; fromIndex <= j < -1 - \result; a[j] < key) && (\forall int j; -1 - \result <= j < toIndex; key < a[j]);
+    //@ spec_pure
+    public static int binarySearch(short /*@ nullable */ [] a, int fromIndex, int toIndex, short key);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures -toIndex - 1 <= \result < toIndex && (\result >= 0 ? \result >= fromIndex : -1 - \result >= fromIndex);
+    //@   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && (\exists int i; fromIndex <= i < toIndex; a[i] == key) ==> \result >= 0;
+    //@   ensures \old((\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i])) && \result >= 0 ==> a[\result] == key;
+    //@   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && \result < 0 ==> (\forall int j; fromIndex <= j < -1 - \result; a[j] < key) && (\forall int j; -1 - \result <= j < toIndex; key < a[j]);
+    //@ spec_pure
+    public static int binarySearch(char /*@ nullable */ [] a, int fromIndex, int toIndex, char key);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures -toIndex - 1 <= \result < toIndex && (\result >= 0 ? \result >= fromIndex : -1 - \result >= fromIndex);
+    //@   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && (\exists int i; fromIndex <= i < toIndex; a[i] == key) ==> \result >= 0;
+    //@   ensures \old((\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i])) && \result >= 0 ==> a[\result] == key;
+    //@   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && \result < 0 ==> (\forall int j; fromIndex <= j < -1 - \result; a[j] < key) && (\forall int j; -1 - \result <= j < toIndex; key < a[j]);
+    //@ spec_pure
+    public static int binarySearch(byte /*@ nullable */ [] a, int fromIndex, int toIndex, byte key);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures -toIndex - 1 <= \result < toIndex && (\result >= 0 ? \result >= fromIndex : -1 - \result >= fromIndex);
+    //@   ensures !Double.isNaN(key) && key != 0 && (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && (\exists int i; fromIndex <= i < toIndex; a[i] == key) ==> \result >= 0;
+    //@   ensures !Double.isNaN(key) && key != 0 && \old((\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i])) && \result >= 0 ==> a[\result] == key;
+    //@   ensures !Double.isNaN(key) && key != 0 && (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && \result < 0 ==> (\forall int j; fromIndex <= j < -1 - \result; a[j] < key) && (\forall int j; -1 - \result <= j < toIndex; key < a[j]);
+    //@ spec_pure
+    public static int binarySearch(double /*@ nullable */ [] a, int fromIndex, int toIndex, double key);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures -toIndex - 1 <= \result < toIndex && (\result >= 0 ? \result >= fromIndex : -1 - \result >= fromIndex);
+    //@   ensures !Float.isNaN(key) && key != 0 && (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && (\exists int i; fromIndex <= i < toIndex; a[i] == key) ==> \result >= 0;
+    //@   ensures !Float.isNaN(key) && key != 0 && \old((\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i])) && \result >= 0 ==> a[\result] == key;
+    //@   ensures !Float.isNaN(key) && key != 0 && (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]) && \result < 0 ==> (\forall int j; fromIndex <= j < -1 - \result; a[j] < key) && (\forall int j; -1 - \result <= j < toIndex; key < a[j]);
+    //@ spec_pure
+    public static int binarySearch(float /*@ nullable */ [] a, int fromIndex, int toIndex, float key);
+
+    // INCOMPLETE: that the result is the index of the key, or determines where to insert it
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures -toIndex - 1 <= \result < toIndex && (\result >= 0 ? \result >= fromIndex : -1 - \result >= fromIndex);
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static int binarySearch(Object /*@ nullable */ [] a, int fromIndex, int toIndex, /*@ nullable */ Object key);
+
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   ensures -a.length - 1 <= \result < a.length && (\result >= 0 ? \result >= 0 : -1 - \result >= 0);
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static <T> int binarySearch(T /*@ nullable */ [] a, /*@ nullable */ T key, /*@ nullable */ Comparator<? super T> c);
+
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends fromIndex <= toIndex else IllegalArgumentException;
+    //@   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures -toIndex - 1 <= \result < toIndex && (\result >= 0 ? \result >= fromIndex : -1 - \result >= fromIndex);
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static <T> int binarySearch(T /*@ nullable */ [] a, int fromIndex, int toIndex, /*@ nullable */ T key, /*@ nullable */ Comparator<? super T> c);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result == (aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; a[i] == b[i - aFromIndex + bFromIndex]));
+    //@ pure
+    public static boolean equals(long /*@ nullable */ [] a, int aFromIndex, int aToIndex, long /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result == (aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; a[i] == b[i - aFromIndex + bFromIndex]));
+    //@ pure
+    public static boolean equals(int /*@ nullable */ [] a, int aFromIndex, int aToIndex, int /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result == (aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; a[i] == b[i - aFromIndex + bFromIndex]));
+    //@ pure
+    public static boolean equals(short /*@ nullable */ [] a, int aFromIndex, int aToIndex, short /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result == (aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; a[i] == b[i - aFromIndex + bFromIndex]));
+    //@ pure
+    public static boolean equals(char /*@ nullable */ [] a, int aFromIndex, int aToIndex, char /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result == (aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; a[i] == b[i - aFromIndex + bFromIndex]));
+    //@ pure
+    public static boolean equals(byte /*@ nullable */ [] a, int aFromIndex, int aToIndex, byte /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result == (aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; a[i] == b[i - aFromIndex + bFromIndex]));
+    //@ pure
+    public static boolean equals(boolean /*@ nullable */ [] a, int aFromIndex, int aToIndex, boolean /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result ==> aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; (a[i] == b[i - aFromIndex + bFromIndex] || (a[i] != a[i] && b[i - aFromIndex + bFromIndex] != b[i - aFromIndex + bFromIndex])));
+    //@   ensures aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; ((a[i] == b[i - aFromIndex + bFromIndex] && a[i] != 0) || (a[i] != a[i] && b[i - aFromIndex + bFromIndex] != b[i - aFromIndex + bFromIndex]))) ==> \result;
+    //@ pure
+    public static boolean equals(double /*@ nullable */ [] a, int aFromIndex, int aToIndex, double /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result ==> aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; (a[i] == b[i - aFromIndex + bFromIndex] || (a[i] != a[i] && b[i - aFromIndex + bFromIndex] != b[i - aFromIndex + bFromIndex])));
+    //@   ensures aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; ((a[i] == b[i - aFromIndex + bFromIndex] && a[i] != 0) || (a[i] != a[i] && b[i - aFromIndex + bFromIndex] != b[i - aFromIndex + bFromIndex]))) ==> \result;
+    //@ pure
+    public static boolean equals(float /*@ nullable */ [] a, int aFromIndex, int aToIndex, float /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //-RAC@   ensures \result == (aToIndex - aFromIndex == bToIndex - bFromIndex && (\forall int i; aFromIndex <= i < aToIndex; Objects.isEqualTo(a[i], b[i - aFromIndex + bFromIndex])));
+    //@ pure
+    public static boolean equals(Object /*@ nullable */ [] a, int aFromIndex, int aToIndex, Object /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public behavior
+    //@   recommends cmp != null else NullPointerException;
+    //@   ensures (a == null) != (a2 == null) ==> !\result;
+    //@   ensures a != null && a2 != null && a.length != a2.length ==> !\result;
+    //@   assignable \everything;
+    public static <T> boolean equals(T /*@ nullable */ [] a, T /*@ nullable */ [] a2, /*@ nullable */ Comparator<? super T> cmp);
+
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends cmp != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   ensures aToIndex - aFromIndex != bToIndex - bFromIndex ==> !\result;
+    //@   assignable \everything;
+    public static <T> boolean equals(T /*@ nullable */ [] a, int aFromIndex, int aToIndex, T /*@ nullable */ [] b, int bFromIndex, int bToIndex, /*@ nullable */ Comparator<? super T> cmp);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends generator != null else NullPointerException;
+    //@   assignable \everything;
+    public static <T> void setAll(T /*@ nullable */ [] array, /*@ nullable */ IntFunction<? extends T> generator);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends generator != null else NullPointerException;
+    //@   assignable \everything;
+    public static <T> void parallelSetAll(T /*@ nullable */ [] array, /*@ nullable */ IntFunction<? extends T> generator);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends generator != null else NullPointerException;
+    //@   assignable \everything;
+    public static void setAll(int /*@ nullable */ [] array, /*@ nullable */ IntUnaryOperator generator);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends generator != null else NullPointerException;
+    //@   assignable \everything;
+    public static void parallelSetAll(int /*@ nullable */ [] array, /*@ nullable */ IntUnaryOperator generator);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends generator != null else NullPointerException;
+    //@   assignable \everything;
+    public static void setAll(long /*@ nullable */ [] array, /*@ nullable */ IntToLongFunction generator);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends generator != null else NullPointerException;
+    //@   assignable \everything;
+    public static void parallelSetAll(long /*@ nullable */ [] array, /*@ nullable */ IntToLongFunction generator);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends generator != null else NullPointerException;
+    //@   assignable \everything;
+    public static void setAll(double /*@ nullable */ [] array, /*@ nullable */ IntToDoubleFunction generator);
+
+    //@ public behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends generator != null else NullPointerException;
+    //@   assignable \everything;
+    public static void parallelSetAll(double /*@ nullable */ [] array, /*@ nullable */ IntToDoubleFunction generator);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   ensures \result.estimateSize() == array.length;
+    //@ pure
+    public static <T> Spliterator<T> spliterator(T /*@ nullable */ [] array);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends array == null || (0 <= startInclusive && endExclusive <= array.length && startInclusive <= endExclusive) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result.estimateSize() == endExclusive - startInclusive;
+    //@ pure
+    public static <T> Spliterator<T> spliterator(T /*@ nullable */ [] array, int startInclusive, int endExclusive);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   ensures \result.estimateSize() == array.length;
+    //@ pure
+    public static Spliterator.OfInt spliterator(int /*@ nullable */ [] array);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends array == null || (0 <= startInclusive && endExclusive <= array.length && startInclusive <= endExclusive) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result.estimateSize() == endExclusive - startInclusive;
+    //@ pure
+    public static Spliterator.OfInt spliterator(int /*@ nullable */ [] array, int startInclusive, int endExclusive);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   ensures \result.estimateSize() == array.length;
+    //@ pure
+    public static Spliterator.OfLong spliterator(long /*@ nullable */ [] array);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends array == null || (0 <= startInclusive && endExclusive <= array.length && startInclusive <= endExclusive) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result.estimateSize() == endExclusive - startInclusive;
+    //@ pure
+    public static Spliterator.OfLong spliterator(long /*@ nullable */ [] array, int startInclusive, int endExclusive);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   ensures \result.estimateSize() == array.length;
+    //@ pure
+    public static Spliterator.OfDouble spliterator(double /*@ nullable */ [] array);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends array == null || (0 <= startInclusive && endExclusive <= array.length && startInclusive <= endExclusive) else ArrayIndexOutOfBoundsException;
+    //@   ensures \result.estimateSize() == endExclusive - startInclusive;
+    //@ pure
+    public static Spliterator.OfDouble spliterator(double /*@ nullable */ [] array, int startInclusive, int endExclusive);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends array == null || (0 <= startInclusive && endExclusive <= array.length && startInclusive <= endExclusive) else ArrayIndexOutOfBoundsException;
+    //@   ensures true;
+    //@ pure
+    public static <T> Stream<T> stream(T /*@ nullable */ [] array, int startInclusive, int endExclusive);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends array == null || (0 <= startInclusive && endExclusive <= array.length && startInclusive <= endExclusive) else ArrayIndexOutOfBoundsException;
+    //@   ensures true;
+    //@ pure
+    public static IntStream stream(int /*@ nullable */ [] array, int startInclusive, int endExclusive);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static LongStream stream(long /*@ nullable */ [] array);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends array == null || (0 <= startInclusive && endExclusive <= array.length && startInclusive <= endExclusive) else ArrayIndexOutOfBoundsException;
+    //@   ensures true;
+    //@ pure
+    public static LongStream stream(long /*@ nullable */ [] array, int startInclusive, int endExclusive);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public static DoubleStream stream(double /*@ nullable */ [] array);
+
+    //@ public normal_behavior
+    //@   recommends array != null else NullPointerException;
+    //@   recommends array == null || (0 <= startInclusive && endExclusive <= array.length && startInclusive <= endExclusive) else ArrayIndexOutOfBoundsException;
+    //@   ensures true;
+    //@ pure
+    public static DoubleStream stream(double /*@ nullable */ [] array, int startInclusive, int endExclusive);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (!a[m] && b[m]);
+    //@ pure
+    public static int compare(boolean /*@ nullable */ [] a, boolean /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (!a[aFromIndex + m] && b[bFromIndex + m]);
+    //@ pure
+    public static int compare(boolean /*@ nullable */ [] a, int aFromIndex, int aToIndex, boolean /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[m] < b[m]);
+    //@ pure
+    public static int compare(byte /*@ nullable */ [] a, byte /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[aFromIndex + m] < b[bFromIndex + m]);
+    //@ pure
+    public static int compare(byte /*@ nullable */ [] a, int aFromIndex, int aToIndex, byte /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == ((a[m] < b[m]) == ((a[m] < 0) == (b[m] < 0)));
+    //@ pure
+    public static int compareUnsigned(byte /*@ nullable */ [] a, byte /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == ((a[aFromIndex + m] < b[bFromIndex + m]) == ((a[aFromIndex + m] < 0) == (b[bFromIndex + m] < 0)));
+    //@ pure
+    public static int compareUnsigned(byte /*@ nullable */ [] a, int aFromIndex, int aToIndex, byte /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[m] < b[m]);
+    //@ pure
+    public static int compare(short /*@ nullable */ [] a, short /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[aFromIndex + m] < b[bFromIndex + m]);
+    //@ pure
+    public static int compare(short /*@ nullable */ [] a, int aFromIndex, int aToIndex, short /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == ((a[m] < b[m]) == ((a[m] < 0) == (b[m] < 0)));
+    //@ pure
+    public static int compareUnsigned(short /*@ nullable */ [] a, short /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == ((a[aFromIndex + m] < b[bFromIndex + m]) == ((a[aFromIndex + m] < 0) == (b[bFromIndex + m] < 0)));
+    //@ pure
+    public static int compareUnsigned(short /*@ nullable */ [] a, int aFromIndex, int aToIndex, short /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[m] < b[m]);
+    //@ pure
+    public static int compare(char /*@ nullable */ [] a, char /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[aFromIndex + m] < b[bFromIndex + m]);
+    //@ pure
+    public static int compare(char /*@ nullable */ [] a, int aFromIndex, int aToIndex, char /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[m] < b[m]);
+    //@ pure
+    public static int compare(int /*@ nullable */ [] a, int /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[aFromIndex + m] < b[bFromIndex + m]);
+    //@ pure
+    public static int compare(int /*@ nullable */ [] a, int aFromIndex, int aToIndex, int /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == ((a[m] < b[m]) == ((a[m] < 0) == (b[m] < 0)));
+    //@ pure
+    public static int compareUnsigned(int /*@ nullable */ [] a, int /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == ((a[aFromIndex + m] < b[bFromIndex + m]) == ((a[aFromIndex + m] < 0) == (b[bFromIndex + m] < 0)));
+    //@ pure
+    public static int compareUnsigned(int /*@ nullable */ [] a, int aFromIndex, int aToIndex, int /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[m] < b[m]);
+    //@ pure
+    public static int compare(long /*@ nullable */ [] a, long /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == (a[aFromIndex + m] < b[bFromIndex + m]);
+    //@ pure
+    public static int compare(long /*@ nullable */ [] a, int aFromIndex, int aToIndex, long /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == ((a[m] < b[m]) == ((a[m] < 0) == (b[m] < 0)));
+    //@ pure
+    public static int compareUnsigned(long /*@ nullable */ [] a, long /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (\result < 0) == ((a[aFromIndex + m] < b[bFromIndex + m]) == ((a[aFromIndex + m] < 0) == (b[bFromIndex + m] < 0)));
+    //@ pure
+    public static int compareUnsigned(long /*@ nullable */ [] a, int aFromIndex, int aToIndex, long /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (a[m] < b[m] ==> \result < 0) && (a[m] > b[m] ==> \result > 0);
+    //@ pure
+    public static int compare(float /*@ nullable */ [] a, float /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (a[aFromIndex + m] < b[bFromIndex + m] ==> \result < 0) && (a[aFromIndex + m] > b[bFromIndex + m] ==> \result > 0);
+    //@ pure
+    public static int compare(float /*@ nullable */ [] a, int aFromIndex, int aToIndex, float /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   requires a == null || b == null;
+    //@   ensures \result == (a == b ? 0 : a == null ? -1 : 1);
+    //@ also public normal_behavior
+    //@   requires a != null && b != null;
+    //@   old int m = mismatch(a, b);
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == a.length - b.length;
+    //@   ensures 0 <= m < n ==> \result != 0 && (a[m] < b[m] ==> \result < 0) && (a[m] > b[m] ==> \result > 0);
+    //@ pure
+    public static int compare(double /*@ nullable */ [] a, double /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int m = mismatch(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex);
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures m == -1 ==> \result == 0;
+    //@   ensures m == n ==> \result == (aToIndex - aFromIndex) - (bToIndex - bFromIndex);
+    //@   ensures 0 <= m < n ==> \result != 0 && (a[aFromIndex + m] < b[bFromIndex + m] ==> \result < 0) && (a[aFromIndex + m] > b[bFromIndex + m] ==> \result > 0);
+    //@ pure
+    public static int compare(double /*@ nullable */ [] a, int aFromIndex, int aToIndex, double /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   ensures a == null && b == null ==> \result == 0;
+    //@   ensures a == null && b != null ==> \result < 0;
+    //@   ensures a != null && b == null ==> \result > 0;
+    public static <T extends Comparable<? super T>> int compare(T /*@ nullable */ [] a, T /*@ nullable */ [] b);
+
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   assignable \everything;
+    public static <T extends Comparable<? super T>> int compare(T /*@ nullable */ [] a, int aFromIndex, int aToIndex, T /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public behavior
+    //@   recommends cmp != null else NullPointerException;
+    //@   assignable \everything;
+    //@   ensures a == null && b == null ==> \result == 0;
+    //@   ensures a == null && b != null ==> \result < 0;
+    //@   ensures a != null && b == null ==> \result > 0;
+    public static <T> int compare(T /*@ nullable */ [] a, T /*@ nullable */ [] b, /*@ nullable */ Comparator<? super T> cmp);
+
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends cmp != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   assignable \everything;
+    public static <T> int compare(T /*@ nullable */ [] a, int aFromIndex, int aToIndex, T /*@ nullable */ [] b, int bFromIndex, int bToIndex, /*@ nullable */ Comparator<? super T> cmp);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[i] == b[i]);
+    //@   ensures 0 <= \result < n ==> !(a[\result] == b[\result]);
+    //@   ensures \result == -1 ==> a.length == b.length;
+    //@   ensures \result == n ==> a.length != b.length;
+    //@ spec_pure
+    public static int mismatch(boolean /*@ nullable */ [] a, boolean /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[aFromIndex + i] == b[bFromIndex + i]);
+    //@   ensures 0 <= \result < n ==> !(a[aFromIndex + \result] == b[bFromIndex + \result]);
+    //@   ensures \result == -1 ==> aToIndex - aFromIndex == bToIndex - bFromIndex;
+    //@   ensures \result == n ==> aToIndex - aFromIndex != bToIndex - bFromIndex;
+    //@ spec_pure
+    public static int mismatch(boolean /*@ nullable */ [] a, int aFromIndex, int aToIndex, boolean /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[i] == b[i]);
+    //@   ensures 0 <= \result < n ==> !(a[\result] == b[\result]);
+    //@   ensures \result == -1 ==> a.length == b.length;
+    //@   ensures \result == n ==> a.length != b.length;
+    //@ spec_pure
+    public static int mismatch(byte /*@ nullable */ [] a, byte /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[aFromIndex + i] == b[bFromIndex + i]);
+    //@   ensures 0 <= \result < n ==> !(a[aFromIndex + \result] == b[bFromIndex + \result]);
+    //@   ensures \result == -1 ==> aToIndex - aFromIndex == bToIndex - bFromIndex;
+    //@   ensures \result == n ==> aToIndex - aFromIndex != bToIndex - bFromIndex;
+    //@ spec_pure
+    public static int mismatch(byte /*@ nullable */ [] a, int aFromIndex, int aToIndex, byte /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[i] == b[i]);
+    //@   ensures 0 <= \result < n ==> !(a[\result] == b[\result]);
+    //@   ensures \result == -1 ==> a.length == b.length;
+    //@   ensures \result == n ==> a.length != b.length;
+    //@ spec_pure
+    public static int mismatch(char /*@ nullable */ [] a, char /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[aFromIndex + i] == b[bFromIndex + i]);
+    //@   ensures 0 <= \result < n ==> !(a[aFromIndex + \result] == b[bFromIndex + \result]);
+    //@   ensures \result == -1 ==> aToIndex - aFromIndex == bToIndex - bFromIndex;
+    //@   ensures \result == n ==> aToIndex - aFromIndex != bToIndex - bFromIndex;
+    //@ spec_pure
+    public static int mismatch(char /*@ nullable */ [] a, int aFromIndex, int aToIndex, char /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[i] == b[i]);
+    //@   ensures 0 <= \result < n ==> !(a[\result] == b[\result]);
+    //@   ensures \result == -1 ==> a.length == b.length;
+    //@   ensures \result == n ==> a.length != b.length;
+    //@ spec_pure
+    public static int mismatch(short /*@ nullable */ [] a, short /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[aFromIndex + i] == b[bFromIndex + i]);
+    //@   ensures 0 <= \result < n ==> !(a[aFromIndex + \result] == b[bFromIndex + \result]);
+    //@   ensures \result == -1 ==> aToIndex - aFromIndex == bToIndex - bFromIndex;
+    //@   ensures \result == n ==> aToIndex - aFromIndex != bToIndex - bFromIndex;
+    //@ spec_pure
+    public static int mismatch(short /*@ nullable */ [] a, int aFromIndex, int aToIndex, short /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[i] == b[i]);
+    //@   ensures 0 <= \result < n ==> !(a[\result] == b[\result]);
+    //@   ensures \result == -1 ==> a.length == b.length;
+    //@   ensures \result == n ==> a.length != b.length;
+    //@ spec_pure
+    public static int mismatch(int /*@ nullable */ [] a, int /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[aFromIndex + i] == b[bFromIndex + i]);
+    //@   ensures 0 <= \result < n ==> !(a[aFromIndex + \result] == b[bFromIndex + \result]);
+    //@   ensures \result == -1 ==> aToIndex - aFromIndex == bToIndex - bFromIndex;
+    //@   ensures \result == n ==> aToIndex - aFromIndex != bToIndex - bFromIndex;
+    //@ spec_pure
+    public static int mismatch(int /*@ nullable */ [] a, int aFromIndex, int aToIndex, int /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[i] == b[i]);
+    //@   ensures 0 <= \result < n ==> !(a[\result] == b[\result]);
+    //@   ensures \result == -1 ==> a.length == b.length;
+    //@   ensures \result == n ==> a.length != b.length;
+    //@ spec_pure
+    public static int mismatch(long /*@ nullable */ [] a, long /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); a[aFromIndex + i] == b[bFromIndex + i]);
+    //@   ensures 0 <= \result < n ==> !(a[aFromIndex + \result] == b[bFromIndex + \result]);
+    //@   ensures \result == -1 ==> aToIndex - aFromIndex == bToIndex - bFromIndex;
+    //@   ensures \result == n ==> aToIndex - aFromIndex != bToIndex - bFromIndex;
+    //@ spec_pure
+    public static int mismatch(long /*@ nullable */ [] a, int aFromIndex, int aToIndex, long /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); (a[i] == b[i] || (a[i] != a[i] && b[i] != b[i])));
+    //@   ensures 0 <= \result < n ==> !(((a[\result] == b[\result] && a[\result] != 0) || (a[\result] != a[\result] && b[\result] != b[\result])));
+    //@   ensures \result == -1 ==> a.length == b.length;
+    //@   ensures \result == n ==> a.length != b.length;
+    //@   ensures a == b ==> \result == -1;
+    //@ spec_pure
+    public static int mismatch(float /*@ nullable */ [] a, float /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); (a[aFromIndex + i] == b[bFromIndex + i] || (a[aFromIndex + i] != a[aFromIndex + i] && b[bFromIndex + i] != b[bFromIndex + i])));
+    //@   ensures 0 <= \result < n ==> !(((a[aFromIndex + \result] == b[bFromIndex + \result] && a[aFromIndex + \result] != 0) || (a[aFromIndex + \result] != a[aFromIndex + \result] && b[bFromIndex + \result] != b[bFromIndex + \result])));
+    //@   ensures \result == -1 ==> aToIndex - aFromIndex == bToIndex - bFromIndex;
+    //@   ensures \result == n ==> aToIndex - aFromIndex != bToIndex - bFromIndex;
+    //@   ensures a == b && aFromIndex == bFromIndex && aToIndex == bToIndex ==> \result == -1;
+    //@ spec_pure
+    public static int mismatch(float /*@ nullable */ [] a, int aFromIndex, int aToIndex, float /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); (a[i] == b[i] || (a[i] != a[i] && b[i] != b[i])));
+    //@   ensures 0 <= \result < n ==> !(((a[\result] == b[\result] && a[\result] != 0) || (a[\result] != a[\result] && b[\result] != b[\result])));
+    //@   ensures \result == -1 ==> a.length == b.length;
+    //@   ensures \result == n ==> a.length != b.length;
+    //@   ensures a == b ==> \result == -1;
+    //@ spec_pure
+    public static int mismatch(double /*@ nullable */ [] a, double /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures -1 <= \result <= n;
+    //@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); (a[aFromIndex + i] == b[bFromIndex + i] || (a[aFromIndex + i] != a[aFromIndex + i] && b[bFromIndex + i] != b[bFromIndex + i])));
+    //@   ensures 0 <= \result < n ==> !(((a[aFromIndex + \result] == b[bFromIndex + \result] && a[aFromIndex + \result] != 0) || (a[aFromIndex + \result] != a[aFromIndex + \result] && b[bFromIndex + \result] != b[bFromIndex + \result])));
+    //@   ensures \result == -1 ==> aToIndex - aFromIndex == bToIndex - bFromIndex;
+    //@   ensures \result == n ==> aToIndex - aFromIndex != bToIndex - bFromIndex;
+    //@   ensures a == b && aFromIndex == bFromIndex && aToIndex == bToIndex ==> \result == -1;
+    //@ spec_pure
+    public static int mismatch(double /*@ nullable */ [] a, int aFromIndex, int aToIndex, double /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   old int n = Math.min(a.length, b.length);
+    //@   ensures -1 <= \result <= n;
+    //-RAC@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); Objects.isEqualTo(a[i], b[i]));
+    //-RAC@   ensures 0 <= \result < n ==> !(Objects.isEqualTo(a[\result], b[\result]));
+    //@   ensures \result == -1 ==> a.length == b.length;
+    //@   ensures \result == n ==> a.length != b.length;
+    //@ spec_pure
+    public static int mismatch(Object /*@ nullable */ [] a, Object /*@ nullable */ [] b);
+
+    //@ public normal_behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   old int n = Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    //@   ensures -1 <= \result <= n;
+    //-RAC@   ensures (\forall int i; 0 <= i < (\result == -1 ? n : \result); Objects.isEqualTo(a[aFromIndex + i], b[bFromIndex + i]));
+    //-RAC@   ensures 0 <= \result < n ==> !(Objects.isEqualTo(a[aFromIndex + \result], b[bFromIndex + \result]));
+    //@   ensures \result == -1 ==> aToIndex - aFromIndex == bToIndex - bFromIndex;
+    //@   ensures \result == n ==> aToIndex - aFromIndex != bToIndex - bFromIndex;
+    //@ spec_pure
+    public static int mismatch(Object /*@ nullable */ [] a, int aFromIndex, int aToIndex, Object /*@ nullable */ [] b, int bFromIndex, int bToIndex);
+
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends cmp != null else NullPointerException;
+    //@   assignable \everything;
+    //@   ensures -1 <= \result <= Math.min(a.length, b.length);
+    public static <T> int mismatch(T /*@ nullable */ [] a, T /*@ nullable */ [] b, /*@ nullable */ Comparator<? super T> cmp);
+
+    //@ public behavior
+    //@   recommends a != null else NullPointerException;
+    //@   recommends b != null else NullPointerException;
+    //@   recommends cmp != null else NullPointerException;
+    //@   recommends aFromIndex <= aToIndex else IllegalArgumentException;
+    //@   recommends a == null || aFromIndex > aToIndex || (0 <= aFromIndex && aToIndex <= a.length) else ArrayIndexOutOfBoundsException;
+    //@   recommends bFromIndex <= bToIndex else IllegalArgumentException;
+    //@   recommends b == null || bFromIndex > bToIndex || (0 <= bFromIndex && bToIndex <= b.length) else ArrayIndexOutOfBoundsException;
+    //@   assignable \everything;
+    //@   ensures -1 <= \result <= Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex);
+    public static <T> int mismatch(T /*@ nullable */ [] a, int aFromIndex, int aToIndex, T /*@ nullable */ [] b, int bFromIndex, int bToIndex, /*@ nullable */ Comparator<? super T> cmp);
+
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[*], perm[*];
+     @   ensures (\forall int i,j;
+     @           0 <= i < j < a.length; a[i] <= a[j]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            \exists int j; 0 <= j < a.length; i == perm[j];
+     @*/
+    public static void parallelSort(long /*@ nullable */ [] a);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   recommends fromIndex <= toIndex else IllegalArgumentException;
+     @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[fromIndex .. toIndex-1], perm[*];
+     @   ensures (\forall int i;
+     @            fromIndex < i < toIndex;
+     @            a[i-1] <= a[i]);
+     @   ensures_redundantly (\forall int i;
+     @            0 <= i < fromIndex  
+     @            | toIndex <= i < a.length; 
+     @                \old(a[i]) == a[i]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+     @*/
+    public static void parallelSort(long /*@ nullable */ [] a, int fromIndex, int toIndex);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[*], perm[*];
+     @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            \exists int j; 0 <= j < a.length; i == perm[j];
+     @*/
+    public static void parallelSort(int /*@ nullable */ [] a) throws NullPointerException;
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   recommends fromIndex <= toIndex else IllegalArgumentException;
+     @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[fromIndex .. toIndex-1], perm[*];
+     @   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+     @*/
+    public static void parallelSort(int /*@ nullable */ [] a, int fromIndex, int toIndex);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[*], perm[*];
+     @   ensures_redundantly a.length == \old(a.length) & a != null;
+     @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            \exists int j; 0 <= j < a.length; i == perm[j];
+     @*/
+    public static void parallelSort(short /*@ nullable */ [] a);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   recommends fromIndex <= toIndex else IllegalArgumentException;
+     @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[fromIndex .. toIndex-1], perm[*];
+     @   ensures_redundantly (\forall int i;
+     @            0 <= i < fromIndex  
+     @            | toIndex <= i < a.length; 
+     @                \old(a[i]) == a[i]);
+     @   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+     @*/
+    public static void parallelSort(short /*@ nullable */ [] a, int fromIndex, int toIndex);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[*], perm[*];
+     @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            \exists int j; 0 <= j < a.length; i == perm[j];
+     @*/
+    public static void parallelSort(char /*@ nullable */ [] a);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   recommends fromIndex <= toIndex else IllegalArgumentException;
+     @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[fromIndex .. toIndex-1], perm[*];
+     @   ensures_redundantly (\forall int i;
+     @            0 <= i < fromIndex  
+     @            | toIndex <= i < a.length; 
+     @                \old(a[i]) == a[i]);
+     @   ensures (\forall int i; fromIndex < i < toIndex; a[i-1] <= a[i]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+     @*/
+    public static void parallelSort(char /*@ nullable */ [] a, int fromIndex, int toIndex);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[*], perm[*];
+     @   ensures (\forall int i,j; 0 <= i < j < a.length; a[i] <= a[j]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            \exists int j; 0 <= j < a.length; i == perm[j];
+     @*/
+    public static void parallelSort(byte /*@ nullable */ [] a);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   recommends fromIndex <= toIndex else IllegalArgumentException;
+     @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[fromIndex .. toIndex-1], perm[*];
+     @   ensures_redundantly (\forall int i;
+     @            0 <= i < fromIndex  
+     @            | toIndex <= i < a.length; 
+     @                \old(a[i]) == a[i]);
+     @   ensures (\forall int i;
+     @            fromIndex < i < toIndex;
+     @            a[i-1] <= a[i]);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+     @*/
+    public static void parallelSort(byte /*@ nullable */ [] a, int fromIndex, int toIndex);
+    /*-RAC@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[*], perm[*];
+     @   ensures (\forall int i,j;
+     @            0 <= i < j < a.length;
+     @            Double.compare(a[i],a[j]) <= 0);
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; Double.compare(a[i], \old(a[p])) == 0);
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            \exists int j; 0 <= j < a.length; i == perm[j];
+     @*/
+    public static void parallelSort(double /*@ nullable */ [] a);
+    /*-RAC@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   recommends fromIndex <= toIndex else IllegalArgumentException;
+     @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[fromIndex .. toIndex-1], perm[*];
+     @   ensures_redundantly (\forall int i;
+     @            0 <= i < fromIndex  
+     @            | toIndex <= i < a.length; 
+     @                \old(a[i]) == a[i]);
+     @   ensures_redundantly a.length == \old(a.length) & a != null;
+     @   ensures (\forall int i;
+     @            fromIndex < i < toIndex;
+     @            Double.compare(a[i-1],a[i]) <= 0);
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; Double.compare(a[i], \old(a[p])) == 0);
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+     @*/
+    public static void parallelSort(double /*@ nullable */ [] a, int fromIndex, int toIndex);
+    /*-RAC@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[*], perm[*];
+     @   ensures (\forall int i,j;
+     @            0 <= i < j < a.length;
+     @            Double.compare(a[i],a[j]) <= 0);
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            0 <= perm[i] < a.length && (\forall int p; p == perm[i]; Float.compare(a[i], \old(a[p])) == 0);
+     @   ensures \forall int i; 0 <= i < a.length; 
+     @            \exists int j; 0 <= j < a.length; i == perm[j];
+     @*/
+    public static void parallelSort(float /*@ nullable */ [] a);
+    /*-RAC@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   recommends fromIndex <= toIndex else IllegalArgumentException;
+     @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[fromIndex .. toIndex-1], perm[*];
+     @   ensures_redundantly (\forall int i;
+     @            0 <= i < fromIndex  
+     @            | toIndex <= i < a.length; 
+     @                \old(a[i]) == a[i]);
+     @   ensures (\forall int i;
+     @            fromIndex < i < toIndex;
+     @            Float.compare(a[i-1], a[i]) <= 0);
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; Float.compare(a[i], \old(a[p])) == 0);
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+     @*/
+    public static void parallelSort(float /*@ nullable */ [] a, int fromIndex, int toIndex);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   requires c != null;
+     @   assignable a[*];
+     @   ensures (\forall int i;
+     @            0 < i < a.length;
+     @            c.compare(a[i-1],a[i]) <= 0);
+     @ also
+     @  public normal_behavior
+     @   requires a != null & c == null;
+     @   requires (\forall int i; 0 <= i < a.length; 
+     @             a[i] instanceof Comparable);
+     @   assignable a[*];
+     @   ensures_redundantly a.length == \old(a.length) & a != null;
+     @   ensures (\forall int i;
+     @            0 < i < a.length;
+     @            ((Comparable<T>)a[i-1]).compareTo(a[i]) <= 0);
+     @*/
+    @SuppressWarnings("unchecked")
+    public static <T>void parallelSort(T /*@ nullable */ [] a, /*@nullable*/ Comparator<? super T> c);
+    /*@  public normal_behavior
+     @   recommends a != null else NullPointerException;
+     @   recommends fromIndex <= toIndex else IllegalArgumentException;
+     @   recommends a == null || fromIndex > toIndex || (0 <= fromIndex && toIndex <= a.length) else ArrayIndexOutOfBoundsException;
+     @   requires c != null;
+     @   old int[] perm = new int[a.length];
+     @   assignable a[fromIndex .. toIndex-1], perm[*];
+     @   ensures_redundantly (\forall int i;
+     @            0 <= i < fromIndex  
+     @            | toIndex <= i < a.length; 
+     @                \old(a[i]) == a[i]);
+     @   ensures (\forall int i;
+     @            fromIndex < i < toIndex;
+     @            c.compare(a[i-1],a[i]) <= 0);
+     @*/
+    /*-RAC@
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+     @*/
+    /*@ also
+     @  public normal_behavior
+     @   requires a != null & c == null;
+     @   requires 0 <= fromIndex <= toIndex <= a.length;
+     @   requires (\forall int i; 0 <= i < a.length; 
+     @             a[i] instanceof Comparable);
+     @   old int[] perm = new int[a.length];
+     @   assignable a[fromIndex .. toIndex-1], perm[*];
+     @   ensures_redundantly (\forall int i;
+     @            0 <= i < fromIndex  
+     @            | toIndex <= i < a.length; 
+     @                \old(a[i]) == a[i]);
+     @*/
+    // Hidden from RAC because its unchecked cast is reported in spite of the SuppressWarnings (#1545)
+    /*-RAC@
+     @   ensures (\forall int i;
+     @            fromIndex < i < toIndex;
+     @            ((Comparable<T>)a[i-1]).compareTo(a[i]) <= 0);
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            fromIndex <= perm[i] < toIndex && (\forall int p; p == perm[i]; a[i] == \old(a[p]));
+     @   ensures \forall int i; fromIndex <= i < toIndex; 
+     @            \exists int j; fromIndex <= j < toIndex; i == perm[j];
+     @*/
+    @SuppressWarnings("unchecked")
+    public static <T> void parallelSort(T /*@ nullable */ [] a, int fromIndex, int toIndex, /*@nullable*/ Comparator<? super T> c);
+}

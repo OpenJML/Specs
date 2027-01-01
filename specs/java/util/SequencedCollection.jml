@@ -6,11 +6,12 @@ public interface SequencedCollection<E> extends Collection<E> {
     //@ pure
     public abstract java.util.SequencedCollection<E> reversed();
 
-    /*-RAC@ public normal_behavior
+    /*-RAC@ public behavior
     @    requires containsNull | e != null;
     @    assignable values;
-    @    ensures size() == \old(size()+1);
+    @    ensures \old(size()) <= size() <= \old(size())+1; // a set does not grow if it already has the element
     @    ensures \not_modified(containsNull);
+    @    signals (Exception) values == \old(values); // a sorted set always throws UnsupportedOperationException
     @    //ensures get(0) == e;
     @    //ensures (\forall int i; 1<=i && i<size();
          //                      get(i) == \old(get(i-1)));
@@ -18,11 +19,12 @@ public interface SequencedCollection<E> extends Collection<E> {
     /*+RAC@ public behavior requires true; */
     public default void addFirst(E e);
 
-    /*-RAC@ public normal_behavior
+    /*-RAC@ public behavior
     @    requires containsNull | e != null;
     @    assignable values;
-    @    ensures size() == \old(size()+1);
+    @    ensures \old(size()) <= size() <= \old(size())+1; // a set does not grow if it already has the element
     @    ensures \not_modified(containsNull);
+    @    signals (Exception) values == \old(values); // a sorted set always throws UnsupportedOperationException
     @    //ensures get(size()-1) == e;
     @    //ensures (\forall int i; 0<=i && i<(size()-1);
          //                      get(i) == \old(get(i)));
@@ -32,6 +34,7 @@ public interface SequencedCollection<E> extends Collection<E> {
 
     /*-RAC@ public normal_behavior
       @    recommends !isEmpty() else NoSuchElementException;
+      @    ensures \result == values[0];
       @    ensures !containsNull ==> \result != null;
       @*/
     /*+RAC@ public behavior signals_only NoSuchElementException; */
@@ -40,6 +43,7 @@ public interface SequencedCollection<E> extends Collection<E> {
 
     /*-RAC@ public normal_behavior
       @    recommends !isEmpty() else NoSuchElementException;
+      @    ensures \result == values[values.length-1];
       @    ensures !containsNull ==> \result != null;
       @*/
     /*+RAC@ public behavior signals_only NoSuchElementException; */

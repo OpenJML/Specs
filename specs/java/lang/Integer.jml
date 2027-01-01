@@ -19,6 +19,9 @@
 // the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
 
 package java.lang;
+import java.lang.invoke.MethodHandles;
+
+import java.util.Optional;
 
 /** JML's specification of java.lang.Integer.
  * @version $Revision: 2022 $
@@ -190,11 +193,19 @@ public  /*@ pure @*/ final
     /*@ public normal_behavior
      @   ensures \result.intValue() == i;
      @   ensures \typeof(\result) == \type(Integer);
+     @   //-RAC@ ensures -128 <= i <= 127 ==> \result == cached(i);
      @*/
     public static /*@ pure @*/ /*@ non_null @*/ Integer valueOf(int i);
 
+    // The object that valueOf returns for i in -128..127; for other values it says nothing about valueOf (OpenJML/OpenJML#1554)
+    //@ public normal_behavior
+    //-RAC@   ensures \result.theInteger == i;
+    //@   ensures \typeof(\result) == \type(Integer);
+    //@ model public static helper no_state non_null Integer cached(int i);
+
     /*-RAC@ public normal_behavior
       @   ensures theInteger == value;
+      @   ensures -128 <= value <= 127 ==> this != cached(value);
       @*/
     //@ pure
     public Integer(int value);
@@ -594,4 +605,69 @@ public  /*@ pure @*/ final
       @   ensures (\result >>> 24) == (i & 0xff);
       @*/
     public static /*@ spec_pure code_java_math spec_java_math @*/ int reverseBytes(int i);
+
+    //@ public normal_behavior
+    //-RAC@   ensures i >= 0 && Character.MIN_RADIX <= radix <= Character.MAX_RADIX ==> parseable(\result, radix) && parseInt(\result, radix) == i;
+    //@   ensures \result.length() >= 1;
+    //@ pure
+    public static String toUnsignedString(int i, int radix);
+
+    //@ public normal_behavior
+    //-RAC@   ensures i >= 0 ==> parseable(\result, 10) && parseInt(\result, 10) == i;
+    //@   ensures 1 <= \result.length() <= 10;
+    //@ pure
+    public static String toUnsignedString(int i);
+
+    // INCOMPLETE: the value, and which strings are accepted, for this and the following methods
+    //@ public behavior
+    //@   recommends s != null else NullPointerException;
+    //@   recommends s == null || 0 <= beginIndex <= endIndex <= s.length() else IndexOutOfBoundsException;
+    //@   signals_only NumberFormatException;
+    //@ pure
+    public static int parseInt(/*@ nullable */ CharSequence s, int beginIndex, int endIndex, int radix) throws NumberFormatException;
+
+    //@ public behavior
+    //@   ensures s != null && s.length() > 0;
+    //@   signals_only NumberFormatException;
+    //@ pure
+    public static int parseUnsignedInt(/*@ nullable */ String s, int radix) throws NumberFormatException;
+
+    //@ public behavior
+    //@   recommends s != null else NullPointerException;
+    //@   recommends s == null || 0 <= beginIndex <= endIndex <= s.length() else IndexOutOfBoundsException;
+    //@   signals_only NumberFormatException;
+    //@ pure
+    public static int parseUnsignedInt(/*@ nullable */ CharSequence s, int beginIndex, int endIndex, int radix) throws NumberFormatException;
+
+    //@ public behavior
+    //@   ensures s != null && s.length() > 0;
+    //@   signals_only NumberFormatException;
+    //@ pure
+    public static int parseUnsignedInt(/*@ nullable */ String s) throws NumberFormatException;
+
+    // INCOMPLETE, for the other masks: the bits of i that mask selects, moved to the right
+    //@ public normal_behavior
+    //@   ensures mask == 0 ==> \result == 0;
+    //@   ensures mask == -1 ==> \result == i;
+    //@   ensures i == 0 ==> \result == 0;
+    //@ spec_pure
+    public static int compress(int i, int mask);
+
+    // INCOMPLETE, for the other masks: the rightmost bits of i, moved to the positions that mask selects
+    //@ public normal_behavior
+    //@   ensures mask == 0 ==> \result == 0;
+    //@   ensures mask == -1 ==> \result == i;
+    //@   ensures i == 0 ==> \result == 0;
+    //@ spec_pure
+    public static int expand(int i, int mask);
+
+    //@ also public normal_behavior
+    //@   ensures \result.isPresent();
+    //@ pure
+    public Optional<Integer> describeConstable();
+
+    //@ also public normal_behavior
+    //@   ensures \result == this;
+    //@ pure
+    public Integer resolveConstantDesc(/*@ nullable */ MethodHandles.Lookup lookup);
 }

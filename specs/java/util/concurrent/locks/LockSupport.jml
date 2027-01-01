@@ -1,34 +1,54 @@
 package java.util.concurrent.locks;
 
+// The current thread may wait in the methods park...; what other threads do meanwhile is not modeled
 //@ non_null_by_default
 public class LockSupport {
-//      private static final sun.misc.Unsafe UNSAFE;
-//      private static final long parkBlockerOffset;
-//      private static final long SEED;
-//      private static final long PROBE;
-//      private static final long SECONDARY;
-//      private java.util.concurrent.locks.LockSupport();
-//      private static void setBlocker(Thread t, Object object);
 
-      //@ public normal_behavior
-      //@   ensures true;
-      //@ pure
-      public static void unpark(@org.jmlspecs.annotation.NonNull Thread thread);
+  private LockSupport();
 
-      //@ public normal_behavior
-      //@   ensures true;
-      //@ pure
-      public static void park(Object object);  // FIXME - nullable?
-//      public static void parkNanos(Object, long);
-//      public static void parkUntil(Object, long);
-//      public static Object getBlocker(Thread t);
-      
-      //@ public normal_behavior
-      //@   ensures true;
-      //@ pure
-      public static void park();
-//      public static void parkNanos(long);
-//      public static void parkUntil(long);
-//      static final int nextSecondarySeed();
-//      static {};
-    }
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void setCurrentBlocker(/*@ nullable */ Object blocker);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void unpark(/*@ nullable */ Thread thread);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void park(/*@ nullable */ Object blocker);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void parkNanos(/*@ nullable */ Object blocker, long nanos);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void parkUntil(/*@ nullable */ Object blocker, long deadline);
+
+  // Not spec_pure: the result depends on what the thread does
+  //@ public normal_behavior
+  //@   recommends t != null else NullPointerException;
+  //@ pure
+  public static /*@ nullable */ Object getBlocker(/*@ nullable */ Thread t);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void park();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void parkNanos(long nanos);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void parkUntil(long deadline);
+}

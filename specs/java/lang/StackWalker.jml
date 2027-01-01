@@ -1,0 +1,111 @@
+package java.lang;
+
+import java.lang.invoke.MethodType;
+import java.util.Set;
+import java.util.function.*;
+import java.util.stream.Stream;
+
+//@ non_null_by_default
+public final class StackWalker {
+
+  //@ non_null_by_default
+  public static interface StackFrame {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String getClassName();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public String getMethodName();
+
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    public Class<?> getDeclaringClass();
+
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    default MethodType getMethodType();
+
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException;
+    //@ pure
+    default String getDescriptor();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public int getByteCodeIndex();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ String getFileName();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public int getLineNumber();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public boolean isNativeMethod();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public StackTraceElement toStackTraceElement();
+  }
+  //@ non_null_by_default
+  public static enum Option {
+    RETAIN_CLASS_REFERENCE,
+    SHOW_REFLECT_FRAMES,
+    SHOW_HIDDEN_FRAMES,
+  }
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static StackWalker getInstance();
+
+  //@ public normal_behavior
+  //@   recommends option != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public static StackWalker getInstance(/*@ nullable */ Option option);
+
+  //@ public normal_behavior
+  //@   recommends options != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public static StackWalker getInstance(/*@ nullable */ Set<Option> options);
+
+  //@ public normal_behavior
+  //@   recommends options != null else NullPointerException;
+  //@   recommends estimateDepth > 0 else IllegalArgumentException;
+  //@   ensures true;
+  //@ pure
+  public static StackWalker getInstance(/*@ nullable */ Set<Option> options, int estimateDepth);
+
+  //@ public behavior
+  //@   recommends function != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public <T> /*@ nullable */ T walk(/*@ nullable */ Function<? super Stream<StackFrame>, ? extends T> function);
+
+  //@ public behavior
+  //@   recommends action != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public void forEach(/*@ nullable */ Consumer<? super StackFrame> action);
+
+  //@ public behavior
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  public Class<?> getCallerClass();
+}

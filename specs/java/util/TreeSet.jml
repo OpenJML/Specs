@@ -1,120 +1,135 @@
 package java.util;
-//@ non_null_by_default
-public class TreeSet<E> extends java.util.AbstractSet<E> implements java.util.NavigableSet<E>, java.lang.Cloneable, java.io.Serializable {
-  //-RAC@ public invariant viewedMap == null; // may be a view of another TreeSet (subSet, ...), but not of a map (#1352)
-  private transient java.util.NavigableMap<E, java.lang.Object> m;
-  private static final java.lang.Object PRESENT;
-  private static final long serialVersionUID;
 
-  TreeSet(java.util.NavigableMap<E, java.lang.Object> m);
-  
-  //-RAC@ public normal_behavior
-  //-RAC@ ensures viewed == null; // (#1352)
+//@ non_null_by_default
+public class TreeSet<E> extends AbstractSet<E> implements NavigableSet<E>, Cloneable, java.io.Serializable {
+
+  //-RAC@ public invariant viewedMap == null; // may be a view of another TreeSet (subSet, ...), but not of a map (#1352)
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@   ensures isEmpty();
+  //-RAC@   ensures viewed == null && typedQueries;
+  //-RAC@   ensures order == null && !containsNull && nullQueryThrows;
   //@ pure
   public TreeSet();
-  
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@   ensures isEmpty();
+  //-RAC@   ensures viewed == null && typedQueries;
+  //-RAC@   ensures order == comparator;
+  //-RAC@   ensures comparator == null ==> !containsNull && nullQueryThrows;
+  //@ pure
+  public TreeSet(/*@ nullable */ Comparator<? super E> comparator);
+
+  // NullPointerException also for a null element, and ClassCastException for elements that cannot be compared
+  //-RAC@ public behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   ensures values.length <= c.values.length && (values.length == 0) == (c.values.length == 0);
+  //-RAC@   ensures !(c instanceof SortedSet) ==> order == null && !containsNull && nullQueryThrows;
+  //-RAC@   ensures viewed == null && typedQueries;
+  //-RAC@   signals_only NullPointerException, ClassCastException;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public TreeSet(/*@ nullable */ Collection<? extends E> c);
+
   //-RAC@ public normal_behavior
-  //-RAC@ ensures viewed == null; // (#1352)
+  //-RAC@   recommends s != null else NullPointerException;
+  //-RAC@   ensures order == s.order && values == s.values;
+  //-RAC@   ensures order == null ==> !containsNull && nullQueryThrows;
+  //-RAC@   ensures viewed == null && typedQueries;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
   //@ pure
-  public TreeSet(/*@ nullable */ java.util.Comparator<? super E> comp);
-  
-  //-RAC@ ensures viewed == null; // (#1352)
+  public TreeSet(/*@ nullable */ SortedSet<E> s);
+
   //@ pure
-  public TreeSet(java.util.Collection<? extends E> c);
-  
-  //-RAC@ ensures viewed == null; // (#1352)
+  public Iterator<E> iterator();
+
   //@ pure
-  public TreeSet(java.util.SortedSet<E> s);
-  
+  public Iterator<E> descendingIterator();
+
   //@ pure
-  public java.util.Iterator<E> iterator();
-  
-  /*-RAC@ public normal_behavior
-    @   ensures \fresh(\result);
-    @   ensures \result.source == this;
-    @*/
-  //@ pure
-  public java.util.Iterator<E> descendingIterator();
-  
-  //@ pure
-  public java.util.NavigableSet<E> descendingSet();
-  
+  public NavigableSet<E> descendingSet();
+
   //@ strictly_pure helper
   public int size();
-  
+
   //@ strictly_pure
   public boolean isEmpty();
-  
+
   //@ spec_pure
-  public boolean contains(java.lang.Object o);
-  
-  public boolean add(E e);
-  
-  public boolean remove(java.lang.Object o);
-  
+  public boolean contains(/*@ nullable */ Object o);
+
+  public boolean add(/*@ nullable */ E e);
+
+  public boolean remove(/*@ nullable */ Object o);
+
   public void clear();
-  
-  public boolean addAll(java.util.Collection<? extends E> c);
-  
-  // The views: non-null bounds (non_null_by_default) give a normal return.
-  // INCOMPLETE: the IllegalArgumentException for bounds out of order and the ClassCastException for bounds
-  // the set cannot compare are not specified: they depend on the set's ordering (#1397)
-  //@ public normal_behavior
+
+  public boolean addAll(/*@ nullable */ Collection<? extends E> c);
+
   //@ pure
-  public java.util.NavigableSet<E> subSet(E e, boolean p, E ee, boolean pp);
-  
-  //@ public normal_behavior
+  public NavigableSet<E> subSet(/*@ nullable */ E fromElement, boolean fromInclusive, /*@ nullable */ E toElement, boolean toInclusive);
+
   //@ pure
-  public java.util.NavigableSet<E> headSet(E e, boolean p);
-  
-  //@ public normal_behavior
+  public NavigableSet<E> headSet(/*@ nullable */ E toElement, boolean inclusive);
+
   //@ pure
-  public java.util.NavigableSet<E> tailSet(E e, boolean b);
-  
-  //@ public normal_behavior
+  public NavigableSet<E> tailSet(/*@ nullable */ E fromElement, boolean inclusive);
+
   //@ pure
-  public java.util.SortedSet<E> subSet(E e, E ee);
-  
-  //@ public normal_behavior
+  public SortedSet<E> subSet(/*@ nullable */ E fromElement, /*@ nullable */ E toElement);
+
   //@ pure
-  public java.util.SortedSet<E> headSet(E e);
-  
-  //@ public normal_behavior
+  public SortedSet<E> headSet(/*@ nullable */ E toElement);
+
   //@ pure
-  public java.util.SortedSet<E> tailSet(E e);
-  
+  public SortedSet<E> tailSet(/*@ nullable */ E fromElement);
+
   //@ spec_pure
-  public java.util.Comparator<? super E> comparator();
-  
+  public /*@ nullable */ Comparator<? super E> comparator();
+
   //@ spec_pure
   public E first();
-  
+
   //@ spec_pure
   public E last();
-  
-  //@ spec_pure
-  public E lower(E e);
-  
-  //@ spec_pure
-  public E floor(E e);
-  
-  //@ spec_pure
-  public E ceiling(E e);
-  
-  //@ spec_pure
-  public E higher(E e);
-  
-  public E pollFirst();
-  
-  public E pollLast();
 
-  public void addFirst(E e);
+  //@ spec_pure
+  public /*@ nullable */ E lower(/*@ nullable */ E e);
 
-  public void addLast(E e);
-  
+  //@ spec_pure
+  public /*@ nullable */ E floor(/*@ nullable */ E e);
+
+  //@ spec_pure
+  public /*@ nullable */ E ceiling(/*@ nullable */ E e);
+
+  //@ spec_pure
+  public /*@ nullable */ E higher(/*@ nullable */ E e);
+
+  public /*@ nullable */ E pollFirst();
+
+  public /*@ nullable */ E pollLast();
+
+  public void addFirst(/*@ nullable */ E e);
+
+  public void addLast(/*@ nullable */ E e);
+
+  // The last clause: the invariant and other facts, which are not known for a result of type Object (#1462)
+  //@ also public normal_behavior
+  //@   ensures \result != this;
+  //-RAC@   ensures \result instanceof TreeSet && \fresh(\result);
+  //-RAC@   ensures ((TreeSet<E>)\result).values == values;
+  //-RAC@   ensures ((TreeSet<E>)\result).order == order;
+  //-RAC@   ensures ((TreeSet<E>)\result).containsNull == containsNull;
+  //-RAC@   ensures ((TreeSet<E>)\result).nullQueryThrows == nullQueryThrows;
+  //-RAC@   ensures ((TreeSet<E>)\result).typedQueries == typedQueries;
+  //-RAC@   ensures ((TreeSet<E>)\result).viewed == null && ((TreeSet<E>)\result).viewedMap == null;
   //@ pure
-  public java.lang.Object clone();
-  
+  @SuppressWarnings("unchecked") public Object clone();
+
   //@ pure
-  public java.util.Spliterator<E> spliterator();
+  public Spliterator<E> spliterator();
 }

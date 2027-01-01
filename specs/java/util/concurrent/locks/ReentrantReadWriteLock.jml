@@ -1,0 +1,220 @@
+package java.util.concurrent.locks;
+
+import java.util.Collection;
+import java.util.concurrent.TimeUnit;
+
+//@ non_null_by_default
+public class ReentrantReadWriteLock implements ReadWriteLock, java.io.Serializable {
+
+  //@ spec_public
+  private final ReentrantReadWriteLock.ReadLock readerLock;
+  //@ spec_public
+  private final ReentrantReadWriteLock.WriteLock writerLock;
+  //-RAC@ public model final boolean fair;
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(readerLock) && \fresh(writerLock);
+  //-RAC@   ensures readerLock.holdCount == 0 && writerLock.holdCount == 0;
+  //-RAC@   ensures !fair;
+  //@ pure
+  public ReentrantReadWriteLock();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(readerLock) && \fresh(writerLock);
+  //-RAC@   ensures readerLock.holdCount == 0 && writerLock.holdCount == 0;
+  //-RAC@   ensures this.fair == fair;
+  //@ pure
+  public ReentrantReadWriteLock(boolean fair);
+
+  //@ also public normal_behavior
+  //-RAC@   ensures \result == writerLock;
+  //@ spec_pure helper
+  public ReentrantReadWriteLock.WriteLock writeLock();
+
+  //@ also public normal_behavior
+  //-RAC@   ensures \result == readerLock;
+  //@ spec_pure helper
+  public ReentrantReadWriteLock.ReadLock readLock();
+
+  //@ non_null_by_default
+  public static class ReadLock implements Lock, java.io.Serializable {
+
+    //@ protected normal_behavior
+    //@   recommends lock != null else NullPointerException;
+    //@ pure
+    protected ReadLock(/*@ nullable */ ReentrantReadWriteLock lock);
+
+    public void lock();
+
+    public void lockInterruptibly() throws InterruptedException;
+
+    public boolean tryLock();
+
+    public boolean tryLock(long timeout, TimeUnit unit) throws InterruptedException;
+
+    //-RAC@ also public normal_behavior
+    //-RAC@   recommends holdCount > 0 else IllegalMonitorStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures holdCount == \old(holdCount) - 1;
+    //+RAC@ also public behavior
+    //+RAC@   signals_only IllegalMonitorStateException;
+    public void unlock();
+
+    // Read locks do not support conditions
+    //@ also public exceptional_behavior
+    //@   assignable \nothing;
+    //@   signals_only UnsupportedOperationException;
+    public Condition newCondition();
+
+    //-RAC@ public represents toStringModeled = false;
+
+    public String toString();
+  }
+  //@ non_null_by_default
+  public static class WriteLock implements Lock, java.io.Serializable {
+
+    //@ protected normal_behavior
+    //@   recommends lock != null else NullPointerException;
+    //@ pure
+    protected WriteLock(/*@ nullable */ ReentrantReadWriteLock lock);
+
+    public void lock();
+
+    public void lockInterruptibly() throws InterruptedException;
+
+    //-RAC@ also public normal_behavior
+    //-RAC@   requires holdCount > 0;
+    //-RAC@   ensures \result;
+    public boolean tryLock();
+
+    //-RAC@ also public behavior
+    //-RAC@   requires holdCount > 0;
+    //-RAC@   ensures \result;
+    public boolean tryLock(long timeout, TimeUnit unit) throws InterruptedException;
+
+    //-RAC@ also public normal_behavior
+    //-RAC@   recommends holdCount > 0 else IllegalMonitorStateException;
+    //-RAC@   assignable objectState;
+    //-RAC@   ensures holdCount == \old(holdCount) - 1;
+    //+RAC@ also public behavior
+    //+RAC@   signals_only IllegalMonitorStateException;
+    public void unlock();
+
+    //@ also public normal_behavior
+    //@   assignable \nothing;
+    //-RAC@   ensures \fresh(\result);
+    public Condition newCondition();
+
+    //-RAC@ public represents toStringModeled = false;
+
+    public String toString();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == (holdCount > 0);
+    //@ pure
+    public boolean isHeldByCurrentThread();
+
+    //@ public normal_behavior
+    //-RAC@   ensures \result == holdCount;
+    //@   ensures \result >= 0;
+    //@ pure
+    public int getHoldCount();
+  }
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == fair;
+  //@ spec_pure helper
+  public final boolean isFair();
+
+  //@ protected normal_behavior
+  //-RAC@   ensures writerLock.holdCount > 0 ==> \result != null;
+  //@ pure
+  protected /*@ nullable */ Thread getOwner();
+
+  // The number of holds of all threads
+  //@ public normal_behavior
+  //-RAC@   ensures \result >= readerLock.holdCount;
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getReadLockCount();
+
+  //@ public normal_behavior
+  //-RAC@   ensures writerLock.holdCount > 0 ==> \result;
+  //@ pure
+  public boolean isWriteLocked();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == (writerLock.holdCount > 0);
+  //@ pure
+  public boolean isWriteLockedByCurrentThread();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == writerLock.holdCount;
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getWriteHoldCount();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == readerLock.holdCount;
+  //@   ensures \result >= 0;
+  //@ pure
+  public int getReadHoldCount();
+
+  //@ protected normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  protected Collection<Thread> getQueuedWriterThreads();
+
+  //@ protected normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  protected Collection<Thread> getQueuedReaderThreads();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public final boolean hasQueuedThreads();
+
+  //@ public normal_behavior
+  //@   recommends thread != null else NullPointerException;
+  //@ pure
+  public final boolean hasQueuedThread(/*@ nullable */ Thread thread);
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public final int getQueueLength();
+
+  //@ protected normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  protected Collection<Thread> getQueuedThreads();
+
+  // The exceptions: the condition is not one of the write lock; the write lock is not held
+  //@ public behavior
+  //@   requires condition != null else NullPointerException;
+  //-RAC@   ensures writerLock.holdCount > 0;
+  //@   signals_only IllegalArgumentException, IllegalMonitorStateException;
+  //@ pure
+  public boolean hasWaiters(/*@ nullable */ Condition condition);
+
+  //@ public behavior
+  //@   requires condition != null else NullPointerException;
+  //@   ensures \result >= 0;
+  //-RAC@   ensures writerLock.holdCount > 0;
+  //@   signals_only IllegalArgumentException, IllegalMonitorStateException;
+  //@ pure
+  public int getWaitQueueLength(/*@ nullable */ Condition condition);
+
+  //@ protected behavior
+  //@   requires condition != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //-RAC@   ensures writerLock.holdCount > 0;
+  //@   signals_only IllegalArgumentException, IllegalMonitorStateException;
+  //@ pure
+  protected Collection<Thread> getWaitingThreads(/*@ nullable */ Condition condition);
+
+  //-RAC@ public represents toStringModeled = false;
+
+  public String toString();
+}

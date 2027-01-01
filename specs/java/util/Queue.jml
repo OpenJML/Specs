@@ -28,13 +28,19 @@ package java.util;
 
 //@ non_null_by_default
 public interface Queue<E> extends Collection<E> {
+
+    /** A property of the implementation, in no data group: whether the elements are in the order in which they were added.
+        If not (e.g. PriorityQueue), values is in the order in which the elements will be removed (#1521) */
+    //-RAC@ model public instance boolean fifo;
     
     /*-RAC@ also public behavior
       @   recommends e != null | containsNull else NullPointerException;
       @   assignable values;
-      @   ensures size() == \old(size())+1;
-      @   ensures values[values.length-1] == e;
-      @   ensures (\forall int i; 0 <= i & i < values.length-1; values[i] == \old(values[i]));
+      @   ensures values.length == \old(values.length)+1;
+      @   ensures \old(values.length) == 0 ==> values[0] == e;
+      @   ensures !fifo ==> (\exists \bigint i; 0 <= i < values.length; values[i] == e);
+      @   ensures fifo ==> values[values.length-1] == e;
+      @   ensures fifo ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
       @   ensures \result;
       @*/
     public boolean add(/*@ nullable @*/ E e) throws IllegalStateException,ClassCastException, NullPointerException, IllegalArgumentException;
@@ -52,8 +58,10 @@ public interface Queue<E> extends Collection<E> {
       @   assignable values;
       @   ensures \not_modified(containsNull);
       @   ensures \result ==> values.length == \old(values.length)+1;
-      @   ensures \result ==> values[values.length-1] == e;
-      @   ensures \result ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
+      @   ensures \result & \old(values.length) == 0 ==> values[0] == e;
+      @   ensures \result & !fifo ==> (\exists \bigint i; 0 <= i < values.length; values[i] == e);
+      @   ensures \result & fifo ==> values[values.length-1] == e;
+      @   ensures \result & fifo ==> (\forall \bigint i; 0 <= i < \old(values.length); values[i] == \old(values[i]));
       @   ensures !\result ==> values == \old(values); // capacity restrictions violated
       @*/
     public boolean offer(/*@ nullable @*/ E e) throws ClassCastException, NullPointerException, IllegalArgumentException;

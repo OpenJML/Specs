@@ -1,0 +1,102 @@
+package java.lang.constant;
+
+import java.util.List;
+import java.lang.invoke.*;
+
+//@ non_null_by_default
+public abstract non-sealed class DynamicConstantDesc<T> implements ConstantDesc {
+
+  //@ protected behavior
+  //@   recommends bootstrapMethod != null else NullPointerException;
+  //@   recommends constantName != null else NullPointerException;
+  //@   recommends constantType != null else NullPointerException;
+  //@   recommends bootstrapArgs != null else NullPointerException;
+  //@   ensures bootstrapMethod() == bootstrapMethod;
+  //@   ensures constantName().equals(constantName);
+  //@   ensures constantType() == constantType;
+  //@   ensures bootstrapArgs().length == bootstrapArgs.length;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  protected DynamicConstantDesc(/*@ nullable */ DirectMethodHandleDesc bootstrapMethod, /*@ nullable */ String constantName, /*@ nullable */ ClassDesc constantType, /*@ nullable */ ConstantDesc... bootstrapArgs);
+
+  //@ public behavior
+  //@   recommends bootstrapMethod != null else NullPointerException;
+  //@   recommends constantName != null else NullPointerException;
+  //@   recommends constantType != null else NullPointerException;
+  //@   recommends bootstrapArgs != null else NullPointerException;
+  //@   recommends bootstrapArgs == null || (\forall int i; 0 <= i < bootstrapArgs.length; bootstrapArgs[i] != null) else NullPointerException;
+  //@   ensures true;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static <T> ConstantDesc ofCanonical(/*@ nullable */ DirectMethodHandleDesc bootstrapMethod, /*@ nullable */ String constantName, /*@ nullable */ ClassDesc constantType, ConstantDesc /*@ nullable */ [] bootstrapArgs);
+
+  //@ public behavior
+  //@   recommends bootstrapMethod != null else NullPointerException;
+  //@   recommends constantName != null else NullPointerException;
+  //@   recommends constantType != null else NullPointerException;
+  //@   recommends bootstrapArgs != null else NullPointerException;
+  //@   ensures \result.bootstrapMethod() == bootstrapMethod;
+  //@   ensures \result.constantName().equals(constantName);
+  //@   ensures \result.constantType() == constantType;
+  //@   ensures \result.bootstrapArgs().length == bootstrapArgs.length;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static <T> DynamicConstantDesc<T> ofNamed(/*@ nullable */ DirectMethodHandleDesc bootstrapMethod, /*@ nullable */ String constantName, /*@ nullable */ ClassDesc constantType, /*@ nullable */ ConstantDesc... bootstrapArgs);
+
+  //@ public normal_behavior
+  //@   recommends bootstrapMethod != null else NullPointerException;
+  //@   recommends bootstrapArgs != null else NullPointerException;
+  //@   ensures \result.bootstrapMethod() == bootstrapMethod;
+  //@   ensures \result.constantName().equals(ConstantDescs.DEFAULT_NAME);
+  //@   ensures \result.bootstrapArgs().length == bootstrapArgs.length;
+  //@ pure
+  public static <T> DynamicConstantDesc<T> of(/*@ nullable */ DirectMethodHandleDesc bootstrapMethod, /*@ nullable */ ConstantDesc... bootstrapArgs);
+
+  //@ public normal_behavior
+  //@   recommends bootstrapMethod != null else NullPointerException;
+  //@   ensures \result.bootstrapMethod() == bootstrapMethod;
+  //@   ensures \result.constantName().equals(ConstantDescs.DEFAULT_NAME);
+  //@   ensures \result.bootstrapArgs().length == 0;
+  //@ pure
+  public static <T> DynamicConstantDesc<T> of(/*@ nullable */ DirectMethodHandleDesc bootstrapMethod);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public String constantName();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public ClassDesc constantType();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public DirectMethodHandleDesc bootstrapMethod();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public ConstantDesc[] bootstrapArgs();
+
+  //@ public normal_behavior
+  //@   ensures \result.size() == bootstrapArgs().length;
+  //@ pure
+  public List<ConstantDesc> bootstrapArgsList();
+
+  //@ also public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only ReflectiveOperationException;
+  public /*@ nullable */ T resolveConstantDesc(/*@ nullable */ MethodHandles.Lookup lookup) throws ReflectiveOperationException;
+
+  //@ spec_pure
+  public final boolean equals(/*@ nullable */ Object o);
+
+  //@ spec_pure
+  public final int hashCode();
+
+  //@ pure
+  public String toString();
+}

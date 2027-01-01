@@ -1,0 +1,76 @@
+package java.lang.invoke;
+
+import java.lang.reflect.*;
+import java.lang.invoke.MethodHandles.Lookup;
+
+//@ non_null_by_default
+public interface MethodHandleInfo {
+
+  public static final int REF_getField = 1;
+  public static final int REF_getStatic = 2;
+  public static final int REF_putField = 3;
+  public static final int REF_putStatic = 4;
+  public static final int REF_invokeVirtual = 5;
+  public static final int REF_invokeStatic = 6;
+  public static final int REF_invokeSpecial = 7;
+  public static final int REF_newInvokeSpecial = 8;
+  public static final int REF_invokeInterface = 9;
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures 1 <= \result <= 9;
+  //@ spec_pure
+  public int getReferenceKind();
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public Class<?> getDeclaringClass();
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public String getName();
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public MethodType getMethodType();
+
+  //@ public behavior
+  //@   recommends expected != null else NullPointerException;
+  //@   recommends lookup != null else NullPointerException;
+  //@   signals_only IllegalArgumentException, ClassCastException;
+  //@ pure
+  public <T extends Member> T reflectAs(/*@ nullable */ Class<T> expected, /*@ nullable */ Lookup lookup);
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public int getModifiers();
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  default boolean isVarArgs();
+
+  //@ public normal_behavior
+  //@   recommends 1 <= referenceKind <= 9 else IllegalArgumentException;
+  //@   ensures true;
+  //@ pure
+  public static String referenceKindToString(int referenceKind);
+
+  //@ public normal_behavior
+  //@   recommends 1 <= kind <= 9 else IllegalArgumentException;
+  //@   recommends defc != null else NullPointerException;
+  //@   recommends name != null else NullPointerException;
+  //@   recommends type != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public static String toString(int kind, /*@ nullable */ Class<?> defc, /*@ nullable */ String name, /*@ nullable */ MethodType type);
+}

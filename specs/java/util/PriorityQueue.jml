@@ -1,0 +1,125 @@
+package java.util;
+
+// INCOMPLETE: the order of the elements is that of the comparator, or the natural order
+// A ClassCastException is thrown if the elements cannot be compared
+//@ non_null_by_default
+public class PriorityQueue<E> extends AbstractQueue<E> implements java.io.Serializable {
+
+  //-RAC@ public invariant !fifo && !containsNull && !nullQueryThrows && !typedQueries;
+  //-RAC@ public invariant viewed == null && viewedMap == null; // not a view of another collection
+  //-RAC@ public represents toStringModeled = false;
+  //-RAC@ public model nullable Comparator<? super E> order; // in no data group: it does not change
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //-RAC@   ensures order == null;
+  //@ pure
+  public PriorityQueue();
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 1 else IllegalArgumentException;
+  //-RAC@   ensures values.length == 0;
+  //-RAC@   ensures order == null;
+  //@ pure
+  public PriorityQueue(int initialCapacity);
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 1 else IllegalArgumentException;
+  //-RAC@   ensures values.length == 0;
+  //-RAC@   ensures order == comparator;
+  //@ pure
+  public PriorityQueue(int initialCapacity, /*@ nullable */ Comparator<? super E> comparator);
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //-RAC@   ensures order == comparator;
+  //@ pure
+  public PriorityQueue(/*@ nullable */ Comparator<? super E> comparator);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   recommends c == null || !c.containsNull || !(\exists \bigint i; 0 <= i < c.values.length; c.values[i] == null) else NullPointerException;
+  //-RAC@   ensures !(c instanceof SortedSet) && !(c instanceof PriorityQueue) ==> order == null;
+  //-RAC@   ensures values.length == c.values.length;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public PriorityQueue(/*@ nullable */ Collection<? extends E> c);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   ensures (order == null) == (c.order == null);
+  //-RAC@   ensures values.length == c.values.length;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public PriorityQueue(/*@ nullable */ PriorityQueue<? extends E> c);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   recommends c == null || !c.containsNull || !(\exists \bigint i; 0 <= i < c.values.length; c.values[i] == null) else NullPointerException;
+  //-RAC@   ensures values.length == c.values.length;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public PriorityQueue(/*@ nullable */ SortedSet<? extends E> c);
+
+  //-RAC@ also public behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result;
+  //-RAC@   signals_only ClassCastException;
+  //-RAC@   signals (ClassCastException e_) values == \old(values);
+  public boolean add(/*@ nullable */ E e);
+
+  //-RAC@ also public behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result;
+  //-RAC@   signals_only ClassCastException;
+  //-RAC@   signals (ClassCastException e_) values == \old(values);
+  public boolean offer(/*@ nullable */ E e);
+
+  //@ spec_pure
+  public /*@ nullable */ E peek();
+
+  public boolean remove(/*@ nullable */ Object o);
+
+  //@ spec_pure
+  public boolean contains(/*@ nullable */ Object o);
+
+  //@ pure
+  public Object[] toArray();
+
+  public <T> T[] toArray(T[] a);
+
+  //@ pure
+  public Iterator<E> iterator();
+
+  //@ strictly_pure helper
+  public int size();
+
+  public void clear();
+
+  public /*@ nullable */ E poll();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == order;
+  //@ spec_pure
+  public /*@ nullable */ Comparator<? super E> comparator();
+
+  //@ pure
+  public final Spliterator<E> spliterator();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires filter != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures true;
+  public boolean removeIf(/*@ nullable */ java.util.function.Predicate<? super E> filter);
+
+  public boolean removeAll(/*@ nullable */ Collection<?> c);
+
+  public boolean retainAll(/*@ nullable */ Collection<?> c);
+
+  public void forEach(/*@ nullable */ java.util.function.Consumer<? super E> action);
+}

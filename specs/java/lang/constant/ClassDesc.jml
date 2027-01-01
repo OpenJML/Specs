@@ -1,0 +1,110 @@
+package java.lang.constant;
+
+import java.lang.invoke.*;
+
+//@ non_null_by_default
+public sealed interface ClassDesc extends ConstantDesc, TypeDescriptor.OfField<ClassDesc> permits PrimitiveClassDescImpl, ReferenceClassDescImpl {
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures \result.isClassOrInterface();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static ClassDesc of(/*@ nullable */ String name);
+
+  //@ public behavior
+  //@   recommends name != null else NullPointerException;
+  //@   ensures \result.isClassOrInterface();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static ClassDesc ofInternalName(/*@ nullable */ String name);
+
+  //@ public behavior
+  //@   recommends packageName != null else NullPointerException;
+  //@   recommends className != null else NullPointerException;
+  //@   ensures \result.isClassOrInterface();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static ClassDesc of(/*@ nullable */ String packageName, /*@ nullable */ String className);
+
+  //@ public behavior
+  //@   recommends descriptor != null else NullPointerException;
+  //@   ensures true;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  static ClassDesc ofDescriptor(/*@ nullable */ String descriptor);
+
+  // An IllegalStateException if the array type would have more than 255 dimensions
+  //@ also public behavior
+  //@   ensures \result.isArray();
+  //@   signals_only IllegalStateException;
+  //@ pure
+  default ClassDesc arrayType();
+
+  //@ public behavior
+  //@   recommends rank > 0 else IllegalArgumentException;
+  //@   ensures \result.isArray();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  default ClassDesc arrayType(int rank);
+
+  //@ public behavior
+  //@   recommends nestedName != null else NullPointerException;
+  //@   recommends isClassOrInterface() else IllegalStateException;
+  //@   ensures \result.isClassOrInterface();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  default ClassDesc nested(/*@ nullable */ String nestedName);
+
+  //@ public behavior
+  //@   recommends firstNestedName != null else NullPointerException;
+  //@   recommends moreNestedNames != null else NullPointerException;
+  //@   recommends moreNestedNames == null || (\forall int i; 0 <= i < moreNestedNames.length; moreNestedNames[i] != null) else NullPointerException;
+  //@   recommends isClassOrInterface() else IllegalStateException;
+  //@   ensures \result.isClassOrInterface();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  default ClassDesc nested(/*@ nullable */ String firstNestedName, /*@ nullable */ String... moreNestedNames);
+
+  //@ also public normal_behavior
+  //@   ensures \result ==> !isPrimitive();
+  //@ spec_pure
+  default boolean isArray();
+
+  //@ also public normal_behavior
+  //@   ensures \result ==> !isArray();
+  //@ spec_pure
+  default boolean isPrimitive();
+
+  //@ public normal_behavior
+  //@   ensures \result == (!isArray() && !isPrimitive());
+  //@ spec_pure
+  default boolean isClassOrInterface();
+
+  //@ also public normal_behavior
+  //@   ensures (\result != null) == isArray();
+  //@ pure
+  default /*@ nullable */ ClassDesc componentType();
+
+  //@ public normal_behavior
+  //@   ensures isArray() || isPrimitive() ==> \result.length() == 0;
+  //@ pure
+  default String packageName();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  default String displayName();
+
+  //@ pure
+  String descriptorString();
+
+  //@ also public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only ReflectiveOperationException;
+  Class<?> resolveConstantDesc(/*@ nullable */ MethodHandles.Lookup lookup) throws ReflectiveOperationException;
+
+  //@ spec_pure
+  boolean equals(/*@ nullable */ Object o);
+}

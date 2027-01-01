@@ -1,0 +1,75 @@
+package java.util;
+
+import java.util.stream.Stream;
+
+// INCOMPLETE: the providers found
+//@ non_null_by_default
+public final class ServiceLoader<S> implements Iterable<S> {
+
+  //@ non_null_by_default
+  public static interface Provider<S> extends java.util.function.Supplier<S> {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    Class<? extends S> type();
+
+    // Runs the constructor or the provider method of the provider
+    //@ also public behavior
+    //@   assignable \everything;
+    //@   signals_only ServiceConfigurationError;
+    S get();
+  }
+
+  //@ also public normal_behavior
+  //@   ensures \fresh(\result);
+  //@ pure
+  public Iterator<S> iterator();
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //@ pure
+  public Stream<Provider<S>> stream();
+
+  // The system class loader if loader is null
+  //@ public behavior
+  //@   recommends service != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@   signals_only ServiceConfigurationError;
+  //@ pure
+  public static <S> ServiceLoader<S> load(/*@ nullable */ Class<S> service, /*@ nullable */ ClassLoader loader);
+
+  //@ public behavior
+  //@   recommends service != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@   signals_only ServiceConfigurationError;
+  //@ pure
+  public static <S> ServiceLoader<S> load(/*@ nullable */ Class<S> service);
+
+  //@ public behavior
+  //@   recommends service != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@   signals_only ServiceConfigurationError;
+  //@ pure
+  public static <S> ServiceLoader<S> loadInstalled(/*@ nullable */ Class<S> service);
+
+  //@ public behavior
+  //@   recommends layer != null else NullPointerException;
+  //@   recommends service != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@   signals_only ServiceConfigurationError;
+  //@ pure
+  public static <S> ServiceLoader<S> load(/*@ nullable */ ModuleLayer layer, /*@ nullable */ Class<S> service);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only ServiceConfigurationError;
+  public Optional<S> findFirst();
+
+  //@ public normal_behavior
+  //@   assignable objectState;
+  public void reload();
+
+  //@ pure
+  public String toString();
+}

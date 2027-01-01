@@ -1,0 +1,513 @@
+package java.lang.module;
+
+import java.util.*;
+import java.io.*;
+import java.lang.reflect.AccessFlag;
+import java.nio.ByteBuffer;
+import java.util.function.Supplier;
+
+//@ non_null_by_default
+public class ModuleDescriptor implements Comparable<ModuleDescriptor> {
+
+  //@ non_null_by_default
+  public static enum Modifier {
+    OPEN(0),
+    AUTOMATIC(0),
+    SYNTHETIC(0),
+    MANDATED(0),
+  }
+  //@ non_null_by_default
+  public static final class Requires implements Comparable<Requires> {
+    //@ non_null_by_default
+    public static enum Modifier {
+      TRANSITIVE(0),
+      STATIC(0),
+      SYNTHETIC(0),
+      MANDATED(0),
+    }
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Set<Modifier> modifiers();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Set<AccessFlag> accessFlags();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String name();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Optional<Version> compiledVersion();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Optional<String> rawCompiledVersion();
+
+    //@ spec_pure
+    public int compareTo(Requires that);
+
+    //@ spec_pure
+    public boolean equals(/*@ nullable */ Object ob);
+
+    //@ spec_pure
+    public int hashCode();
+
+    //@ pure
+    public String toString();
+  }
+  //@ non_null_by_default
+  public static final class Exports implements Comparable<Exports> {
+    //@ non_null_by_default
+    public static enum Modifier {
+      SYNTHETIC(0),
+      MANDATED(0),
+    }
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Set<Modifier> modifiers();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Set<AccessFlag> accessFlags();
+
+    //@ public normal_behavior
+    //@   ensures \result == !targets().isEmpty();
+    //@ spec_pure
+    public boolean isQualified();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String source();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Set<String> targets();
+
+    //@ spec_pure
+    public int compareTo(Exports that);
+
+    //@ spec_pure
+    public int hashCode();
+
+    //@ spec_pure
+    public boolean equals(/*@ nullable */ Object ob);
+
+    //@ pure
+    public String toString();
+  }
+  //@ non_null_by_default
+  public static final class Opens implements Comparable<Opens> {
+    //@ non_null_by_default
+    public static enum Modifier {
+      SYNTHETIC(0),
+      MANDATED(0),
+    }
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Set<Modifier> modifiers();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public Set<AccessFlag> accessFlags();
+
+    //@ public normal_behavior
+    //@   ensures \result == !targets().isEmpty();
+    //@ spec_pure
+    public boolean isQualified();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String source();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public Set<String> targets();
+
+    //@ spec_pure
+    public int compareTo(Opens that);
+
+    //@ spec_pure
+    public int hashCode();
+
+    //@ spec_pure
+    public boolean equals(/*@ nullable */ Object ob);
+
+    //@ pure
+    public String toString();
+  }
+  //@ non_null_by_default
+  public static final class Provides implements Comparable<Provides> {
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String service();
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public List<String> providers();
+
+    //@ spec_pure
+    public int compareTo(Provides that);
+
+    //@ spec_pure
+    public int hashCode();
+
+    //@ spec_pure
+    public boolean equals(/*@ nullable */ Object ob);
+
+    //@ pure
+    public String toString();
+  }
+  //@ non_null_by_default
+  public static final class Version implements Comparable<Version> {
+
+    //@ public behavior
+    //@   recommends v != null else IllegalArgumentException;
+    //@   ensures true;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static Version parse(/*@ nullable */ String v);
+
+    //@ spec_pure
+    public int compareTo(Version that);
+
+    //@ spec_pure
+    public boolean equals(/*@ nullable */ Object ob);
+
+    //@ spec_pure
+    public int hashCode();
+
+    //@ pure
+    public String toString();
+  }
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public String name();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public Set<Modifier> modifiers();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Set<AccessFlag> accessFlags();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public boolean isOpen();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public boolean isAutomatic();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public Set<Requires> requires();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public Set<Exports> exports();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public Set<Opens> opens();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public Set<String> uses();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public Set<Provides> provides();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Optional<Version> version();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Optional<String> rawVersion();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public String toNameAndVersion();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public Optional<String> mainClass();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public Set<String> packages();
+
+  //@ non_null_by_default
+  public static final class Builder {
+
+    //@ public behavior
+    //@   recommends req != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder requires(/*@ nullable */ Requires req);
+
+    //@ public behavior
+    //@   recommends ms != null else NullPointerException;
+    //@   recommends mn != null else IllegalArgumentException;
+    //@   recommends compiledVersion != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder requires(/*@ nullable */ Set<Requires.Modifier> ms, /*@ nullable */ String mn, /*@ nullable */ Version compiledVersion);
+
+    //@ public behavior
+    //@   recommends ms != null else NullPointerException;
+    //@   recommends mn != null else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder requires(/*@ nullable */ Set<Requires.Modifier> ms, /*@ nullable */ String mn);
+
+    //@ public behavior
+    //@   recommends mn != null else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder requires(/*@ nullable */ String mn);
+
+    //@ public behavior
+    //@   recommends e != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder exports(/*@ nullable */ Exports e);
+
+    //@ public behavior
+    //@   recommends ms != null else NullPointerException;
+    //@   recommends pn != null else IllegalArgumentException;
+    //@   recommends targets != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder exports(/*@ nullable */ Set<Exports.Modifier> ms, /*@ nullable */ String pn, /*@ nullable */ Set<String> targets);
+
+    //@ public behavior
+    //@   recommends ms != null else NullPointerException;
+    //@   recommends pn != null else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder exports(/*@ nullable */ Set<Exports.Modifier> ms, /*@ nullable */ String pn);
+
+    //@ public behavior
+    //@   recommends pn != null else IllegalArgumentException;
+    //@   recommends targets != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder exports(/*@ nullable */ String pn, /*@ nullable */ Set<String> targets);
+
+    //@ public behavior
+    //@   recommends pn != null else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder exports(/*@ nullable */ String pn);
+
+    //@ public behavior
+    //@   recommends obj != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder opens(/*@ nullable */ Opens obj);
+
+    //@ public behavior
+    //@   recommends ms != null else NullPointerException;
+    //@   recommends pn != null else IllegalArgumentException;
+    //@   recommends targets != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder opens(/*@ nullable */ Set<Opens.Modifier> ms, /*@ nullable */ String pn, /*@ nullable */ Set<String> targets);
+
+    //@ public behavior
+    //@   recommends ms != null else NullPointerException;
+    //@   recommends pn != null else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder opens(/*@ nullable */ Set<Opens.Modifier> ms, /*@ nullable */ String pn);
+
+    //@ public behavior
+    //@   recommends pn != null else IllegalArgumentException;
+    //@   recommends targets != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder opens(/*@ nullable */ String pn, /*@ nullable */ Set<String> targets);
+
+    //@ public behavior
+    //@   recommends pn != null else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder opens(/*@ nullable */ String pn);
+
+    //@ public behavior
+    //@   recommends service != null else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder uses(/*@ nullable */ String service);
+
+    //@ public behavior
+    //@   recommends p != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder provides(/*@ nullable */ Provides p);
+
+    //@ public behavior
+    //@   recommends service != null else IllegalArgumentException;
+    //@   recommends providers != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder provides(/*@ nullable */ String service, /*@ nullable */ List<String> providers);
+
+    //@ public behavior
+    //@   recommends pns != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder packages(/*@ nullable */ Set<String> pns);
+
+    //@ public behavior
+    //@   recommends v != null else NullPointerException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder version(/*@ nullable */ Version v);
+
+    //@ public behavior
+    //@   recommends vs != null else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder version(/*@ nullable */ String vs);
+
+    //@ public behavior
+    //@   recommends mc != null else IllegalArgumentException;
+    //@   assignable objectState;
+    //@   ensures \result == this;
+    //@   signals_only IllegalArgumentException, IllegalStateException;
+    public Builder mainClass(/*@ nullable */ String mc);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public ModuleDescriptor build();
+  }
+
+  //@ spec_pure
+  public int compareTo(ModuleDescriptor that);
+
+  //@ spec_pure
+  public boolean equals(/*@ nullable */ Object ob);
+
+  //@ spec_pure
+  public int hashCode();
+
+  //@ pure
+  public String toString();
+
+  //@ public behavior
+  //@   recommends name != null else IllegalArgumentException;
+  //@   recommends ms != null else NullPointerException;
+  //@   ensures \fresh(\result);
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static Builder newModule(/*@ nullable */ String name, /*@ nullable */ Set<Modifier> ms);
+
+  //@ public behavior
+  //@   recommends name != null else IllegalArgumentException;
+  //@   ensures \fresh(\result);
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static Builder newModule(/*@ nullable */ String name);
+
+  //@ public behavior
+  //@   recommends name != null else IllegalArgumentException;
+  //@   ensures \fresh(\result);
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static Builder newOpenModule(/*@ nullable */ String name);
+
+  //@ public behavior
+  //@   recommends name != null else IllegalArgumentException;
+  //@   ensures \fresh(\result);
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static Builder newAutomaticModule(/*@ nullable */ String name);
+
+  //@ public behavior
+  //@   recommends in != null else NullPointerException;
+  //@   recommends packageFinder != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only IOException, InvalidModuleDescriptorException;
+  public static ModuleDescriptor read(/*@ nullable */ InputStream in, /*@ nullable */ Supplier<Set<String>> packageFinder) throws IOException;
+
+  //@ public behavior
+  //@   recommends in != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only IOException, InvalidModuleDescriptorException;
+  public static ModuleDescriptor read(/*@ nullable */ InputStream in) throws IOException;
+
+  //@ public behavior
+  //@   recommends bb != null else NullPointerException;
+  //@   recommends packageFinder != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only InvalidModuleDescriptorException;
+  public static ModuleDescriptor read(/*@ nullable */ ByteBuffer bb, /*@ nullable */ Supplier<Set<String>> packageFinder);
+
+  //@ public behavior
+  //@   recommends bb != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only InvalidModuleDescriptorException;
+  public static ModuleDescriptor read(/*@ nullable */ ByteBuffer bb);
+}

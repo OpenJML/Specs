@@ -1,0 +1,330 @@
+package java.lang.invoke;
+
+import java.util.*;
+import java.lang.constant.*;
+
+// Only one of the permitted subclasses, all of them internal, is listed
+//@ non_null_by_default
+public abstract /*@ immutable */ sealed class VarHandle implements Constable permits IndirectVarHandle {
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public boolean hasInvokeExactBehavior();
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object get(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final native void set(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getVolatile(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final native void setVolatile(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getOpaque(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final native void setOpaque(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAcquire(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final native void setRelease(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final native boolean compareAndSet(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object compareAndExchange(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object compareAndExchangeAcquire(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object compareAndExchangeRelease(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final native boolean weakCompareAndSetPlain(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final native boolean weakCompareAndSet(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final native boolean weakCompareAndSetAcquire(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final native boolean weakCompareAndSetRelease(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndSet(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndSetAcquire(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndSetRelease(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndAdd(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndAddAcquire(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndAddRelease(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndBitwiseOr(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndBitwiseOrAcquire(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndBitwiseOrRelease(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndBitwiseAnd(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndBitwiseAndAcquire(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndBitwiseAndRelease(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndBitwiseXor(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndBitwiseXorAcquire(/*@ nullable */ Object... args);
+
+  //@ public behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public final /*@ nullable */ native Object getAndBitwiseXorRelease(/*@ nullable */ Object... args);
+
+  //@ public normal_behavior
+  //@   ensures \result.hasInvokeExactBehavior();
+  //@   ensures \result.varType() == varType();
+  //@ pure
+  public abstract VarHandle withInvokeExactBehavior();
+
+  //@ public normal_behavior
+  //@   ensures !\result.hasInvokeExactBehavior();
+  //@   ensures \result.varType() == varType();
+  //@ pure
+  public abstract VarHandle withInvokeBehavior();
+
+  //@ non_null_by_default
+  public static enum AccessMode {
+    GET("get", null),
+    SET("set", null),
+    GET_VOLATILE("getVolatile", null),
+    SET_VOLATILE("setVolatile", null),
+    GET_ACQUIRE("getAcquire", null),
+    SET_RELEASE("setRelease", null),
+    GET_OPAQUE("getOpaque", null),
+    SET_OPAQUE("setOpaque", null),
+    COMPARE_AND_SET("compareAndSet", null),
+    COMPARE_AND_EXCHANGE("compareAndExchange", null),
+    COMPARE_AND_EXCHANGE_ACQUIRE("compareAndExchangeAcquire", null),
+    COMPARE_AND_EXCHANGE_RELEASE("compareAndExchangeRelease", null),
+    WEAK_COMPARE_AND_SET_PLAIN("weakCompareAndSetPlain", null),
+    WEAK_COMPARE_AND_SET("weakCompareAndSet", null),
+    WEAK_COMPARE_AND_SET_ACQUIRE("weakCompareAndSetAcquire", null),
+    WEAK_COMPARE_AND_SET_RELEASE("weakCompareAndSetRelease", null),
+    GET_AND_SET("getAndSet", null),
+    GET_AND_SET_ACQUIRE("getAndSetAcquire", null),
+    GET_AND_SET_RELEASE("getAndSetRelease", null),
+    GET_AND_ADD("getAndAdd", null),
+    GET_AND_ADD_ACQUIRE("getAndAddAcquire", null),
+    GET_AND_ADD_RELEASE("getAndAddRelease", null),
+    GET_AND_BITWISE_OR("getAndBitwiseOr", null),
+    GET_AND_BITWISE_OR_RELEASE("getAndBitwiseOrRelease", null),
+    GET_AND_BITWISE_OR_ACQUIRE("getAndBitwiseOrAcquire", null),
+    GET_AND_BITWISE_AND("getAndBitwiseAnd", null),
+    GET_AND_BITWISE_AND_RELEASE("getAndBitwiseAndRelease", null),
+    GET_AND_BITWISE_AND_ACQUIRE("getAndBitwiseAndAcquire", null),
+    GET_AND_BITWISE_XOR("getAndBitwiseXor", null),
+    GET_AND_BITWISE_XOR_RELEASE("getAndBitwiseXorRelease", null),
+    GET_AND_BITWISE_XOR_ACQUIRE("getAndBitwiseXorAcquire", null),
+    ;
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public String methodName();
+
+    //@ public behavior
+    //@   ensures \result.methodName().equals(methodName);
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static AccessMode valueFromMethodName(/*@ nullable */ String methodName);
+  }
+
+  //@ pure
+  public final String toString();
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   ensures true;
+  //@ spec_pure
+  public Class<?> varType();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public List<Class<?>> coordinateTypes();
+
+  //@ public normal_behavior
+  //@   recommends accessMode != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public final MethodType accessModeType(/*@ nullable */ AccessMode accessMode);
+
+  //@ public normal_behavior
+  //@   reads \nothing;
+  //@   recommends accessMode != null else NullPointerException;
+  //@   ensures true;
+  //@ spec_pure
+  public boolean isAccessModeSupported(/*@ nullable */ AccessMode accessMode);
+
+  //@ public normal_behavior
+  //@   recommends accessMode != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  public MethodHandle toMethodHandle(/*@ nullable */ AccessMode accessMode);
+
+  //@ pure
+  public Optional<VarHandleDesc> describeConstable();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void fullFence();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void acquireFence();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void releaseFence();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void loadLoadFence();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static void storeStoreFence();
+
+  //@ non_null_by_default
+  public static final class VarHandleDesc extends DynamicConstantDesc<VarHandle> {
+    private VarHandleDesc(Kind kind, String name, ClassDesc declaringClass, ClassDesc varType);
+
+    //@ public behavior
+    //@   recommends declaringClass != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends fieldType != null else NullPointerException;
+    //@   ensures \result.varType() == fieldType;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static VarHandleDesc ofField(/*@ nullable */ ClassDesc declaringClass, /*@ nullable */ String name, /*@ nullable */ ClassDesc fieldType);
+
+    //@ public behavior
+    //@   recommends declaringClass != null else NullPointerException;
+    //@   recommends name != null else NullPointerException;
+    //@   recommends fieldType != null else NullPointerException;
+    //@   ensures \result.varType() == fieldType;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static VarHandleDesc ofStaticField(/*@ nullable */ ClassDesc declaringClass, /*@ nullable */ String name, /*@ nullable */ ClassDesc fieldType);
+
+    //@ public normal_behavior
+    //@   recommends arrayClass != null else NullPointerException;
+    //@   recommends arrayClass == null || arrayClass.isArray() else IllegalArgumentException;
+    //@   ensures true;
+    //@ pure
+    public static VarHandleDesc ofArray(/*@ nullable */ ClassDesc arrayClass);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ spec_pure
+    public ClassDesc varType();
+
+    public VarHandle resolveConstantDesc(/*@ nullable */ MethodHandles.Lookup lookup) throws ReflectiveOperationException;
+
+    //@ pure
+    public String toString();
+  }
+}

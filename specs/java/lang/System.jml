@@ -19,6 +19,8 @@
 // the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
 
 package java.lang;
+import java.util.ResourceBundle;
+import java.util.function.Supplier;
 
 import java.io.*;
 import java.util.Properties;
@@ -102,9 +104,7 @@ public final class System {
 
     static java.lang.ModuleLayer bootLayer;
     
-    public static java.io.Console console();
     
-    public static java.nio.channels.Channel inheritedChannel() throws java.io.IOException;
     
     //@ public normal_behavior
     //@   ensures true;
@@ -395,11 +395,9 @@ t *);
     //@ helper // TODO - reads?
     public static /*@nullable*/ String setProperty(/*@nullable*/ String key, /*@nullable*/ String value) throws RuntimeException;
 
-    public static String clearProperty(String key);
 
     public static /*@ pure nullable @*/ String getenv(/*@non_null*/ String name);
     
-    public static java.util.Map<String,String> getenv();
 
     /*@ public behavior
       @    diverges true; // This method never returns to the caller (default behavior of a method is diverges false)
@@ -416,11 +414,8 @@ t *);
     //@ pure helper
     public static void gc();
 
-    public static void runFinalization();
 
-    public static void load(/*@ non_null @*/ String filename);
 
-    public static void loadLibrary(/*@ non_null @*/ String libname);
 
     public /*@ pure @*/ static native String mapLibraryName(/*@non_null*/ String libname);
 
@@ -439,12 +434,186 @@ t *);
     //@ helper
     public static long nanoTime();
     
-    public static java.lang.System.Logger getLogger(java.lang.String name);
-    public static java.lang.System.Logger getLogger(java.lang.String name, java.util.ResourceBundle bundle);
 
 // Deprecated for removal; declaring these makes every compile note the use of a deprecated-for-removal API
 //  public static void setSecurityManager(/*@nullable*/ SecurityManager sm) throws SecurityException;
 //  public /*@ pure @*/ static /*@nullable*/ SecurityManager getSecurityManager();
 
+    //@ public behavior
+    //@   recommends key != null else NullPointerException;
+    //@   recommends key == null || key.length() > 0 else IllegalArgumentException;
+    //-RAC@   assignable systemProperties;
+    //@   signals (Exception) false;
+    public static /*@ nullable */ String clearProperty(/*@ nullable */ String key);
 
+    // null if there is no console
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static /*@ nullable */ java.io.Console console();
+
+    //@ public behavior
+    //@   recommends name != null else NullPointerException;
+    //@   signals_only IllegalCallerException;
+    //@ pure
+    public static /*@ non_null */ java.lang.System.Logger getLogger(/*@ nullable */ java.lang.String name);
+
+    //@ public behavior
+    //@   recommends name != null else NullPointerException;
+    //@   recommends bundle != null else NullPointerException;
+    //@   signals_only IllegalCallerException;
+    //@ pure
+    public static /*@ non_null */ java.lang.System.Logger getLogger(/*@ nullable */ java.lang.String name, /*@ nullable */ java.util.ResourceBundle bundle);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static /*@ non_null */ java.util.Map<String,String> getenv();
+
+    //@ public behavior
+    //@   signals_only java.io.IOException;
+    //@ pure
+    public static /*@ nullable */ java.nio.channels.Channel inheritedChannel() throws java.io.IOException;
+
+    //@ public behavior
+    //@   recommends filename != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public static void load(/*@ nullable */ String filename);
+
+    //@ public behavior
+    //@   recommends libname != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public static void loadLibrary(/*@ nullable */ String libname);
+
+    //@ public behavior
+    //@   assignable \everything;
+    //@   signals (Exception) false;
+    public static void runFinalization();
+
+    // JDK 21 throws an UnsupportedOperationException, unless the property java.security.manager allows a security manager
+    //@ public behavior
+    //@   signals_only UnsupportedOperationException, SecurityException;
+    //@ pure
+    @Deprecated(since = "17", forRemoval = true) public static void setSecurityManager(/*@ nullable */ @SuppressWarnings("removal") SecurityManager sm);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    @SuppressWarnings("removal") @Deprecated(since = "17", forRemoval = true) public static /*@ nullable */ SecurityManager getSecurityManager();
+
+    //@ non_null_by_default
+    public static interface Logger {
+      //@ non_null_by_default
+      public static enum Level {
+        ALL(Integer.MIN_VALUE),
+        TRACE(400),
+        DEBUG(500),
+        INFO(800),
+        WARNING(900),
+        ERROR(1000),
+        OFF(Integer.MAX_VALUE),
+        ;
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public final String getName();
+
+        //@ public normal_behavior
+        //@   ensures true;
+        //@ pure
+        public final int getSeverity();
+      }
+
+      //@ public normal_behavior
+      //@   ensures true;
+      //@ pure
+      public String getName();
+
+      //@ public normal_behavior
+      //@   recommends level != null else NullPointerException;
+      //@   ensures true;
+      //@ pure
+      public boolean isLoggable(/*@ nullable */ Level level);
+
+      //@ public behavior
+      //@   recommends level != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      default void log(/*@ nullable */ Level level, /*@ nullable */ String msg);
+
+      //@ public behavior
+      //@   recommends level != null else NullPointerException;
+      //@   recommends msgSupplier != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      default void log(/*@ nullable */ Level level, /*@ nullable */ Supplier<String> msgSupplier);
+
+      //@ public behavior
+      //@   recommends level != null else NullPointerException;
+      //@   recommends obj != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      default void log(/*@ nullable */ Level level, /*@ nullable */ Object obj);
+
+      //@ public behavior
+      //@   recommends level != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      default void log(/*@ nullable */ Level level, /*@ nullable */ String msg, /*@ nullable */ Throwable thrown);
+
+      //@ public behavior
+      //@   recommends level != null else NullPointerException;
+      //@   recommends msgSupplier != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      default void log(/*@ nullable */ Level level, /*@ nullable */ Supplier<String> msgSupplier, /*@ nullable */ Throwable thrown);
+
+      //@ public behavior
+      //@   recommends level != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      default void log(/*@ nullable */ Level level, /*@ nullable */ String format, /*@ nullable */ Object... params);
+
+      //@ public behavior
+      //@   recommends level != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      public void log(/*@ nullable */ Level level, /*@ nullable */ ResourceBundle bundle, /*@ nullable */ String msg, /*@ nullable */ Throwable thrown);
+
+      //@ public behavior
+      //@   recommends level != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      public void log(/*@ nullable */ Level level, /*@ nullable */ ResourceBundle bundle, /*@ nullable */ String format, /*@ nullable */ Object... params);
+    }
+    //@ non_null_by_default
+    public static abstract class LoggerFinder {
+
+      //@ protected normal_behavior
+      //@   ensures true;
+      //@ pure
+      protected LoggerFinder();
+
+      //@ public behavior
+      //@   recommends name != null else NullPointerException;
+      //@   recommends module != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      public abstract Logger getLogger(/*@ nullable */ String name, /*@ nullable */ Module module);
+
+      //@ public behavior
+      //@   recommends name != null else NullPointerException;
+      //@   recommends module != null else NullPointerException;
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      public Logger getLocalizedLogger(/*@ nullable */ String name, /*@ nullable */ ResourceBundle bundle, /*@ nullable */ Module module);
+
+      //@ public behavior
+      //@   assignable \everything;
+      //@   signals_only RuntimeException;
+      public static LoggerFinder getLoggerFinder();
+    }
 }

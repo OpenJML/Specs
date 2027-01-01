@@ -1,0 +1,68 @@
+package java.util.concurrent;
+
+//@ non_null_by_default
+public class FutureTask<V> implements RunnableFuture<V> {
+
+  //@ public normal_behavior
+  //@   recommends callable != null else NullPointerException;
+  //-RAC@   ensures !done;
+  //@ pure
+  public FutureTask(/*@ nullable */ Callable<V> callable);
+
+  //@ public normal_behavior
+  //@   recommends runnable != null else NullPointerException;
+  //-RAC@   ensures !done;
+  //@ pure
+  public FutureTask(/*@ nullable */ Runnable runnable, /*@ nullable */ V result);
+
+  public boolean isCancelled();
+
+  public boolean isDone();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   assignable \everything;
+  //-RAC@   ensures done;
+  //-RAC@   ensures \result ==> cancelled;
+  //-RAC@   ensures \old(done) ==> !\result;
+  public boolean cancel(boolean mayInterruptIfRunning);
+
+  public /*@ nullable */ V get() throws InterruptedException, ExecutionException;
+
+  public /*@ nullable */ V get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException;
+
+  public /*@ nullable */ V resultNow();
+
+  public /*@ nullable */ Throwable exceptionNow();
+
+  public State state();
+
+  // A subclass may define this method, called when the task is done
+  //@ protected behavior
+  //@   assignable \everything;
+  protected void done();
+
+  // set and setException have no effect if the task is done
+  //@ protected behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done;
+  protected void set(/*@ nullable */ V v);
+
+  //@ protected behavior
+  //@   assignable \everything;
+  //-RAC@   ensures done;
+  protected void setException(/*@ nullable */ Throwable t);
+
+  // The task's exceptions are kept in this object
+  //-RAC@ also public behavior
+  //-RAC@   assignable \everything;
+  //-RAC@   ensures \old(done) ==> done;
+  public void run();
+
+  //@ protected behavior
+  //@   assignable \everything;
+  protected boolean runAndReset();
+
+  //-RAC@ public represents toStringModeled = false;
+
+  public String toString();
+}

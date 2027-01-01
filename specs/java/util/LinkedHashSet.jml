@@ -1,0 +1,96 @@
+package java.util;
+
+//@ non_null_by_default
+public class LinkedHashSet<E> extends HashSet<E> implements SequencedSet<E>, Cloneable, java.io.Serializable {
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+  //@   recommends loadFactor > 0 else IllegalArgumentException;
+  //-RAC@   ensures values.length == 0;
+  //@   ensures isEmpty();
+  //-RAC@   ensures containsNull;
+  //@ pure
+  public LinkedHashSet(int initialCapacity, float loadFactor);
+
+  //@ public normal_behavior
+  //@   recommends initialCapacity >= 0 else IllegalArgumentException;
+  //-RAC@   ensures values.length == 0;
+  //@   ensures isEmpty();
+  //-RAC@   ensures containsNull;
+  //@ pure
+  public LinkedHashSet(int initialCapacity);
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@   ensures isEmpty();
+  //-RAC@   ensures containsNull;
+  //@ pure
+  public LinkedHashSet();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   ensures values.length <= c.values.length && (values.length == 0) == (c.values.length == 0);
+  //-RAC@   ensures c instanceof Set ==> values == c.values;
+  //-RAC@   ensures containsNull;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public LinkedHashSet(/*@ nullable */ Collection<? extends E> c);
+
+  //@ pure
+  public Spliterator<E> spliterator();
+
+  //@ public normal_behavior
+  //@   recommends numElements >= 0 else IllegalArgumentException;
+  //@   ensures \result.isEmpty();
+  //-RAC@   ensures \result.containsNull;
+  //@ pure
+  public static <T> LinkedHashSet<T> newLinkedHashSet(int numElements);
+
+  // An element that the set has already is moved
+  //-RAC@ also public normal_behavior
+  //-RAC@   assignable values;
+  //-RAC@   ensures values.length > 0 && _get(0) == e || \old(contains(e));
+  //-RAC@   ensures values.length == \old(values.length) + (\old(contains(e)) ? 0 : 1);
+  //-RAC@   ensures contains(e);
+  public void addFirst(/*@ nullable */ E e);
+
+  // An element that the set has already is moved
+  //-RAC@ also public normal_behavior
+  //-RAC@   assignable values;
+  //-RAC@   ensures values.length > 0 && _get(values.length-1) == e || \old(contains(e));
+  //-RAC@   ensures values.length == \old(values.length) + (\old(contains(e)) ? 0 : 1);
+  //-RAC@   ensures contains(e);
+  public void addLast(/*@ nullable */ E e);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   ensures \result == _get(0);
+  //@ spec_pure
+  public E getFirst();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   ensures \result == _get(values.length-1);
+  //@ spec_pure
+  public E getLast();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == \old(_get(0));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i+1]));
+  public E removeFirst();
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires values.length > 0;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result == \old(_get(values.length-1));
+  //-RAC@   ensures values.length == \old(values.length) - 1;
+  //-RAC@   ensures (\forall \bigint i; 0 <= i < values.length; values[i] == \old(values[i]));
+  public E removeLast();
+
+  //@ pure
+  public SequencedSet<E> reversed();
+}

@@ -1,0 +1,129 @@
+package java.util.regex;
+
+import java.util.Map;
+
+// INCOMPLETE: the characters of the match and its groups
+//@ non_null_by_default
+public interface MatchResult {
+
+  //-RAC@ public model instance boolean _hasMatch; in objectState;
+  //-RAC@ public model instance int _groupCount; in objectState;
+  //-RAC@ public model instance int _start; in objectState; // if there is a match
+  //-RAC@ public model instance int _end; in objectState;
+  //-RAC@ public instance invariant _groupCount >= 0;
+  //-RAC@ public instance invariant _hasMatch ==> 0 <= _start <= _end;
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result == _start && 0 <= \result;
+  //+RAC@ public behavior
+  //+RAC@   ensures \result >= 0;
+  //+RAC@   signals_only IllegalStateException;
+  //@ spec_pure
+  int start();
+
+  // -1 if the group matched nothing
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   recommends 0 <= group <= _groupCount else IndexOutOfBoundsException;
+  //-RAC@   ensures \result >= -1;
+  //-RAC@   ensures group == 0 ==> \result == _start;
+  //-RAC@   ensures group != 0 && \result != -1 ==> 0 <= \result;
+  //+RAC@ public behavior
+  //+RAC@   ensures \result >= -1;
+  //+RAC@   signals_only IllegalStateException, IndexOutOfBoundsException;
+  //@ spec_pure
+  int start(int group);
+
+  // IllegalArgumentException if there is no group of that name
+  //-RAC@ public behavior
+  //-RAC@   recommends name != null else NullPointerException;
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result >= -1;
+  //-RAC@   signals_only UnsupportedOperationException, IllegalArgumentException;
+  //+RAC@ public behavior
+  //+RAC@   recommends name != null else NullPointerException;
+  //+RAC@   ensures \result >= -1;
+  //+RAC@   signals_only UnsupportedOperationException, IllegalArgumentException, IllegalStateException;
+  //@ spec_pure
+  default int start(/*@ nullable */ String name);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result == _end && _start <= \result;
+  //+RAC@ public behavior
+  //+RAC@   ensures \result >= 0;
+  //+RAC@   signals_only IllegalStateException;
+  //@ spec_pure
+  int end();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   recommends 0 <= group <= _groupCount else IndexOutOfBoundsException;
+  //-RAC@   ensures \result >= -1;
+  //-RAC@   ensures group == 0 ==> \result == _end;
+  //+RAC@ public behavior
+  //+RAC@   ensures \result >= -1;
+  //+RAC@   signals_only IllegalStateException, IndexOutOfBoundsException;
+  //@ spec_pure
+  int end(int group);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends name != null else NullPointerException;
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result >= -1;
+  //-RAC@   signals_only UnsupportedOperationException, IllegalArgumentException;
+  //+RAC@ public behavior
+  //+RAC@   recommends name != null else NullPointerException;
+  //+RAC@   ensures \result >= -1;
+  //+RAC@   signals_only UnsupportedOperationException, IllegalArgumentException, IllegalStateException;
+  //@ spec_pure
+  default int end(/*@ nullable */ String name);
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   ensures \result.length() == _end - _start;
+  //+RAC@ public behavior
+  //+RAC@   ensures \result != null;
+  //+RAC@   signals_only IllegalStateException;
+  //@ spec_pure
+  String group();
+
+  // null if the group matched nothing
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   recommends 0 <= group <= _groupCount else IndexOutOfBoundsException;
+  //-RAC@   ensures group == 0 ==> \result != null && \result.length() == _end - _start;
+  //+RAC@ public behavior
+  //+RAC@   signals_only IllegalStateException, IndexOutOfBoundsException;
+  //@ spec_pure
+  /*@ nullable */ String group(int group);
+
+  //-RAC@ public behavior
+  //-RAC@   recommends name != null else NullPointerException;
+  //-RAC@   recommends _hasMatch else IllegalStateException;
+  //-RAC@   signals_only UnsupportedOperationException, IllegalArgumentException;
+  //+RAC@ public behavior
+  //+RAC@   recommends name != null else NullPointerException;
+  //+RAC@   signals_only UnsupportedOperationException, IllegalArgumentException, IllegalStateException;
+  //@ spec_pure
+  default /*@ nullable */ String group(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result == _groupCount;
+  //@   ensures \result >= 0;
+  //@ spec_pure
+  int groupCount();
+
+  //@ public behavior
+  //@   ensures true;
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  default Map<String, Integer> namedGroups();
+
+  //@ public behavior
+  //-RAC@   ensures \result == _hasMatch;
+  //@   signals_only UnsupportedOperationException;
+  //@ pure
+  default boolean hasMatch();
+}

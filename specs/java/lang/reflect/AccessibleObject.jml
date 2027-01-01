@@ -1,0 +1,64 @@
+package java.lang.reflect;
+
+import java.lang.annotation.Annotation;
+
+//@ non_null_by_default
+public class AccessibleObject implements AnnotatedElement {
+
+  //@ public behavior
+  //@   recommends array != null else NullPointerException;
+  //@   recommends array == null || (\forall int i; 0 <= i < array.length; array[i] != null) else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only InaccessibleObjectException, SecurityException;
+  public static void setAccessible(AccessibleObject /*@ nullable */ [] array, boolean flag);
+
+  //@ public behavior
+  //@   assignable objectState;
+  //@   ensures isAccessible() == flag;
+  //@   signals_only InaccessibleObjectException, SecurityException;
+  public void setAccessible(boolean flag);
+
+  //@ public behavior
+  //@   assignable objectState;
+  //@   ensures \result ==> isAccessible();
+  //@   signals_only SecurityException;
+  public final boolean trySetAccessible();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  @Deprecated(since = "9") public boolean isAccessible();
+
+  // The result depends on the caller
+  //@ public behavior
+  //@   ensures true;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public final boolean canAccess(/*@ nullable */ Object obj);
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  @Deprecated(since = "17") protected AccessibleObject();
+
+  //@ pure
+  public <T extends Annotation> /*@ nullable */ T getAnnotation(/*@ nullable */ Class<T> annotationClass);
+
+  //@ pure
+  public boolean isAnnotationPresent(/*@ nullable */ Class<? extends Annotation> annotationClass);
+
+  //@ pure
+  public <T extends Annotation> T[] getAnnotationsByType(/*@ nullable */ Class<T> annotationClass);
+
+  //@ pure
+  public Annotation[] getAnnotations();
+
+  //@ pure
+  public <T extends Annotation> /*@ nullable */ T getDeclaredAnnotation(/*@ nullable */ Class<T> annotationClass);
+
+  //@ pure
+  public <T extends Annotation> T[] getDeclaredAnnotationsByType(/*@ nullable */ Class<T> annotationClass);
+
+  //@ pure
+  public Annotation[] getDeclaredAnnotations();
+}

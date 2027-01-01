@@ -1,0 +1,113 @@
+package java.util.random;
+
+import java.math.BigInteger;
+import java.util.stream.Stream;
+
+//@ non_null_by_default
+public final class RandomGeneratorFactory<T extends RandomGenerator> {
+
+  //@ public normal_behavior
+  //@   requires name == null || RandomGenerator.isImplemented(name) else IllegalArgumentException;
+  //@   recommends name != null else NullPointerException;
+  //@   ensures \result.name().equals(name);
+  //@ pure
+  public static <T extends RandomGenerator> RandomGeneratorFactory<T> of(/*@ nullable */ String name);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static RandomGeneratorFactory<RandomGenerator> getDefault();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public static Stream<RandomGeneratorFactory<RandomGenerator>> all();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public String name();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public String group();
+
+  // Integer.MAX_VALUE for a generator without a bound on its state
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int stateBits();
+
+  //@ public normal_behavior
+  //@   ensures \result >= 0;
+  //@ pure
+  public int equidistribution();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public BigInteger period();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isStatistical();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isStochastic();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isHardware();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isArbitrarilyJumpable();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isJumpable();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isLeapable();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isSplittable();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isStreamable();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public boolean isDeprecated();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public T create();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public T create(long seed);
+
+  // A seed that the algorithm cannot use is ignored
+  //@ public normal_behavior
+  //@   recommends seed != null else NullPointerException;
+  //-RAC@   ensures \fresh(\result);
+  //@ pure
+  public T create(byte /*@ nullable */ [] seed);
+}

@@ -1,0 +1,35 @@
+package java.util;
+
+import java.io.*;
+
+//@ non_null_by_default
+public class PropertyResourceBundle extends ResourceBundle {
+
+  // IllegalArgumentException if there is a malformed Unicode escape
+  //@ public behavior
+  //@   recommends stream != null else NullPointerException;
+  //@   assignable stream.objectState;
+  //-RAC@   ensures parent == null;
+  //@   signals_only IOException, IllegalArgumentException;
+  public PropertyResourceBundle(/*@ nullable */ InputStream stream) throws IOException;
+
+  // IllegalArgumentException if there is a malformed Unicode escape
+  //@ public behavior
+  //@   recommends reader != null else NullPointerException;
+  //@   assignable reader.objectState;
+  //-RAC@   ensures parent == null;
+  //@   signals_only IOException, IllegalArgumentException;
+  public PropertyResourceBundle(/*@ nullable */ Reader reader) throws IOException;
+
+  //@ also public normal_behavior
+  //@   recommends key != null else NullPointerException;
+  //@   ensures true;
+  //@ spec_pure
+  public /*@ nullable */ Object handleGetObject(/*@ nullable */ String key);
+
+  //@ pure
+  public Enumeration<String> getKeys();
+
+  //@ pure
+  protected Set<String> handleKeySet();
+}

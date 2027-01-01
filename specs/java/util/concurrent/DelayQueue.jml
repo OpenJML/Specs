@@ -1,0 +1,83 @@
+package java.util.concurrent;
+
+import java.util.*;
+
+// An element can be removed only after its delay has expired. The inherited specifications do not say so (#1522):
+// poll() may return null, and remove() may throw NoSuchElementException, though the queue is not empty
+//@ non_null_by_default
+public class DelayQueue<E extends Delayed> extends AbstractQueue<E> implements BlockingQueue<E> {
+
+  //-RAC@ public invariant !fifo && unbounded && !bounded && !containsNull && !nullQueryThrows && !typedQueries;
+  //-RAC@ public invariant viewed == null && viewedMap == null; // not a view of another collection
+
+  //@ public normal_behavior
+  //-RAC@   ensures values.length == 0;
+  //@ pure
+  public DelayQueue();
+
+  //-RAC@ public normal_behavior
+  //-RAC@   recommends c != null else NullPointerException;
+  //-RAC@   recommends c == null || !c.containsNull || !(\exists \bigint i; 0 <= i < c.values.length; c.values[i] == null) else NullPointerException;
+  //-RAC@   ensures values.length == c.values.length;
+  //+RAC@ public behavior
+  //+RAC@   signals_only RuntimeException;
+  //@ pure
+  public DelayQueue(/*@ nullable */ Collection<? extends E> c);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result;
+  public boolean add(/*@ nullable */ E e);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result;
+  public boolean offer(/*@ nullable */ E e);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures true;
+  public void put(/*@ nullable */ E e);
+
+  //-RAC@ also public normal_behavior
+  //-RAC@   requires e != null;
+  //-RAC@   assignable values;
+  //-RAC@   ensures \result;
+  public boolean offer(/*@ nullable */ E e, long timeout, /*@ nullable */ TimeUnit unit);
+
+  public /*@ nullable */ E poll();
+
+  public E take() throws InterruptedException;
+
+  public /*@ nullable */ E poll(long timeout, /*@ nullable */ TimeUnit unit) throws InterruptedException;
+
+  public E remove();
+
+  //@ spec_pure
+  public /*@ nullable */ E peek();
+
+  //@ strictly_pure helper
+  public int size();
+
+  public int drainTo(/*@ nullable */ Collection<? super E> c);
+
+  public int drainTo(/*@ nullable */ Collection<? super E> c, int maxElements);
+
+  public void clear();
+
+  //@ spec_pure
+  public int remainingCapacity();
+
+  //@ pure
+  public Object[] toArray();
+
+  public <T> T[] toArray(T[] a);
+
+  public boolean remove(/*@ nullable */ Object o);
+
+  //@ pure
+  public Iterator<E> iterator();
+}

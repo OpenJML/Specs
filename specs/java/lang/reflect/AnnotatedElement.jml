@@ -1,0 +1,51 @@
+package java.lang.reflect;
+
+import java.lang.annotation.Annotation;
+
+//@ non_null_by_default
+public interface AnnotatedElement {
+
+  //@ public normal_behavior
+  //@   recommends annotationClass != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  default boolean isAnnotationPresent(/*@ nullable */ Class<? extends Annotation> annotationClass);
+
+  //@ public normal_behavior
+  //@   recommends annotationClass != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  <T extends Annotation> /*@ nullable */ T getAnnotation(/*@ nullable */ Class<T> annotationClass);
+
+  //@ public normal_behavior
+  //@   ensures \result.length > 0 ==> \fresh(\result);
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  Annotation[] getAnnotations();
+
+  //@ public normal_behavior
+  //@   recommends annotationClass != null else NullPointerException;
+  //@   ensures \result.length > 0 ==> \fresh(\result);
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  default <T extends Annotation> T[] getAnnotationsByType(/*@ nullable */ Class<T> annotationClass);
+
+  //@ public normal_behavior
+  //@   recommends annotationClass != null else NullPointerException;
+  //@   ensures true;
+  //@ pure
+  default <T extends Annotation> /*@ nullable */ T getDeclaredAnnotation(/*@ nullable */ Class<T> annotationClass);
+
+  //@ public normal_behavior
+  //@   recommends annotationClass != null else NullPointerException;
+  //@   ensures \result.length > 0 ==> \fresh(\result);
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  default <T extends Annotation> T[] getDeclaredAnnotationsByType(/*@ nullable */ Class<T> annotationClass);
+
+  //@ public normal_behavior
+  //@   ensures \result.length > 0 ==> \fresh(\result);
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  Annotation[] getDeclaredAnnotations();
+}

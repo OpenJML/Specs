@@ -1,0 +1,111 @@
+package java.lang.reflect;
+
+import java.lang.annotation.Annotation;
+import java.util.Set;
+
+//@ non_null_by_default
+public abstract sealed class Executable extends AccessibleObject implements Member, GenericDeclaration permits Constructor, Method {
+
+  //-RAC@ public model int _parameterCount;
+
+  //@ spec_pure
+  public abstract Class<?> getDeclaringClass();
+
+  //@ spec_pure
+  public abstract String getName();
+
+  //@ spec_pure
+  public abstract int getModifiers();
+
+  //@ pure
+  public Set<AccessFlag> accessFlags();
+
+  //@ pure
+  public abstract TypeVariable<?>[] getTypeParameters();
+
+  //@ public normal_behavior
+  //-RAC@   ensures \result.length == _parameterCount;
+  //+RAC@   ensures \result.length == getParameterCount();
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  public abstract Class<?>[] getParameterTypes();
+
+  //@ public normal_behavior
+  //@   ensures 0 <= \result <= 255;
+  //-RAC@   ensures \result == _parameterCount;
+  //@ spec_pure
+  public abstract int getParameterCount();
+
+  // The result may have fewer elements than there are parameters: compiler-generated ones may be left out
+  //@ public behavior
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@   signals_only GenericSignatureFormatError, TypeNotPresentException, MalformedParameterizedTypeException;
+  //@ pure
+  public Type[] getGenericParameterTypes();
+
+  //@ public behavior
+  //-RAC@   ensures \result.length == _parameterCount;
+  //+RAC@   ensures \result.length == getParameterCount();
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@   signals_only MalformedParametersException;
+  //@ pure
+  public Parameter[] getParameters();
+
+  //@ public normal_behavior
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  public abstract Class<?>[] getExceptionTypes();
+
+  //@ public behavior
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@   signals_only GenericSignatureFormatError, TypeNotPresentException, MalformedParameterizedTypeException;
+  //@ pure
+  public Type[] getGenericExceptionTypes();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract String toGenericString();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public boolean isVarArgs();
+
+  //@ spec_pure
+  public boolean isSynthetic();
+
+  //@ public normal_behavior
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  public abstract Annotation[][] getParameterAnnotations();
+
+  //@ pure
+  public <T extends Annotation> /*@ nullable */ T getAnnotation(/*@ nullable */ Class<T> annotationClass);
+
+  //@ pure
+  public <T extends Annotation> T[] getAnnotationsByType(/*@ nullable */ Class<T> annotationClass);
+
+  //@ pure
+  public Annotation[] getDeclaredAnnotations();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract AnnotatedType getAnnotatedReturnType();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ AnnotatedType getAnnotatedReceiverType();
+
+  //@ public normal_behavior
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  public AnnotatedType[] getAnnotatedParameterTypes();
+
+  //@ public normal_behavior
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ pure
+  public AnnotatedType[] getAnnotatedExceptionTypes();
+}

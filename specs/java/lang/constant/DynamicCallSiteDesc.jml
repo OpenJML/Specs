@@ -1,0 +1,99 @@
+package java.lang.constant;
+
+import java.lang.invoke.*;
+
+//@ non_null_by_default
+public class DynamicCallSiteDesc {
+
+  //@ public behavior
+  //@   recommends bootstrapMethod != null else NullPointerException;
+  //@   recommends invocationName != null else NullPointerException;
+  //@   recommends invocationType != null else NullPointerException;
+  //@   recommends bootstrapArgs != null else NullPointerException;
+  //@   recommends bootstrapArgs == null || (\forall int i; 0 <= i < bootstrapArgs.length; bootstrapArgs[i] != null) else NullPointerException;
+  //@   ensures \result.invocationName().equals(invocationName);
+  //@   ensures \result.invocationType() == invocationType;
+  //@   ensures \result.bootstrapArgs().length == bootstrapArgs.length;
+  //@   ensures \result.bootstrapMethod() == bootstrapMethod;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static DynamicCallSiteDesc of(/*@ nullable */ DirectMethodHandleDesc bootstrapMethod, /*@ nullable */ String invocationName, /*@ nullable */ MethodTypeDesc invocationType, /*@ nullable */ ConstantDesc... bootstrapArgs);
+
+  //@ public behavior
+  //@   recommends bootstrapMethod != null else NullPointerException;
+  //@   recommends invocationName != null else NullPointerException;
+  //@   recommends invocationType != null else NullPointerException;
+  //@   ensures \result.invocationName().equals(invocationName);
+  //@   ensures \result.invocationType() == invocationType;
+  //@   ensures \result.bootstrapArgs().length == 0;
+  //@   ensures \result.bootstrapMethod() == bootstrapMethod;
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public static DynamicCallSiteDesc of(/*@ nullable */ DirectMethodHandleDesc bootstrapMethod, /*@ nullable */ String invocationName, /*@ nullable */ MethodTypeDesc invocationType);
+
+  //@ public normal_behavior
+  //@   recommends bootstrapMethod != null else NullPointerException;
+  //@   recommends invocationType != null else NullPointerException;
+  //@   ensures \result.invocationName().equals(ConstantDescs.DEFAULT_NAME);
+  //@   ensures \result.invocationType() == invocationType;
+  //@   ensures \result.bootstrapArgs().length == 0;
+  //@   ensures \result.bootstrapMethod() == bootstrapMethod;
+  //@ pure
+  public static DynamicCallSiteDesc of(/*@ nullable */ DirectMethodHandleDesc bootstrapMethod, /*@ nullable */ MethodTypeDesc invocationType);
+
+  //@ public normal_behavior
+  //@   recommends bootstrapArgs != null else NullPointerException;
+  //@   recommends bootstrapArgs == null || (\forall int i; 0 <= i < bootstrapArgs.length; bootstrapArgs[i] != null) else NullPointerException;
+  //@   ensures \result.invocationName().equals(invocationName());
+  //@   ensures \result.invocationType() == invocationType();
+  //@   ensures \result.bootstrapArgs().length == bootstrapArgs.length;
+  //@   ensures \result.bootstrapMethod() == bootstrapMethod();
+  //@ pure
+  public DynamicCallSiteDesc withArgs(/*@ nullable */ ConstantDesc... bootstrapArgs);
+
+  //@ public behavior
+  //@   recommends invocationName != null else NullPointerException;
+  //@   recommends invocationType != null else NullPointerException;
+  //@   ensures \result.invocationName().equals(invocationName);
+  //@   ensures \result.invocationType() == invocationType;
+  //@   ensures \result.bootstrapArgs().length == bootstrapArgs().length;
+  //@   ensures \result.bootstrapMethod() == bootstrapMethod();
+  //@   signals_only IllegalArgumentException;
+  //@ pure
+  public DynamicCallSiteDesc withNameAndType(/*@ nullable */ String invocationName, /*@ nullable */ MethodTypeDesc invocationType);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public String invocationName();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public MethodTypeDesc invocationType();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ spec_pure
+  public MethodHandleDesc bootstrapMethod();
+
+  //@ public normal_behavior
+  //@   ensures (\forall int i; 0 <= i < \result.length; \result[i] != null);
+  //@ spec_pure
+  public ConstantDesc[] bootstrapArgs();
+
+  //@ public behavior
+  //@   recommends lookup != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only Throwable;
+  public CallSite resolveCallSiteDesc(/*@ nullable */ MethodHandles.Lookup lookup) throws Throwable;
+
+  //@ spec_pure
+  public final boolean equals(/*@ nullable */ Object o);
+
+  //@ spec_pure
+  public final int hashCode();
+
+  //@ pure
+  public String toString();
+}

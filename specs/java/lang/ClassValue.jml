@@ -1,0 +1,27 @@
+package java.lang;
+
+//@ non_null_by_default
+public abstract class ClassValue<T> {
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected ClassValue();
+
+  //@ protected behavior
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  protected abstract /*@ nullable */ T computeValue(/*@ nullable */ Class<?> type);
+
+  // The value is computed by the first call for a class
+  //@ public behavior
+  //@   recommends type != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public /*@ nullable */ T get(/*@ nullable */ Class<?> type);
+
+  //@ public normal_behavior
+  //@   recommends type != null else NullPointerException;
+  //@   assignable objectState;
+  public void remove(/*@ nullable */ Class<?> type);
+}

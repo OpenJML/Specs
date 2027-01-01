@@ -21,36 +21,245 @@
 
 
 package java.util;
-import java.io.*;
 
+import java.io.IOException;
+
+// INCOMPLETE: the contents of the bundles that are found
 //@ non_null_by_default
 public abstract class ResourceBundle {
 
-    protected ResourceBundle parent;
-    
-    public ResourceBundle();
+  /*@ spec_public nullable */ protected ResourceBundle parent;
 
-    //@ ensures \result != null;
-    public final String getString(String key);
-    
-    public final String[] getStringArray(String key);
-    
-    public final Object getObject(String key);
-    
-    public Locale getLocale();
-    
-    protected void setParent(ResourceBundle parent);
+  //@ public normal_behavior
+  //-RAC@   ensures parent == null;
+  //@ pure
+  public ResourceBundle();
 
-    //@ assignable \nothing;
-    //@ ensures \result != null;
-    public static final ResourceBundle getBundle(String baseName);
-    
-    public static final ResourceBundle getBundle(String baseName, Locale locale);
-    
-    public static ResourceBundle getBundle(String baseName, Locale locale, ClassLoader loader);
-    
-    protected abstract Object handleGetObject(String key);
-    
-    public abstract Enumeration<String> getKeys(); // 1.5 DIFFERENCE
+  // The value must be a String (#1397)
+  //@ public normal_behavior
+  //@   requires key == null || !containsKey(key) || getObject(key) instanceof String;
+  //@   recommends key != null else NullPointerException;
+  //@   recommends key == null || containsKey(key) else MissingResourceException;
+  //@   ensures \result == getObject(key);
+  //@ pure
+  public final String getString(/*@ nullable */ String key);
 
+  //@ public normal_behavior
+  //@   requires key == null || !containsKey(key) || getObject(key) instanceof String[];
+  //@   recommends key != null else NullPointerException;
+  //@   recommends key == null || containsKey(key) else MissingResourceException;
+  //@   ensures \result == getObject(key);
+  //@ pure
+  public final String[] getStringArray(/*@ nullable */ String key);
+
+  //@ public normal_behavior
+  //@   recommends key != null else NullPointerException;
+  //@   recommends key == null || containsKey(key) else MissingResourceException;
+  //@   ensures true;
+  //@ spec_pure
+  public final Object getObject(/*@ nullable */ String key);
+
+  // null if the bundle was not made by getBundle
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ Locale getLocale();
+
+  //@ protected normal_behavior
+  //@   assignable this.parent;
+  //@   ensures this.parent == parent;
+  protected void setParent(/*@ nullable */ ResourceBundle parent);
+
+  //@ public behavior
+  //@   recommends baseName != null else NullPointerException;
+  //@   signals_only MissingResourceException;
+  //@ pure
+  public static final ResourceBundle getBundle(/*@ nullable */ String baseName);
+
+  //@ public behavior
+  //@   recommends baseName != null else NullPointerException;
+  //@   recommends locale != null else NullPointerException;
+  //@   signals_only MissingResourceException;
+  //@ pure
+  public static final ResourceBundle getBundle(/*@ nullable */ String baseName, /*@ nullable */ Locale locale);
+
+  //@ public behavior
+  //@   recommends baseName != null else NullPointerException;
+  //@   recommends locale != null else NullPointerException;
+  //@   recommends loader != null else NullPointerException;
+  //@   signals_only MissingResourceException;
+  //@ pure
+  public static ResourceBundle getBundle(/*@ nullable */ String baseName, /*@ nullable */ Locale locale, /*@ nullable */ ClassLoader loader);
+
+  // null if this bundle, without its parents, has no such key
+  //@ protected normal_behavior
+  //@   recommends key != null else NullPointerException;
+  //@   ensures true;
+  //@ spec_pure
+  protected abstract /*@ nullable */ Object handleGetObject(/*@ nullable */ String key);
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public abstract Enumeration<String> getKeys();
+
+  //@ public normal_behavior
+  //@   ensures true;
+  //@ pure
+  public /*@ nullable */ String getBaseBundleName();
+
+  // Runs the code of the control
+  //@ public behavior
+  //@   recommends baseName != null else NullPointerException;
+  //@   recommends control != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public static final ResourceBundle getBundle(/*@ nullable */ String baseName, /*@ nullable */ Control control);
+
+  //@ public behavior
+  //@   recommends baseName != null else NullPointerException;
+  //@   recommends module != null else NullPointerException;
+  //@   signals_only MissingResourceException;
+  //@ pure
+  public static ResourceBundle getBundle(/*@ nullable */ String baseName, /*@ nullable */ Module module);
+
+  //@ public behavior
+  //@   recommends baseName != null else NullPointerException;
+  //@   recommends targetLocale != null else NullPointerException;
+  //@   recommends module != null else NullPointerException;
+  //@   signals_only MissingResourceException;
+  //@ pure
+  public static ResourceBundle getBundle(/*@ nullable */ String baseName, /*@ nullable */ Locale targetLocale, /*@ nullable */ Module module);
+
+  // Runs the code of the control
+  //@ public behavior
+  //@   recommends baseName != null else NullPointerException;
+  //@   recommends targetLocale != null else NullPointerException;
+  //@   recommends control != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public static final ResourceBundle getBundle(/*@ nullable */ String baseName, /*@ nullable */ Locale targetLocale, /*@ nullable */ Control control);
+
+  // Runs the code of the control
+  //@ public behavior
+  //@   recommends baseName != null else NullPointerException;
+  //@   recommends targetLocale != null else NullPointerException;
+  //@   recommends loader != null else NullPointerException;
+  //@   recommends control != null else NullPointerException;
+  //@   assignable \everything;
+  //@   signals_only RuntimeException;
+  public static ResourceBundle getBundle(/*@ nullable */ String baseName, /*@ nullable */ Locale targetLocale, /*@ nullable */ ClassLoader loader, /*@ nullable */ Control control);
+
+  //@ public normal_behavior
+  //@   assignable \nothing;
+  public static final void clearCache();
+
+  //@ public normal_behavior
+  //@   recommends loader != null else NullPointerException;
+  //@   assignable \nothing;
+  public static final void clearCache(/*@ nullable */ ClassLoader loader);
+
+  //@ public normal_behavior
+  //@   recommends key != null else NullPointerException;
+  //@   ensures true;
+  //@ spec_pure
+  public boolean containsKey(/*@ nullable */ String key);
+
+  //@ public normal_behavior
+  //@   ensures \fresh(\result);
+  //@ pure
+  public Set<String> keySet();
+
+  //@ protected normal_behavior
+  //@   ensures true;
+  //@ pure
+  protected Set<String> handleKeySet();
+
+  //@ non_null_by_default
+  public static class Control {
+    public static final List<String> FORMAT_DEFAULT;
+    public static final List<String> FORMAT_CLASS;
+    public static final List<String> FORMAT_PROPERTIES;
+    public static final long TTL_DONT_CACHE = -1;
+    public static final long TTL_NO_EXPIRATION_CONTROL = -2;
+
+    //@ protected normal_behavior
+    //@   ensures true;
+    //@ pure
+    protected Control();
+
+    // IllegalArgumentException if formats is not equal to one of the FORMAT constants
+    //@ public behavior
+    //@   recommends formats != null else NullPointerException;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static final Control getControl(/*@ nullable */ List<String> formats);
+
+    //@ public behavior
+    //@   recommends formats != null else NullPointerException;
+    //@   signals_only IllegalArgumentException;
+    //@ pure
+    public static final Control getNoFallbackControl(/*@ nullable */ List<String> formats);
+
+    //@ public normal_behavior
+    //@   recommends baseName != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public List<String> getFormats(/*@ nullable */ String baseName);
+
+    //@ public normal_behavior
+    //@   recommends baseName != null else NullPointerException;
+    //@   recommends locale != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public List<Locale> getCandidateLocales(/*@ nullable */ String baseName, /*@ nullable */ Locale locale);
+
+    //@ public normal_behavior
+    //@   recommends baseName != null else NullPointerException;
+    //@   recommends locale != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public /*@ nullable */ Locale getFallbackLocale(/*@ nullable */ String baseName, /*@ nullable */ Locale locale);
+
+    //@ public behavior
+    //@   recommends baseName != null else NullPointerException;
+    //@   recommends locale != null else NullPointerException;
+    //@   recommends format != null else NullPointerException;
+    //@   recommends loader != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only IllegalAccessException, InstantiationException, IOException, RuntimeException;
+    public /*@ nullable */ ResourceBundle newBundle(/*@ nullable */ String baseName, /*@ nullable */ Locale locale, /*@ nullable */ String format, /*@ nullable */ ClassLoader loader, boolean reload) throws IllegalAccessException, InstantiationException, IOException;
+
+    //@ public normal_behavior
+    //@   recommends baseName != null else NullPointerException;
+    //@   recommends locale != null else NullPointerException;
+    //@   ensures \result >= -2;
+    //@ pure
+    public long getTimeToLive(/*@ nullable */ String baseName, /*@ nullable */ Locale locale);
+
+    //@ public behavior
+    //@   recommends baseName != null else NullPointerException;
+    //@   recommends locale != null else NullPointerException;
+    //@   recommends format != null else NullPointerException;
+    //@   recommends loader != null else NullPointerException;
+    //@   recommends bundle != null else NullPointerException;
+    //@   assignable \everything;
+    //@   signals_only RuntimeException;
+    public boolean needsReload(/*@ nullable */ String baseName, /*@ nullable */ Locale locale, /*@ nullable */ String format, /*@ nullable */ ClassLoader loader, /*@ nullable */ ResourceBundle bundle, long loadTime);
+
+    //@ public normal_behavior
+    //@   recommends baseName != null else NullPointerException;
+    //@   recommends locale != null else NullPointerException;
+    //@   ensures true;
+    //@ pure
+    public String toBundleName(/*@ nullable */ String baseName, /*@ nullable */ Locale locale);
+
+    //@ public normal_behavior
+    //@   recommends bundleName != null else NullPointerException;
+    //@   recommends suffix != null else NullPointerException;
+    //@   requires bundleName == null || suffix == null || bundleName.length() + 1 + suffix.length() <= Integer.MAX_VALUE;
+    //@   ensures \result.length() == bundleName.length() + 1 + suffix.length();
+    //@ pure
+    public final String toResourceName(/*@ nullable */ String bundleName, /*@ nullable */ String suffix);
+  }
 }

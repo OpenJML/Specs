@@ -41,6 +41,7 @@ public interface Enumeration<E> {
       @    assignable \nothing;
       @    ensures \result <==> moreElements;
       @*/
+    //@ spec_pure
     boolean hasMoreElements();
 
     /** Do we ever return null as an element?
@@ -54,4 +55,10 @@ public interface Enumeration<E> {
       @     ensures !returnsNull ==> (\result != null);
       @*/
     E nextElement();
+
+    // INCOMPLETE: that the result takes its elements from this enumeration
+    //@ public normal_behavior
+    //-RAC@   ensures \fresh(\result) && \result.source == null && \result.moreElements == moreElements;
+    //@ pure
+    default Iterator<E> asIterator();
 }

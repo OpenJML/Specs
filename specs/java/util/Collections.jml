@@ -1,5 +1,7 @@
 package java.util;
 
+import java.util.random.RandomGenerator;
+
 //@ non_null_by_default
 public class Collections {
 //  private static final int BINARYSEARCH_THRESHOLD;
@@ -55,21 +57,6 @@ public class Collections {
 //  public static <T> java.util.SortedSet<T> unmodifiableSortedSet(java.util.SortedSet<T>);
 //  public static <T> java.util.NavigableSet<T> unmodifiableNavigableSet(java.util.NavigableSet<T>);
 
-    //@ public normal_behavior
-    //@   ensures (* \result.isImmutable *);
-    //@   ensures \result.size() == list.size();
-    //@   ensures (\forall int i; 0 <= i < \result.size(); \result.get(i) == list.get(i));
-    //@ pure
-    public static <T> java.util.List<T> unmodifiableList(java.util.List<? extends T> list);
-
-    //@ public normal_behavior
-    //@   ensures (* \result.isImmutable *);
-    //@   ensures \result.size() == m.size();
-    //@   ensures (\forall int i; 0 <= i < \result.size(); \result.get(i) == m.get(i));
-    //@ pure
-    public static <K, V> java.util.Map<K, V> unmodifiableMap(java.util.Map<? extends K, ? extends V> m);
-
-    //  public static <K, V> java.util.SortedMap<K, V> unmodifiableSortedMap(java.util.SortedMap<K, ? extends V>);
 //  public static <K, V> java.util.NavigableMap<K, V> unmodifiableNavigableMap(java.util.NavigableMap<K, ? extends V>);
 //  public static <T> java.util.Collection<T> synchronizedCollection(java.util.Collection<T>);
 //  static <T> java.util.Collection<T> synchronizedCollection(java.util.Collection<T>, java.lang.Object);
@@ -122,10 +109,6 @@ public class Collections {
     //@ pure
     public static <T> java.util.List<T> singletonList(T item);
     
-    //@ public normal_behavior
-    //@   ensures \result != null;  // TODO - content of map
-    //@ pure
-    public static <K, V> java.util.Map<K, V> singletonMap(K k, V v);
     
 //  public static <T> java.util.List<T> nCopies(int, T);
 //  public static <T> java.util.Comparator<T> reverseOrder();
@@ -142,5 +125,556 @@ public class Collections {
 //  public static <T> boolean addAll(java.util.Collection<? super T>, T...);
 //  public static <E> java.util.Set<E> newSetFromMap(java.util.Map<E, java.lang.Boolean>);
 //  public static <T> java.util.Queue<T> asLifoQueue(java.util.Deque<T>);
-    
+
+    // INCOMPLETE: that the result is the index of the key, or determines where to insert it
+    //@ public behavior
+    //@   recommends list != null else NullPointerException;
+    //@   ensures -list.size() - 1 <= \result < list.size();
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static <T> int binarySearch(/*@ nullable */ List<? extends Comparable<? super T>> list, /*@ nullable */ T key);
+
+    //@ public behavior
+    //@   recommends list != null else NullPointerException;
+    //@   ensures -list.size() - 1 <= \result < list.size();
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static <T> int binarySearch(/*@ nullable */ List<? extends T> list, /*@ nullable */ T key, /*@ nullable */ Comparator<? super T> c);
+
+    // INCOMPLETE, for the methods that change a list: that an unmodifiable list throws UnsupportedOperationException (#1451)
+    //@ public normal_behavior
+    //@   recommends list != null else NullPointerException;
+    //-RAC@   assignable list.values;
+    //@   ensures list.size() == \old(list.size());
+    //-RAC@   ensures list.values.length == \old(list.values.length);
+    //-RAC@   ensures \not_modified(list.containsNull);
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < list.values.length; list.values[i] == \old(list.values[list.values.length - 1 - i]));
+    public static void reverse(/*@ nullable */ List<?> list);
+
+    // INCOMPLETE: that the result is a permutation
+    //@ public normal_behavior
+    //@   recommends list != null else NullPointerException;
+    //-RAC@   assignable list.values;
+    //@   ensures list.size() == \old(list.size());
+    //-RAC@   ensures list.values.length == \old(list.values.length);
+    //-RAC@   ensures \not_modified(list.containsNull);
+    public static void shuffle(/*@ nullable */ List<?> list);
+
+    // A null generator is an error only if the list has at least two elements
+    //@ public normal_behavior
+    //@   requires rnd != null;
+    //@   recommends list != null else NullPointerException;
+    //-RAC@   assignable list.values, rnd.content;
+    //@   ensures list.size() == \old(list.size());
+    //-RAC@   ensures list.values.length == \old(list.values.length);
+    //-RAC@   ensures \not_modified(list.containsNull);
+    public static void shuffle(/*@ nullable */ List<?> list, /*@ nullable */ Random rnd);
+
+    //@ public normal_behavior
+    //@   requires rnd != null;
+    //@   recommends list != null else NullPointerException;
+    //-RAC@   assignable list.values, rnd.content;
+    //@   ensures list.size() == \old(list.size());
+    //-RAC@   ensures list.values.length == \old(list.values.length);
+    //-RAC@   ensures \not_modified(list.containsNull);
+    public static void shuffle(/*@ nullable */ List<?> list, /*@ nullable */ RandomGenerator rnd);
+
+    //@ public normal_behavior
+    //@   recommends list != null else NullPointerException;
+    //@   recommends list == null || (0 <= i < list.size() && 0 <= j < list.size()) else IndexOutOfBoundsException;
+    //-RAC@   assignable list.values;
+    //@   ensures list.size() == \old(list.size());
+    //-RAC@   ensures list.values.length == \old(list.values.length);
+    //-RAC@   ensures \not_modified(list.containsNull);
+    //-RAC@   ensures list.values[i] == \old(list.values[j]) && list.values[j] == \old(list.values[i]);
+    //-RAC@   ensures (\forall \bigint k; 0 <= k < list.values.length && k != i && k != j; list.values[k] == \old(list.values[k]));
+    public static void swap(/*@ nullable */ List<?> list, int i, int j);
+
+    //@ public normal_behavior
+    //-RAC@   requires list == null || list.containsNull || obj != null;
+    //@   recommends list != null else NullPointerException;
+    //-RAC@   assignable list.values;
+    //@   ensures list.size() == \old(list.size());
+    //-RAC@   ensures list.values.length == \old(list.values.length);
+    //-RAC@   ensures \not_modified(list.containsNull);
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < list.values.length; list.values[i] == obj);
+    public static <T> void fill(/*@ nullable */ List<? super T> list, T obj);
+
+    //@ public normal_behavior
+    //-RAC@   requires dest == null || src == null || dest.containsNull || !src.containsNull;
+    //@   recommends dest != null else NullPointerException;
+    //@   recommends src != null else NullPointerException;
+    //@   recommends dest == null || src == null || src.size() <= dest.size() else IndexOutOfBoundsException;
+    //-RAC@   assignable dest.values;
+    //@   ensures dest.size() == \old(dest.size());
+    //-RAC@   ensures dest.values.length == \old(dest.values.length) && \not_modified(dest.containsNull);
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < \old(src.values.length); dest.values[i] == \old(src.values[i]));
+    //-RAC@   ensures (\forall \bigint i; \old(src.values.length) <= i < dest.values.length; dest.values[i] == \old(dest.values[i]));
+    public static <T> void copy(/*@ nullable */ List<? super T> dest, /*@ nullable */ List<? extends T> src);
+
+    // INCOMPLETE: that no other element is less
+    //@ public behavior
+    //@   recommends coll != null else NullPointerException;
+    //@   recommends coll == null || !coll.isEmpty() else NoSuchElementException;
+    //-RAC@   ensures (\exists \bigint i; 0 <= i < coll.values.length; coll.values[i] == \result);
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static <T extends Object & Comparable<? super T>> T min(/*@ nullable */ Collection<? extends T> coll);
+
+    //@ public behavior
+    //@   recommends coll != null else NullPointerException;
+    //@   recommends coll == null || !coll.isEmpty() else NoSuchElementException;
+    //-RAC@   ensures (\exists \bigint i; 0 <= i < coll.values.length; coll.values[i] == \result);
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static <T> T min(/*@ nullable */ Collection<? extends T> coll, /*@ nullable */ Comparator<? super T> comp);
+
+    // INCOMPLETE: that no other element is greater
+    //@ public behavior
+    //@   recommends coll != null else NullPointerException;
+    //@   recommends coll == null || !coll.isEmpty() else NoSuchElementException;
+    //-RAC@   ensures (\exists \bigint i; 0 <= i < coll.values.length; coll.values[i] == \result);
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static <T extends Object & Comparable<? super T>> T max(/*@ nullable */ Collection<? extends T> coll);
+
+    //@ public behavior
+    //@   recommends coll != null else NullPointerException;
+    //@   recommends coll == null || !coll.isEmpty() else NoSuchElementException;
+    //-RAC@   ensures (\exists \bigint i; 0 <= i < coll.values.length; coll.values[i] == \result);
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static <T> T max(/*@ nullable */ Collection<? extends T> coll, /*@ nullable */ Comparator<? super T> comp);
+
+    // INCOMPLETE: the positions if the distance is negative or not less than the size
+    //@ public normal_behavior
+    //@   recommends list != null else NullPointerException;
+    //-RAC@   assignable list.values;
+    //@   ensures list.size() == \old(list.size());
+    //-RAC@   ensures list.values.length == \old(list.values.length);
+    //-RAC@   ensures \not_modified(list.containsNull);
+    //-RAC@   ensures 0 <= distance < list.values.length ==> (\forall \bigint i; 0 <= i < list.values.length - distance; list.values[i + distance] == \old(list.values[i]));
+    //-RAC@   ensures 0 <= distance < list.values.length ==> (\forall \bigint i; list.values.length - distance <= i < list.values.length; list.values[i + distance - list.values.length] == \old(list.values[i]));
+    public static void rotate(/*@ nullable */ List<?> list, int distance);
+
+    //@ public normal_behavior
+    //-RAC@   requires list == null || list.containsNull || newVal != null;
+    //@   recommends list != null else NullPointerException;
+    //-RAC@   assignable list.values;
+    //@   ensures list.size() == \old(list.size());
+    //-RAC@   ensures list.values.length == \old(list.values.length);
+    //-RAC@   ensures \not_modified(list.containsNull);
+    //-RAC@   ensures (\forall \bigint i; 0 <= i < list.values.length; list.values[i] == \old(list.values[i]) || list.values[i] == newVal);
+    //-RAC@   ensures !\result ==> (\forall \bigint i; 0 <= i < list.values.length; list.values[i] == \old(list.values[i]));
+    public static <T> boolean replaceAll(/*@ nullable */ List<T> list, /*@ nullable */ T oldVal, T newVal);
+
+    //@ public normal_behavior
+    //@   recommends source != null else NullPointerException;
+    //@   recommends target != null else NullPointerException;
+    //@   ensures \result == -1 || 0 <= \result <= source.size() - target.size();
+    //@   ensures target.size() == 0 ==> \result == 0;
+    //@ pure
+    public static int indexOfSubList(/*@ nullable */ List<?> source, /*@ nullable */ List<?> target);
+
+    //@ public normal_behavior
+    //@   recommends source != null else NullPointerException;
+    //@   recommends target != null else NullPointerException;
+    //@   ensures \result == -1 || 0 <= \result <= source.size() - target.size();
+    //@   ensures target.size() == 0 ==> \result == source.size();
+    //@ pure
+    public static int lastIndexOfSubList(/*@ nullable */ List<?> source, /*@ nullable */ List<?> target);
+
+    // Unmodifiable, synchronized and checked views.
+    // INCOMPLETE: that the methods that modify an unmodifiable view throw UnsupportedOperationException (#1451), that those that add an
+    // element of another type to a checked view throw ClassCastException, and that the views of maps change with the map
+    //@ public normal_behavior
+    //@   recommends c != null else NullPointerException;
+    //@   ensures \result.size() == c.size();
+    //-RAC@   ensures \result.values == c.values && \result.containsNull == c.containsNull && \result.nullQueryThrows == c.nullQueryThrows && \result.typedQueries == c.typedQueries;
+    //-RAC@   ensures \result.viewed == (c.viewed == null ? c : c.viewed);
+    //@ pure
+    public static <T> Collection<T> unmodifiableCollection(/*@ nullable */ Collection<? extends T> c);
+
+    //@ public normal_behavior
+    //@   recommends c != null else NullPointerException;
+    //@   ensures \result.size() == c.size();
+    //-RAC@   ensures \result.values == c.values && \result.containsNull == c.containsNull && \result.nullQueryThrows == c.nullQueryThrows && \result.typedQueries == c.typedQueries;
+    //-RAC@   ensures \result.viewed == (c.viewed == null ? c : c.viewed);
+    //@ pure
+    public static <T> SequencedCollection<T> unmodifiableSequencedCollection(/*@ nullable */ SequencedCollection<? extends T> c);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //@ pure
+    public static <T> Set<T> unmodifiableSet(/*@ nullable */ Set<? extends T> s);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //@ pure
+    public static <T> SequencedSet<T> unmodifiableSequencedSet(/*@ nullable */ SequencedSet<? extends T> s);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //-RAC@   ensures \result.order == s.order;
+    //@ pure
+    public static <T> SortedSet<T> unmodifiableSortedSet(/*@ nullable */ SortedSet<T> s);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //-RAC@   ensures \result.order == s.order;
+    //@ pure
+    public static <T> NavigableSet<T> unmodifiableNavigableSet(/*@ nullable */ NavigableSet<T> s);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //@ pure
+    public static <K, V> SequencedMap<K, V> unmodifiableSequencedMap(/*@ nullable */ SequencedMap<? extends K, ? extends V> m);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //-RAC@   ensures \result.order == m.order;
+    //@ pure
+    public static <K, V> SortedMap<K, V> unmodifiableSortedMap(/*@ nullable */ SortedMap<K, ? extends V> m);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //-RAC@   ensures \result.order == m.order;
+    //@ pure
+    public static <K, V> NavigableMap<K, V> unmodifiableNavigableMap(/*@ nullable */ NavigableMap<K, ? extends V> m);
+
+    //@ public normal_behavior
+    //@   recommends c != null else NullPointerException;
+    //@   ensures \result.size() == c.size();
+    //-RAC@   ensures \result.values == c.values && \result.containsNull == c.containsNull && \result.nullQueryThrows == c.nullQueryThrows && \result.typedQueries == c.typedQueries;
+    //-RAC@   ensures \result.viewed == (c.viewed == null ? c : c.viewed);
+    //@ pure
+    public static <T> Collection<T> synchronizedCollection(/*@ nullable */ Collection<T> c);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //@ pure
+    public static <T> Set<T> synchronizedSet(/*@ nullable */ Set<T> s);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //-RAC@   ensures \result.order == s.order;
+    //@ pure
+    public static <T> SortedSet<T> synchronizedSortedSet(/*@ nullable */ SortedSet<T> s);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //-RAC@   ensures \result.order == s.order;
+    //@ pure
+    public static <T> NavigableSet<T> synchronizedNavigableSet(/*@ nullable */ NavigableSet<T> s);
+
+    //@ public normal_behavior
+    //@   recommends list != null else NullPointerException;
+    //@   ensures \result.size() == list.size();
+    //-RAC@   ensures \result.values == list.values && \result.containsNull == list.containsNull && \result.nullQueryThrows == list.nullQueryThrows && \result.typedQueries == list.typedQueries;
+    //-RAC@   ensures \result.viewed == (list.viewed == null ? list : list.viewed);
+    //@ pure
+    public static <T> List<T> synchronizedList(/*@ nullable */ List<T> list);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //@ pure
+    public static <K, V> Map<K, V> synchronizedMap(/*@ nullable */ Map<K, V> m);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //-RAC@   ensures \result.order == m.order;
+    //@ pure
+    public static <K, V> SortedMap<K, V> synchronizedSortedMap(/*@ nullable */ SortedMap<K, V> m);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //-RAC@   ensures \result.order == m.order;
+    //@ pure
+    public static <K, V> NavigableMap<K, V> synchronizedNavigableMap(/*@ nullable */ NavigableMap<K, V> m);
+
+    //@ public normal_behavior
+    //@   recommends c != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.size() == c.size();
+    //-RAC@   ensures \result.values == c.values && \result.containsNull == c.containsNull && \result.nullQueryThrows == c.nullQueryThrows && \result.typedQueries == c.typedQueries;
+    //-RAC@   ensures \result.viewed == (c.viewed == null ? c : c.viewed);
+    //@ pure
+    public static <E> Collection<E> checkedCollection(/*@ nullable */ Collection<E> c, /*@ nullable */ Class<E> type);
+
+    //@ public normal_behavior
+    //@   recommends queue != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.size() == queue.size();
+    //-RAC@   ensures \result.values == queue.values && \result.containsNull == queue.containsNull && \result.nullQueryThrows == queue.nullQueryThrows && \result.typedQueries == queue.typedQueries;
+    //-RAC@   ensures \result.viewed == (queue.viewed == null ? queue : queue.viewed);
+    //@ pure
+    public static <E> Queue<E> checkedQueue(/*@ nullable */ Queue<E> queue, /*@ nullable */ Class<E> type);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //@ pure
+    public static <E> Set<E> checkedSet(/*@ nullable */ Set<E> s, /*@ nullable */ Class<E> type);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //-RAC@   ensures \result.order == s.order;
+    //@ pure
+    public static <E> SortedSet<E> checkedSortedSet(/*@ nullable */ SortedSet<E> s, /*@ nullable */ Class<E> type);
+
+    //@ public normal_behavior
+    //@   recommends s != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.size() == s.size();
+    //-RAC@   ensures \result.values == s.values && \result.containsNull == s.containsNull && \result.nullQueryThrows == s.nullQueryThrows && \result.typedQueries == s.typedQueries;
+    //-RAC@   ensures \result.viewed == (s.viewed == null ? s : s.viewed);
+    //-RAC@   ensures \result.order == s.order;
+    //@ pure
+    public static <E> NavigableSet<E> checkedNavigableSet(/*@ nullable */ NavigableSet<E> s, /*@ nullable */ Class<E> type);
+
+    //@ public normal_behavior
+    //@   recommends list != null else NullPointerException;
+    //@   recommends type != null else NullPointerException;
+    //@   ensures \result.size() == list.size();
+    //-RAC@   ensures \result.values == list.values && \result.containsNull == list.containsNull && \result.nullQueryThrows == list.nullQueryThrows && \result.typedQueries == list.typedQueries;
+    //-RAC@   ensures \result.viewed == (list.viewed == null ? list : list.viewed);
+    //@ pure
+    public static <E> List<E> checkedList(/*@ nullable */ List<E> list, /*@ nullable */ Class<E> type);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   recommends keyType != null else NullPointerException;
+    //@   recommends valueType != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //@ pure
+    public static <K, V> Map<K, V> checkedMap(/*@ nullable */ Map<K, V> m, /*@ nullable */ Class<K> keyType, /*@ nullable */ Class<V> valueType);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   recommends keyType != null else NullPointerException;
+    //@   recommends valueType != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //-RAC@   ensures \result.order == m.order;
+    //@ pure
+    public static <K, V> SortedMap<K, V> checkedSortedMap(/*@ nullable */ SortedMap<K, V> m, /*@ nullable */ Class<K> keyType, /*@ nullable */ Class<V> valueType);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   recommends keyType != null else NullPointerException;
+    //@   recommends valueType != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //-RAC@   ensures \result.order == m.order;
+    //@ pure
+    public static <K, V> NavigableMap<K, V> checkedNavigableMap(/*@ nullable */ NavigableMap<K, V> m, /*@ nullable */ Class<K> keyType, /*@ nullable */ Class<V> valueType);
+
+    //@ public normal_behavior
+    //@   ensures !\result.hasNext();
+    //-RAC@   ensures \result.source == null;
+    //@ pure
+    public static <T> Iterator<T> emptyIterator();
+
+    //@ public normal_behavior
+    //@   ensures !\result.hasNext();
+    //@ pure
+    public static <T> ListIterator<T> emptyListIterator();
+
+    //@ public normal_behavior
+    //@   ensures !\result.hasMoreElements();
+    //@ pure
+    public static <T> Enumeration<T> emptyEnumeration();
+
+    public static final Set EMPTY_SET;
+
+    //@ public normal_behavior
+    //@   ensures \result.isEmpty();
+    //-RAC@   ensures \result.viewed == null;
+    //@ pure
+    public static final <T> Set<T> emptySet();
+
+    //@ public normal_behavior
+    //@   ensures \result.isEmpty();
+    //@ pure
+    public static <E> SortedSet<E> emptySortedSet();
+
+    //@ public normal_behavior
+    //@   ensures \result.isEmpty();
+    //@ pure
+    public static <E> NavigableSet<E> emptyNavigableSet();
+
+    public static final List EMPTY_LIST;
+    public static final Map EMPTY_MAP;
+
+    //@ public normal_behavior
+    //@   ensures \result.isEmpty();
+    //@ pure
+    public static final <K, V> SortedMap<K, V> emptySortedMap();
+
+    //@ public normal_behavior
+    //@   ensures \result.isEmpty();
+    //@ pure
+    public static final <K, V> NavigableMap<K, V> emptyNavigableMap();
+
+    //@ public normal_behavior
+    //@   ensures \result.size() == 1 && \result.contains(o);
+    //-RAC@   ensures \result.values[0] == o && !\result.nullQueryThrows && !\result.typedQueries;
+    //-RAC@   ensures \result.viewed == null;
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Set<T> singleton(T o);
+
+    //@ public normal_behavior
+    //@   recommends n >= 0 else IllegalArgumentException;
+    //@   ensures \result.size() == n;
+    //-RAC@   ensures (\forall int i; 0 <= i < n; \result.values[i] == o);
+    //-RAC@   ensures \result.viewed == null;
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static <T> List<T> nCopies(int n, T o);
+
+    // INCOMPLETE: the order (#1392)
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static <T> Comparator<T> reverseOrder();
+
+    // A null comparator means the natural order
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static <T> Comparator<T> reverseOrder(/*@ nullable */ Comparator<T> cmp);
+
+    //@ public normal_behavior
+    //@   recommends c != null else NullPointerException;
+    //@   ensures \result.hasMoreElements() == !c.isEmpty();
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Enumeration<T> enumeration(/*@ nullable */ final Collection<T> c);
+
+    // INCOMPLETE: that the elements are those of the enumeration, and that none is left
+    //@ public normal_behavior
+    //@   recommends e != null else NullPointerException;
+    //@   assignable e.objectState;
+    //-RAC@   ensures \fresh(\result) && \result.viewed == null;
+    //-RAC@   ensures !\old(e.moreElements) ==> \result.values.length == 0;
+    public static <T> ArrayList<T> list(/*@ nullable */ Enumeration<T> e);
+
+    // INCOMPLETE: that the result says whether there is no common element. A collection may reject null or elements of the other
+    //@ public behavior
+    //@   recommends c1 != null else NullPointerException;
+    //@   recommends c2 != null else NullPointerException;
+    //@   ensures c1.isEmpty() || c2.isEmpty() ==> \result;
+    //@   signals_only RuntimeException;
+    //@ pure
+    public static boolean disjoint(/*@ nullable */ Collection<?> c1, /*@ nullable */ Collection<?> c2);
+
+    // INCOMPLETE: that the elements are added
+    //@ public behavior
+    //@   recommends c != null else NullPointerException;
+    //@   recommends elements != null else NullPointerException;
+    //-RAC@   assignable c.values;
+    //@   ensures elements.length == 0 ==> !\result;
+    //@   signals_only RuntimeException;
+    @SafeVarargs public static <T>boolean addAll(/*@ nullable */ Collection<? super T> c, /*@ nullable */ T... elements);
+
+    // INCOMPLETE: that the map changes with the set
+    //@ public normal_behavior
+    //@   requires map == null || map.isEmpty() else IllegalArgumentException;
+    //@   recommends map != null else NullPointerException;
+    //@   ensures \result.isEmpty();
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static <E> Set<E> newSetFromMap(/*@ nullable */ Map<E, Boolean> map);
+
+    //@ public normal_behavior
+    //@   requires map == null || map.isEmpty() else IllegalArgumentException;
+    //@   recommends map != null else NullPointerException;
+    //@   ensures \result.isEmpty();
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static <E> SequencedSet<E> newSequencedSetFromMap(/*@ nullable */ SequencedMap<E, Boolean> map);
+
+    // INCOMPLETE: that elements are added at the front, and that the queue is a view of the deque
+    //@ public normal_behavior
+    //@   recommends deque != null else NullPointerException;
+    //@   ensures \result.size() == deque.size();
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static <T> Queue<T> asLifoQueue(/*@ nullable */ Deque<T> deque);
+
+    //@ public normal_behavior
+    //@   recommends list != null else NullPointerException;
+    //@   ensures \result.size() == list.size();
+    //-RAC@   ensures \result.values == list.values && \result.containsNull == list.containsNull && \result.nullQueryThrows == list.nullQueryThrows && \result.typedQueries == list.typedQueries;
+    //-RAC@   ensures \result.viewed == (list.viewed == null ? list : list.viewed);
+    //@ pure
+    public static <T> List<T> unmodifiableList(/*@ nullable */ List<? extends T> list);
+
+    //@ public normal_behavior
+    //@   recommends m != null else NullPointerException;
+    //@   ensures \result.size() == m.size();
+    //-RAC@   ensures \result._size == m._size && \result.keys == m.keys && \result.modelMap == m.modelMap && \result.nullPresent == m.nullPresent && \result.nullValue == m.nullValue;
+    //-RAC@   ensures \result.nullKeysPermitted == m.nullKeysPermitted && \result.nullValuesPermitted == m.nullValuesPermitted && \result.nullQueryThrows == m.nullQueryThrows && \result.typedQueries == m.typedQueries;
+    //@ pure
+    public static <K, V> Map<K, V> unmodifiableMap(/*@ nullable */ Map<? extends K, ? extends V> m);
+
+    //@ public normal_behavior
+    //@   ensures \result.size() == 1;
+    //-RAC@   ensures \result._size == 1 && \result.nullPresent == (key == null) && (key == null ==> \result.nullValue == value) && !\result.nullQueryThrows && !\result.typedQueries;
+    //-RAC@   ensures key != null ==> \result.keys[key.uniqueHash] && \result.modelMap[key.uniqueHash] == value;
+    //-RAC@   ensures (\forall \bigint i; key == null || i != key.uniqueHash; !\result.keys[i]);
+    //-RAC@   ensures \fresh(\result);
+    //@ pure
+    public static <K, V> Map<K, V> singletonMap(K key, V value);
 }
