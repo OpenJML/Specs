@@ -1,0 +1,100 @@
+package java.security;
+
+import java.util.Map;
+import java.util.Set;
+
+// The installed providers and the security properties are not modeled
+//@ non_null_by_default
+public final class Security {
+
+    // The result is null if there is no such property
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    @Deprecated
+    public static /*@ nullable */ String getAlgorithmProperty(String algName, String propName);
+
+    // The result is -1 if the provider is already installed, otherwise its position
+    //@ public normal_behavior
+    //@   assignable \everything;
+    //@   ensures \result == -1 || \result >= 1;
+    public static synchronized int insertProviderAt(Provider provider, int position);
+
+    //@ public normal_behavior
+    //@   assignable \everything;
+    //@   ensures \result == -1 || \result >= 1;
+    public static int addProvider(Provider provider);
+
+    //@ public normal_behavior
+    //@   assignable \everything;
+    public static synchronized void removeProvider(/*@ nullable */ String name);
+
+    //@ public normal_behavior
+    //@   ensures \fresh(\result);
+    //@   ensures \nonnullelements(\result);
+    //@ pure
+    public static Provider[] getProviders();
+
+    // The result is null if no provider has the name
+    //@ public normal_behavior
+    //@   ensures name == null ==> \result == null;
+    //@ pure
+    public static /*@ nullable */ Provider getProvider(/*@ nullable */ String name);
+
+    // The result is null if no provider satisfies the filter
+    //@ public behavior
+    //@   ensures \result != null ==> \fresh(\result) && \result.length > 0 && \nonnullelements(\result);
+    //@   signals_only InvalidParameterException; // if the filter is not well formed
+    //@ pure
+    public static Provider /*@ nullable */ [] getProviders(String filter);
+
+    //@ public behavior
+    //@   ensures \result != null ==> \nonnullelements(\result);
+    //@   signals_only InvalidParameterException; // if the filter is not well formed
+    //@ pure
+    public static Provider /*@ nullable */ [] getProviders(Map<String,String> filter);
+
+    // The class of the implementations for the type, for the types that the specified classes use
+    //@ private normal_behavior
+    //@   ensures type.equals("AlgorithmParameters") ==> \result == AlgorithmParametersSpi.class;
+    //@   ensures type.equals("AlgorithmParameterGenerator") ==> \result == AlgorithmParameterGeneratorSpi.class;
+    //@ pure
+    private static Class<?> getSpiClass(String type);
+
+    //@ behavior
+    //@   requires provider == null || !provider.isEmpty() else IllegalArgumentException;
+    //@   ensures \fresh(\result) && \result.length == 2;
+    //@   ensures type.equals("AlgorithmParameters") ==> \result[0] instanceof AlgorithmParametersSpi;
+    //@   ensures type.equals("AlgorithmParameterGenerator") ==> \result[0] instanceof AlgorithmParameterGeneratorSpi;
+    //@   ensures \result[1] instanceof Provider;
+    //@   ensures \invariant_for((Provider)\result[1]);
+    //@   signals_only NoSuchAlgorithmException, NoSuchProviderException;
+    //@   signals (NoSuchProviderException e) provider != null;
+    //@ pure
+    static Object[] getImpl(String algorithm, String type, /*@ nullable */ String provider) throws NoSuchAlgorithmException, NoSuchProviderException;
+
+    //@ behavior
+    //@   requires provider != null else IllegalArgumentException;
+    //@   ensures \fresh(\result) && \result.length == 2;
+    //@   ensures type.equals("AlgorithmParameters") ==> \result[0] instanceof AlgorithmParametersSpi;
+    //@   ensures type.equals("AlgorithmParameterGenerator") ==> \result[0] instanceof AlgorithmParameterGeneratorSpi;
+    //@   ensures \result[1] == provider;
+    //@   signals_only NoSuchAlgorithmException;
+    //@ pure
+    static Object[] getImpl(String algorithm, String type, /*@ nullable */ Provider provider) throws NoSuchAlgorithmException;
+
+    // The result is null if there is no such property
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static /*@ nullable */ String getProperty(String key);
+
+    //@ public normal_behavior
+    //@   assignable \everything;
+    public static void setProperty(String key, String datum);
+
+    //@ public normal_behavior
+    //@   ensures true;
+    //@ pure
+    public static Set<String> getAlgorithms(/*@ nullable */ String serviceName);
+}

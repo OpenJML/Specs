@@ -7,6 +7,10 @@ public class CountDownLatch {
 
     private static final class Sync extends java.util.concurrent.locks.AbstractQueuedSynchronizer {
 
+        //-RAC@ public represents sharedModeled = true;
+        //-RAC@ public represents acquiredShared = state == 0;
+        //-RAC@ public represents releasedState = state == 0 ? 0 : state - 1;
+
         //@ normal_behavior
         //@   requires count >= 0;
         //-RAC@   ensures state == count;
@@ -17,6 +21,17 @@ public class CountDownLatch {
         //-RAC@   ensures \result == state;
         //@ pure
         int getCount();
+
+        //@ also protected normal_behavior
+        //-RAC@   ensures \result == (state == 0 ? 1 : -1);
+        //@ pure
+        protected int tryAcquireShared(int acquires);
+
+        // The result is whether the count became 0
+        //-RAC@ also protected normal_behavior
+        //-RAC@   assignable state;
+        //-RAC@   ensures \result <==> \old(state) == 1;
+        protected boolean tryReleaseShared(int releases);
     }
 
     private final Sync sync; //@ maps sync.state \into count; maps sync.objectState \into objectState;
@@ -38,12 +53,8 @@ public class CountDownLatch {
     public boolean await(long timeout, TimeUnit unit) throws java.lang.InterruptedException;
     
     //-RAC@ public normal_behavior
-    //-RAC@   requires count > 0;
     //-RAC@   assignable count;
-    //-RAC@   ensures count == \old(count) - 1;
-    //-RAC@ also public normal_behavior
-    //-RAC@   requires count == 0;
-    //-RAC@   assignable \nothing;
+    //-RAC@   ensures count == (\old(count) == 0 ? 0 : \old(count) - 1);
     //+RAC@ public normal_behavior
     public void countDown();
     
