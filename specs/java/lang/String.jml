@@ -296,10 +296,16 @@ public final class String
 
     //-RAC@ axiom (\forall String s1,s2,s3; equals(s1,s2) ==> (equals(s1,s3) <==> equals(s2,s3)));
 
-    // Equal contents give equal uniqueHash, without an isEqualTo or equals term to trigger that link (#1094).
-    // One direction only: as an <==>, its triggers include uniqueHash, which every object has, and it was instantiated
-    // for all pairs of objects (an ArrayList test took 4x as long); the converse follows from isEqualTo where it is used.
-    //-RAC@ axiom (\forall String s, t; s != null && t != null; s.chars == t.chars ==> s.uniqueHash == t.uniqueHash);
+    // The uniqueHash() of a String with contents c (#1094); see Object.uniqueHash. hashedContent is its inverse,
+    // so different contents have different values.
+    //-RAC@ public normal_behavior
+    //-RAC@   reads \nothing;
+    //-RAC@   ensures hashedContent(\result) == c;
+    //-RAC@ public static model strictly_pure helper \bigint contentHash(\string c);
+
+    //-RAC@ public normal_behavior
+    //-RAC@   reads \nothing;
+    //-RAC@ public static model strictly_pure helper \string hashedContent(\bigint h);
 
     // The value of equals for use in specifications (#8, #1255)
     //-RAC@ also public normal_behavior
