@@ -138,6 +138,7 @@ public /*@ pure @*/ final
 
     /*-RAC@ public normal_behavior
       @   ensures theShort == value;
+      @   ensures -128 <= value <= 127 ==> this != cached(value);
       @*/
     public Short(short value) ;
 
@@ -192,7 +193,14 @@ public /*@ pure @*/ final
     
     //@ public normal_behavior
     //-RAC@  ensures \result.theShort == s;
+    //-RAC@  ensures -128 <= s <= 127 ==> \result == cached(s);
     public static Short valueOf(short s);
+
+    // The object that valueOf returns for s in -128..127; for other values it says nothing about valueOf (OpenJML/OpenJML#1554)
+    //@ public normal_behavior
+    //-RAC@   ensures \result.theShort == s;
+    //@   ensures \typeof(\result) == \type(Short);
+    //@ model public static helper no_state non_null Short cached(short s);
 
         // specification inherited from Object
     public /*@ non_null @*/ String toString();
